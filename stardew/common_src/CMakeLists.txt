@@ -1,9 +1,7 @@
-file(GLOB_RECURSE COMMON_SOURCES CONFIGURE_DEPENDS
-        ${CMAKE_CURRENT_SOURCE_DIR}/*.cpp
-)
+file(GLOB_RECURSE COMMON_SOURCES CONFIGURE_DEPENDS *.cpp)
 
-add_library(common STATIC ${COMMON_SOURCES})
+find_package(Threads REQUIRED)
 
-target_include_directories(common PUBLIC ${PROJECT_SOURCE_DIR})
+target_sources(taller_common PRIVATE ${COMMON_SOURCES})
 
-target_link_libraries(common PUBLIC Thread::Thread)
+target_link_libraries(taller_common PUBLIC Threads::Threads)
