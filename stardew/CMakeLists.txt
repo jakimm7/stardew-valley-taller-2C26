@@ -51,7 +51,7 @@ endif()
 
 if(TALLER_EDITOR)
     add_subdirectory(editor)
-    set_project_warnings(editor ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
+    set_project_warnings(taller_editor ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
 endif()
 
 if(TALLER_TEST)
