@@ -22,7 +22,7 @@ CommandDTO Parser::parse_command(const std::string& line) const {
         int required_players = 0;
         string_stream >> gameID >> required_players;
 
-        return CommandDTO(static_cast<uint8_t>(required_players), gameID);
+        return CommandDTO(static_cast<uint8_t>(required_players), static_cast<uint8_t>(gameID));
     }
 
     throw std::invalid_argument("Unknown command: " + operation);

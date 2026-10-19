@@ -11,7 +11,7 @@ struct Player {
 
 class Game {
 private:
-    unit8_t gameID;
+    uint8_t gameID;
     uint8_t required_players;
     std::vector<Player> players;
 

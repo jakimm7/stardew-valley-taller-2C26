@@ -6,7 +6,7 @@ GamesMonitor::GamesMonitor() {}
 
 static void check_and_print_if_full(const Game& game) {
     if (game.is_full()) {
-        std::cout << "Partida llena " << game.get_name() << "...\n";
+        std::cout << "Partida llena " << game.get_ID() << "...\n";
     }
 }
 
@@ -17,7 +17,7 @@ uint8_t GamesMonitor::create_game(uint8_t gameID, uint8_t required_players) {
     if (was_inserted) {
         Game& new_game = iterator->second;
 
-        unit8_t pet = 1;
+        uint8_t pet = 1;
         new_game.add_player(pet);
         check_and_print_if_full(new_game);
 
@@ -34,7 +34,7 @@ uint8_t GamesMonitor::join_game(uint8_t gameID) {
         Game& game = looked_game->second;
 
         if (!game.is_full()) {
-            unit8_t pet = 1;
+            uint8_t pet = 1;
             game.add_player(pet);
             check_and_print_if_full(game);
             return SUCCESS;

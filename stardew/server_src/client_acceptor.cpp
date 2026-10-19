@@ -2,6 +2,7 @@
 
 #include <exception>
 #include <utility>
+#include <iostream>
 
 #include <sys/socket.h>
 
@@ -51,7 +52,7 @@ void ClientAcceptor::run() {
 
 void ClientAcceptor::kill() {
     keep_talking = false;
-    acceptor.shutdown(SHUT_RDWR);
+    acceptor.shutdown(2);
     acceptor.close();
 }
 

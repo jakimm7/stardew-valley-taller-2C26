@@ -1,7 +1,7 @@
 #ifndef SENDER_H
 #define SENDER_H
 
-#include <stdint>
+#include <cstdint>
 #include "../common_src/dtos.h"
 #include "../common_src/queue.h"
 #include "../common_src/thread.h"

@@ -18,7 +18,7 @@ CommandDTO ServerProtocol::receive_join_game() {
 
 CommandDTO ServerProtocol::receive_create_game() {
     uint8_t required_players = receive_uint8();
-    uint8_t gameID = receive_string();
+    uint8_t gameID = receive_uint8();
 
     return CommandDTO(required_players, gameID);
 }

@@ -15,4 +15,4 @@ uint8_t Game::get_current_players() const { return this->players.size(); }
 
 uint8_t Game::get_required_players() const { return this->required_players; }
 
-uint8_t Game::get_name() const { return this->gameID; }
+uint8_t Game::get_ID() const { return this->gameID; }

@@ -22,7 +22,7 @@ private:
     Parser parser;
 
 public:
-    Client(const std::string& hostname, const std::string& servicename)
+    Client(const std::string& hostname, const std::string& servicename);
     Client(const Client&) = delete;
     Client& operator=(const Client&) = delete;
 

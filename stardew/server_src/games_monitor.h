@@ -13,14 +13,14 @@
 
 class GamesMonitor {
 private:
-    std::map<std::string, Game> games;
+    std::map<uint8_t, Game> games;
     std::mutex mutex;
 
 public:
     GamesMonitor();
 
-    uint8_t create_game(const std::string& game_name, uint8_t required_players, uint8_t pet);
-    uint8_t join_game(const std::string& game_name, uint8_t pet);
+    uint8_t create_game(uint8_t gameID, uint8_t required_players);
+    uint8_t join_game(uint8_t gameID);
     ~GamesMonitor() = default;
 };
 
