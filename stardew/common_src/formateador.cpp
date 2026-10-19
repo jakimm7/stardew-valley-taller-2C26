@@ -7,9 +7,9 @@
 
 #include "conexion_cerrada_e.h"
 
-Formateador::Formateador(Socket socket): socket(std::move(socket)) {}
+SocketInterface::SocketInterface(Socket socket): socket(std::move(socket)) {}
 
-uint8_t Formateador::leerCadena1Byte() {
+uint8_t SocketInterface::read1Byte() {
     uint8_t cadenaRetornada = 0;
     int bytesLeidos = socket.recvall(&cadenaRetornada, sizeof(cadenaRetornada));
     if (bytesLeidos == 0) {
@@ -19,7 +19,7 @@ uint8_t Formateador::leerCadena1Byte() {
     return cadenaRetornada;
 }
 
-uint16_t Formateador::leerCadena2Bytes() {
+uint16_t SocketInterface::read2Bytes() {
     uint16_t cadenaRetornada = 0;
     int bytesLeidos = socket.recvall(&cadenaRetornada, sizeof(cadenaRetornada));
     if (bytesLeidos == 0) {
@@ -29,14 +29,14 @@ uint16_t Formateador::leerCadena2Bytes() {
     return ntohs(cadenaRetornada);
 }
 
-void Formateador::enviarCadena1Byte(uint8_t cadena) {
+void SocketInterface::send1Byte(uint8_t cadena) {
     int bytesEnviados = socket.sendall(&cadena, sizeof(cadena));
     if (bytesEnviados == 0) {
         throw ConexionCerradaE();
     }
 }
 
-void Formateador::enviarCadena2Bytes(uint16_t cadena) {
+void SocketInterface::send2Bytes(uint16_t cadena) {
     uint16_t cadenaTraducida = htons(cadena);
     int bytesEnviados = socket.sendall(&cadenaTraducida, sizeof(cadenaTraducida));
     if (bytesEnviados == 0) {
@@ -44,7 +44,7 @@ void Formateador::enviarCadena2Bytes(uint16_t cadena) {
     }
 }
 
-void Formateador::enviarString(const std::string& cadena) {
+void SocketInterface::sendString(const std::string& cadena) {
     if (cadena.empty()) {
         return;
     }
@@ -54,7 +54,7 @@ void Formateador::enviarString(const std::string& cadena) {
     }
 }
 
-std::string Formateador::leerString(uint16_t lenCadena) {
+std::string SocketInterface::readString(uint16_t lenCadena) {
     std::string resultado(lenCadena, '\0');
     if (lenCadena == 0) {
         return resultado;
@@ -66,4 +66,4 @@ std::string Formateador::leerString(uint16_t lenCadena) {
     return resultado;
 }
 
-Formateador::~Formateador { socket.shutdown(2); }
+SocketInterface::~SocketInterface { socket.shutdown(2); }
