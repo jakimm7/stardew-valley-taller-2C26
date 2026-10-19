@@ -1,18 +1,14 @@
-#ifndef SOCKET_INTERFACE_H
-#define SOCKET_INTERFACE_H
+#ifndef PROTOCOL_H
+#define PROTOCOL_H
 #include <cstdint>
 #include <string>
 #include "socket.h"
 
-class SocketInterface {
+class Protocol {
 private:
     // Representa el socket de la cual el protocolo leera y enviara bytes que representan
     // información.
     Socket socket;
-
-public:
-    // Constructor de la clase
-    explicit SocketInterface(Socket socket);
 
     // Lee exactamente un byte del socket y lo convierte al endianess del host.
     uint8_t read1Byte();
@@ -32,9 +28,12 @@ public:
 
     // Envía un string al puerto determinado del host
     void sendString(const std::string& cadena);
+public:
+    // Constructor de la clase
+    explicit Protocol(Socket socket);
 
     // Destructor de la clase Formateador
-    ~SocketInterface();
+    ~Protocol();
 };
 
 #endif
