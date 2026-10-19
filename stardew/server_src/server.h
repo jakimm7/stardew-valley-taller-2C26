@@ -1,8 +1,27 @@
-//
-// Created by jakim7 on 19/10/26.
-//
+#ifndef SERVER_H
+#define SERVER_H
 
-#ifndef TP_FINAL_TALLER_SERVER_H
-#define TP_FINAL_TALLER_SERVER_H
+#include <string>
 
-#endif //TP_FINAL_TALLER_SERVER_H
+#include "../common_src/socket.h"
+
+#include "client_acceptor.h"
+#include "games_monitor.h"
+
+class Server {
+private:
+    GamesMonitor monitor;
+    ClientAcceptor acceptor;
+
+public:
+    explicit Server(const std::string& port);
+
+    Server(const Server&) = delete;
+    Server& operator=(const Server&) = delete;
+
+    void run();
+
+    ~Server() = default;
+};
+
+#endif

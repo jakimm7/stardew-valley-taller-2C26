@@ -1,39 +1,33 @@
 #ifndef PROTOCOL_H
 #define PROTOCOL_H
+
 #include <cstdint>
 #include <string>
+#include <vector>
+
 #include "socket.h"
 
 class Protocol {
-private:
-    // Representa el socket de la cual el protocolo leera y enviara bytes que representan
-    // información.
-    Socket socket;
+protected:
+    Socket skt;
 
-    // Lee exactamente un byte del socket y lo convierte al endianess del host.
-    uint8_t read1Byte();
-
-    // Lee exactamente 2 bytes del socket y lo convierte al endianess del host.
-    uint16_t read2Bytes();
-
-    // Lee la cantidad de "char" especificada por parámetro para devolver un string con ellos y esa
-    // longitud
-    std::string readString(uint16_t len);
-
-    // Envia un byte al puerto determinado del socket.
-    void send1Byte(uint8_t cadena);
-
-    // Convierte 2 bytes al endianess de la red y los envia al puerto determinado del host.
-    void send2Bytes(uint16_t cadena);
-
-    // Envía un string al puerto determinado del host
-    void sendString(const std::string& cadena);
 public:
-    // Constructor de la clase
-    explicit Protocol(Socket socket);
+    explicit Protocol(Socket&& skt);
 
-    // Destructor de la clase Formateador
-    ~Protocol();
+    Protocol(const Protocol& other) = delete;
+    Protocol& operator=(const Protocol& other) = delete;
+
+    void send_uint8(const uint8_t& value);
+    uint8_t receive_uint8();
+
+    void send_uint16(const uint16_t& value);
+    uint16_t receive_uint16();
+
+    void send_string(const std::string& str);
+    std::string receive_string();
+
+    virtual ~Protocol();
 };
+
 
 #endif
