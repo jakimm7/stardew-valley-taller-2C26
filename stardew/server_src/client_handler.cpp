@@ -18,19 +18,15 @@ void ClientHandler::run() {
             uint8_t operation = protocol.receive_operation();
             if (operation == OP_JOIN_GAME) {
                 CommandDTO cmd = protocol.receive_join_game();
-                uint8_t ret = monitor.join_game(cmd.game_name, cmd.pet);
+                uint8_t ret = monitor.join_game(cmd.gameID);
 
                 if (ret == SUCCESS)
                     protocol.send_return_code(SUCCESS);
                 else
                     protocol.send_return_code(FAILURE);
-
-            } else if (operation == OP_LIST_GAMES) {
-                std::vector<GameInfo> games = monitor.get_games();
-                protocol.send_games_list(games);
             } else if (operation == OP_CREATE_GAME) {
                 CommandDTO cmd = protocol.receive_create_game();
-                uint8_t ret = monitor.create_game(cmd.game_name, cmd.required_players, cmd.pet);
+                uint8_t ret = monitor.create_game(cmd.gameID, cmd.required_players);
 
                 if (ret == SUCCESS)
                     protocol.send_return_code(SUCCESS);

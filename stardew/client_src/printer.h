@@ -20,7 +20,6 @@ public:
     void print_successful_create() const;
     void print_unsuccessful_create() const;
 
-    void print_list_of_games(const std::vector<GameInfo>& games) const;
 };
 
 #endif

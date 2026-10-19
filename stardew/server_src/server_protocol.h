@@ -17,7 +17,6 @@ public:
     CommandDTO receive_join_game();
     CommandDTO receive_create_game();
     void send_return_code(uint8_t ret);
-    void send_games_list(const std::vector<GameInfo>& games);
     void kill();
 
 
