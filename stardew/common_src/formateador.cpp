@@ -67,5 +67,3 @@ std::string Formateador::leerString(uint16_t lenCadena) {
 }
 
 Formateador::~Formateador { socket.shutdown(2); }
-
-
