@@ -1,12 +1,51 @@
 #include "server_protocol.h"
+#include "../common_src/serealizer.h"
 
 #include <string>
 #include <utility>
+#include <memory>
 
 #include <arpa/inet.h>
 #include <sys/socket.h>
 
-ServerProtocol::ServerProtocol(Socket&& skt): Protocol(std::move(skt)) {}
+#define GESTION_SESION 0
+#define MOVIMIENTO 1
+#define MAPA 2
+#define INTERACTUAR 3
+#define CHAT 4
+#define CONFIGURACION 5
+
+OperationDTO ServerProtocol::set_domain() {
+    uint8_t operation_domain = receive_uint8();
+
+}
+
+ServerProtocol::ServerProtocol(Socket&& skt): Protocol(std::move(skt)) {
+    commandDispatcher[GESTION_SESION] = [this]()
+    {
+        return std::make_unique<GestionSesion>();
+    };
+    commandDispatcher[MOVIMIENTO] = [this]()
+    {
+        return std::make_unique<Movimiento>();
+    };
+    commandDispatcher[MAPA] = [this]()
+    {
+        return std::make_unique<Mapa>();
+    };
+    commandDispatcher[INTERACTUAR] = [this]()
+    {
+        return std::make_unique<Interactuar>();
+    };
+    commandDispatcher[CHAT] = [this]()
+    {
+        return std::make_unique<Chat>();
+    };
+    commandDispatcher[CONFIGURACION] = [this]()
+    {
+        return std::make_unique<Configuracion>();
+    };
+}
 
 uint8_t ServerProtocol::receive_operation() { return receive_uint8(); }
 

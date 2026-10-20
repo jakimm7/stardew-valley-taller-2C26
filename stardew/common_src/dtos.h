@@ -33,4 +33,8 @@ struct CommandDTO {
             operation(OP_CREATE_GAME), required_players(req), gameID(gameID) {}
 };
 
+struct OperationDTO {
+
+};
+
 #endif
