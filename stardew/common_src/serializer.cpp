@@ -28,5 +28,5 @@ GestionSesion::GestionSesion(Socket&& socket): Serealizer(std::move(socket)) {
 
 OperationDTO GestionSesion::serealize() {
     uint8_t accion_id = protocol.receive_uint8();
-
+    return actionDispatcher[accion_id]();
 }
