@@ -15,8 +15,6 @@ class ServerProtocol: public Protocol {
 private:
     std::map<uint8_t, std::function<void()>> commandDispatcher;
 
-    
-
     OperationDTO set_domain();
 public:
     // Server Protocol public constructor

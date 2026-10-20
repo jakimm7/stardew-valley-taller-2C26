@@ -4,18 +4,20 @@
 #include <cstdint>
 #include "socket.h"
 #include "dtos.h"
+#include "protocol.h"
 
 class Serealizer {
 protected:
-    Socket socket;
+    Protocol protocol;
+    std::map<uint8_t, std::function<OperationDTO()>> actionDispatcher;
 public:
-    Serealizer();
+    Serealizer(Socket&& socket);
     virtual OperationDTO serealize() = 0;
 };
 
 class GestionSesion: public Serealizer {
 public:
-    using Serealizer::Serealizer;
+    explicit GestionSesion(Socket&& socket);
 
     OperationDTO serealize() override;
 

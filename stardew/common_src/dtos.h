@@ -34,7 +34,13 @@ struct CommandDTO {
 };
 
 struct OperationDTO {
+    uint8_t operation;
+    std::string game_name;
+    std::string player_name;
 
+    // iniciar partida
+    OperationDTO(uint8_t operation, std::string game_name, std::string player_name):
+        operation(operation), game_name(game_name), player_name(player_name) {}
 };
 
 #endif
