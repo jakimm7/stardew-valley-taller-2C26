@@ -39,14 +39,14 @@ constexpr uint8_t PARCEL = 5;
 constexpr uint8_t COW = 7;
 
 template <typename... Args>
-OperationDTO Deserializer::read_u8_u16(Args... args) {
+OperationDTO Deserializer::build_3_bytes_dto(Args... args) {
     uint8_t val8 = protocol.receive_uint8();
     uint16_t val16 = protocol.receive_uint16();
     return OperationDTO(args..., val8, val16);
 }
 
 template <typename... Args>
-OperationDTO Deserializer::read_u16(Args... args) {
+OperationDTO Deserializer::build_2_bytes_dto(Args... args) {
     uint16_t val16 = protocol.receive_uint16();
     return OperationDTO(args..., val16);
 }
@@ -67,7 +67,7 @@ SesionAdmin::SesionAdmin(Socket&& socket): Deserializer(std::move(socket)) {
 
     for (uint8_t action : {JOIN_GAME, LOAD_GAME}) {
         actionDispatcher[action] = [this, action]() {
-            return read_u16(SESION_ADMIN, action);
+            return build_2_bytes_dto(SESION_ADMIN, action);
         };
     }
 }
@@ -90,21 +90,21 @@ Map::Map(Socket&& socket): Deserializer(std::move(socket)) {
 
 Interact::Interact(Socket&& socket): Deserializer(std::move(socket)) {
     actionDispatcher[PLAYER] = [this]() {
-        return read_u8_u16(PlayerInteract{}, INTERACT, PLAYER);
+        return build_3_bytes_dto(PlayerInteract{}, INTERACT, PLAYER);
     };
     actionDispatcher[CHEST] = [this]() {
-        return read_u8_u16(INTERACT, CHEST);
+        return build_3_bytes_dto(INTERACT, CHEST);
     };
     actionDispatcher[PARCEL] = [this]() {
-        return read_u8_u16(ParcelInteract{}, INTERACT, PARCEL);
+        return build_3_bytes_dto(ParcelInteract{}, INTERACT, PARCEL);
     };
     actionDispatcher[INVENTORY] = [this]() {
-        return read_u8_u16(ParcelInteract{}, INTERACT, INVENTORY);
+        return build_3_bytes_dto(ParcelInteract{}, INTERACT, INVENTORY);
     };
 
     for (uint8_t entity : {MERCHANT, MONSTER, CROP, COW}) {
         actionDispatcher[entity] = [this, entity]() {
-            return read_u16(EntityInteract{}, INTERACT, entity);
+            return build_2_bytes_dto(EntityInteract{}, INTERACT, entity);
         };
     }
 }

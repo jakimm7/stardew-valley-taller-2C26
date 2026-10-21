@@ -14,10 +14,10 @@ protected:
     std::unordered_map<uint8_t, std::function<OperationDTO()>> actionDispatcher;
 
     template <typename... Args>
-    OperationDTO read_u8_u16(Args... args);
+    OperationDTO build_3_bytes_dto(Args... args);
 
     template <typename... Args>
-    OperationDTO read_u16(Args... args);
+    OperationDTO build_2_bytes_dto(Args... args);
 public:
     Deserializer(Socket&& socket);
     OperationDTO deserialize();
