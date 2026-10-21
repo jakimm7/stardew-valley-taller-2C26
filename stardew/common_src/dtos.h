@@ -30,4 +30,11 @@ struct OperationDTO {
         : domain(domain), action(action), sub_action(sub_action), target_id(id) {}
 };
 
+struct EntityDTO {
+    uint32_t id;
+    uint16_t x;
+    uint16_t y;
+    bool facing_left;
+};
+
 #endif
