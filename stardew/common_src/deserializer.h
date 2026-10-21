@@ -12,12 +12,8 @@ class Deserializer {
 protected:
     Protocol protocol;
     std::unordered_map<uint8_t, std::function<OperationDTO()>> actionDispatcher;
-
-    template <typename... Args>
-    OperationDTO build_3_bytes_dto(Args... args);
-
-    template <typename... Args>
-    OperationDTO build_2_bytes_dto(Args... args);
+    OperationDTO build_3_bytes_dto(uint8_t domain, uint8_t action);
+    OperationDTO build_2_bytes_dto(uint8_t domain, uint8_t action);
 public:
     Deserializer(Socket&& socket);
     OperationDTO deserialize();

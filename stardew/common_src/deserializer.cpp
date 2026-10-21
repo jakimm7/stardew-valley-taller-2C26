@@ -29,17 +29,15 @@ constexpr uint8_t PARCEL = 5;
 constexpr uint8_t INVENTORY = 6;
 constexpr uint8_t COW = 7;
 
-template <typename... Args>
-OperationDTO Deserializer::build_3_bytes_dto(Args... args) {
+OperationDTO Deserializer::build_3_bytes_dto(uint8_t domain, uint8_t action) {
     uint8_t val8 = protocol.receive_uint8();
     uint16_t val16 = protocol.receive_uint16();
-    return OperationDTO(args..., val8, val16);
+    return OperationDTO(domain, action, val8, val16);
 }
 
-template <typename... Args>
-OperationDTO Deserializer::build_2_bytes_dto(Args... args) {
+OperationDTO Deserializer::build_2_bytes_dto(uint8_t domain, uint8_t action) {
     uint16_t val16 = protocol.receive_uint16();
-    return OperationDTO(args..., val16);
+    return OperationDTO(domain, action, val16);
 }
 
 Deserializer::Deserializer(Socket&& socket): protocol(std::move(socket)) {}
@@ -66,7 +64,7 @@ SesionAdmin::SesionAdmin(Socket&& socket): Deserializer(std::move(socket)) {
 Movement::Movement(Socket&& socket): Deserializer(std::move(socket)) {
     for (uint8_t dir : {UP, DOWN, RIGHT, LEFT}) {
         actionDispatcher[dir] = [dir]() {
-            return OperationDTO(TerrainMove{}, MOVEMENT, dir);
+            return OperationDTO(MOVEMENT, dir);
         };
     }
 }
@@ -74,31 +72,21 @@ Movement::Movement(Socket&& socket): Deserializer(std::move(socket)) {
 Map::Map(Socket&& socket): Deserializer(std::move(socket)) {
     for (uint8_t place : {FARM, COMMUNITY_CENTER, MARKET, CAVE, HOME}) {
         actionDispatcher[place] = [place]() {
-            return OperationDTO(MapMove{}, MAP, place);
+            return OperationDTO(MAP, place);
         };
     }
 }
 
 Interact::Interact(Socket&& socket): Deserializer(std::move(socket)) {
-    actionDispatcher[PLAYER] = [this]() {
-        return build_3_bytes_dto(PlayerInteract{}, INTERACT, PLAYER);
-    };
-    actionDispatcher[CHEST] = [this]() {
-        return build_3_bytes_dto(INTERACT, CHEST);
-    };
-    actionDispatcher[PARCEL] = [this]() {
-        return build_3_bytes_dto(ParcelInteract{}, INTERACT, PARCEL);
-    };
-    actionDispatcher[INVENTORY] = [this]() {
-        return build_3_bytes_dto(ParcelInteract{}, INTERACT, INVENTORY);
-    };
-    actionDispatcher[CROP] = [this]() {
-        return build_3_bytes_dto(ParcelInteract{}, INTERACT, CROP);
-    };
+    for (uint8_t entity : {PLAYER, CHEST, CROP, PARCEL, INVENTORY}) {
+        actionDispatcher[entity] = [this, entity]() {
+            return build_3_bytes_dto(INTERACT, entity);
+        };
+    }
 
     for (uint8_t entity : {MERCHANT, MONSTER, COW}) {
         actionDispatcher[entity] = [this, entity]() {
-            return build_2_bytes_dto(EntityInteract{}, INTERACT, entity);
+            return build_2_bytes_dto(INTERACT, entity);
         };
     }
 }
