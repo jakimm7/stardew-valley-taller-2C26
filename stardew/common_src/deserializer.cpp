@@ -38,79 +38,73 @@ constexpr uint8_t FURNITURE = 1;
 constexpr uint8_t PARCEL = 5;
 constexpr uint8_t COW = 7;
 
+template <typename... Args>
+OperationDTO Deserializer::read_u8_u16(Args... args) {
+    uint8_t val8 = protocol.receive_uint8();
+    uint16_t val16 = protocol.receive_uint16();
+    return OperationDTO(args..., val8, val16);
+}
+
+template <typename... Args>
+OperationDTO Deserializer::read_u16(Args... args) {
+    uint16_t val16 = protocol.receive_uint16();
+    return OperationDTO(args..., val16);
+}
+
 Deserializer::Deserializer(Socket&& socket): protocol(std::move(socket)) {}
 
-OperationDTO Deserializer::serialize() {
+OperationDTO Deserializer::deserialize() {
     uint8_t accion_id = protocol.receive_uint8();
     return actionDispatcher[accion_id]();
 }
 
 SesionAdmin::SesionAdmin(Socket&& socket): Deserializer(std::move(socket)) {
-    actionDispatcher[CREATE_GAME] = [this]()
-    {
-        std::string gamen_name = protocol.receive_string();
+    actionDispatcher[CREATE_GAME] = [this]() {
+        std::string game_name = protocol.receive_string();
         std::string player_name = protocol.receive_string();
-        return OperationDTO(SESION_ADMIN, CREATE_GAME, gamen_name, player_name);
+        return OperationDTO(SESION_ADMIN, CREATE_GAME, game_name, player_name);
     };
-    actionDispatcher[JOIN_GAME] = [this]()
-    {
-        uint16_t game_id = protocol.receive_uint16();
-        return OperationDTO(JoinLoadGame{}, SESION_ADMIN, JOIN_GAME, game_id);
-    };
-    actionDispatcher[LOAD_GAME] = [this]()
-    {
-        uint16_t game_id = protocol.receive_uint16();
-        return OperationDTO(JoinLoadGame{}, SESION_ADMIN, LOAD_GAME, game_id);
-    };
+
+    for (uint8_t action : {JOIN_GAME, LOAD_GAME}) {
+        actionDispatcher[action] = [this, action]() {
+            return read_u16(SESION_ADMIN, action);
+        };
+    }
 }
 
 Movement::Movement(Socket&& socket): Deserializer(std::move(socket)) {
-    actionDispatcher[UP] = [this]()
-    {
-        return OperationDTO(TerrainMove{}, MOVEMENT,UP);
-    };
-    actionDispatcher[DOWN] = [this]()
-    {
-        return OperationDTO(TerrainMove{}, MOVEMENT,DOWN);
-    };
-    actionDispatcher[RIGHT] = [this]()
-    {
-        return OperationDTO(TerrainMove{}, MOVEMENT,RIGHT);
-    };
-    actionDispatcher[LEFT] = [this]()
-    {
-        return OperationDTO(TerrainMove{}, MOVEMENT,LEFT);
-    };
+    for (uint8_t dir : {UP, DOWN, RIGHT, LEFT}) {
+        actionDispatcher[dir] = [dir]() {
+            return OperationDTO(TerrainMove{}, MOVEMENT, dir);
+        };
+    }
 }
 
 Map::Map(Socket&& socket): Deserializer(std::move(socket)) {
-    actionDispatcher[FARM] = [this]()
-    {
-        return OperationDTO(MapMove{}, MAP, FARM);
-    };
-    actionDispatcher[COMMUNITY_CENTER] = [this]()
-    {
-        return OperationDTO(MapMove{}, MAP, COMMUNITY_CENTER);
-    };
-    actionDispatcher[MARKET] = [this]()
-    {
-        return OperationDTO(MapMove{}, MAP, MARKET);
-    };
-    actionDispatcher[CAVE] = [this]()
-    {
-        return OperationDTO(MapMove{}, MAP, CAVE);
-    };
-    actionDispatcher[HOME] = [this]()
-    {
-        return OperationDTO(MapMove{}, MAP, HOME);
-    };
+    for (uint8_t place : {FARM, COMMUNITY_CENTER, MARKET, CAVE, HOME}) {
+        actionDispatcher[place] = [place]() {
+            return OperationDTO(MapMove{}, MAP, place);
+        };
+    }
 }
 
-// Interact::Interact(Socket&& socket): Deserializer(std::move(socket)) {
-//     actionDispatcher[PLAYER] = [this]()
-//     {
-//         uint8_t action_id = protocol.receive_uint8();
-//         uint16_t player_id = protocol.receive_uint16();
-//         return
-//     };
-// }
+Interact::Interact(Socket&& socket): Deserializer(std::move(socket)) {
+    actionDispatcher[PLAYER] = [this]() {
+        return read_u8_u16(PlayerInteract{}, INTERACT, PLAYER);
+    };
+    actionDispatcher[CHEST] = [this]() {
+        return read_u8_u16(INTERACT, CHEST);
+    };
+    actionDispatcher[PARCEL] = [this]() {
+        return read_u8_u16(ParcelInteract{}, INTERACT, PARCEL);
+    };
+    actionDispatcher[INVENTORY] = [this]() {
+        return read_u8_u16(ParcelInteract{}, INTERACT, INVENTORY);
+    };
+
+    for (uint8_t entity : {MERCHANT, MONSTER, CROP, COW}) {
+        actionDispatcher[entity] = [this, entity]() {
+            return read_u16(EntityInteract{}, INTERACT, entity);
+        };
+    }
+}

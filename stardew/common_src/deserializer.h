@@ -12,9 +12,15 @@ class Deserializer {
 protected:
     Protocol protocol;
     std::unordered_map<uint8_t, std::function<OperationDTO()>> actionDispatcher;
+
+    template <typename... Args>
+    OperationDTO read_u8_u16(Args... args);
+
+    template <typename... Args>
+    OperationDTO read_u16(Args... args);
 public:
     Deserializer(Socket&& socket);
-    OperationDTO serialize();
+    OperationDTO deserialize();
     virtual ~Deserializer() = default;
 };
 
