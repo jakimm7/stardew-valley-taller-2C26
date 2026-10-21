@@ -21,21 +21,12 @@ constexpr uint8_t HOME = 4;
 
 constexpr uint8_t INTERACT = 3;
 constexpr uint8_t PLAYER = 0;
-constexpr uint8_t ACCEPT_GIFT = 0;
-constexpr uint8_t GIFT = 1;
 constexpr uint8_t CHEST = 1;
-constexpr uint8_t OPEN = 0;
-constexpr uint8_t SAVE = 1;
-constexpr uint8_t TAKE = 2;
 constexpr uint8_t MERCHANT = 2;
 constexpr uint8_t MONSTER = 3;
 constexpr uint8_t CROP = 4; // CULTIVO
-constexpr uint8_t WATER = 0;
-constexpr uint8_t REAP = 1;
-constexpr uint8_t INVENTORY = 6;
-constexpr uint8_t OBJECT = 0;
-constexpr uint8_t FURNITURE = 1;
 constexpr uint8_t PARCEL = 5;
+constexpr uint8_t INVENTORY = 6;
 constexpr uint8_t COW = 7;
 
 template <typename... Args>
@@ -101,8 +92,11 @@ Interact::Interact(Socket&& socket): Deserializer(std::move(socket)) {
     actionDispatcher[INVENTORY] = [this]() {
         return build_3_bytes_dto(ParcelInteract{}, INTERACT, INVENTORY);
     };
+    actionDispatcher[CROP] = [this]() {
+        return build_3_bytes_dto(ParcelInteract{}, INTERACT, CROP);
+    };
 
-    for (uint8_t entity : {MERCHANT, MONSTER, CROP, COW}) {
+    for (uint8_t entity : {MERCHANT, MONSTER, COW}) {
         actionDispatcher[entity] = [this, entity]() {
             return build_2_bytes_dto(EntityInteract{}, INTERACT, entity);
         };
