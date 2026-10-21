@@ -4,43 +4,43 @@
 #include <cstdint>
 #include <string>
 
-constexpr uint8_t SUCCESS = 0;
-constexpr uint8_t FAILURE = 1;
+struct JoinLoadGame {};
+struct TerrainMove {};
+struct MapMove {};
+struct PlayerInteract {};
 
-constexpr uint8_t OP_JOIN_GAME = 1;
-constexpr uint8_t OP_CREATE_GAME = 2;
-
-struct GameInfo {
-    std::string game_name;
-    uint8_t current_players;
-    uint8_t required_players;
-
-    GameInfo(const std::string& name, uint8_t current, uint8_t required):
-        game_name(name), current_players(current), required_players(required) {}
-};
-
-struct CommandDTO {
-    const uint8_t operation;
-    const uint8_t gameID;
-    const uint8_t required_players;
-
-    // unirse
-    CommandDTO(uint8_t gameID):
-        operation(OP_JOIN_GAME), required_players(0), gameID(gameID) {}
-
-    //crear
-    CommandDTO(uint8_t req, uint8_t gameID):
-            operation(OP_CREATE_GAME), required_players(req), gameID(gameID) {}
-};
-
+// DTO provisorio
 struct OperationDTO {
+    uint8_t operation_domain;
     uint8_t operation;
     std::string game_name;
+    uint16_t game_id;
     std::string player_name;
+    uint8_t movement_id;
+    uint8_t location_id;
+    uint16_t player_id;
 
     // iniciar partida
-    OperationDTO(uint8_t operation, std::string game_name, std::string player_name):
-        operation(operation), game_name(game_name), player_name(player_name) {}
+    OperationDTO(uint8_t operation_domain, uint8_t operation, std::string game_name, std::string player_name):
+        operation_domain(operation_domain), operation(operation), game_name(game_name), game_id(0), player_name(player_name), movement_id(0), location_id(0) {}
+    // podriamos modificar lo de game id y que se genera random, desp veo
+
+    // unirse o cargar partida
+    OperationDTO(JoinLoadGame, uint8_t operation_domain, uint8_t operation, uint16_t game_id):
+        operation_domain(operation_domain), operation(operation), game_name(""), game_id(game_id), player_name(""), movement_id(0), location_id(0) {}
+
+    // moverse en el terreno
+    OperationDTO(TerrainMove, uint8_t operation_domain, uint8_t movement_id):
+        operation_domain(operation_domain), operation(operation), game_name(""), game_id(0), player_name(""), movement_id(movement_id), location_id(0) {}
+
+    // moverse en el mapa
+    OperationDTO(MapMove, uint8_t operation_domain, uint8_t location_id):
+        operation_domain(operation_domain), operation(0), game_name(""), game_id(0), player_name(""), movement_id(0), location_id(location_id) {}
+
+    // interactuar con jugador
+    OperationDTO(PlayerInteract, uint8_t operation_domain, uint8_t operation, uint16_t player_id):
+        operation_domain(operation_domain), operation(operation), game_name(""), game_id(0), player_name(""), movement_id(0), location_id(0),
+        player_id(player_id) {}
 };
 
 #endif
