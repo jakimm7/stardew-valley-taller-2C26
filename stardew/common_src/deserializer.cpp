@@ -3,6 +3,8 @@
 #include <stdexcept>
 #include "protocol_constants.h"
 
+using namespace Protocol_constants;
+
 OperationDTO Deserializer::build_2_bytes_dto(uint8_t domain, uint8_t action) {
     uint16_t val16 = protocol.receive_uint16();
     return OperationDTO(domain, action, val16);
@@ -57,7 +59,15 @@ Map::Map(Socket&& socket): Deserializer(std::move(socket)) {
 }
 
 Interact::Interact(Socket&& socket): Deserializer(std::move(socket)) {
-    for (uint8_t entity : {PLAYER, CHEST, CROP, PARCEL, INVENTORY}) {
+    actionDispatcher[CHEST] = [this]() {
+        uint8_t sub_action = protocol.receive_uint8();
+        uint16_t object_id = protocol.receive_uint16();
+        uint16_t chest_id = protocol.receive_uint16();
+        uint8_t moved_quantity = protocol.receive_uint8();
+        return OperationDTO(INTERACT, CHEST, sub_action, object_id, chest_id, moved_quantity);
+    };
+
+    for (uint8_t entity : {PLAYER, CROP, PARCEL, INVENTORY}) {
         actionDispatcher[entity] = [this, entity]() {
             uint8_t sub_action = protocol.receive_uint8();
             uint16_t target_id = protocol.receive_uint16();

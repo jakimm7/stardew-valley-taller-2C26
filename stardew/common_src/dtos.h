@@ -10,7 +10,11 @@ struct OperationDTO {
     uint8_t action = 0;
     uint8_t sub_action = 0;
     uint16_t target_id = 0;
+    uint16_t sub_target_id = 0;
+    uint8_t moved_quantity = 0;
     uint8_t map_id = 0;
+    uint16_t pos_x = 0;
+    uint16_t pos_y = 0;
     std::string game_name;
     std::string player_name;
     std::string join_code;
@@ -32,7 +36,7 @@ struct OperationDTO {
     OperationDTO(uint8_t domain, uint8_t action, uint16_t id)
         : domain(domain), action(action), target_id(id) {}
 
-    // Constructor 5: 3 uint8_t + 1 uint16_t (Interact de 3 bytes)
+    // Constructor 5: 3 uint8_t + 1 uint16_t (Interact de 3 bytes, excepto con el cofre)
     OperationDTO(uint8_t domain, uint8_t action, uint8_t sub_action, uint16_t id)
         : domain(domain), action(action), sub_action(sub_action), target_id(id) {}
 
@@ -47,6 +51,10 @@ struct OperationDTO {
     // Constructor 8: 3 uint8_t (Sound/Music Control)
     OperationDTO(uint8_t domain, uint8_t action, uint8_t sub_action)
         : domain(domain), action(action), sub_action(sub_action) {}
+
+    // Constructor 9: 3 uint8_t + 2 uint16_t + 1 uint8_t (Interactuar con cofre)
+    OperationDTO(uint8_t domain, uint8_t action, uint8_t sub_action, uint16_t object_id, uint16_t chest_id, uint8_t moved_quantity)
+        : domain(domain), action(action), sub_action(sub_action), target_id(object_id), sub_target_id(chest_id), moved_quantity(moved_quantity) {}
 };
 
 #endif
