@@ -11,6 +11,7 @@
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/stardew/common_src/deserializer.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/common_src/deserializer.cpp" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/stardew/common_src/dtos.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/common_src/dtos.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/common_src/protocol_constants.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/common_src/protocol_constants.h" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

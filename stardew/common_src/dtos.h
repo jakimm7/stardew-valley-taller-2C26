@@ -36,7 +36,8 @@ struct OperationDTO {
     OperationDTO(uint8_t domain, uint8_t action, uint16_t id)
         : domain(domain), action(action), target_id(id) {}
 
-    // Constructor 5: 3 uint8_t + 1 uint16_t (Interact de 3 bytes, excepto con el cofre)
+    // Constructor 5: 3 uint8_t + 1 uint16_t (Interact de 3 bytes, excepto con el cofre, los muebles en el inventario
+    // y al cultivar una parcela)
     OperationDTO(uint8_t domain, uint8_t action, uint8_t sub_action, uint16_t id)
         : domain(domain), action(action), sub_action(sub_action), target_id(id) {}
 
@@ -55,6 +56,13 @@ struct OperationDTO {
     // Constructor 9: 3 uint8_t + 2 uint16_t + 1 uint8_t (Interactuar con cofre)
     OperationDTO(uint8_t domain, uint8_t action, uint8_t sub_action, uint16_t object_id, uint16_t chest_id, uint8_t moved_quantity)
         : domain(domain), action(action), sub_action(sub_action), target_id(object_id), sub_target_id(chest_id), moved_quantity(moved_quantity) {}
-};
 
+    // Constructor 10: 3 uint8_t + 3 uint16_t (Interactuar con un mueble desde el inventario)
+    OperationDTO(uint8_t domain, uint8_t action, uint8_t sub_action, uint16_t id, uint16_t pos_x, uint16_t pos_y)
+        : domain(domain), action(action), sub_action(sub_action), target_id(id), pos_x(pos_x), pos_y(pos_y) {}
+
+    // Constructor 11: 3 uint8_t + 1 uint16_t + 1 uint8_t (Para cultivar una parcela)
+    OperationDTO(uint8_t domain, uint8_t action, uint8_t sub_action, uint16_t parcel_id, uint8_t seed_id)
+        : domain(domain), action(action), sub_action(sub_action), target_id(parcel_id), sub_target_id(seed_id) {}
+};
 #endif

@@ -75,7 +75,34 @@ Interact::Interact(Socket&& socket): Deserializer(std::move(socket)) {
         };
     }
 
-    for (uint8_t entity : {MERCHANT, MONSTER, COW}) {
+    actionDispatcher[PARCEL] = [this]() {
+        uint8_t sub_action = protocol.receive_uint8();
+        uint16_t parcel_id = protocol.receive_uint16();
+        switch (sub_action) {
+        case FARM:{
+            uint8_t seed_id = protocol.receive_uint16();
+            return OperationDTO(INTERACT, PARCEL, sub_action, parcel_id, seed_id);
+        }
+        case TILL:
+            return OperationDTO(INTERACT, PARCEL, sub_action, parcel_id);
+    };
+
+    actionDispatcher[INVENTORY] = [this]() {
+        uint8_t sub_action = protocol.receive_uint8();
+        uint16_t object_id = protocol.receive_uint16();
+        switch (sub_action) {
+        case OBJECT:
+            return OperationDTO(INTERACT, INVENTORY, sub_action, object_id);
+        case FURNITURE: {
+            uint16_t pos_x = protocol.receive_uint16();
+            uint16_t pos_y = protocol.receive_uint16();
+            return OperationDTO(INTERACT, INVENTORY, sub_action, object_id, pos_x, pos_y);
+            }
+        default:
+            throw std::runtime_error("Objeto para interactuar invalido");
+        }
+
+    for (uint8_t entity : {MERCHANT, MONSTER, COW, MINE, BED}) {
         actionDispatcher[entity] = [this, entity]() {
             return build_2_bytes_dto(INTERACT, entity);
         };
@@ -97,6 +124,7 @@ Chat::Chat(Socket&& socket): Deserializer(std::move(socket)) {
             uint16_t player_id = protocol.receive_uint16();
             return OperationDTO(CHAT, PLAYER_CHAT, PRIVATE_CHAT, player_id, std::move(message));
         }
+        case CHEAT:
         case PUBLIC_CHAT:
             return OperationDTO(CHAT, PLAYER_CHAT, PUBLIC_CHAT, NONE_ID, std::move(message));
         default:
