@@ -1,13 +1,7 @@
 #include "deserializer.h"
 #include <utility>
+#include <stdexcept>
 #include "protocol_constants.h"
-
-
-// OperationDTO Deserializer::build_3_bytes_dto(uint8_t domain, uint8_t action) {
-//     uint8_t val8 = protocol.receive_uint8();
-//     uint16_t val16 = protocol.receive_uint16();
-//     return OperationDTO(domain, action, val8, val16);
-// }
 
 OperationDTO Deserializer::build_2_bytes_dto(uint8_t domain, uint8_t action) {
     uint16_t val16 = protocol.receive_uint16();
@@ -18,13 +12,13 @@ Deserializer::Deserializer(Socket&& socket): protocol(std::move(socket)) {}
 
 OperationDTO Deserializer::deserialize() {
     uint8_t accion_id = protocol.receive_uint8();
-    return actionDispatcher[accion_id]();
+    return actionDispatcher.at(accion_id)(); // .at() lanza excepción limpia si llega un byte inválido
 }
 
 SesionAdmin::SesionAdmin(Socket&& socket): Deserializer(std::move(socket)) {
     for (uint8_t action : {LIST_MAPS, LIST_GAMES}) {
-        actionDispatcher[action] = [this, action]() {
-            return build_2_bytes_dto(SESION_ADMIN, action);
+        actionDispatcher[action] = [action]() {
+            return OperationDTO(SESION_ADMIN, action);
         };
     }
 
@@ -32,19 +26,17 @@ SesionAdmin::SesionAdmin(Socket&& socket): Deserializer(std::move(socket)) {
         std::string game_name = protocol.receive_string();
         std::string player_name = protocol.receive_string();
         uint8_t map_id = protocol.receive_uint8();
-
-        return OperationDTO(SESION_ADMIN, CREATE_GAME, game_name, player_name, map_id);
+        return OperationDTO(SESION_ADMIN, CREATE_GAME, std::move(game_name), std::move(player_name), map_id);
     };
 
     actionDispatcher[JOIN_GAME] = [this]() {
         std::string join_code = protocol.receive_string();
         std::string player_name = protocol.receive_string();
-        return OperationDTO(SESION_ADMIN, JOIN_GAME, join_code, player_name);
+        return OperationDTO(SESION_ADMIN, JOIN_GAME, std::move(join_code), std::move(player_name));
     };
 
     actionDispatcher[LOAD_GAME] = [this]() {
-        uint16_t game_id = protocol.receive_uint16();
-        return OperationDTO(SESION_ADMIN, LOAD_GAME, game_id);
+        return build_2_bytes_dto(SESION_ADMIN, LOAD_GAME);
     };
 }
 
@@ -76,6 +68,43 @@ Interact::Interact(Socket&& socket): Deserializer(std::move(socket)) {
     for (uint8_t entity : {MERCHANT, MONSTER, COW}) {
         actionDispatcher[entity] = [this, entity]() {
             return build_2_bytes_dto(INTERACT, entity);
+        };
+    }
+}
+
+Chat::Chat(Socket&& socket): Deserializer(std::move(socket)) {
+    actionDispatcher[MERCHANT_CHAT] = [this]() {
+        uint16_t merchant_id = protocol.receive_uint16();
+        std::string message = protocol.receive_string();
+        return OperationDTO(CHAT, MERCHANT_CHAT, merchant_id, std::move(message));
+    };
+
+    actionDispatcher[PLAYER_CHAT] = [this]() {
+        uint8_t chat_mode = protocol.receive_uint8();
+        std::string message = protocol.receive_string();
+        switch (chat_mode) {
+        case PRIVATE_CHAT: {
+            uint16_t player_id = protocol.receive_uint16();
+            return OperationDTO(CHAT, PLAYER_CHAT, PRIVATE_CHAT, player_id, std::move(message));
+        }
+        case PUBLIC_CHAT:
+            return OperationDTO(CHAT, PLAYER_CHAT, PUBLIC_CHAT, NONE_ID, std::move(message));
+        default:
+            throw std::runtime_error("Modo de chat invalido");
+        }
+    };
+}
+
+Settings::Settings(Socket&& socket): Deserializer(std::move(socket)) {
+    for (uint8_t action : {SOUND_CONTROL, MUSIC_CONTROL}) {
+        actionDispatcher[action] = [this, action]() {
+            uint8_t sub_action = protocol.receive_uint8();
+            return OperationDTO(SETTINGS, action, sub_action);
+        };
+    }
+    for (uint8_t action : {MULTIPLAYER, EXIT_GAME}) {
+        actionDispatcher[action] = [this, action]() {
+            return build_2_bytes_dto(SETTINGS, action);
         };
     }
 }

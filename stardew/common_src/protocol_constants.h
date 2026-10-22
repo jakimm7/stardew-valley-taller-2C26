@@ -11,6 +11,8 @@ constexpr uint8_t SESION_ADMIN = 0;
 constexpr uint8_t MOVEMENT = 1;
 constexpr uint8_t MAP = 2;
 constexpr uint8_t INTERACT = 3;
+constexpr uint8_t CHAT = 4;
+constexpr uint8_t SETTINGS = 5;
 
 // Acciones del dominio de SESION_ADMIN
 constexpr uint8_t CREATE_GAME = 0;
@@ -41,5 +43,20 @@ constexpr uint8_t CROP = 4; // CULTIVO
 constexpr uint8_t PARCEL = 5;
 constexpr uint8_t INVENTORY = 6;
 constexpr uint8_t COW = 7;
+
+// Targets del dominio de CHAT
+constexpr uint8_t MERCHANT_CHAT = 0;
+constexpr uint8_t PLAYER_CHAT = 1;
+
+// Modos de chat para jugadores
+constexpr uint8_t PRIVATE_CHAT = 0;
+constexpr uint8_t PUBLIC_CHAT = 1;
+constexpr uint8_t NONE_ID = -1;
+
+// Opciones para los settings
+constexpr uint8_t SOUND_CONTROL = 0;
+constexpr uint8_t MUSIC_CONTROL = 1;
+constexpr uint8_t MULTIPLAYER = 2;
+constexpr uint16_t EXIT_GAME = 0xFFFF;
 
 #endif //STARDEW_PROTOCOL_CONSTANTS_H
