@@ -20,7 +20,6 @@ Game::Game(int id_jugador, ProtocolSdl& protocol)
       texture_manager(renderer),
       protocol(protocol),
       game_state() {
-  // Precargamos la textura al nacer la app
   texture_manager.get_texture("assets/img/Caverns/Enemies/Orcs/Orc_Walk.png");
 }
 
@@ -32,9 +31,6 @@ void Game::event_handler() {
       running = false;
 
     } else if (event.type == SDL_KEYDOWN) {
-      // IMPORTANTE: Cambiá "RIGHT" y "LEFT" por las constantes exactas
-      // que tus compañeros definieron en protocol_constants.h
-
       if (event.key.keysym.sym == SDLK_d ||
           event.key.keysym.sym == SDLK_RIGHT) {
         protocol.send_movement(Protocol_constants::RIGHT);
@@ -82,9 +78,7 @@ void Game::thread_receptor_red(ProtocolSdl& protocol, GameState& state,
       // Obtenemos la lista de entidades actualizada
       std::vector<EntityDTO> entidades = estado_opt.value();
 
-      // Acá tenés que actualizar tu GameState
-      // Por ejemplo, iterando y actualizando o pisando el estado anterior.
-      // state.actualizar_mundo(entidades);
+      // state.actualizar_mundo(entidades); LO TENGO QUE HACER
 
     } else {
       // Si devuelve nullopt, significa que el servidor se desconectó
@@ -94,7 +88,6 @@ void Game::thread_receptor_red(ProtocolSdl& protocol, GameState& state,
 }
 
 void Game::execute() {
-  // Lanzamos el hilo pasándole el protocolo real
   std::thread red_thread(&Game::thread_receptor_red, this, std::ref(protocol),
                          std::ref(game_state), std::ref(running));
 

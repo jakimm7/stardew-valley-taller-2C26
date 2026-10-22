@@ -9,13 +9,10 @@ int main(int argc, char* argv[]) {
   int mi_id = std::stoi(argv[1]);
 
   try {
-    // 1. Conectamos al servidor (Asumiendo localhost y puerto 8080)
     Socket skt("127.0.0.1", "8080");
 
-    // 2. Instanciamos el protocolo
     ProtocolSdl protocolo(std::move(skt));
 
-    // 3. Pasamos el protocolo a tu juego
     Game app(mi_id, protocolo);
     app.execute();
 

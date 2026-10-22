@@ -22,6 +22,8 @@ target_sources(taller_common
         protocol.h
         connection_closed.h
         deserializer.h
+        dtos.h
+        protocol_constants.h
         # TODO: Aca agregamos cada .h nuevo
 
 )
