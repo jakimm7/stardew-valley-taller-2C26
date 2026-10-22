@@ -42,7 +42,7 @@ SesionAdmin::SesionAdmin(Protocol& protocol): Deserializer(protocol) {
                             .join_code = std::move(join_code)};
     };
 
-    for (uint8_t action : {LIST_MAPS, LOAD_GAME}) {
+    for (uint8_t action : {LIST_GAMES, LOAD_GAME}) {
         actionDispatcher[action] = [action](Protocol& protocol) {
             return build_2_bytes_dto(protocol, SESION_ADMIN, action);
         };
