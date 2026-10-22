@@ -24,7 +24,7 @@ struct OperationDTO {
     OperationDTO(uint8_t domain, uint8_t action, std::string game_name, std::string player_name, uint8_t map_id)
         : domain(domain), action(action), map_id(map_id), game_name(std::move(game_name)), player_name(std::move(player_name)) {}
 
-    // Constructor 2: Solo 2 uint8_t (Movement, Map, ListMaps, ListGames)
+    // Constructor 2: Solo 2 uint8_t (Movement, Map, ListMaps, ListGames, Multiplayer y Exit Game)
     OperationDTO(uint8_t domain, uint8_t action)
         : domain(domain), action(action) {}
 

@@ -10,13 +10,17 @@
 
 class Deserializer {
 protected:
-    Protocol protocol;
+    Protocol& protocol;
     std::unordered_map<uint8_t, std::function<OperationDTO()>> actionDispatcher;
     OperationDTO build_3_bytes_dto(uint8_t domain, uint8_t action);
     OperationDTO build_2_bytes_dto(uint8_t domain, uint8_t action);
 public:
     Deserializer(Socket&& socket);
     OperationDTO deserialize();
+    Deserializer(const Deserializer&) = delete;
+    Deserializer& operator=(const Deserializer&) = delete;
+    Deserializer(Deserializer&&) = delete;
+    Deserializer& operator=(Deserializer&&) = delete;
     virtual ~Deserializer() = default;
 };
 

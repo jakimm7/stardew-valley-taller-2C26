@@ -40,7 +40,7 @@ namespace Protocol_constants {
     constexpr uint8_t PARCEL = 5;
     constexpr uint8_t INVENTORY = 6;
     constexpr uint8_t COW = 7;
-    constexpr uint8_T MINE = 8;
+    constexpr uint8_t MINE = 8;
     constexpr uint8_t BED = 9;
 
     // Targets del dominio de CHAT
@@ -57,7 +57,7 @@ namespace Protocol_constants {
     constexpr uint8_t SOUND_CONTROL = 0;
     constexpr uint8_t MUSIC_CONTROL = 1;
     constexpr uint8_t MULTIPLAYER = 2;
-    constexpr uint16_t EXIT_GAME = 0xFFFF;
+    constexpr uint16_t EXIT_GAME = 3;
 
     // Tipos de objetos en inventario
     constexpr uint8_t OBJECT = 0;
@@ -65,7 +65,7 @@ namespace Protocol_constants {
 
     // Modos de interactuar con parcela
     constexpr uint8_t TILL = 0; // Labrar
-    constexpr uint8_t FARM = 1; // Cultivar
+    constexpr uint8_t CULTIVATE = 1;
 }  // namespace Protocol_constants
 
 #endif  // STARDEW_PROTOCOL_CONSTANTS_H
