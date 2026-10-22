@@ -3,11 +3,11 @@
 #include "protocol_constants.h"
 
 
-OperationDTO Deserializer::build_3_bytes_dto(uint8_t domain, uint8_t action) {
-    uint8_t val8 = protocol.receive_uint8();
-    uint16_t val16 = protocol.receive_uint16();
-    return OperationDTO(domain, action, val8, val16);
-}
+// OperationDTO Deserializer::build_3_bytes_dto(uint8_t domain, uint8_t action) {
+//     uint8_t val8 = protocol.receive_uint8();
+//     uint16_t val16 = protocol.receive_uint16();
+//     return OperationDTO(domain, action, val8, val16);
+// }
 
 OperationDTO Deserializer::build_2_bytes_dto(uint8_t domain, uint8_t action) {
     uint16_t val16 = protocol.receive_uint16();
@@ -67,7 +67,9 @@ Map::Map(Socket&& socket): Deserializer(std::move(socket)) {
 Interact::Interact(Socket&& socket): Deserializer(std::move(socket)) {
     for (uint8_t entity : {PLAYER, CHEST, CROP, PARCEL, INVENTORY}) {
         actionDispatcher[entity] = [this, entity]() {
-            return build_3_bytes_dto(INTERACT, entity);
+            uint8_t sub_action = protocol.receive_uint8();
+            uint16_t target_id = protocol.receive_uint16();
+            return OperationDTO(INTERACT, entity, sub_action, target_id);
         };
     }
 
