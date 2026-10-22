@@ -9,10 +9,6 @@
   <component name="ChangeListManager">
     <list default="true" id="bda6a175-19bc-449b-b6ca-c4c520ecbb2f" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/stardew/common_src/dtos.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/common_src/dtos.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/stardew/common_src/serializer.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/common_src/serializer.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/stardew/common_src/serializer.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/common_src/serializer.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/stardew/server_src/server_protocol.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/server_protocol.cpp" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -56,8 +52,8 @@
     "cf.first.check.clang-format": "false",
     "cidr.known.project.marker": "true",
     "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "feature/serealizer",
-    "last_opened_file_path": "/home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/client_src",
+    "git-widget-placeholder": "feature/deserializer",
+    "last_opened_file_path": "/home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Sistemas Operativos/sisop_2026b_g13",
     "node.js.detected.package.jshint": "true",
     "node.js.selected.package.jshint": "",
     "nodejs_package_manager_path": "npm",

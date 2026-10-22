@@ -16,9 +16,8 @@ OperationDTO Deserializer::build_2_bytes_dto(uint8_t domain, uint8_t action) {
 
 Deserializer::Deserializer(Socket&& socket): protocol(std::move(socket)) {}
 
-OperationDTO Deserializer::deserialize() {
-    uint8_t accion_id = protocol.receive_uint8();
-    return actionDispatcher[accion_id]();
+OperationDTO Deserializer::deserialize(uint8_t domain) {
+    return actionDispatcher[domain]();
 }
 
 SesionAdmin::SesionAdmin(Socket&& socket): Deserializer(std::move(socket)) {
