@@ -16,11 +16,18 @@ OperationDTO Deserializer::build_2_bytes_dto(uint8_t domain, uint8_t action) {
 
 Deserializer::Deserializer(Socket&& socket): protocol(std::move(socket)) {}
 
-OperationDTO Deserializer::deserialize(uint8_t domain) {
-    return actionDispatcher[domain]();
+OperationDTO Deserializer::deserialize() {
+    uint8_t accion_id = protocol.receive_uint8();
+    return actionDispatcher[accion_id]();
 }
 
 SesionAdmin::SesionAdmin(Socket&& socket): Deserializer(std::move(socket)) {
+    for (uint8_t action : {LIST_MAPS, LIST_GAMES}) {
+        actionDispatcher[action] = [this, action]() {
+            return build_2_bytes_dto(SESION_ADMIN, action);
+        };
+    }
+
     actionDispatcher[CREATE_GAME] = [this]() {
         std::string game_name = protocol.receive_string();
         std::string player_name = protocol.receive_string();
@@ -29,11 +36,16 @@ SesionAdmin::SesionAdmin(Socket&& socket): Deserializer(std::move(socket)) {
         return OperationDTO(SESION_ADMIN, CREATE_GAME, game_name, player_name, map_id);
     };
 
-    for (uint8_t action : {JOIN_GAME, LOAD_GAME}) {
-        actionDispatcher[action] = [this, action]() {
-            return build_2_bytes_dto(SESION_ADMIN, action);
-        };
-    }
+    actionDispatcher[JOIN_GAME] = [this]() {
+        std::string join_code = protocol.receive_string();
+        std::string player_name = protocol.receive_string();
+        return OperationDTO(SESION_ADMIN, JOIN_GAME, join_code, player_name);
+    };
+
+    actionDispatcher[LOAD_GAME] = [this]() {
+        uint16_t game_id = protocol.receive_uint16();
+        return OperationDTO(SESION_ADMIN, LOAD_GAME, game_id);
+    };
 }
 
 Movement::Movement(Socket&& socket): Deserializer(std::move(socket)) {

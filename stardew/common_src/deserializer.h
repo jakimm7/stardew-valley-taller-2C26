@@ -16,7 +16,7 @@ protected:
     OperationDTO build_2_bytes_dto(uint8_t domain, uint8_t action);
 public:
     Deserializer(Socket&& socket);
-    OperationDTO deserialize(uint8_t domain);
+    OperationDTO deserialize();
     virtual ~Deserializer() = default;
 };
 
