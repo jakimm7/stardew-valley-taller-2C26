@@ -1,11 +1,8 @@
-//
-// Created by lorenzopuchetta on 21/10/26.
-//
-
 #ifndef STARDEW_PROTOCOL_CONSTANTS_H
 #define STARDEW_PROTOCOL_CONSTANTS_H
 #include <stdint.h>
 
+namespace Protocol_constants {
 // Dominios
 constexpr uint8_t SESION_ADMIN = 0;
 constexpr uint8_t MOVEMENT = 1;
@@ -40,5 +37,5 @@ constexpr uint8_t CROP = 4;
 constexpr uint8_t PARCEL = 5;
 constexpr uint8_t INVENTORY = 6;
 constexpr uint8_t COW = 7;
-
-#endif //STARDEW_PROTOCOL_CONSTANTS_H
+}  // namespace Protocol_constants
+#endif  // STARDEW_PROTOCOL_CONSTANTS_H

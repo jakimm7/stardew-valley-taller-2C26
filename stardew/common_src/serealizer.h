@@ -2,71 +2,75 @@
 #define SEREALIZER_H
 
 #include <cstdint>
-#include "socket.h"
+#include <functional>
+#include <map>
+
 #include "dtos.h"
 #include "protocol.h"
+#include "socket.h"
 
 class Serealizer {
-protected:
-    Protocol protocol;
-    std::map<uint8_t, std::function<OperationDTO()>> actionDispatcher;
-public:
-    Serealizer(Socket&& socket);
-    virtual OperationDTO serealize() = 0;
+ protected:
+  Protocol protocol;
+  std::map<uint8_t, std::function<OperationDTO()>> actionDispatcher;
+
+ public:
+  Serealizer(Socket&& socket);
+  virtual OperationDTO serealize() = 0;
 };
 
-class GestionSesion: public Serealizer {
-public:
-    explicit GestionSesion(Socket&& socket);
+class GestionSesion : public Serealizer {
+ public:
+  explicit GestionSesion(Socket&& socket);
 
-    OperationDTO serealize() override;
+  OperationDTO serealize() override;
 
-    virtual ~GestionSesion() = default;
+  virtual ~GestionSesion() = default;
 };
 
-class Movimiento: public Serealizer {
-public:
-    using Serealizer::Serealizer;
+class Movimiento : public Serealizer {
+ public:
+  using Serealizer::Serealizer;
 
-    OperationDTO serealize() override;
+  OperationDTO serealize() override;
 
-    virtual ~Movimiento() = default;
+  virtual ~Movimiento() = default;
 };
 
-class Mapa: public Serealizer {
-public:
-    using Serealizer::Serealizer;
+class Mapa : public Serealizer {
+ public:
+  using Serealizer::Serealizer;
 
-    OperationDTO serealize() override;
+  OperationDTO serealize() override;
 
-    virtual ~Mapa() = default;
+  virtual ~Mapa() = default;
 };
 
-class Interactuar: public Serealizer {
-public:
-    using Serealizer::Serealizer;
+class Interactuar : public Serealizer {
+ public:
+  using Serealizer::Serealizer;
 
-    OperationDTO serealize() override;
+  OperationDTO serealize() override;
 
-    virtual ~Interactuar() = default;
+  virtual ~Interactuar() = default;
 };
 
-class Chat: public Serealizer {
-public:
-    using Serealizer::Serealizer;
+class Chat : public Serealizer {
+ public:
+  using Serealizer::Serealizer;
 
-    OperationDTO serealize() override;
+  OperationDTO serealize() override;
 
-    virtual ~Chat() = default;
+  virtual ~Chat() = default;
 };
 
-class Configuracion: public Serealizer {
-public:
-    using Serealizer::Serealizer;
+class Configuracion : public Serealizer {
+ public:
+  using Serealizer::Serealizer;
 
-    OperationDTO serealize() override;
+  OperationDTO serealize() override;
 
-    virtual ~Configuracion() = default;
+  virtual ~Configuracion() = default;
 };
 
 #endif

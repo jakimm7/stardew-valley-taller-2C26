@@ -6,15 +6,22 @@ target_sources(taller_common
         liberror.cpp
         resolver.cpp
         resolvererror.cpp
-        Socket.cpp
+        socket.cpp
+        protocol.cpp
+        deserializer.cpp
+        serealizer.cpp
         # TODO: Aca agregamos los .cpp que vayamos haciendo
     PUBLIC
         liberror.h
         resolver.h
         resolvererror.h
-        Socket.h
+        socket.h
         queue.h
         thread.h
+        serealizer.h
+        protocol.h
+        connection_closed.h
+        deserializer.h
         # TODO: Aca agregamos cada .h nuevo
 
 )

@@ -1,0 +1,1521 @@
+mkdir -p build/
+cmake -S . -B ./build -DCMAKE_BUILD_TYPE=Debug -DTALLER_MAKE_WARNINGS_AS_ERRORS=OFF 
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- The C compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Found PkgConfig: /usr/bin/pkg-config (found version "1.8.1") 
+-- Looking for __GLIBC__
+-- Looking for __GLIBC__ - found
+-- Performing Test CHECK_CPU_ARCHITECTURE_X86
+-- Performing Test CHECK_CPU_ARCHITECTURE_X86 - Failed
+-- Performing Test CHECK_CPU_ARCHITECTURE_X64
+-- Performing Test CHECK_CPU_ARCHITECTURE_X64 - Success
+-- Performing Test CHECK_CPU_ARCHITECTURE_ARM32
+-- Performing Test CHECK_CPU_ARCHITECTURE_ARM32 - Failed
+-- Performing Test CHECK_CPU_ARCHITECTURE_ARM64
+-- Performing Test CHECK_CPU_ARCHITECTURE_ARM64 - Failed
+-- Performing Test CHECK_CPU_ARCHITECTURE_LOONGARCH64
+-- Performing Test CHECK_CPU_ARCHITECTURE_LOONGARCH64 - Failed
+-- Performing Test HAVE_GCC_WALL
+-- Performing Test HAVE_GCC_WALL - Success
+-- Performing Test HAVE_GCC_WUNDEF
+-- Performing Test HAVE_GCC_WUNDEF - Success
+-- Performing Test HAVE_GCC_NO_STRICT_ALIASING
+-- Performing Test HAVE_GCC_NO_STRICT_ALIASING - Success
+-- Performing Test HAVE_GCC_WDOCUMENTATION
+-- Performing Test HAVE_GCC_WDOCUMENTATION - Failed
+-- Performing Test HAVE_GCC_WDOCUMENTATION_UNKNOWN_COMMAND
+-- Performing Test HAVE_GCC_WDOCUMENTATION_UNKNOWN_COMMAND - Failed
+-- Performing Test HAVE_GCC_COMMENT_BLOCK_COMMANDS
+-- Performing Test HAVE_GCC_COMMENT_BLOCK_COMMANDS - Failed
+-- Performing Test HAVE_CLANG_COMMENT_BLOCK_COMMANDS
+-- Performing Test HAVE_CLANG_COMMENT_BLOCK_COMMANDS - Failed
+-- Performing Test HAVE_GCC_WDECLARATION_AFTER_STATEMENT
+-- Performing Test HAVE_GCC_WDECLARATION_AFTER_STATEMENT - Success
+-- Performing Test HAVE_GCC_ATOMICS
+-- Performing Test HAVE_GCC_ATOMICS - Success
+-- Performing Test HAVE_GCC_FVISIBILITY
+-- Performing Test HAVE_GCC_FVISIBILITY - Success
+-- Performing Test HAVE_GCC_WSHADOW
+-- Performing Test HAVE_GCC_WSHADOW - Success
+-- Performing Test HAVE_GCC_WUNUSED_LOCAL_TYPEDEFS
+-- Performing Test HAVE_GCC_WUNUSED_LOCAL_TYPEDEFS - Success
+-- Performing Test HAVE_NO_UNDEFINED
+-- Performing Test HAVE_NO_UNDEFINED - Success
+-- Performing Test HAVE_MMX
+-- Performing Test HAVE_MMX - Success
+-- Performing Test HAVE_3DNOW
+-- Performing Test HAVE_3DNOW - Success
+-- Performing Test HAVE_SSE
+-- Performing Test HAVE_SSE - Success
+-- Performing Test CPU_SUPPORTS_SSE2
+-- Performing Test CPU_SUPPORTS_SSE2 - Success
+-- Performing Test CPU_SUPPORTS_SSE3
+-- Performing Test CPU_SUPPORTS_SSE3 - Success
+-- Looking for immintrin.h
+-- Looking for immintrin.h - found
+-- Performing Test HAVE_ALTIVEC_H_HDR
+-- Performing Test HAVE_ALTIVEC_H_HDR - Failed
+-- Performing Test CPU_SUPPORTS_ALTIVEC
+-- Performing Test CPU_SUPPORTS_ALTIVEC - Failed
+-- Looking for ctype.h
+-- Looking for ctype.h - found
+-- Looking for float.h
+-- Looking for float.h - found
+-- Looking for iconv.h
+-- Looking for iconv.h - found
+-- Looking for inttypes.h
+-- Looking for inttypes.h - found
+-- Looking for limits.h
+-- Looking for limits.h - found
+-- Looking for malloc.h
+-- Looking for malloc.h - found
+-- Looking for math.h
+-- Looking for math.h - found
+-- Looking for memory.h
+-- Looking for memory.h - found
+-- Looking for signal.h
+-- Looking for signal.h - found
+-- Looking for stdarg.h
+-- Looking for stdarg.h - found
+-- Looking for stddef.h
+-- Looking for stddef.h - found
+-- Looking for stdint.h
+-- Looking for stdint.h - found
+-- Looking for stdio.h
+-- Looking for stdio.h - found
+-- Looking for stdlib.h
+-- Looking for stdlib.h - found
+-- Looking for string.h
+-- Looking for string.h - found
+-- Looking for strings.h
+-- Looking for strings.h - found
+-- Looking for sys/types.h
+-- Looking for sys/types.h - found
+-- Looking for wchar.h
+-- Looking for wchar.h - found
+-- Looking for 7 include files stddef.h, ..., float.h
+-- Looking for 7 include files stddef.h, ..., float.h - found
+-- Looking for M_PI
+-- Looking for M_PI - found
+-- Performing Test HAVE_MPROTECT
+-- Performing Test HAVE_MPROTECT - Success
+-- Looking for strtod
+-- Looking for strtod - found
+-- Looking for malloc
+-- Looking for malloc - found
+-- Looking for calloc
+-- Looking for calloc - found
+-- Looking for realloc
+-- Looking for realloc - found
+-- Looking for free
+-- Looking for free - found
+-- Looking for getenv
+-- Looking for getenv - found
+-- Looking for setenv
+-- Looking for setenv - found
+-- Looking for putenv
+-- Looking for putenv - found
+-- Looking for unsetenv
+-- Looking for unsetenv - found
+-- Looking for bsearch
+-- Looking for bsearch - found
+-- Looking for qsort
+-- Looking for qsort - found
+-- Looking for abs
+-- Looking for abs - found
+-- Looking for bcopy
+-- Looking for bcopy - found
+-- Looking for memset
+-- Looking for memset - found
+-- Looking for memcpy
+-- Looking for memcpy - found
+-- Looking for memmove
+-- Looking for memmove - found
+-- Looking for memcmp
+-- Looking for memcmp - found
+-- Looking for strlen
+-- Looking for strlen - found
+-- Looking for strlcpy
+-- Looking for strlcpy - found
+-- Looking for strlcat
+-- Looking for strlcat - found
+-- Looking for _strrev
+-- Looking for _strrev - not found
+-- Looking for _strupr
+-- Looking for _strupr - not found
+-- Looking for _strlwr
+-- Looking for _strlwr - not found
+-- Looking for index
+-- Looking for index - found
+-- Looking for rindex
+-- Looking for rindex - found
+-- Looking for strchr
+-- Looking for strchr - found
+-- Looking for strrchr
+-- Looking for strrchr - found
+-- Looking for strstr
+-- Looking for strstr - found
+-- Looking for strtok_r
+-- Looking for strtok_r - found
+-- Looking for itoa
+-- Looking for itoa - not found
+-- Looking for _ltoa
+-- Looking for _ltoa - not found
+-- Looking for _uitoa
+-- Looking for _uitoa - not found
+-- Looking for _ultoa
+-- Looking for _ultoa - not found
+-- Looking for strtol
+-- Looking for strtol - found
+-- Looking for strtoul
+-- Looking for strtoul - found
+-- Looking for _i64toa
+-- Looking for _i64toa - not found
+-- Looking for _ui64toa
+-- Looking for _ui64toa - not found
+-- Looking for strtoll
+-- Looking for strtoll - found
+-- Looking for strtoull
+-- Looking for strtoull - found
+-- Looking for atoi
+-- Looking for atoi - found
+-- Looking for atof
+-- Looking for atof - found
+-- Looking for strcmp
+-- Looking for strcmp - found
+-- Looking for strncmp
+-- Looking for strncmp - found
+-- Looking for _stricmp
+-- Looking for _stricmp - not found
+-- Looking for strcasecmp
+-- Looking for strcasecmp - found
+-- Looking for _strnicmp
+-- Looking for _strnicmp - not found
+-- Looking for strncasecmp
+-- Looking for strncasecmp - found
+-- Looking for strcasestr
+-- Looking for strcasestr - found
+-- Looking for wcscmp
+-- Looking for wcscmp - found
+-- Looking for _wcsdup
+-- Looking for _wcsdup - not found
+-- Looking for wcsdup
+-- Looking for wcsdup - found
+-- Looking for wcslcat
+-- Looking for wcslcat - found
+-- Looking for wcslcpy
+-- Looking for wcslcpy - found
+-- Looking for wcslen
+-- Looking for wcslen - found
+-- Looking for wcsncmp
+-- Looking for wcsncmp - found
+-- Looking for wcsstr
+-- Looking for wcsstr - found
+-- Looking for wcscasecmp
+-- Looking for wcscasecmp - found
+-- Looking for _wcsicmp
+-- Looking for _wcsicmp - not found
+-- Looking for wcsncasecmp
+-- Looking for wcsncasecmp - found
+-- Looking for _wcsnicmp
+-- Looking for _wcsnicmp - not found
+-- Looking for sscanf
+-- Looking for sscanf - found
+-- Looking for vsscanf
+-- Looking for vsscanf - found
+-- Looking for vsnprintf
+-- Looking for vsnprintf - found
+-- Looking for fopen64
+-- Looking for fopen64 - found
+-- Looking for fseeko
+-- Looking for fseeko - found
+-- Looking for fseeko64
+-- Looking for fseeko64 - found
+-- Looking for _Exit
+-- Looking for _Exit - found
+-- Looking for sigaction
+-- Looking for sigaction - found
+-- Looking for setjmp
+-- Looking for setjmp - found
+-- Looking for nanosleep
+-- Looking for nanosleep - found
+-- Looking for sysconf
+-- Looking for sysconf - found
+-- Looking for sysctlbyname
+-- Looking for sysctlbyname - not found
+-- Looking for getauxval
+-- Looking for getauxval - found
+-- Looking for elf_aux_info
+-- Looking for elf_aux_info - not found
+-- Looking for poll
+-- Looking for poll - found
+-- Looking for memfd_create
+-- Looking for memfd_create - found
+-- Looking for posix_fallocate
+-- Looking for posix_fallocate - found
+-- Looking for pow in m
+-- Looking for pow in m - found
+-- Looking for atan
+-- Looking for atan - found
+-- Looking for atan2
+-- Looking for atan2 - found
+-- Looking for atanf
+-- Looking for atanf - found
+-- Looking for atan2f
+-- Looking for atan2f - found
+-- Looking for ceil
+-- Looking for ceil - found
+-- Looking for ceilf
+-- Looking for ceilf - found
+-- Looking for copysign
+-- Looking for copysign - found
+-- Looking for copysignf
+-- Looking for copysignf - found
+-- Looking for cos
+-- Looking for cos - found
+-- Looking for cosf
+-- Looking for cosf - found
+-- Looking for exp
+-- Looking for exp - found
+-- Looking for expf
+-- Looking for expf - found
+-- Looking for fabs
+-- Looking for fabs - found
+-- Looking for fabsf
+-- Looking for fabsf - found
+-- Looking for floor
+-- Looking for floor - found
+-- Looking for floorf
+-- Looking for floorf - found
+-- Looking for fmod
+-- Looking for fmod - found
+-- Looking for fmodf
+-- Looking for fmodf - found
+-- Looking for log
+-- Looking for log - found
+-- Looking for logf
+-- Looking for logf - found
+-- Looking for log10
+-- Looking for log10 - found
+-- Looking for log10f
+-- Looking for log10f - found
+-- Looking for lround
+-- Looking for lround - found
+-- Looking for lroundf
+-- Looking for lroundf - found
+-- Looking for pow
+-- Looking for pow - found
+-- Looking for powf
+-- Looking for powf - found
+-- Looking for round
+-- Looking for round - found
+-- Looking for roundf
+-- Looking for roundf - found
+-- Looking for scalbn
+-- Looking for scalbn - found
+-- Looking for scalbnf
+-- Looking for scalbnf - found
+-- Looking for sin
+-- Looking for sin - found
+-- Looking for sinf
+-- Looking for sinf - found
+-- Looking for sqrt
+-- Looking for sqrt - found
+-- Looking for sqrtf
+-- Looking for sqrtf - found
+-- Looking for tan
+-- Looking for tan - found
+-- Looking for tanf
+-- Looking for tanf - found
+-- Looking for acos
+-- Looking for acos - found
+-- Looking for acosf
+-- Looking for acosf - found
+-- Looking for asin
+-- Looking for asin - found
+-- Looking for asinf
+-- Looking for asinf - found
+-- Looking for trunc
+-- Looking for trunc - found
+-- Looking for truncf
+-- Looking for truncf - found
+-- Performing Test ICONV_IN_LIBC
+-- Performing Test ICONV_IN_LIBC - Success
+-- Performing Test ICONV_IN_LIBICONV
+-- Performing Test ICONV_IN_LIBICONV - Failed
+-- Looking for alloca.h
+-- Looking for alloca.h - found
+-- Looking for alloca
+-- Looking for alloca - found
+-- Looking for alloca
+-- Looking for alloca - found
+-- Looking for alloca
+-- Looking for alloca - not found
+-- Performing Test HAVE_SA_SIGACTION
+-- Performing Test HAVE_SA_SIGACTION - Success
+-- Looking for dlopen
+-- Looking for dlopen - found
+-- Performing Test HAVE_O_CLOEXEC
+-- Performing Test HAVE_O_CLOEXEC - Success
+-- Performing Test HAVE_OSS_SYS_SOUNDCARD_H
+-- Performing Test HAVE_OSS_SYS_SOUNDCARD_H - Success
+-- Found ALSA: /usr/lib/x86_64-linux-gnu/libasound.so (found version "1.2.11") 
+-- dynamic libasound -> libasound.so.2
+-- Checking for module 'jack'
+--   Found jack, version 0.126.0
+-- dynamic libjack -> libjack.so.0
+-- Checking for module 'libpipewire-0.3>=0.3.20'
+--   Found libpipewire-0.3, version 1.0.5
+-- dynamic libpipewire-0.3 -> libpipewire-0.3.so.0
+-- Checking for module 'libpulse>=0.9.15'
+--   Found libpulse, version 16.1
+-- dynamic libpulse -> libpulse.so.0
+-- Checking for module 'esound'
+--   Package 'esound', required by 'virtual:world', not found
+-- Looking for audio/audiolib.h
+-- Looking for audio/audiolib.h - not found
+-- Checking for module 'sndio'
+--   Found sndio, version 1.9.0
+-- dynamic libsndio -> libsndio.so.7
+-- Checking for modules 'bcm_host;brcmegl'
+--   Package 'bcm_host', required by 'virtual:world', not found
+--   Package 'brcmegl', required by 'virtual:world', not found
+-- Performing Test HAVE_RPI
+-- Performing Test HAVE_RPI - Failed
+-- dynamic libX11 -> libX11.so.6
+-- dynamic libXext -> libXext.so.6
+-- dynamic libXcursor -> libXcursor.so.1
+-- dynamic libXi -> libXi.so.6
+-- dynamic libXfixes -> libXfixes.so.3
+-- dynamic libXrandr -> libXrandr.so.2
+-- dynamic libXrender -> libXrender.so.1
+-- dynamic libXss -> libXss.so.1
+-- Looking for shmat
+-- Looking for shmat - found
+-- Performing Test HAVE_XGENERICEVENT
+-- Performing Test HAVE_XGENERICEVENT - Success
+-- Looking for XkbKeycodeToKeysym
+-- Looking for XkbKeycodeToKeysym - found
+-- Performing Test HAVE_XINPUT2_MULTITOUCH
+-- Performing Test HAVE_XINPUT2_MULTITOUCH - Success
+-- Performing Test HAVE_XFIXES_H
+-- Performing Test HAVE_XFIXES_H - Success
+-- Checking for module 'egl'
+--   Found egl, version 1.5
+-- Performing Test HAVE_OPENGL_EGL
+-- Performing Test HAVE_OPENGL_EGL - Success
+-- Checking for modules 'libdrm;gbm;egl'
+--   Found libdrm, version 2.4.125
+--   Found gbm, version 25.2.8-0ubuntu0.24.04.4
+--   Found egl, version 1.5
+-- dynamic libdrm -> libdrm.so.2
+-- dynamic libgbm -> libgbm.so.1
+-- Performing Test HAVE_OPENGL_GLX
+-- Performing Test HAVE_OPENGL_GLX - Success
+-- Performing Test HAVE_OPENGL
+-- Performing Test HAVE_OPENGL - Success
+-- Performing Test HAVE_OPENGLES_V1
+-- Performing Test HAVE_OPENGLES_V1 - Success
+-- Performing Test HAVE_OPENGLES_V2
+-- Performing Test HAVE_OPENGLES_V2 - Success
+-- Checking for modules 'wayland-client>=1.18;wayland-egl;wayland-cursor;egl;xkbcommon>=0.5.0'
+--   Found wayland-client, version 1.22.0
+--   Found wayland-egl, version 18.1.0
+--   Found wayland-cursor, version 1.22.0
+--   Found egl, version 1.5
+--   Found xkbcommon, version 1.6.0
+-- dynamic libwayland-client -> libwayland-client.so.0
+-- dynamic libwayland-egl -> libwayland-egl.so.1
+-- dynamic libwayland-cursor -> libwayland-cursor.so.0
+-- dynamic libxkbcommon -> libxkbcommon.so.0
+-- Checking for module 'libdecor-0'
+--   Found libdecor-0, version 0.2.2
+-- dynamic libdecor-0 -> libdecor-0.so.0
+-- Looking for libdecor_frame_get_max_content_size
+-- Looking for libdecor_frame_get_max_content_size - found
+-- Looking for libdecor_frame_get_min_content_size
+-- Looking for libdecor_frame_get_min_content_size - found
+-- Performing Test HAVE_VIVANTE_VDK
+-- Performing Test HAVE_VIVANTE_VDK - Failed
+-- Performing Test HAVE_VIVANTE_EGL_FB
+-- Performing Test HAVE_VIVANTE_EGL_FB - Failed
+-- Performing Test HAVE_LINUX_INPUT_H
+-- Performing Test HAVE_LINUX_INPUT_H - Success
+-- Performing Test HAVE_INPUT_KD
+-- Performing Test HAVE_INPUT_KD - Success
+-- Looking for libudev.h
+-- Looking for libudev.h - found
+-- dynamic libudev -> libudev.so.1
+-- Looking for sys/inotify.h
+-- Looking for sys/inotify.h - found
+-- Looking for inotify_init
+-- Looking for inotify_init - found
+-- Looking for inotify_init1
+-- Looking for inotify_init1 - found
+-- Checking for one of the modules 'dbus-1;dbus'
+-- Checking for one of the modules 'ibus-1.0;ibus'
+-- Performing Test LIBC_HAS_WORKING_LIBUNWIND
+-- Performing Test LIBC_HAS_WORKING_LIBUNWIND - Failed
+-- Performing Test LIBUNWIND_HAS_WORKINGLIBUNWIND
+-- Performing Test LIBUNWIND_HAS_WORKINGLIBUNWIND - Failed
+-- Checking for modules 'libunwind;libunwind-generic'
+--   Package 'libunwind', required by 'virtual:world', not found
+--   Package 'libunwind-generic', required by 'virtual:world', not found
+-- Performing Test HAVE_PTHREADS
+-- Performing Test HAVE_PTHREADS - Success
+-- Performing Test HAVE_RECURSIVE_MUTEXES
+-- Performing Test HAVE_RECURSIVE_MUTEXES - Success
+-- Performing Test HAVE_PTHREADS_SEM
+-- Performing Test HAVE_PTHREADS_SEM - Success
+-- Performing Test HAVE_SEM_TIMEDWAIT
+-- Performing Test HAVE_SEM_TIMEDWAIT - Success
+-- Looking for include file pthread.h
+-- Looking for include file pthread.h - found
+-- Looking for include file pthread_np.h
+-- Looking for include file pthread_np.h - not found
+-- Performing Test HAVE_PTHREAD_SETNAME_NP
+-- Performing Test HAVE_PTHREAD_SETNAME_NP - Success
+-- Looking for clock_gettime in c
+-- Looking for clock_gettime in c - found
+-- Looking for linux/version.h
+-- Looking for linux/version.h - found
+-- Performing Test HAVE_ENABLE_NEW_DTAGS
+-- Performing Test HAVE_ENABLE_NEW_DTAGS - Success
+-- Looking for samplerate.h
+-- Looking for samplerate.h - found
+-- dynamic libsamplerate -> libsamplerate.so.0
+-- Found Git: /usr/bin/git (found version "2.43.0") 
+-- 
+-- SDL2 was configured with the following options:
+-- 
+-- Platform: Linux-7.0.0-34-generic
+-- 64-bit:   TRUE
+-- Compiler: /usr/bin/cc
+-- Revision: SDL-release-2.30.8-0-g79ec168f
+-- 
+-- Subsystems:
+--   Atomic:	ON
+--   Audio:	ON
+--   Video:	ON
+--   Render:	ON
+--   Events:	ON
+--   Joystick:	ON
+--   Haptic:	ON
+--   Hidapi:	ON
+--   Power:	ON
+--   Threads:	ON
+--   Timers:	ON
+--   File:	ON
+--   Loadso:	ON
+--   CPUinfo:	ON
+--   Filesystem:	ON
+--   Sensor:	ON
+--   Locale:	ON
+--   Misc:	ON
+-- 
+-- Options:
+--   SDL2_DISABLE_INSTALL        (Wanted: ON): OFF
+--   SDL2_DISABLE_SDL2MAIN       (Wanted: OFF): OFF
+--   SDL2_DISABLE_UNINSTALL      (Wanted: OFF): OFF
+--   SDL_3DNOW                   (Wanted: ON): ON
+--   SDL_ALSA                    (Wanted: ON): ON
+--   SDL_ALSA_SHARED             (Wanted: ON): ON
+--   SDL_ALTIVEC                 (Wanted: ON): OFF
+--   SDL_ARMNEON                 (Wanted: OFF): OFF
+--   SDL_ARMSIMD                 (Wanted: OFF): OFF
+--   SDL_ARTS                    (Wanted: ON): OFF
+--   SDL_ARTS_SHARED             (Wanted: ON): OFF
+--   SDL_ASAN                    (Wanted: OFF): OFF
+--   SDL_ASSEMBLY                (Wanted: ON): ON
+--   SDL_ASSERTIONS              (Wanted: auto): auto
+--   SDL_BACKGROUNDING_SIGNAL    (Wanted: OFF): OFF
+--   SDL_CCACHE                  (Wanted: ON): OFF
+--   SDL_CLOCK_GETTIME           (Wanted: ON): ON
+--   SDL_COCOA                   (Wanted: OFF): OFF
+--   SDL_DBUS                    (Wanted: ON): ON
+--   SDL_DIRECTFB                (Wanted: OFF): OFF
+--   SDL_DIRECTFB_SHARED         (Wanted: OFF): OFF
+--   SDL_DIRECTX                 (Wanted: OFF): OFF
+--   SDL_DISKAUDIO               (Wanted: ON): ON
+--   SDL_DUMMYAUDIO              (Wanted: ON): ON
+--   SDL_DUMMYVIDEO              (Wanted: ON): ON
+--   SDL_ESD                     (Wanted: ON): OFF
+--   SDL_ESD_SHARED              (Wanted: ON): OFF
+--   SDL_FOREGROUNDING_SIGNAL    (Wanted: OFF): OFF
+--   SDL_FUSIONSOUND             (Wanted: OFF): OFF
+--   SDL_FUSIONSOUND_SHARED      (Wanted: OFF): OFF
+--   SDL_GCC_ATOMICS             (Wanted: ON): ON
+--   SDL_HIDAPI                  (Wanted: ON): ON
+--   SDL_HIDAPI_JOYSTICK         (Wanted: ON): ON
+--   SDL_HIDAPI_LIBUSB           (Wanted: OFF): OFF
+--   SDL_IBUS                    (Wanted: ON): ON
+--   SDL_INSTALL_TESTS           (Wanted: OFF): OFF
+--   SDL_JACK                    (Wanted: ON): ON
+--   SDL_JACK_SHARED             (Wanted: ON): ON
+--   SDL_KMSDRM                  (Wanted: ON): ON
+--   SDL_KMSDRM_SHARED           (Wanted: ON): ON
+--   SDL_LASX                    (Wanted: OFF): OFF
+--   SDL_LIBC                    (Wanted: ON): ON
+--   SDL_LIBICONV                (Wanted: OFF): OFF
+--   SDL_LIBSAMPLERATE           (Wanted: ON): ON
+--   SDL_LIBSAMPLERATE_SHARED    (Wanted: ON): ON
+--   SDL_LIBUDEV                 (Wanted: ON): ON
+--   SDL_LSX                     (Wanted: OFF): OFF
+--   SDL_METAL                   (Wanted: OFF): OFF
+--   SDL_MMX                     (Wanted: ON): ON
+--   SDL_NAS                     (Wanted: ON): OFF
+--   SDL_NAS_SHARED              (Wanted: ON): OFF
+--   SDL_OFFSCREEN               (Wanted: ON): ON
+--   SDL_OPENGL                  (Wanted: ON): ON
+--   SDL_OPENGLES                (Wanted: ON): ON
+--   SDL_OSS                     (Wanted: ON): ON
+--   SDL_PIPEWIRE                (Wanted: ON): ON
+--   SDL_PIPEWIRE_SHARED         (Wanted: ON): ON
+--   SDL_PTHREADS                (Wanted: ON): ON
+--   SDL_PTHREADS_SEM            (Wanted: ON): ON
+--   SDL_PULSEAUDIO              (Wanted: ON): ON
+--   SDL_PULSEAUDIO_SHARED       (Wanted: ON): ON
+--   SDL_RENDER_D3D              (Wanted: OFF): OFF
+--   SDL_RENDER_METAL            (Wanted: OFF): OFF
+--   SDL_RPATH                   (Wanted: ON): ON
+--   SDL_RPI                     (Wanted: ON): OFF
+--   SDL_SNDIO                   (Wanted: ON): ON
+--   SDL_SNDIO_SHARED            (Wanted: ON): ON
+--   SDL_SSE                     (Wanted: ON): ON
+--   SDL_SSE2                    (Wanted: ON): ON
+--   SDL_SSE3                    (Wanted: ON): ON
+--   SDL_SSEMATH                 (Wanted: ON): ON
+--   SDL_STATIC_PIC              (Wanted: OFF): OFF
+--   SDL_SYSTEM_ICONV            (Wanted: ON): ON
+--   SDL_TESTS                   (Wanted: OFF): OFF
+--   SDL_VENDOR_INFO             (Wanted: ): OFF
+--   SDL_VIRTUAL_JOYSTICK        (Wanted: ON): ON
+--   SDL_VIVANTE                 (Wanted: ON): OFF
+--   SDL_VULKAN                  (Wanted: ON): ON
+--   SDL_WASAPI                  (Wanted: OFF): OFF
+--   SDL_WAYLAND                 (Wanted: ON): ON
+--   SDL_WAYLAND_LIBDECOR        (Wanted: ON): ON
+--   SDL_WAYLAND_LIBDECOR_SHARED (Wanted: ON): ON
+--   SDL_WAYLAND_QT_TOUCH        (Wanted: ON): ON
+--   SDL_WAYLAND_SHARED          (Wanted: ON): ON
+--   SDL_X11                     (Wanted: ON): ON
+--   SDL_X11_SHARED              (Wanted: ON): ON
+--   SDL_X11_XCURSOR             (Wanted: ON): ON
+--   SDL_X11_XDBE                (Wanted: ON): ON
+--   SDL_X11_XFIXES              (Wanted: ON): ON
+--   SDL_X11_XINPUT              (Wanted: ON): ON
+--   SDL_X11_XRANDR              (Wanted: ON): ON
+--   SDL_X11_XSCRNSAVER          (Wanted: ON): ON
+--   SDL_X11_XSHAPE              (Wanted: ON): ON
+--   SDL_XINPUT                  (Wanted: OFF): OFF
+-- 
+--  CMAKE_C_FLAGS_DEBUG:   -g
+--  CMAKE_CXX_FLAGS_DEBUG: -g
+-- 
+--  CFLAGS:         -idirafter "/home/mateo/Desktop/tp-final-taller/stardew/build/_deps/sdl2-src/src/video/khronos" -DHAVE_LINUX_VERSION_H
+--  EXTRA_CFLAGS:   -Wall -Wundef -fno-strict-aliasing -Wdeclaration-after-statement -fvisibility=hidden -Wshadow -Wno-unused-local-typedefs -mmmx -m3dnow -msse -msse2 -msse3  -isystem/usr/include  -isystem/usr/include/pipewire-0.3  -isystem/usr/include/spa-0.2 -D_REENTRANT  -isystem/usr/include/libdrm
+--  EXTRA_LDFLAGS: -pthread -Wl,--no-undefined
+--  EXTRA_LIBS:    m
+-- 
+--  Build Shared Library: ON
+--  Build Static Library: ON
+--  Build Static Library with Position Independent Code: OFF
+-- 
+-- If something was not detected, although the libraries
+-- were installed, then make sure you have set the
+-- CFLAGS and LDFLAGS environment variables correctly.
+-- 
+-- Configuring SDL2_image 2.8.2
+-- Performing Test HAVE_WL_NO_UNDEFINED
+-- Performing Test HAVE_WL_NO_UNDEFINED - Success
+-- Configuring SDL2_mixer 2.8.0
+-- Looking for fork
+-- Looking for fork - found
+-- Using system opusfile
+-- Found OpusFile: /usr/lib/x86_64-linux-gnu/libopusfile.so  
+-- Dynamic opus (opusfile): libopusfile.so.0
+-- Enabled ogg music: using stb_vorbis
+-- Using system libxmp
+-- Dynamic libxmp: libxmp.so.4
+-- Using system FluidSynth
+-- Dynamic fluidsynth: libfluidsynth.so.3
+-- Using system WavPack
+-- Found wavpack: /usr/lib/x86_64-linux-gnu/libwavpack.so  
+-- Dynamic WavPack: libwavpack.so.1
+-- Configuring SDL2_ttf 2.22.0
+-- SDL2_ttf: Using system freetype library
+-- Found Freetype: /usr/lib/x86_64-linux-gnu/libfreetype.so (found version "2.13.2") 
+-- SDL2_image support disabled
+-- SDL2_ttf support disabled
+-- SDL2_mixer support disabled
+-- Performing Test COMPILER_HAS_HIDDEN_VISIBILITY
+-- Performing Test COMPILER_HAS_HIDDEN_VISIBILITY - Success
+-- Performing Test COMPILER_HAS_HIDDEN_INLINE_VISIBILITY
+-- Performing Test COMPILER_HAS_HIDDEN_INLINE_VISIBILITY - Success
+-- Performing Test COMPILER_HAS_DEPRECATED_ATTR
+-- Performing Test COMPILER_HAS_DEPRECATED_ATTR - Success
+-- Performing Test HAVE_STDATOMIC
+-- Performing Test HAVE_STDATOMIC - Success
+-- Found WrapAtomic: TRUE  
+-- Found OpenGL: /usr/lib/x86_64-linux-gnu/libOpenGL.so   
+-- Found WrapOpenGL: TRUE  
+-- Found XKB: /usr/lib/x86_64-linux-gnu/libxkbcommon.so (found suitable version "1.6.0", minimum required is "0.5.0") 
+-- Found WrapVulkanHeaders: /usr/include  
+-- Configuring done (158.6s)
+-- Generating done (0.1s)
+-- Build files have been written to: /home/mateo/Desktop/tp-final-taller/stardew/build
+cmake --build build/ -j 4 
+gmake[1]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[2]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[  0%] Generating wayland-generated-protocols/fractional-scale-v1-client-protocol.h
+[  0%] Building CXX object CMakeFiles/taller_common.dir/common_src/liberror.cpp.o
+[  0%] Building CXX object CMakeFiles/taller_common.dir/common_src/resolvererror.cpp.o
+[  0%] Building CXX object CMakeFiles/taller_common.dir/common_src/resolver.cpp.o
+[  1%] Generating wayland-generated-protocols/idle-inhibit-unstable-v1-client-protocol.h
+[  1%] Generating wayland-generated-protocols/keyboard-shortcuts-inhibit-unstable-v1-client-protocol.h
+In file included from /home/mateo/Desktop/tp-final-taller/stardew/common_src/liberror.cpp:20:
+/home/mateo/Desktop/tp-final-taller/stardew/common_src/liberror.h:31:25: warning: ‘virtual const char* LibError::what() const’ can be marked override [-Wsuggest-override]
+   31 |     virtual const char* what() const noexcept;
+      |                         ^~~~
+[  1%] Generating wayland-generated-protocols/pointer-constraints-unstable-v1-client-protocol.h
+In file included from /home/mateo/Desktop/tp-final-taller/stardew/common_src/resolvererror.cpp:1:
+/home/mateo/Desktop/tp-final-taller/stardew/common_src/resolvererror.h:16:25: warning: ‘virtual const char* ResolverError::what() const’ can be marked override [-Wsuggest-override]
+   16 |     virtual const char* what() const noexcept;
+      |                         ^~~~
+[  2%] Building CXX object CMakeFiles/taller_common.dir/common_src/socket.cpp.o
+[  2%] Generating wayland-generated-protocols/primary-selection-unstable-v1-client-protocol.h
+[  2%] Generating wayland-generated-protocols/relative-pointer-unstable-v1-client-protocol.h
+[  2%] Generating wayland-generated-protocols/tablet-unstable-v2-client-protocol.h
+[  2%] Generating wayland-generated-protocols/text-input-unstable-v3-client-protocol.h
+[  2%] Generating wayland-generated-protocols/viewporter-client-protocol.h
+[  3%] Generating wayland-generated-protocols/wayland-client-protocol.h
+[  3%] Generating wayland-generated-protocols/xdg-activation-v1-client-protocol.h
+[  3%] Generating wayland-generated-protocols/xdg-decoration-unstable-v1-client-protocol.h
+[  3%] Generating wayland-generated-protocols/xdg-output-unstable-v1-client-protocol.h
+[  3%] Generating wayland-generated-protocols/xdg-shell-client-protocol.h
+[  3%] Generating include/SDL2/SDL.h
+In file included from /home/mateo/Desktop/tp-final-taller/stardew/common_src/resolver.cpp:14:
+/home/mateo/Desktop/tp-final-taller/stardew/common_src/liberror.h:31:25: warning: ‘virtual const char* LibError::what() const’ can be marked override [-Wsuggest-override]
+   31 |     virtual const char* what() const noexcept;
+      |                         ^~~~
+In file included from /home/mateo/Desktop/tp-final-taller/stardew/common_src/resolver.cpp:15:
+/home/mateo/Desktop/tp-final-taller/stardew/common_src/resolvererror.h:16:25: warning: ‘virtual const char* ResolverError::what() const’ can be marked override [-Wsuggest-override]
+   16 |     virtual const char* what() const noexcept;
+      |                         ^~~~
+[  3%] Generating include/SDL2/SDL_assert.h
+[  3%] Generating include/SDL2/SDL_atomic.h
+[  3%] Generating include/SDL2/SDL_audio.h
+[  3%] Generating include/SDL2/SDL_bits.h
+[  4%] Generating include/SDL2/SDL_blendmode.h
+[  4%] Generating include/SDL2/SDL_clipboard.h
+[  4%] Generating include/SDL2/SDL_copying.h
+[  4%] Generating include/SDL2/SDL_cpuinfo.h
+[  4%] Generating include/SDL2/SDL_egl.h
+[  4%] Generating include/SDL2/SDL_endian.h
+[  4%] Generating include/SDL2/SDL_error.h
+[  5%] Generating include/SDL2/SDL_events.h
+[  5%] Generating include/SDL2/SDL_filesystem.h
+[  5%] Generating include/SDL2/SDL_gamecontroller.h
+[  5%] Generating include/SDL2/SDL_gesture.h
+[  5%] Generating include/SDL2/SDL_haptic.h
+[  5%] Generating include/SDL2/SDL_guid.h
+[  5%] Generating include/SDL2/SDL_hidapi.h
+[  6%] Generating include/SDL2/SDL_joystick.h
+[  6%] Generating include/SDL2/SDL_hints.h
+[  6%] Generating include/SDL2/SDL_keyboard.h
+[  6%] Generating include/SDL2/SDL_keycode.h
+[  6%] Generating include/SDL2/SDL_loadso.h
+[  6%] Generating include/SDL2/SDL_locale.h
+In file included from /home/mateo/Desktop/tp-final-taller/stardew/common_src/socket.cpp:16:
+/home/mateo/Desktop/tp-final-taller/stardew/common_src/liberror.h:31:25: warning: ‘virtual const char* LibError::what() const’ can be marked override [-Wsuggest-override]
+   31 |     virtual const char* what() const noexcept;
+      |                         ^~~~
+[  6%] Generating include/SDL2/SDL_log.h
+[  6%] Generating include/SDL2/SDL_main.h
+[  7%] Generating include/SDL2/SDL_messagebox.h
+[  7%] Generating include/SDL2/SDL_metal.h
+[  7%] Generating include/SDL2/SDL_misc.h
+[  7%] Generating include/SDL2/SDL_mouse.h
+[  7%] Generating include/SDL2/SDL_mutex.h
+[  7%] Generating include/SDL2/SDL_name.h
+[  7%] Generating include/SDL2/SDL_opengl.h
+[  8%] Generating include/SDL2/SDL_opengl_glext.h
+[  8%] Linking CXX static library libtaller_common.a
+[  8%] Generating include/SDL2/SDL_opengles.h
+[  8%] Generating include/SDL2/SDL_opengles2.h
+[  8%] Generating include/SDL2/SDL_opengles2_gl2.h
+[  8%] Generating include/SDL2/SDL_opengles2_gl2ext.h
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[  8%] Built target taller_common
+[  8%] Generating include/SDL2/SDL_opengles2_gl2platform.h
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[  8%] Generating include/SDL2/SDL_opengles2_khrplatform.h
+[  8%] Generating include/SDL2/SDL_pixels.h
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[  8%] Generating include/SDL2/SDL_power.h
+[  8%] Building CXX object CMakeFiles/taller_server.dir/server_src/main.cpp.o
+[  9%] Generating include/SDL2/SDL_platform.h
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[  9%] Generating include/SDL2/SDL_quit.h
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[  9%] Built target taller_editor_autogen_timestamp_deps
+[  9%] Generating include/SDL2/SDL_rect.h
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[  9%] Generating include/SDL2/SDL_render.h
+[  9%] Generating include/SDL2/SDL_rwops.h
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[  9%] Generating include/SDL2/SDL_scancode.h
+[  9%] Automatic MOC and UIC for target taller_editor
+[  9%] Generating include/SDL2/SDL_shape.h
+[ 10%] Generating include/SDL2/SDL_sensor.h
+[ 10%] Generating include/SDL2/SDL_stdinc.h
+[ 10%] Generating include/SDL2/SDL_surface.h
+[ 10%] Generating include/SDL2/SDL_system.h
+[ 10%] Generating include/SDL2/SDL_syswm.h
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[ 10%] Generating include/SDL2/SDL_test.h
+[ 10%] Built target taller_editor_autogen
+[ 11%] Generating include/SDL2/SDL_test_assert.h
+[ 11%] Generating include/SDL2/SDL_test_common.h
+[ 11%] Generating include/SDL2/SDL_test_compare.h
+[ 11%] Generating include/SDL2/SDL_test_crc32.h
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[ 11%] Generating include/SDL2/SDL_test_font.h
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[ 11%] Building CXX object editor/CMakeFiles/taller_editor.dir/taller_editor_autogen/mocs_compilation.cpp.o
+[ 11%] Generating include/SDL2/SDL_test_fuzzer.h
+[ 11%] Generating include/SDL2/SDL_test_harness.h
+[ 11%] Generating include/SDL2/SDL_test_images.h
+[ 11%] Building CXX object editor/CMakeFiles/taller_editor.dir/main.cpp.o
+[ 12%] Generating include/SDL2/SDL_test_log.h
+[ 12%] Generating include/SDL2/SDL_test_md5.h
+[ 12%] Generating include/SDL2/SDL_test_memory.h
+[ 12%] Generating include/SDL2/SDL_test_random.h
+[ 12%] Generating include/SDL2/SDL_thread.h
+[ 12%] Generating include/SDL2/SDL_timer.h
+[ 12%] Generating include/SDL2/SDL_touch.h
+[ 13%] Generating include/SDL2/SDL_types.h
+[ 13%] Generating include/SDL2/SDL_version.h
+[ 13%] Generating include/SDL2/SDL_video.h
+[ 14%] Linking CXX executable taller_server
+[ 14%] Generating include/SDL2/SDL_vulkan.h
+[ 14%] Generating include/SDL2/begin_code.h
+[ 14%] Generating include/SDL2/close_code.h
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[ 14%] Built target sdl_headers_copy
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[ 14%] Built target taller_server
+[ 14%] Generating wayland-generated-protocols/xdg-shell-protocol.c
+[ 14%] Building C object _deps/sdl2-build/CMakeFiles/SDL2main.dir/src/main/dummy/SDL_dummy_main.c.o
+[ 14%] Generating wayland-generated-protocols/fractional-scale-v1-protocol.c
+[ 14%] Generating wayland-generated-protocols/idle-inhibit-unstable-v1-protocol.c
+[ 14%] Generating wayland-generated-protocols/keyboard-shortcuts-inhibit-unstable-v1-protocol.c
+[ 14%] Generating wayland-generated-protocols/pointer-constraints-unstable-v1-protocol.c
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[ 14%] Generating wayland-generated-protocols/primary-selection-unstable-v1-protocol.c
+[ 14%] Linking C static library libSDL2maind.a
+[ 14%] Generating wayland-generated-protocols/pointer-constraints-unstable-v1-protocol.c
+[ 14%] Generating wayland-generated-protocols/relative-pointer-unstable-v1-protocol.c
+[ 14%] Generating wayland-generated-protocols/primary-selection-unstable-v1-protocol.c
+[ 14%] Generating wayland-generated-protocols/tablet-unstable-v2-protocol.c
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[ 14%] Built target SDL2main
+[ 14%] Generating wayland-generated-protocols/tablet-unstable-v2-protocol.c
+[ 14%] Generating wayland-generated-protocols/text-input-unstable-v3-protocol.c
+[ 15%] Generating wayland-generated-protocols/text-input-unstable-v3-protocol.c
+[ 15%] Generating wayland-generated-protocols/viewporter-protocol.c
+[ 15%] Generating wayland-generated-protocols/viewporter-protocol.c
+[ 15%] Generating wayland-generated-protocols/wayland-protocol.c
+[ 15%] Generating wayland-generated-protocols/wayland-protocol.c
+[ 15%] Generating wayland-generated-protocols/xdg-activation-v1-protocol.c
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[ 15%] Generating wayland-generated-protocols/xdg-activation-v1-protocol.c
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[ 15%] Generating wayland-generated-protocols/xdg-decoration-unstable-v1-protocol.c
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[ 15%] Generating wayland-generated-protocols/xdg-decoration-unstable-v1-protocol.c
+[ 15%] Generating wayland-generated-protocols/xdg-output-unstable-v1-protocol.c
+[ 15%] Building C object _deps/sdl2-build/CMakeFiles/SDL2_test.dir/src/test/SDL_test_assert.c.o
+[ 15%] Generating wayland-generated-protocols/xdg-output-unstable-v1-protocol.c
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[ 15%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/SDL.c.o
+[ 15%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/SDL.c.o
+[ 15%] Building C object _deps/sdl2-build/CMakeFiles/SDL2_test.dir/src/test/SDL_test_common.c.o
+[ 16%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/SDL_assert.c.o
+[ 16%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/SDL_assert.c.o
+[ 16%] Building C object _deps/sdl2-build/CMakeFiles/SDL2_test.dir/src/test/SDL_test_compare.c.o
+[ 16%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/SDL_dataqueue.c.o
+[ 16%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/SDL_dataqueue.c.o
+[ 16%] Linking CXX executable taller_editor
+[ 16%] Building C object _deps/sdl2-build/CMakeFiles/SDL2_test.dir/src/test/SDL_test_crc32.c.o
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[ 16%] Built target taller_editor
+[ 16%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/SDL_error.c.o
+[ 16%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/SDL_error.c.o
+[ 16%] Building C object _deps/sdl2-build/CMakeFiles/SDL2_test.dir/src/test/SDL_test_font.c.o
+[ 16%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/SDL_guid.c.o
+[ 16%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/SDL_guid.c.o
+[ 16%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/SDL_hints.c.o
+[ 16%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/SDL_list.c.o
+[ 16%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/SDL_hints.c.o
+[ 16%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/SDL_list.c.o
+[ 16%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/SDL_log.c.o
+[ 17%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/SDL_log.c.o
+[ 17%] Building C object _deps/sdl2-build/CMakeFiles/SDL2_test.dir/src/test/SDL_test_fuzzer.c.o
+[ 17%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/SDL_utils.c.o
+[ 18%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/SDL_utils.c.o
+[ 19%] Building C object _deps/sdl2-build/CMakeFiles/SDL2_test.dir/src/test/SDL_test_harness.c.o
+[ 19%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/atomic/SDL_atomic.c.o
+[ 19%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/atomic/SDL_spinlock.c.o
+[ 19%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/atomic/SDL_atomic.c.o
+[ 19%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/atomic/SDL_spinlock.c.o
+[ 19%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/audio/SDL_audio.c.o
+[ 19%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/audio/SDL_audio.c.o
+[ 19%] Building C object _deps/sdl2-build/CMakeFiles/SDL2_test.dir/src/test/SDL_test_imageBlit.c.o
+[ 19%] Building C object _deps/sdl2-build/CMakeFiles/SDL2_test.dir/src/test/SDL_test_imageBlitBlend.c.o
+[ 19%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/audio/SDL_audiocvt.c.o
+[ 19%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/audio/SDL_audiocvt.c.o
+[ 19%] Building C object _deps/sdl2-build/CMakeFiles/SDL2_test.dir/src/test/SDL_test_imageFace.c.o
+[ 19%] Building C object _deps/sdl2-build/CMakeFiles/SDL2_test.dir/src/test/SDL_test_imagePrimitives.c.o
+[ 19%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/audio/SDL_audiodev.c.o
+[ 19%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/audio/SDL_audiodev.c.o
+[ 19%] Building C object _deps/sdl2-build/CMakeFiles/SDL2_test.dir/src/test/SDL_test_imagePrimitivesBlend.c.o
+[ 20%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/audio/SDL_audiotypecvt.c.o
+[ 20%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/audio/SDL_audiotypecvt.c.o
+[ 21%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/audio/SDL_mixer.c.o
+[ 21%] Building C object _deps/sdl2-build/CMakeFiles/SDL2_test.dir/src/test/SDL_test_log.c.o
+[ 21%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/audio/SDL_mixer.c.o
+[ 21%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/audio/SDL_wave.c.o
+[ 21%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/cpuinfo/SDL_cpuinfo.c.o
+[ 21%] Building C object _deps/sdl2-build/CMakeFiles/SDL2_test.dir/src/test/SDL_test_md5.c.o
+[ 22%] Building C object _deps/sdl2-build/CMakeFiles/SDL2_test.dir/src/test/SDL_test_memory.c.o
+[ 22%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/audio/SDL_wave.c.o
+[ 22%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/dynapi/SDL_dynapi.c.o
+[ 22%] Building C object _deps/sdl2-build/CMakeFiles/SDL2_test.dir/src/test/SDL_test_random.c.o
+[ 22%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/cpuinfo/SDL_cpuinfo.c.o
+[ 22%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/dynapi/SDL_dynapi.c.o
+[ 22%] Linking C static library libSDL2_test.a
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[ 22%] Built target SDL2_test
+[ 22%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/events/SDL_clipboardevents.c.o
+[ 22%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/events/SDL_displayevents.c.o
+[ 22%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/events/SDL_dropevents.c.o
+[ 22%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/events/SDL_clipboardevents.c.o
+[ 22%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/events/SDL_displayevents.c.o
+[ 22%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/events/SDL_events.c.o
+[ 23%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/events/SDL_dropevents.c.o
+[ 23%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/events/SDL_events.c.o
+[ 23%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/events/SDL_gesture.c.o
+[ 24%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/events/SDL_gesture.c.o
+[ 24%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/events/SDL_keyboard.c.o
+[ 24%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/events/SDL_keyboard.c.o
+[ 24%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/events/SDL_mouse.c.o
+[ 24%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/events/SDL_keysym_to_scancode.c.o
+[ 24%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/events/SDL_keysym_to_scancode.c.o
+[ 24%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/events/SDL_mouse.c.o
+[ 24%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/events/SDL_quit.c.o
+[ 24%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/events/SDL_quit.c.o
+[ 24%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/events/SDL_scancode_tables.c.o
+[ 24%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/events/SDL_touch.c.o
+[ 25%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/events/SDL_windowevents.c.o
+[ 25%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/events/imKStoUCS.c.o
+[ 25%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/events/SDL_scancode_tables.c.o
+[ 26%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/events/SDL_touch.c.o
+[ 26%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/events/SDL_windowevents.c.o
+[ 26%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/file/SDL_rwops.c.o
+[ 26%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/haptic/SDL_haptic.c.o
+[ 26%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/hidapi/SDL_hidapi.c.o
+[ 26%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/joystick/SDL_gamecontroller.c.o
+[ 26%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/events/imKStoUCS.c.o
+[ 26%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/file/SDL_rwops.c.o
+[ 26%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/joystick/SDL_joystick.c.o
+[ 26%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/haptic/SDL_haptic.c.o
+[ 27%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/joystick/SDL_steam_virtual_gamepad.c.o
+[ 27%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/hidapi/SDL_hidapi.c.o
+[ 27%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/joystick/SDL_gamecontroller.c.o
+[ 27%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/joystick/controller_type.c.o
+[ 28%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/joystick/SDL_joystick.c.o
+[ 28%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/libm/e_atan2.c.o
+[ 28%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/libm/e_exp.c.o
+[ 28%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/libm/e_fmod.c.o
+[ 28%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/libm/e_log.c.o
+[ 28%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/joystick/SDL_steam_virtual_gamepad.c.o
+[ 28%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/libm/e_pow.c.o
+[ 28%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/libm/e_log10.c.o
+[ 29%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/libm/e_rem_pio2.c.o
+[ 29%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/joystick/controller_type.c.o
+[ 29%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/libm/e_sqrt.c.o
+[ 29%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/libm/e_atan2.c.o
+[ 29%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/libm/e_exp.c.o
+[ 29%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/libm/k_cos.c.o
+[ 29%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/libm/k_rem_pio2.c.o
+[ 29%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/libm/k_sin.c.o
+[ 29%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/libm/e_fmod.c.o
+[ 29%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/libm/e_log.c.o
+[ 29%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/libm/k_tan.c.o
+[ 30%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/libm/e_log10.c.o
+[ 30%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/libm/e_pow.c.o
+[ 30%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/libm/s_atan.c.o
+[ 30%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/libm/e_rem_pio2.c.o
+[ 30%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/libm/e_sqrt.c.o
+[ 30%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/libm/k_cos.c.o
+[ 31%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/libm/s_copysign.c.o
+[ 31%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/libm/k_rem_pio2.c.o
+[ 31%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/libm/s_cos.c.o
+[ 31%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/libm/s_fabs.c.o
+[ 31%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/libm/k_sin.c.o
+[ 31%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/libm/k_tan.c.o
+[ 31%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/libm/s_floor.c.o
+[ 32%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/libm/s_atan.c.o
+[ 32%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/libm/s_scalbn.c.o
+[ 32%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/libm/s_copysign.c.o
+[ 32%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/libm/s_cos.c.o
+[ 32%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/libm/s_fabs.c.o
+[ 32%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/libm/s_sin.c.o
+[ 32%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/libm/s_floor.c.o
+[ 32%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/libm/s_scalbn.c.o
+[ 32%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/libm/s_sin.c.o
+[ 32%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/libm/s_tan.c.o
+[ 33%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/libm/s_tan.c.o
+[ 34%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/locale/SDL_locale.c.o
+[ 34%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/locale/SDL_locale.c.o
+[ 34%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/misc/SDL_url.c.o
+[ 34%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/power/SDL_power.c.o
+[ 34%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/misc/SDL_url.c.o
+[ 34%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/power/SDL_power.c.o
+[ 34%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/render/SDL_d3dmath.c.o
+[ 34%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/render/SDL_render.c.o
+[ 34%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/render/SDL_yuv_sw.c.o
+[ 34%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/render/SDL_d3dmath.c.o
+[ 34%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/render/SDL_render.c.o
+[ 34%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/render/SDL_yuv_sw.c.o
+[ 34%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/render/direct3d/SDL_render_d3d.c.o
+[ 35%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/render/direct3d/SDL_render_d3d.c.o
+[ 35%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/render/direct3d/SDL_shaders_d3d.c.o
+[ 36%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/render/direct3d11/SDL_render_d3d11.c.o
+[ 36%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/render/direct3d11/SDL_shaders_d3d11.c.o
+[ 36%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/render/direct3d/SDL_shaders_d3d.c.o
+[ 36%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/render/direct3d11/SDL_render_d3d11.c.o
+[ 36%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/render/direct3d11/SDL_shaders_d3d11.c.o
+[ 36%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/render/direct3d12/SDL_shaders_d3d12.c.o
+[ 36%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/render/direct3d12/SDL_render_d3d12.c.o
+[ 36%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/render/direct3d12/SDL_render_d3d12.c.o
+[ 36%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/render/direct3d12/SDL_shaders_d3d12.c.o
+[ 36%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/render/opengl/SDL_render_gl.c.o
+[ 36%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/render/opengl/SDL_shaders_gl.c.o
+[ 36%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/render/opengl/SDL_render_gl.c.o
+[ 36%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/render/opengles/SDL_render_gles.c.o
+[ 37%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/render/opengl/SDL_shaders_gl.c.o
+[ 37%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/render/opengles/SDL_render_gles.c.o
+[ 38%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/render/opengles2/SDL_render_gles2.c.o
+[ 38%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/render/ps2/SDL_render_ps2.c.o
+[ 38%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/render/opengles2/SDL_shaders_gles2.c.o
+[ 38%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/render/psp/SDL_render_psp.c.o
+[ 38%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/render/opengles2/SDL_render_gles2.c.o
+[ 38%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/render/software/SDL_blendfillrect.c.o
+[ 38%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/render/opengles2/SDL_shaders_gles2.c.o
+[ 38%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/render/ps2/SDL_render_ps2.c.o
+[ 38%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/render/psp/SDL_render_psp.c.o
+[ 38%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/render/software/SDL_blendfillrect.c.o
+[ 38%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/render/software/SDL_blendline.c.o
+[ 38%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/render/software/SDL_blendpoint.c.o
+[ 38%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/render/software/SDL_blendline.c.o
+[ 39%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/render/software/SDL_drawline.c.o
+[ 39%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/render/software/SDL_drawpoint.c.o
+[ 40%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/render/software/SDL_blendpoint.c.o
+[ 40%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/render/software/SDL_render_sw.c.o
+[ 40%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/render/software/SDL_drawline.c.o
+[ 40%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/render/software/SDL_rotate.c.o
+[ 40%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/render/software/SDL_triangle.c.o
+[ 40%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/render/vitagxm/SDL_render_vita_gxm.c.o
+[ 40%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/render/software/SDL_drawpoint.c.o
+[ 40%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/render/vitagxm/SDL_render_vita_gxm_memory.c.o
+[ 40%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/render/vitagxm/SDL_render_vita_gxm_tools.c.o
+[ 40%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/render/software/SDL_render_sw.c.o
+[ 40%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/render/software/SDL_rotate.c.o
+[ 41%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/sensor/SDL_sensor.c.o
+[ 41%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/render/software/SDL_triangle.c.o
+[ 41%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/stdlib/SDL_crc16.c.o
+[ 41%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/render/vitagxm/SDL_render_vita_gxm.c.o
+[ 41%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/stdlib/SDL_crc32.c.o
+[ 41%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/stdlib/SDL_getenv.c.o
+[ 42%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/render/vitagxm/SDL_render_vita_gxm_memory.c.o
+[ 42%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/render/vitagxm/SDL_render_vita_gxm_tools.c.o
+[ 42%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/stdlib/SDL_iconv.c.o
+[ 42%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/stdlib/SDL_malloc.c.o
+[ 42%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/stdlib/SDL_mslibc.c.o
+[ 42%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/sensor/SDL_sensor.c.o
+[ 43%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/stdlib/SDL_qsort.c.o
+[ 43%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/stdlib/SDL_crc16.c.o
+[ 43%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/stdlib/SDL_crc32.c.o
+[ 43%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/stdlib/SDL_getenv.c.o
+[ 43%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/stdlib/SDL_stdlib.c.o
+[ 43%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/stdlib/SDL_string.c.o
+[ 43%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/stdlib/SDL_iconv.c.o
+[ 43%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/stdlib/SDL_strtokr.c.o
+[ 43%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/thread/SDL_thread.c.o
+[ 43%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/timer/SDL_timer.c.o
+[ 44%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/stdlib/SDL_malloc.c.o
+[ 44%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/stdlib/SDL_mslibc.c.o
+[ 44%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/SDL_RLEaccel.c.o
+[ 45%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/SDL_blit.c.o
+[ 45%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/stdlib/SDL_qsort.c.o
+[ 45%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/stdlib/SDL_stdlib.c.o
+[ 45%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/SDL_blit_0.c.o
+[ 45%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/stdlib/SDL_string.c.o
+[ 45%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/stdlib/SDL_strtokr.c.o
+[ 45%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/thread/SDL_thread.c.o
+[ 45%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/timer/SDL_timer.c.o
+[ 46%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/SDL_RLEaccel.c.o
+[ 46%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/SDL_blit_1.c.o
+[ 46%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/SDL_blit.c.o
+[ 46%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/SDL_blit_0.c.o
+[ 46%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/SDL_blit_A.c.o
+[ 46%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/SDL_blit_1.c.o
+[ 46%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/SDL_blit_N.c.o
+[ 46%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/SDL_blit_auto.c.o
+[ 46%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/SDL_blit_A.c.o
+[ 46%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/SDL_blit_N.c.o
+[ 46%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/SDL_blit_auto.c.o
+[ 46%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/SDL_blit_copy.c.o
+[ 47%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/SDL_blit_copy.c.o
+[ 47%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/SDL_blit_slow.c.o
+[ 47%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/SDL_blit_slow.c.o
+[ 47%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/SDL_bmp.c.o
+[ 48%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/SDL_bmp.c.o
+[ 48%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/SDL_clipboard.c.o
+[ 48%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/SDL_clipboard.c.o
+[ 48%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/SDL_egl.c.o
+[ 48%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/SDL_fillrect.c.o
+[ 48%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/SDL_egl.c.o
+[ 48%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/SDL_pixels.c.o
+[ 48%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/SDL_rect.c.o
+[ 48%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/SDL_fillrect.c.o
+[ 48%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/SDL_shape.c.o
+[ 49%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/SDL_stretch.c.o
+[ 49%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/SDL_surface.c.o
+[ 49%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/SDL_pixels.c.o
+[ 50%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/SDL_rect.c.o
+[ 50%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/SDL_shape.c.o
+[ 50%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/SDL_video.c.o
+[ 50%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/SDL_vulkan_utils.c.o
+[ 50%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/SDL_yuv.c.o
+[ 50%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/SDL_stretch.c.o
+[ 50%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/yuv2rgb/yuv_rgb_lsx.c.o
+[ 50%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/SDL_surface.c.o
+[ 50%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/yuv2rgb/yuv_rgb_sse.c.o
+[ 51%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/yuv2rgb/yuv_rgb_std.c.o
+[ 51%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/SDL_video.c.o
+[ 51%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/SDL_vulkan_utils.c.o
+[ 51%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/SDL_yuv.c.o
+[ 51%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/yuv2rgb/yuv_rgb_lsx.c.o
+[ 52%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/yuv2rgb/yuv_rgb_sse.c.o
+[ 52%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/yuv2rgb/yuv_rgb_std.c.o
+[ 52%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/audio/dummy/SDL_dummyaudio.c.o
+[ 52%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/audio/disk/SDL_diskaudio.c.o
+[ 52%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/loadso/dlopen/SDL_sysloadso.c.o
+[ 52%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/joystick/virtual/SDL_virtualjoystick.c.o
+[ 52%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/audio/dummy/SDL_dummyaudio.c.o
+[ 52%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/dummy/SDL_nullevents.c.o
+[ 52%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/dummy/SDL_nullframebuffer.c.o
+[ 52%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/audio/disk/SDL_diskaudio.c.o
+[ 52%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/dummy/SDL_nullvideo.c.o
+[ 53%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/offscreen/SDL_offscreenevents.c.o
+[ 53%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/loadso/dlopen/SDL_sysloadso.c.o
+[ 53%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/offscreen/SDL_offscreenframebuffer.c.o
+[ 53%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/offscreen/SDL_offscreenopengles.c.o
+[ 53%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/joystick/virtual/SDL_virtualjoystick.c.o
+[ 53%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/offscreen/SDL_offscreenvideo.c.o
+[ 53%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/offscreen/SDL_offscreenwindow.c.o
+[ 53%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/dummy/SDL_nullevents.c.o
+[ 53%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/audio/dsp/SDL_dspaudio.c.o
+[ 54%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/dummy/SDL_nullframebuffer.c.o
+[ 54%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/audio/alsa/SDL_alsa_audio.c.o
+[ 54%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/dummy/SDL_nullvideo.c.o
+[ 54%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/offscreen/SDL_offscreenevents.c.o
+[ 55%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/audio/jack/SDL_jackaudio.c.o
+[ 55%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/offscreen/SDL_offscreenframebuffer.c.o
+[ 55%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/offscreen/SDL_offscreenopengles.c.o
+[ 55%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/offscreen/SDL_offscreenvideo.c.o
+[ 55%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/audio/pipewire/SDL_pipewire.c.o
+[ 55%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/audio/pulseaudio/SDL_pulseaudio.c.o
+[ 55%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/offscreen/SDL_offscreenwindow.c.o
+[ 56%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/audio/dsp/SDL_dspaudio.c.o
+[ 56%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/audio/sndio/SDL_sndioaudio.c.o
+[ 56%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/x11/SDL_x11clipboard.c.o
+[ 56%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/audio/alsa/SDL_alsa_audio.c.o
+[ 56%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/x11/SDL_x11dyn.c.o
+[ 56%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/audio/jack/SDL_jackaudio.c.o
+[ 56%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/audio/pipewire/SDL_pipewire.c.o
+[ 56%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/audio/pulseaudio/SDL_pulseaudio.c.o
+[ 56%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/x11/SDL_x11events.c.o
+[ 57%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/x11/SDL_x11framebuffer.c.o
+[ 57%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/audio/sndio/SDL_sndioaudio.c.o
+[ 57%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/x11/SDL_x11clipboard.c.o
+[ 57%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/x11/SDL_x11keyboard.c.o
+[ 57%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/x11/SDL_x11messagebox.c.o
+[ 57%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/x11/SDL_x11modes.c.o
+[ 57%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/x11/SDL_x11dyn.c.o
+[ 58%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/x11/SDL_x11events.c.o
+[ 58%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/x11/SDL_x11framebuffer.c.o
+[ 58%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/x11/SDL_x11keyboard.c.o
+[ 58%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/x11/SDL_x11messagebox.c.o
+[ 58%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/x11/SDL_x11mouse.c.o
+[ 58%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/x11/SDL_x11opengl.c.o
+[ 58%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/x11/SDL_x11opengles.c.o
+[ 58%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/x11/SDL_x11modes.c.o
+[ 58%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/x11/SDL_x11mouse.c.o
+[ 59%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/x11/SDL_x11shape.c.o
+[ 59%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/x11/SDL_x11touch.c.o
+[ 59%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/x11/SDL_x11opengl.c.o
+[ 60%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/x11/SDL_x11opengles.c.o
+[ 60%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/x11/SDL_x11shape.c.o
+[ 60%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/x11/SDL_x11video.c.o
+[ 60%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/x11/SDL_x11vulkan.c.o
+[ 60%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/x11/SDL_x11touch.c.o
+[ 60%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/x11/SDL_x11video.c.o
+[ 60%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/x11/SDL_x11window.c.o
+[ 60%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/x11/SDL_x11vulkan.c.o
+[ 60%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/x11/SDL_x11window.c.o
+[ 60%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/x11/SDL_x11xfixes.c.o
+[ 60%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/x11/SDL_x11xfixes.c.o
+[ 61%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/x11/SDL_x11xinput2.c.o
+[ 61%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/x11/SDL_x11xinput2.c.o
+[ 61%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/x11/edid-parse.c.o
+[ 61%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/x11/edid-parse.c.o
+[ 62%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/kmsdrm/SDL_kmsdrmdyn.c.o
+[ 62%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/kmsdrm/SDL_kmsdrmevents.c.o
+[ 62%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/kmsdrm/SDL_kmsdrmmouse.c.o
+[ 62%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/kmsdrm/SDL_kmsdrmdyn.c.o
+[ 62%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/kmsdrm/SDL_kmsdrmopengles.c.o
+[ 62%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/kmsdrm/SDL_kmsdrmevents.c.o
+[ 62%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/kmsdrm/SDL_kmsdrmvideo.c.o
+[ 62%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/kmsdrm/SDL_kmsdrmmouse.c.o
+[ 62%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/kmsdrm/SDL_kmsdrmvulkan.c.o
+[ 62%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/kmsdrm/SDL_kmsdrmopengles.c.o
+[ 62%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/wayland/SDL_waylandclipboard.c.o
+[ 62%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/kmsdrm/SDL_kmsdrmvideo.c.o
+[ 63%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/wayland/SDL_waylanddatamanager.c.o
+[ 63%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/kmsdrm/SDL_kmsdrmvulkan.c.o
+[ 63%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/wayland/SDL_waylanddyn.c.o
+[ 64%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/wayland/SDL_waylandclipboard.c.o
+[ 64%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/wayland/SDL_waylandevents.c.o
+[ 64%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/wayland/SDL_waylanddatamanager.c.o
+[ 64%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/wayland/SDL_waylandkeyboard.c.o
+[ 64%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/wayland/SDL_waylanddyn.c.o
+[ 64%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/wayland/SDL_waylandevents.c.o
+[ 64%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/wayland/SDL_waylandmessagebox.c.o
+[ 64%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/wayland/SDL_waylandkeyboard.c.o
+[ 64%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/wayland/SDL_waylandmessagebox.c.o
+[ 64%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/wayland/SDL_waylandmouse.c.o
+[ 64%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/wayland/SDL_waylandopengles.c.o
+[ 64%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/wayland/SDL_waylandmouse.c.o
+[ 65%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/wayland/SDL_waylandopengles.c.o
+[ 65%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/wayland/SDL_waylandtouch.c.o
+[ 66%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/wayland/SDL_waylandtouch.c.o
+[ 66%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/wayland/SDL_waylandvideo.c.o
+[ 66%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/wayland/SDL_waylandvulkan.c.o
+[ 66%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/wayland/SDL_waylandvideo.c.o
+[ 66%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/wayland/SDL_waylandvulkan.c.o
+[ 66%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/video/wayland/SDL_waylandwindow.c.o
+[ 66%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/video/wayland/SDL_waylandwindow.c.o
+[ 66%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/wayland-generated-protocols/fractional-scale-v1-protocol.c.o
+[ 66%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/wayland-generated-protocols/idle-inhibit-unstable-v1-protocol.c.o
+[ 66%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/wayland-generated-protocols/fractional-scale-v1-protocol.c.o
+[ 66%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/wayland-generated-protocols/idle-inhibit-unstable-v1-protocol.c.o
+[ 66%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/wayland-generated-protocols/keyboard-shortcuts-inhibit-unstable-v1-protocol.c.o
+[ 66%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/wayland-generated-protocols/pointer-constraints-unstable-v1-protocol.c.o
+[ 67%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/wayland-generated-protocols/keyboard-shortcuts-inhibit-unstable-v1-protocol.c.o
+[ 67%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/wayland-generated-protocols/pointer-constraints-unstable-v1-protocol.c.o
+[ 68%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/wayland-generated-protocols/primary-selection-unstable-v1-protocol.c.o
+[ 68%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/wayland-generated-protocols/relative-pointer-unstable-v1-protocol.c.o
+[ 68%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/wayland-generated-protocols/primary-selection-unstable-v1-protocol.c.o
+[ 68%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/wayland-generated-protocols/tablet-unstable-v2-protocol.c.o
+[ 68%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/wayland-generated-protocols/relative-pointer-unstable-v1-protocol.c.o
+[ 68%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/wayland-generated-protocols/tablet-unstable-v2-protocol.c.o
+[ 68%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/wayland-generated-protocols/text-input-unstable-v3-protocol.c.o
+[ 68%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/wayland-generated-protocols/text-input-unstable-v3-protocol.c.o
+[ 68%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/wayland-generated-protocols/viewporter-protocol.c.o
+[ 68%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/wayland-generated-protocols/viewporter-protocol.c.o
+[ 68%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/wayland-generated-protocols/wayland-protocol.c.o
+[ 68%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/wayland-generated-protocols/xdg-activation-v1-protocol.c.o
+[ 68%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/wayland-generated-protocols/wayland-protocol.c.o
+[ 68%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/wayland-generated-protocols/xdg-output-unstable-v1-protocol.c.o
+[ 69%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/wayland-generated-protocols/xdg-decoration-unstable-v1-protocol.c.o
+[ 69%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/wayland-generated-protocols/xdg-shell-protocol.c.o
+[ 70%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/wayland-generated-protocols/xdg-activation-v1-protocol.c.o
+[ 70%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/wayland-generated-protocols/xdg-decoration-unstable-v1-protocol.c.o
+[ 70%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/wayland-generated-protocols/xdg-output-unstable-v1-protocol.c.o
+[ 70%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/core/unix/SDL_poll.c.o
+[ 70%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/wayland-generated-protocols/xdg-shell-protocol.c.o
+[ 70%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/core/unix/SDL_poll.c.o
+[ 70%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/haptic/linux/SDL_syshaptic.c.o
+[ 70%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/haptic/linux/SDL_syshaptic.c.o
+[ 70%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/core/linux/SDL_dbus.c.o
+[ 70%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/core/linux/SDL_dbus.c.o
+[ 70%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/core/linux/SDL_ime.c.o
+[ 71%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/core/linux/SDL_ime.c.o
+[ 71%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/core/linux/SDL_ibus.c.o
+[ 72%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/core/linux/SDL_ibus.c.o
+[ 72%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/core/linux/SDL_fcitx.c.o
+[ 72%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/core/linux/SDL_udev.c.o
+[ 72%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/core/linux/SDL_evdev.c.o
+[ 72%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/core/linux/SDL_fcitx.c.o
+[ 72%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/core/linux/SDL_evdev_kbd.c.o
+[ 72%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/core/linux/SDL_evdev_capabilities.c.o
+[ 72%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/core/linux/SDL_udev.c.o
+[ 73%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/core/linux/SDL_threadprio.c.o
+[ 73%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/core/linux/SDL_evdev.c.o
+[ 73%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/core/linux/SDL_sandbox.c.o
+[ 73%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/joystick/hidapi/SDL_hidapi_combined.c.o
+[ 73%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/core/linux/SDL_evdev_kbd.c.o
+[ 73%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/joystick/hidapi/SDL_hidapi_gamecube.c.o
+[ 73%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/joystick/hidapi/SDL_hidapi_luna.c.o
+[ 73%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/core/linux/SDL_evdev_capabilities.c.o
+[ 73%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/joystick/hidapi/SDL_hidapi_ps3.c.o
+[ 73%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/joystick/hidapi/SDL_hidapi_ps4.c.o
+[ 73%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/core/linux/SDL_threadprio.c.o
+[ 73%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/core/linux/SDL_sandbox.c.o
+[ 74%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/joystick/hidapi/SDL_hidapi_combined.c.o
+[ 74%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/joystick/hidapi/SDL_hidapi_ps5.c.o
+[ 75%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/joystick/hidapi/SDL_hidapi_rumble.c.o
+[ 75%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/joystick/hidapi/SDL_hidapi_gamecube.c.o
+[ 75%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/joystick/hidapi/SDL_hidapi_luna.c.o
+[ 75%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/joystick/hidapi/SDL_hidapi_ps3.c.o
+[ 75%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/joystick/hidapi/SDL_hidapi_shield.c.o
+[ 75%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/joystick/hidapi/SDL_hidapi_stadia.c.o
+[ 75%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/joystick/hidapi/SDL_hidapi_steam.c.o
+[ 75%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/joystick/hidapi/SDL_hidapi_ps5.c.o
+[ 75%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/joystick/hidapi/SDL_hidapi_ps4.c.o
+[ 75%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/joystick/hidapi/SDL_hidapi_rumble.c.o
+[ 75%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/joystick/hidapi/SDL_hidapi_steamdeck.c.o
+[ 75%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/joystick/hidapi/SDL_hidapi_switch.c.o
+[ 75%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/joystick/hidapi/SDL_hidapi_wii.c.o
+[ 76%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/joystick/hidapi/SDL_hidapi_shield.c.o
+[ 77%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/joystick/hidapi/SDL_hidapi_xbox360.c.o
+[ 77%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/joystick/hidapi/SDL_hidapi_stadia.c.o
+[ 77%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/joystick/hidapi/SDL_hidapi_steam.c.o
+[ 77%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/joystick/hidapi/SDL_hidapi_xbox360w.c.o
+[ 77%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/joystick/hidapi/SDL_hidapi_steamdeck.c.o
+[ 77%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/joystick/hidapi/SDL_hidapi_switch.c.o
+[ 77%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/joystick/hidapi/SDL_hidapi_xboxone.c.o
+[ 77%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/joystick/hidapi/SDL_hidapijoystick.c.o
+[ 77%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/joystick/hidapi/SDL_hidapi_wii.c.o
+[ 77%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/joystick/hidapi/SDL_hidapi_xbox360.c.o
+[ 77%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/joystick/linux/SDL_sysjoystick.c.o
+[ 77%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/joystick/steam/SDL_steamcontroller.c.o
+[ 77%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/thread/pthread/SDL_systhread.c.o
+[ 78%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/joystick/hidapi/SDL_hidapi_xbox360w.c.o
+[ 79%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/thread/pthread/SDL_sysmutex.c.o
+[ 79%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/joystick/hidapi/SDL_hidapi_xboxone.c.o
+[ 79%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/thread/pthread/SDL_syscond.c.o
+[ 79%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/thread/pthread/SDL_systls.c.o
+[ 79%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/thread/pthread/SDL_syssem.c.o
+[ 79%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/joystick/hidapi/SDL_hidapijoystick.c.o
+[ 79%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/misc/unix/SDL_sysurl.c.o
+[ 79%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/joystick/linux/SDL_sysjoystick.c.o
+[ 79%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/power/linux/SDL_syspower.c.o
+[ 79%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/joystick/steam/SDL_steamcontroller.c.o
+[ 79%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/locale/unix/SDL_syslocale.c.o
+[ 79%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/thread/pthread/SDL_systhread.c.o
+[ 79%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/filesystem/unix/SDL_sysfilesystem.c.o
+[ 79%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/thread/pthread/SDL_sysmutex.c.o
+[ 80%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/timer/unix/SDL_systimer.c.o
+[ 80%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/thread/pthread/SDL_syscond.c.o
+[ 81%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/thread/pthread/SDL_systls.c.o
+[ 81%] Building C object _deps/sdl2-build/CMakeFiles/SDL2-static.dir/src/sensor/dummy/SDL_dummysensor.c.o
+[ 81%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/misc/unix/SDL_sysurl.c.o
+[ 81%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/thread/pthread/SDL_syssem.c.o
+[ 81%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/power/linux/SDL_syspower.c.o
+[ 81%] Linking C static library libSDL2d.a
+[ 81%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/locale/unix/SDL_syslocale.c.o
+[ 81%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/filesystem/unix/SDL_sysfilesystem.c.o
+[ 81%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/timer/unix/SDL_systimer.c.o
+[ 82%] Building C object _deps/sdl2-build/CMakeFiles/SDL2.dir/src/sensor/dummy/SDL_dummysensor.c.o
+[ 82%] Linking C shared library libSDL2-2.0d.so
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[ 86%] Built target SDL2-static
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[ 88%] Built target SDL2
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[ 88%] Building C object _deps/sdl2_image-build/CMakeFiles/SDL2_image.dir/src/IMG.c.o
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[ 89%] Building CXX object _deps/libsdl2pp-build/CMakeFiles/SDL2pp.dir/SDL2pp/AudioDevice.cc.o
+[ 89%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/load_aiff.c.o
+[ 89%] Building C object _deps/sdl2_ttf-build/CMakeFiles/SDL2_ttf.dir/SDL_ttf.c.o
+[ 89%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/load_voc.c.o
+[ 89%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/mp3utils.c.o
+[ 89%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/music_cmd.c.o
+[ 89%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/music_drflac.c.o
+[ 89%] Building C object _deps/sdl2_image-build/CMakeFiles/SDL2_image.dir/src/IMG_WIC.c.o
+[ 89%] Building C object _deps/sdl2_image-build/CMakeFiles/SDL2_image.dir/src/IMG_avif.c.o
+[ 89%] Building CXX object _deps/libsdl2pp-build/CMakeFiles/SDL2pp.dir/SDL2pp/AudioLock.cc.o
+[ 89%] Linking C shared library libSDL2_ttf-2.0d.so
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[ 89%] Built target SDL2_ttf
+[ 89%] Building C object _deps/sdl2_image-build/CMakeFiles/SDL2_image.dir/src/IMG_bmp.c.o
+[ 90%] Building C object _deps/sdl2_image-build/CMakeFiles/SDL2_image.dir/src/IMG_gif.c.o
+[ 91%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/music_flac.c.o
+[ 91%] Building CXX object _deps/libsdl2pp-build/CMakeFiles/SDL2pp.dir/SDL2pp/AudioSpec.cc.o
+[ 91%] Building C object _deps/sdl2_image-build/CMakeFiles/SDL2_image.dir/src/IMG_jpg.c.o
+[ 91%] Building CXX object _deps/libsdl2pp-build/CMakeFiles/SDL2pp.dir/SDL2pp/Color.cc.o
+[ 91%] Building C object _deps/sdl2_image-build/CMakeFiles/SDL2_image.dir/src/IMG_jxl.c.o
+[ 91%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/music_fluidsynth.c.o
+[ 91%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/music_gme.c.o
+[ 91%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/music_minimp3.c.o
+[ 91%] Building C object _deps/sdl2_image-build/CMakeFiles/SDL2_image.dir/src/IMG_lbm.c.o
+[ 91%] Building CXX object _deps/libsdl2pp-build/CMakeFiles/SDL2pp.dir/SDL2pp/Exception.cc.o
+[ 91%] Building C object _deps/sdl2_image-build/CMakeFiles/SDL2_image.dir/src/IMG_pcx.c.o
+[ 91%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/music_modplug.c.o
+[ 91%] Building C object _deps/sdl2_image-build/CMakeFiles/SDL2_image.dir/src/IMG_png.c.o
+[ 91%] Building CXX object _deps/libsdl2pp-build/CMakeFiles/SDL2pp.dir/SDL2pp/Point.cc.o
+[ 91%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/music_mpg123.c.o
+[ 91%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/music_nativemidi.c.o
+[ 92%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/music_ogg.c.o
+[ 92%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/music_ogg_stb.c.o
+[ 92%] Building C object _deps/sdl2_image-build/CMakeFiles/SDL2_image.dir/src/IMG_pnm.c.o
+[ 92%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/music_opus.c.o
+[ 92%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/music_timidity.c.o
+[ 92%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/music_wav.c.o
+[ 92%] Building CXX object _deps/libsdl2pp-build/CMakeFiles/SDL2pp.dir/SDL2pp/RWops.cc.o
+[ 92%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/music_wavpack.c.o
+[ 93%] Building CXX object _deps/libsdl2pp-build/CMakeFiles/SDL2pp.dir/SDL2pp/Rect.cc.o
+[ 93%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/music_xmp.c.o
+[ 94%] Building C object _deps/sdl2_image-build/CMakeFiles/SDL2_image.dir/src/IMG_qoi.c.o
+[ 95%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/effect_position.c.o
+[ 95%] Building C object _deps/sdl2_image-build/CMakeFiles/SDL2_image.dir/src/IMG_stb.c.o
+[ 95%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/effect_stereoreverse.c.o
+[ 95%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/effects_internal.c.o
+[ 95%] Building CXX object _deps/libsdl2pp-build/CMakeFiles/SDL2pp.dir/SDL2pp/Renderer.cc.o
+[ 95%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/mixer.c.o
+[ 95%] Building C object _deps/sdl2_image-build/CMakeFiles/SDL2_image.dir/src/IMG_svg.c.o
+[ 95%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/music.c.o
+[ 95%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/utils.c.o
+[ 95%] Building CXX object _deps/libsdl2pp-build/CMakeFiles/SDL2pp.dir/SDL2pp/SDL.cc.o
+[ 95%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/timidity/common.c.o
+[ 95%] Building C object _deps/sdl2_image-build/CMakeFiles/SDL2_image.dir/src/IMG_tga.c.o
+[ 95%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/timidity/instrum.c.o
+[ 95%] Building C object _deps/sdl2_image-build/CMakeFiles/SDL2_image.dir/src/IMG_tif.c.o
+[ 95%] Building CXX object _deps/libsdl2pp-build/CMakeFiles/SDL2pp.dir/SDL2pp/Surface.cc.o
+[ 95%] Building CXX object _deps/libsdl2pp-build/CMakeFiles/SDL2pp.dir/SDL2pp/SurfaceLock.cc.o
+[ 96%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/timidity/mix.c.o
+[ 96%] Building C object _deps/sdl2_image-build/CMakeFiles/SDL2_image.dir/src/IMG_webp.c.o
+[ 96%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/timidity/output.c.o
+[ 96%] Building CXX object _deps/libsdl2pp-build/CMakeFiles/SDL2pp.dir/SDL2pp/Texture.cc.o
+[ 96%] Building CXX object _deps/libsdl2pp-build/CMakeFiles/SDL2pp.dir/SDL2pp/TextureLock.cc.o
+[ 96%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/timidity/playmidi.c.o
+[ 96%] Building C object _deps/sdl2_image-build/CMakeFiles/SDL2_image.dir/src/IMG_xcf.c.o
+[ 96%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/timidity/readmidi.c.o
+[ 96%] Building CXX object _deps/libsdl2pp-build/CMakeFiles/SDL2pp.dir/SDL2pp/Wav.cc.o
+[ 97%] Building C object _deps/sdl2_image-build/CMakeFiles/SDL2_image.dir/src/IMG_xpm.c.o
+[ 97%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/timidity/resample.c.o
+[ 98%] Building CXX object _deps/libsdl2pp-build/CMakeFiles/SDL2pp.dir/SDL2pp/Window.cc.o
+[ 98%] Building C object _deps/sdl2_image-build/CMakeFiles/SDL2_image.dir/src/IMG_xv.c.o
+[ 98%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/timidity/tables.c.o
+[ 98%] Building C object _deps/sdl2_mixer-build/CMakeFiles/SDL2_mixer.dir/src/codecs/timidity/timidity.c.o
+[ 98%] Linking C shared library libSDL2_image-2.0d.so
+[ 99%] Linking C shared library libSDL2_mixer-2.0d.so
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[ 99%] Built target SDL2_image
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[ 99%] Built target SDL2_mixer
+[ 99%] Linking CXX shared library libSDL2pp.so
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[ 99%] Built target SDL2pp
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[3]: se entra en el directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+[ 99%] Building CXX object CMakeFiles/taller_client.dir/client_src/protocol_sdl.cpp.o
+[ 99%] Building CXX object CMakeFiles/taller_client.dir/sdl_src/sdl_wrappers/game_state.cpp.o
+[ 99%] Building CXX object CMakeFiles/taller_client.dir/client_src/main.cpp.o
+[100%] Building CXX object CMakeFiles/taller_client.dir/sdl_src/sdl_wrappers/game.cpp.o
+[100%] Building CXX object CMakeFiles/taller_client.dir/sdl_src/sdl_wrappers/texture_manager.cpp.o
+In file included from /usr/include/c++/13/bits/alloc_traits.h:33,
+                 from /usr/include/c++/13/ext/alloc_traits.h:34,
+                 from /usr/include/c++/13/bits/basic_string.h:39,
+                 from /usr/include/c++/13/string:54,
+                 from /home/mateo/Desktop/tp-final-taller/stardew/build/_deps/libsdl2pp-src/SDL2pp/Exception.hh:25,
+                 from /home/mateo/Desktop/tp-final-taller/stardew/build/_deps/libsdl2pp-src/SDL2pp/SDL2pp.hh:35,
+                 from /home/mateo/Desktop/tp-final-taller/stardew/sdl_src/sdl_wrappers/texture_manager.h:4,
+                 from /home/mateo/Desktop/tp-final-taller/stardew/sdl_src/sdl_wrappers/texture_manager.cpp:1:
+/usr/include/c++/13/bits/stl_construct.h: In instantiation of ‘void std::_Construct(_Tp*, _Args&& ...) [with _Tp = SDL2pp::Texture; _Args = {SDL2pp::Renderer&, const __cxx11::basic_string<char, char_traits<char>, allocator<char> >&}]’:
+/usr/include/c++/13/bits/alloc_traits.h:661:19:   required from ‘static void std::allocator_traits<std::allocator<void> >::construct(allocator_type&, _Up*, _Args&& ...) [with _Up = SDL2pp::Texture; _Args = {SDL2pp::Renderer&, const std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&}; allocator_type = std::allocator<void>]’
+/usr/include/c++/13/bits/shared_ptr_base.h:604:39:   required from ‘std::_Sp_counted_ptr_inplace<_Tp, _Alloc, _Lp>::_Sp_counted_ptr_inplace(_Alloc, _Args&& ...) [with _Args = {SDL2pp::Renderer&, const std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&}; _Tp = SDL2pp::Texture; _Alloc = std::allocator<void>; __gnu_cxx::_Lock_policy _Lp = __gnu_cxx::_S_atomic]’
+/usr/include/c++/13/bits/shared_ptr_base.h:971:16:   required from ‘std::__shared_count<_Lp>::__shared_count(_Tp*&, std::_Sp_alloc_shared_tag<_Alloc>, _Args&& ...) [with _Tp = SDL2pp::Texture; _Alloc = std::allocator<void>; _Args = {SDL2pp::Renderer&, const std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&}; __gnu_cxx::_Lock_policy _Lp = __gnu_cxx::_S_atomic]’
+/usr/include/c++/13/bits/shared_ptr_base.h:1712:14:   required from ‘std::__shared_ptr<_Tp, _Lp>::__shared_ptr(std::_Sp_alloc_shared_tag<_Tp>, _Args&& ...) [with _Alloc = std::allocator<void>; _Args = {SDL2pp::Renderer&, const std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&}; _Tp = SDL2pp::Texture; __gnu_cxx::_Lock_policy _Lp = __gnu_cxx::_S_atomic]’
+/usr/include/c++/13/bits/shared_ptr.h:464:59:   required from ‘std::shared_ptr<_Tp>::shared_ptr(std::_Sp_alloc_shared_tag<_Tp>, _Args&& ...) [with _Alloc = std::allocator<void>; _Args = {SDL2pp::Renderer&, const std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&}; _Tp = SDL2pp::Texture]’
+/usr/include/c++/13/bits/shared_ptr.h:1009:14:   required from ‘std::shared_ptr<typename std::enable_if<(! std::is_array< <template-parameter-1-1> >::value), _Tp>::type> std::make_shared(_Args&& ...) [with _Tp = SDL2pp::Texture; _Args = {SDL2pp::Renderer&, const __cxx11::basic_string<char, char_traits<char>, allocator<char> >&}; typename enable_if<(! is_array< <template-parameter-1-1> >::value), _Tp>::type = SDL2pp::Texture]’
+/home/mateo/Desktop/tp-final-taller/stardew/sdl_src/sdl_wrappers/texture_manager.cpp:13:57:   required from here
+/usr/include/c++/13/bits/stl_construct.h:119:7: error: no matching function for call to ‘SDL2pp::Texture::Texture(SDL2pp::Renderer&, const std::__cxx11::basic_string<char>&)’
+  119 |       ::new((void*)__p) _Tp(std::forward<_Args>(__args)...);
+      |       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/mateo/Desktop/tp-final-taller/stardew/build/_deps/libsdl2pp-src/SDL2pp/SDL2pp.hh:75:
+/home/mateo/Desktop/tp-final-taller/stardew/build/_deps/libsdl2pp-src/SDL2pp/Texture.hh:264:9: note: candidate: ‘SDL2pp::Texture::Texture(SDL2pp::Texture&&)’
+  264 |         Texture(Texture&& other) noexcept;
+      |         ^~~~~~~
+/home/mateo/Desktop/tp-final-taller/stardew/build/_deps/libsdl2pp-src/SDL2pp/Texture.hh:264:9: note:   candidate expects 1 argument, 2 provided
+/home/mateo/Desktop/tp-final-taller/stardew/build/_deps/libsdl2pp-src/SDL2pp/Texture.hh:248:9: note: candidate: ‘SDL2pp::Texture::Texture(SDL2pp::Renderer&, const SDL2pp::Surface&)’
+  248 |         Texture(Renderer& renderer, const Surface& surface);
+      |         ^~~~~~~
+/home/mateo/Desktop/tp-final-taller/stardew/build/_deps/libsdl2pp-src/SDL2pp/Texture.hh:248:52: note:   no known conversion for argument 2 from ‘const std::__cxx11::basic_string<char>’ to ‘const SDL2pp::Surface&’
+  248 |         Texture(Renderer& renderer, const Surface& surface);
+      |                                     ~~~~~~~~~~~~~~~^~~~~~~
+/home/mateo/Desktop/tp-final-taller/stardew/build/_deps/libsdl2pp-src/SDL2pp/Texture.hh:211:9: note: candidate: ‘SDL2pp::Texture::Texture(SDL2pp::Renderer&, Uint32, int, int, int)’
+  211 |         Texture(Renderer& renderer, Uint32 format, int access, int w, int h);
+      |         ^~~~~~~
+/home/mateo/Desktop/tp-final-taller/stardew/build/_deps/libsdl2pp-src/SDL2pp/Texture.hh:211:9: note:   candidate expects 5 arguments, 2 provided
+/home/mateo/Desktop/tp-final-taller/stardew/build/_deps/libsdl2pp-src/SDL2pp/Texture.hh:195:18: note: candidate: ‘SDL2pp::Texture::Texture(SDL_Texture*)’
+  195 |         explicit Texture(SDL_Texture* texture);
+      |                  ^~~~~~~
+/home/mateo/Desktop/tp-final-taller/stardew/build/_deps/libsdl2pp-src/SDL2pp/Texture.hh:195:18: note:   candidate expects 1 argument, 2 provided
+gmake[3]: *** [CMakeFiles/taller_client.dir/build.make:132: CMakeFiles/taller_client.dir/sdl_src/sdl_wrappers/texture_manager.cpp.o] Error 1
+gmake[3]: *** Se espera a que terminen otras tareas....
+/home/mateo/Desktop/tp-final-taller/stardew/sdl_src/sdl_wrappers/game.cpp: In member function ‘void Game::thread_receptor_red(ProtocolSdl&, GameState&, bool&)’:
+/home/mateo/Desktop/tp-final-taller/stardew/sdl_src/sdl_wrappers/game.cpp:75:66: warning: unused parameter ‘state’ [-Wunused-parameter]
+   75 | void Game::thread_receptor_red(ProtocolSdl& protocol, GameState& state,
+      |                                                       ~~~~~~~~~~~^~~~~
+gmake[3]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[2]: *** [CMakeFiles/Makefile2:287: CMakeFiles/taller_client.dir/all] Error 2
+gmake[2]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+gmake[1]: *** [Makefile:91: all] Error 2
+gmake[1]: se sale del directorio '/home/mateo/Desktop/tp-final-taller/stardew/build'
+make: *** [Makefile:6: build] Error 2

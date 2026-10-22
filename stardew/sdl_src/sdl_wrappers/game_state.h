@@ -4,7 +4,7 @@
 #include <mutex>
 #include <unordered_map>
 
-#include "../../common_src/entity.h"
+#include "../../common_src/dtos.h"
 
 class GameState {
  private:

@@ -9,13 +9,19 @@ int main(int argc, char* argv[]) {
   int mi_id = std::stoi(argv[1]);
 
   try {
-    Game app(mi_id);
+    // 1. Conectamos al servidor (Asumiendo localhost y puerto 8080)
+    Socket skt("127.0.0.1", "8080");
+
+    // 2. Instanciamos el protocolo
+    ProtocolSdl protocolo(std::move(skt));
+
+    // 3. Pasamos el protocolo a tu juego
+    Game app(mi_id, protocolo);
     app.execute();
 
-  } catch (std::exception& e) {
-    std::cerr << "Error crítico en el cliente: " << e.what() << std::endl;
+  } catch (const std::exception& e) {
+    std::cerr << "Error crítico: " << e.what() << '\n';
     return 1;
   }
-
   return 0;
 }

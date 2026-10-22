@@ -8,54 +8,7 @@
 #include <iostream>
 #include <thread>
 
-// =================================================================
-// MOCK DE RED (A BORRAR CUANDO TUS COMPAÑEROS TE DEN LOS SOCKETS)
-// =================================================================
-const std::string ARCHIVO_SERVER = "partida.txt";
-
-void inicializar_server_falso() {
-  std::ifstream in(ARCHIVO_SERVER);
-  if (!in.is_open()) {
-    std::ofstream out(ARCHIVO_SERVER);
-    out << "100 150\n400 150\n";  // X e Y iniciales de Jugador 1 y Jugador 2
-  }
-}
-
-void enviar_movimiento_mock(int mi_id, int delta_x) {
-  // 1. Lee las posiciones actuales
-  std::ifstream in(ARCHIVO_SERVER);
-  int x1 = 100, y1 = 150, x2 = 400, y2 = 150;
-  if (in >> x1 >> y1 >> x2 >> y2) {
-    in.close();
-
-    // 2. Aplica tu movimiento
-    if (mi_id == 1) x1 += delta_x;
-    if (mi_id == 2) x2 += delta_x;
-
-    // 3. Sobreescribe el "servidor"
-    std::ofstream out(ARCHIVO_SERVER);
-    out << x1 << " " << y1 << "\n" << x2 << " " << y2 << "\n";
-  }
-}
-
-void hilo_receptor_mock(GameState& state, bool& running) {
-  while (running) {
-    std::ifstream in(ARCHIVO_SERVER);
-    int x1, y1, x2, y2;
-
-    // Si logra leer el archivo, actualiza la memoria compartida
-    if (in >> x1 >> y1 >> x2 >> y2) {
-      state.update_entity(1, x1, y1, "walk");
-      state.update_entity(2, x2, y2, "walk");
-    }
-    in.close();
-
-    // Duerme 33ms (simula recibir datos a ~30 FPS)
-    std::this_thread::sleep_for(std::chrono::milliseconds(33));
-  }
-}
-
-Game::Game(int id_jugador)
+Game::Game(int id_jugador, ProtocolSdl& protocol)
     : my_id(id_jugador),
       running(true),
       sdl(SDL_INIT_VIDEO),
@@ -65,6 +18,7 @@ Game::Game(int id_jugador)
       renderer(window, -1,
                SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC),
       texture_manager(renderer),
+      protocol(protocol),
       game_state() {
   // Precargamos la textura al nacer la app
   texture_manager.get_texture("assets/img/Caverns/Enemies/Orcs/Orc_Walk.png");
@@ -72,16 +26,22 @@ Game::Game(int id_jugador)
 
 void Game::event_handler() {
   SDL_Event event;
+
   while (SDL_PollEvent(&event)) {
     if (event.type == SDL_QUIT) {
       running = false;
+
     } else if (event.type == SDL_KEYDOWN) {
+      // IMPORTANTE: Cambiá "RIGHT" y "LEFT" por las constantes exactas
+      // que tus compañeros definieron en protocol_constants.h
+
       if (event.key.keysym.sym == SDLK_d ||
           event.key.keysym.sym == SDLK_RIGHT) {
-        enviar_movimiento_mock(my_id, 5);
+        protocol.send_movement(Protocol_constants::RIGHT);
+
       } else if (event.key.keysym.sym == SDLK_a ||
                  event.key.keysym.sym == SDLK_LEFT) {
-        enviar_movimiento_mock(my_id, -5);
+        protocol.send_movement(Protocol_constants::LEFT);
       }
     }
   }
@@ -112,14 +72,32 @@ void Game::render() {
   renderer.Present();
 }
 
+void Game::thread_receptor_red(ProtocolSdl& protocol, GameState& state,
+                               bool& running) {
+  while (running) {
+    // Escucha al servidor constantemente
+    auto estado_opt = protocol.receive_world_state();
+
+    if (estado_opt.has_value()) {
+      // Obtenemos la lista de entidades actualizada
+      std::vector<EntityDTO> entidades = estado_opt.value();
+
+      // Acá tenés que actualizar tu GameState
+      // Por ejemplo, iterando y actualizando o pisando el estado anterior.
+      // state.actualizar_mundo(entidades);
+
+    } else {
+      // Si devuelve nullopt, significa que el servidor se desconectó
+      running = false;
+    }
+  }
+}
+
 void Game::execute() {
-  inicializar_server_falso();
+  // Lanzamos el hilo pasándole el protocolo real
+  std::thread red_thread(&Game::thread_receptor_red, this, std::ref(protocol),
+                         std::ref(game_state), std::ref(running));
 
-  // Lanzamos el hilo receptor
-  std::thread red_thread(hilo_receptor_mock, std::ref(game_state),
-                         std::ref(running));
-
-  // El Game Loop principal queda hiper legible
   while (running) {
     event_handler();
     render();
