@@ -4,64 +4,63 @@
 #include <cstdint>
 #include <unordered_map>
 #include <functional>
-#include "socket.h"
 #include "dtos.h"
 #include "protocol.h"
 
+// El deserializador no es dueño del protocolo: lo recibe por referencia y quien
+// maneja la conexion (el receiver) es quien tiene el socket y el Protocol.
 class Deserializer {
 protected:
+    using Handler = std::function<OperationDTO(Protocol&)>;
+
     Protocol& protocol;
-    std::unordered_map<uint8_t, std::function<OperationDTO()>> actionDispatcher;
-    OperationDTO build_3_bytes_dto(uint8_t domain, uint8_t action);
-    OperationDTO build_2_bytes_dto(uint8_t domain, uint8_t action);
+    std::unordered_map<uint8_t, Handler> actionDispatcher;
+
+    static OperationDTO build_2_bytes_dto(Protocol& protocol, uint8_t domain, uint8_t action);
 public:
-    Deserializer(Socket&& socket);
+    explicit Deserializer(Protocol& shared_protocol);
     OperationDTO deserialize();
-    Deserializer(const Deserializer&) = delete;
-    Deserializer& operator=(const Deserializer&) = delete;
-    Deserializer(Deserializer&&) = delete;
-    Deserializer& operator=(Deserializer&&) = delete;
     virtual ~Deserializer() = default;
 };
 
 class SesionAdmin: public Deserializer {
 public:
-    explicit SesionAdmin(Socket&& socket);
+    explicit SesionAdmin(Protocol& shared_protocol);
 
     ~SesionAdmin() override = default;
 };
 
 class Movement: public Deserializer {
 public:
-    explicit Movement(Socket&& socket);
+    explicit Movement(Protocol& shared_protocol);
 
     ~Movement() override = default;
 };
 
 class Map: public Deserializer {
 public:
-    explicit Map(Socket&& socket);
+    explicit Map(Protocol& protocol);
 
     ~Map() override = default;
 };
 
 class Interact: public Deserializer {
 public:
-    explicit Interact(Socket&& socket);
+    explicit Interact(Protocol& protocol);
 
     ~Interact() override = default;
 };
 
 class Chat: public Deserializer {
 public:
-    explicit Chat(Socket&& socket);
+    explicit Chat(Protocol& protocol);
 
     ~Chat() override = default;
 };
 
 class Settings: public Deserializer {
 public:
-    explicit Settings(Socket&& socket);
+    explicit Settings(Protocol& protocol);
 
     ~Settings() override = default;
 };

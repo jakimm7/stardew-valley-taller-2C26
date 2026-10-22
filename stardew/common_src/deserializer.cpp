@@ -5,24 +5,24 @@
 
 using namespace Protocol_constants;
 
-OperationDTO Deserializer::build_2_bytes_dto(uint8_t domain, uint8_t action) {
+OperationDTO Deserializer::build_2_bytes_dto(Protocol& protocol, uint8_t domain, uint8_t action) {
     uint16_t val16 = protocol.receive_uint16();
     return OperationDTO{.domain = domain, .action = action, .target_id = val16};
 }
 
-Deserializer::Deserializer(Socket&& socket): protocol(std::move(socket)) {}
+Deserializer::Deserializer(Protocol& protocol): protocol(protocol) {}
 
 OperationDTO Deserializer::deserialize() {
     uint8_t accion_id = protocol.receive_uint8();
-    return actionDispatcher.at(accion_id)(); // .at() lanza excepción limpia si llega un byte inválido
+    return actionDispatcher.at(accion_id)(protocol);
 }
 
-SesionAdmin::SesionAdmin(Socket&& socket): Deserializer(std::move(socket)) {
-    actionDispatcher[LIST_MAPS] = [this]() {
+SesionAdmin::SesionAdmin(Protocol& protocol): Deserializer(protocol) {
+    actionDispatcher[LIST_MAPS] = [](Protocol&) {
         return OperationDTO{.domain = SESION_ADMIN, .action = LIST_MAPS};
     };
 
-    actionDispatcher[CREATE_GAME] = [this]() {
+    actionDispatcher[CREATE_GAME] = [](Protocol& protocol) {
         std::string game_name = protocol.receive_string();
         std::string player_name = protocol.receive_string();
         uint8_t map_id = protocol.receive_uint8();
@@ -33,7 +33,7 @@ SesionAdmin::SesionAdmin(Socket&& socket): Deserializer(std::move(socket)) {
                             .player_name = std::move(player_name)};
     };
 
-    actionDispatcher[JOIN_GAME] = [this]() {
+    actionDispatcher[JOIN_GAME] = [](Protocol& protocol) {
         std::string join_code = protocol.receive_string();
         std::string player_name = protocol.receive_string();
         return OperationDTO{.domain = SESION_ADMIN,
@@ -43,30 +43,30 @@ SesionAdmin::SesionAdmin(Socket&& socket): Deserializer(std::move(socket)) {
     };
 
     for (uint8_t action : {LIST_MAPS, LOAD_GAME}) {
-        actionDispatcher[action] = [this, action]() {
-            return build_2_bytes_dto(SESION_ADMIN, action);
+        actionDispatcher[action] = [action](Protocol& protocol) {
+            return build_2_bytes_dto(protocol, SESION_ADMIN, action);
         };
     }
 }
 
-Movement::Movement(Socket&& socket): Deserializer(std::move(socket)) {
+Movement::Movement(Protocol& protocol): Deserializer(protocol) {
     for (uint8_t dir : {UP, DOWN, RIGHT, LEFT}) {
-        actionDispatcher[dir] = [dir]() {
+        actionDispatcher[dir] = [dir](Protocol&) {
             return OperationDTO{.domain = MOVEMENT, .action = dir};
         };
     }
 }
 
-Map::Map(Socket&& socket): Deserializer(std::move(socket)) {
+Map::Map(Protocol& protocol): Deserializer(protocol) {
     for (uint8_t place : {FARM, COMMUNITY_CENTER, MARKET, CAVE, HOME}) {
-        actionDispatcher[place] = [place]() {
+        actionDispatcher[place] = [place](Protocol&) {
             return OperationDTO{.domain = MAP, .action = place};
         };
     }
 }
 
-Interact::Interact(Socket&& socket): Deserializer(std::move(socket)) {
-    actionDispatcher[CHEST] = [this]() {
+Interact::Interact(Protocol& protocol): Deserializer(protocol) {
+    actionDispatcher[CHEST] = [](Protocol& protocol) {
         uint8_t sub_action = protocol.receive_uint8();
         uint16_t object_id = protocol.receive_uint16();
         uint16_t chest_id = protocol.receive_uint16();
@@ -80,7 +80,7 @@ Interact::Interact(Socket&& socket): Deserializer(std::move(socket)) {
     };
 
     for (uint8_t entity : {PLAYER, CROP}) {
-        actionDispatcher[entity] = [this, entity]() {
+        actionDispatcher[entity] = [entity](Protocol& protocol) {
             uint8_t sub_action = protocol.receive_uint8();
             uint16_t target_id = protocol.receive_uint16();
             return OperationDTO{.domain = INTERACT,
@@ -90,7 +90,7 @@ Interact::Interact(Socket&& socket): Deserializer(std::move(socket)) {
         };
     }
 
-    actionDispatcher[PARCEL] = [this]() {
+    actionDispatcher[PARCEL] = [](Protocol& protocol) {
         uint8_t sub_action = protocol.receive_uint8();
         uint16_t parcel_id = protocol.receive_uint16();
         switch (sub_action) {
@@ -112,7 +112,7 @@ Interact::Interact(Socket&& socket): Deserializer(std::move(socket)) {
         }
     };
 
-    actionDispatcher[INVENTORY] = [this]() {
+    actionDispatcher[INVENTORY] = [](Protocol& protocol) {
         uint8_t sub_action = protocol.receive_uint8();
         uint16_t object_id = protocol.receive_uint16();
         switch (sub_action) {
@@ -137,18 +137,18 @@ Interact::Interact(Socket&& socket): Deserializer(std::move(socket)) {
     };
 
     for (uint8_t entity : {MERCHANT, MONSTER, COW, MINE}) { // tema bed
-        actionDispatcher[entity] = [this, entity]() {
-            return build_2_bytes_dto(INTERACT, entity);
+        actionDispatcher[entity] = [entity](Protocol& protocol) {
+            return build_2_bytes_dto(protocol, INTERACT, entity);
         };
     }
 
-    actionDispatcher[BED] = [this]() {
+    actionDispatcher[BED] = [](Protocol&) {
         return OperationDTO{.domain = INTERACT, .action = BED};
     };
 }
 
-Chat::Chat(Socket&& socket): Deserializer(std::move(socket)) {
-    actionDispatcher[MERCHANT_CHAT] = [this]() {
+Chat::Chat(Protocol& protocol): Deserializer(protocol) {
+    actionDispatcher[MERCHANT_CHAT] = [](Protocol& protocol) {
         uint16_t merchant_id = protocol.receive_uint16();
         std::string message = protocol.receive_string();
         return OperationDTO{.domain = CHAT,
@@ -157,7 +157,7 @@ Chat::Chat(Socket&& socket): Deserializer(std::move(socket)) {
                             .message = std::move(message)};
     };
 
-    actionDispatcher[PLAYER_CHAT] = [this]() {
+    actionDispatcher[PLAYER_CHAT] = [](Protocol& protocol) {
         uint8_t chat_mode = protocol.receive_uint8();
         std::string message = protocol.receive_string();
         switch (chat_mode) {
@@ -182,15 +182,15 @@ Chat::Chat(Socket&& socket): Deserializer(std::move(socket)) {
     };
 }
 
-Settings::Settings(Socket&& socket): Deserializer(std::move(socket)) {
+Settings::Settings(Protocol& protocol): Deserializer(protocol) {
     for (uint8_t action : {SOUND_CONTROL, MUSIC_CONTROL}) {
-        actionDispatcher[action] = [this, action]() {
+        actionDispatcher[action] = [action](Protocol& protocol) {
             uint8_t sub_action = protocol.receive_uint8();
             return OperationDTO{.domain = SETTINGS, .action = action, .sub_action = sub_action};
         };
     }
     for (uint8_t action : {MULTIPLAYER, EXIT_GAME}) {
-        actionDispatcher[action] = [action]() {
+        actionDispatcher[action] = [action](Protocol&) {
             return OperationDTO{.domain = SETTINGS, .action = action};
         };
     }
