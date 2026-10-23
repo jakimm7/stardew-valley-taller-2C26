@@ -17,7 +17,7 @@ OperationDTO Deserializer::deserialize() {
     return actionDispatcher.at(accion_id)(protocol);
 }
 
-SesionAdmin::SesionAdmin(Protocol& protocol): Deserializer(protocol) {
+SessionAdmin_D::SessionAdmin_D(Protocol& protocol): Deserializer(protocol) {
     actionDispatcher[LIST_MAPS] = [](Protocol&) {
         return OperationDTO{.domain = SESION_ADMIN, .action = LIST_MAPS};
     };
@@ -49,7 +49,7 @@ SesionAdmin::SesionAdmin(Protocol& protocol): Deserializer(protocol) {
     }
 }
 
-Movement::Movement(Protocol& protocol): Deserializer(protocol) {
+Movement_D::Movement_D(Protocol& protocol): Deserializer(protocol) {
     for (uint8_t dir : {UP, DOWN, RIGHT, LEFT}) {
         actionDispatcher[dir] = [dir](Protocol&) {
             return OperationDTO{.domain = MOVEMENT, .action = dir};
@@ -57,7 +57,7 @@ Movement::Movement(Protocol& protocol): Deserializer(protocol) {
     }
 }
 
-Map::Map(Protocol& protocol): Deserializer(protocol) {
+Map_D::Map_D(Protocol& protocol): Deserializer(protocol) {
     for (uint8_t place : {FARM, COMMUNITY_CENTER, MARKET, CAVE, HOME}) {
         actionDispatcher[place] = [place](Protocol&) {
             return OperationDTO{.domain = MAP, .action = place};
@@ -65,7 +65,7 @@ Map::Map(Protocol& protocol): Deserializer(protocol) {
     }
 }
 
-Interact::Interact(Protocol& protocol): Deserializer(protocol) {
+Interact_D::Interact_D(Protocol& protocol): Deserializer(protocol) {
     actionDispatcher[CHEST] = [](Protocol& protocol) {
         uint8_t sub_action = protocol.receive_uint8();
         uint16_t object_id = protocol.receive_uint16();
@@ -147,7 +147,7 @@ Interact::Interact(Protocol& protocol): Deserializer(protocol) {
     };
 }
 
-Chat::Chat(Protocol& protocol): Deserializer(protocol) {
+Chat_D::Chat_D(Protocol& protocol): Deserializer(protocol) {
     actionDispatcher[MERCHANT_CHAT] = [](Protocol& protocol) {
         uint16_t merchant_id = protocol.receive_uint16();
         std::string message = protocol.receive_string();

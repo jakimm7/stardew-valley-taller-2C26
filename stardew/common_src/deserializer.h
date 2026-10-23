@@ -23,46 +23,46 @@ public:
     virtual ~Deserializer() = default;
 };
 
-class SesionAdmin: public Deserializer {
+class SessionAdmin_D: public Deserializer {
 public:
-    explicit SesionAdmin(Protocol& shared_protocol);
+    explicit SessionAdmin_D(Protocol& shared_protocol);
 
-    ~SesionAdmin() override = default;
+    ~SessionAdmin_D() override = default;
 };
 
-class Movement: public Deserializer {
+class Movement_D: public Deserializer {
 public:
-    explicit Movement(Protocol& shared_protocol);
+    explicit Movement_D(Protocol& shared_protocol);
 
-    ~Movement() override = default;
+    ~Movement_D() override = default;
 };
 
-class Map: public Deserializer {
+class Map_D: public Deserializer {
 public:
-    explicit Map(Protocol& protocol);
+    explicit Map_D(Protocol& protocol);
 
-    ~Map() override = default;
+    ~Map_D() override = default;
 };
 
-class Interact: public Deserializer {
+class Interact_D: public Deserializer {
 public:
-    explicit Interact(Protocol& protocol);
+    explicit Interact_D(Protocol& protocol);
 
-    ~Interact() override = default;
+    ~Interact_D() override = default;
 };
 
-class Chat: public Deserializer {
+class Chat_D: public Deserializer {
 public:
-    explicit Chat(Protocol& protocol);
+    explicit Chat_D(Protocol& protocol);
 
-    ~Chat() override = default;
+    ~Chat_D() override = default;
 };
 
-class Settings: public Deserializer {
+class Settings_D: public Deserializer {
 public:
-    explicit Settings(Protocol& protocol);
+    explicit Settings_D(Protocol& protocol);
 
-    ~Settings() override = default;
+    ~Settings_D() override = default;
 };
 
 #endif
