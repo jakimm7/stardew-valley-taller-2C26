@@ -10,18 +10,21 @@ Serealizer::Serealizer(Socket&& socket) : protocol(std::move(socket)) {}
 
 GestionSesion::GestionSesion(Socket&& socket) : Serealizer(std::move(socket)) {
   actionDispatcher[INICIAR_PARTIDA] = [this]() {
-    std::string gamen_name = protocol.receive_string();
+    std::string game_name = protocol.receive_string();
     std::string player_name = protocol.receive_string();
-    return OperationDTO(static_cast<uint8_t>(INICIAR_PARTIDA), gamen_name,
-                        player_name);
+    return OperationDTO{.action = static_cast<uint8_t>(INICIAR_PARTIDA),
+                        .game_name = game_name,
+                        .player_name = player_name};
   };
   actionDispatcher[UNIRSE_PARTIDA] = [this]() {
     uint16_t game_id = protocol.receive_uint16();
-    return OperationDTO(static_cast<uint8_t>(UNIRSE_PARTIDA), game_id);
+    return OperationDTO{.action = static_cast<uint8_t>(UNIRSE_PARTIDA),
+                        .target_id = game_id};
   };
   actionDispatcher[CARGAR_PARTIDA] = [this]() {
     uint16_t game_id = protocol.receive_uint16();
-    return OperationDTO(static_cast<uint8_t>(CARGAR_PARTIDA), game_id);
+    return OperationDTO{.action = static_cast<uint8_t>(CARGAR_PARTIDA),
+                        .target_id = game_id};
   };
 }
 

@@ -8,26 +8,25 @@
 #include "socket.h"
 
 class Protocol {
-protected:
-    Socket skt;
+ protected:
+  Socket socket;
 
-public:
-    explicit Protocol(Socket&& skt);
+ public:
+  explicit Protocol(Socket&& socket);
 
-    Protocol(const Protocol& other) = delete;
-    Protocol& operator=(const Protocol& other) = delete;
+  Protocol(const Protocol& other) = delete;
+  Protocol& operator=(const Protocol& other) = delete;
 
-    void send_uint8(const uint8_t& value);
-    uint8_t receive_uint8();
+  void send_uint8(const uint8_t& value);
+  uint8_t receive_uint8();
 
-    void send_uint16(const uint16_t& value);
-    uint16_t receive_uint16();
+  void send_uint16(const uint16_t& value);
+  uint16_t receive_uint16();
 
-    void send_string(const std::string& str);
-    std::string receive_string();
+  void send_string(const std::string& str);
+  std::string receive_string();
 
-    virtual ~Protocol();
+  virtual ~Protocol();
 };
-
 
 #endif

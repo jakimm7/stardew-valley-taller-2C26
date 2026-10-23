@@ -2,64 +2,70 @@
 #define DESERIALIZER_H
 
 #include <cstdint>
-#include <unordered_map>
 #include <functional>
-#include "socket.h"
+#include <unordered_map>
+
 #include "dtos.h"
 #include "protocol.h"
 
+// El deserializador no es dueño del protocolo: lo recibe por referencia y quien
+// maneja la conexion (el receiver) es quien tiene el socket y el Protocol.
 class Deserializer {
-protected:
-    Protocol protocol;
-    std::unordered_map<uint8_t, std::function<OperationDTO()>> actionDispatcher;
-    OperationDTO build_3_bytes_dto(uint8_t domain, uint8_t action);
-    OperationDTO build_2_bytes_dto(uint8_t domain, uint8_t action);
-public:
-    Deserializer(Socket&& socket);
-    OperationDTO deserialize();
-    virtual ~Deserializer() = default;
+ protected:
+  using Handler = std::function<OperationDTO(Protocol&)>;
+
+  Protocol& protocol;
+  std::unordered_map<uint8_t, Handler> actionDispatcher;
+
+  static OperationDTO build_2_bytes_dto(Protocol& protocol, uint8_t domain,
+                                        uint8_t action);
+
+ public:
+  explicit Deserializer(Protocol& shared_protocol);
+  OperationDTO deserialize();
+  virtual ~Deserializer() = default;
 };
 
-class SesionAdmin: public Deserializer {
-public:
-    explicit SesionAdmin(Socket&& socket);
+class SesionAdmin : public Deserializer {
+ public:
+  explicit SesionAdmin(Protocol& shared_protocol);
 
-    ~SesionAdmin() override = default;
+  ~SesionAdmin() override = default;
 };
 
-class Movement: public Deserializer {
-public:
-    explicit Movement(Socket&& socket);
+class Movement : public Deserializer {
+ public:
+  explicit Movement(Protocol& shared_protocol);
 
-    ~Movement() override = default;
+  ~Movement() override = default;
 };
 
-class Map: public Deserializer {
-public:
-    explicit Map(Socket&& socket);
+class Map : public Deserializer {
+ public:
+  explicit Map(Protocol& protocol);
 
-    ~Map() override = default;
+  ~Map() override = default;
 };
 
-class Interact: public Deserializer {
-public:
-    explicit Interact(Socket&& socket);
+class Interact : public Deserializer {
+ public:
+  explicit Interact(Protocol& protocol);
 
-    ~Interact() override = default;
+  ~Interact() override = default;
 };
 
-class Chat: public Deserializer {
-public:
-    explicit Chat(Socket&& socket);
+class Chat : public Deserializer {
+ public:
+  explicit Chat(Protocol& protocol);
 
-    ~Chat() override = default;
+  ~Chat() override = default;
 };
 
-class Settings: public Deserializer {
-public:
-    explicit Settings(Socket&& socket);
+class Settings : public Deserializer {
+ public:
+  explicit Settings(Protocol& protocol);
 
-    ~Settings() override = default;
+  ~Settings() override = default;
 };
 
 #endif
