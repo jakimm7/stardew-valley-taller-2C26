@@ -27,7 +27,7 @@ using namespace Protocol_constants;
 //     }
 // }
 
-std::unique_ptr<ServerDeserializer> ServerProtocol::build_deserializer(uint8_t domain) {
+std::unique_ptr<ServerDeserializer> ClientProtocol::build_deserializer(uint8_t domain) {
     switch (domain) {
     case SESSION_ADMIN:
         return std::make_unique<SessionAdmin_SD>(protocol);
@@ -46,7 +46,7 @@ std::unique_ptr<ServerDeserializer> ServerProtocol::build_deserializer(uint8_t d
     }
 }
 
-ServerProtocol::ServerProtocol(Socket&& socket): protocol(std::move(socket)) {}
+ClientProtocol::ClientProtocol(Socket&& socket): protocol(std::move(socket)) {}
 
 // void ServerProtocol::send_operation(const OperationDTO& operation_dto) {
 //     protocol.send_uint8(operation_dto.domain);
@@ -54,7 +54,7 @@ ServerProtocol::ServerProtocol(Socket&& socket): protocol(std::move(socket)) {}
 //     serializer->serialize(operation_dto);
 // }
 
-OperationDTO ServerProtocol::receive_operation_response() {
+OperationDTO ClientProtocol::receive_operation_response() {
     uint8_t domain = protocol.receive_uint8();
     std::unique_ptr<ServerDeserializer> deserializer = build_deserializer(domain);
     return deserializer->deserialize();

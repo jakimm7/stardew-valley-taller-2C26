@@ -8,7 +8,7 @@
 using namespace Protocol_constants;
 
 // USAR MAP (Despues lo haces)
-std::unique_ptr<ClientSerializer> ServerProtocol::build_serializer(uint8_t domain) {
+std::unique_ptr<ClientSerializer> ClientProtocol::build_serializer(uint8_t domain) {
     switch (domain) {
         case SESSION_ADMIN:
             return std::make_unique<SessionAdmin_CS>(protocol);
@@ -27,7 +27,7 @@ std::unique_ptr<ClientSerializer> ServerProtocol::build_serializer(uint8_t domai
     }
 }
 
-std::unique_ptr<ClientDeserializer> ServerProtocol::build_deserializer(uint8_t domain) {
+std::unique_ptr<ClientDeserializer> ClientProtocol::build_deserializer(uint8_t domain) {
     switch (domain) {
     case SESSION_ADMIN:
         return std::make_unique<SessionAdmin_CD>(protocol);
@@ -46,15 +46,15 @@ std::unique_ptr<ClientDeserializer> ServerProtocol::build_deserializer(uint8_t d
     }
 }
 
-ServerProtocol::ServerProtocol(Socket&& socket): protocol(std::move(socket)) {}
+ClientProtocol::ClientProtocol(Socket&& socket): protocol(std::move(socket)) {}
 
-void ServerProtocol::send_operation(const OperationDTO& operation_dto) {
+void ClientProtocol::send_operation(const OperationDTO& operation_dto) {
     protocol.send_uint8(operation_dto.domain);
     std::unique_ptr<ClientSerializer> serializer = build_serializer(operation_dto.domain);
     serializer->serialize(operation_dto);
 }
 
-ServerResponseDTO ServerProtocol::receive_operation_response() {
+ServerResponseDTO ClientProtocol::receive_operation_response() {
     uint8_t domain = protocol.receive_uint8();
     std::unique_ptr<ClientDeserializer> deserializer = build_deserializer(domain);
     return deserializer->deserialize();

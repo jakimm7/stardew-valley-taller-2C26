@@ -1,0 +1,18 @@
+#ifndef CLIENT_SENDER_H
+#define CLIENT_SENDER_H
+
+#include <csdint>
+
+#include "../common_src/thread.h"
+#include "../common_src/queue.h"
+#include "client_protocol.h"
+
+class ClientSender: public Thread {
+private:
+    ClientProtocol& protocol_client;
+    Queue<OperationDTO>& exit_queue;
+public:
+
+};
+
+#endif
