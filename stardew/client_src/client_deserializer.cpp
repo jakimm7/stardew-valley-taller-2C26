@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 24/10/26.
-//
-
 #include "client_deserializer.h"
 
 #include "../common_src/protocol_constants.h"

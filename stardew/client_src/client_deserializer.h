@@ -1,14 +1,9 @@
-//
-// Created by lorenzopuchetta on 24/10/26.
-//
-
-#ifndef STARDEW_CLIENT_DESERIALIZER_H
-#define STARDEW_CLIENT_DESERIALIZER_H
+#ifndef CLIENT_DESERIALIZER_H
+#define CLIENT_DESERIALIZER_H
 #include "../common_src/protocol.h"
 #include "../common_src/dtos.h"
 #include <functional>
 #include <unordered_map>
-
 
 class ClientDeserializer {
 protected:
