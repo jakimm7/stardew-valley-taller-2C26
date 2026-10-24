@@ -1,0 +1,93 @@
+//
+// Created by lorenzopuchetta on 24/10/26.
+//
+
+#include "client_deserializer.h"
+
+#include "../common_src/protocol_constants.h"
+
+using namespace Protocol_constants;
+
+ClientDeserializer::ClientDeserializer(Protocol& protocol) : protocol(protocol) {}
+
+ServerResponseDTO ClientDeserializer::deserialize() {
+    uint8_t action_id = this->protocol.receive_uint8();
+    return this->actionDispatcher.at(action_id)();
+}
+
+std::vector<EntityDTO> ClientDeserializer::receive_entities() {
+    uint16_t count = this->protocol.receive_uint16();
+    std::vector<EntityDTO> entities(count);
+    for (uint16_t i = 0; i < count; i++) {
+        entities[i].entity_id = this->protocol.receive_uint16();
+        entities[i].type = this->protocol.receive_uint8();
+        entities[i].pos_x = this->protocol.receive_uint16();
+        entities[i].pos_y = this->protocol.receive_uint16();
+        entities[i].direction = this->protocol.receive_uint8();
+        entities[i].state = this->protocol.receive_uint8();
+    }
+    return entities;
+}
+
+std::vector<InventorySlotDTO> ClientDeserializer::receive_items() {
+    uint16_t count = this->protocol.receive_uint16();
+    std::vector<InventorySlotDTO> items(count);
+    for (uint16_t i = 0; i < count; i++) {
+        items[i].item_id = this->protocol.receive_uint16();
+        items[i].quantity = this->protocol.receive_uint8();
+    }
+    return items;
+}
+
+SesionAdminResponse::SesionAdminResponse(Protocol& protocol) : ClientDeserializer(protocol) {
+    for (uint8_t action : {CREATE_GAME, JOIN_GAME, LOAD_GAME}) {
+        this->actionDispatcher[action] = [this, action]() {
+            uint8_t status = this->protocol.receive_uint8();
+            uint16_t game_id = this->protocol.receive_uint16();
+            uint16_t player_id = this->protocol.receive_uint16();
+            uint8_t map_id = this->protocol.receive_uint8();
+            std::string message = this->protocol.receive_string();
+            return ServerResponseDTO{
+                .domain = SESION_ADMIN,
+                .action = action,
+                .status = status,
+                .actor_id = player_id,
+                .target_id = game_id,
+                .map_id = map_id,
+                .message = std::move(message)
+            };
+        };
+    }
+
+    this->actionDispatcher[LIST_MAPS] = [this]() {
+        uint16_t count = this->protocol.receive_uint16();
+        std::vector<MapInfoDTO> maps(count);
+        for (uint16_t i = 0; i < count; i++) {
+            maps[i].map_id = this->protocol.receive_uint8();
+            maps[i].name = this->protocol.receive_string();
+        }
+        return ServerResponseDTO{
+            .domain = SESION_ADMIN,
+            .action = LIST_MAPS,
+            .maps = std::move(maps)
+        };
+    };
+
+    this->actionDispatcher[LIST_GAMES] = [this]() {
+        uint16_t count = this->protocol.receive_uint16();
+        std::vector<GameInfoDTO> games(count);
+        for (uint16_t i = 0; i < count; i++) {
+            games[i].game_id = this->protocol.receive_uint16();
+            games[i].game_name = this->protocol.receive_string();
+            games[i].players_count = this->protocol.receive_uint8();
+        }
+        return ServerResponseDTO{
+            .domain = SESION_ADMIN,
+            .action = LIST_GAMES,
+            .games = std::move(games)
+        };
+    };
+}
+
+
+
