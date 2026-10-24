@@ -1,11 +1,9 @@
 #include "game_loop.h"
 #include <chrono>
 #include <thread>
-#define UPDATE_GAME_TICK 1
-
 #include "../../common_src/protocol_constants.h"
-
 using namespace Protocol_constants;
+#define UPDATE_GAME_TICK 1
 
 GameLoop::GameLoop(Queue<PlayerOperation>& queue, ClientsManager& monitor, const GameConfig& cfg)
     : command_queue(queue),
@@ -17,12 +15,12 @@ void GameLoop::run() {
     using namespace std::chrono;
 
     const auto rate = duration_cast<steady_clock::duration>(
-        duration<double>(1.0 / ticks_per_second) );
+        duration<double>(1.0 / ticks_per_second)
+    );
 
     auto actual_time = steady_clock::now();
 
     while (should_keep_running()) {
-
         process_pending_commands();
         update_game_state(UPDATE_GAME_TICK);
         broadcast_state();
@@ -30,7 +28,7 @@ void GameLoop::run() {
         auto elapsed = steady_clock::now() - actual_time;
         auto rest = rate - elapsed;
 
-        if (rest < steady_clock::duration::zero()) { // si hubo lag
+        if (rest < steady_clock::duration::zero()) {
             auto behind = -rest;
             rest = rate - (behind % rate);
             auto lost = behind + rest;
@@ -56,12 +54,23 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
     switch (dto.domain) {
         case MOVEMENT: {
             ServerResponseDTO response = world.move_player(player_id, dto.action);
-            clients_monitor.broadcast(response);
+            clients_manager.broadcast(response);
             break;
         }
         case MAP: {
             ServerResponseDTO response = world.change_zone(player_id, dto.action);
-            clients_monitor.send_to(player_id, response);
+            clients_manager.send_to(player_id, response);
+            break;
+        }
+
+        case INTERACT: {
+            ServerResponseDTO response = world.interact(player_id, dto);
+            clients_monitor.broadcast(response);
+            break;
+        }
+        case CHAT: {
+            ServerResponseDTO response = world.process_chat(player_id, dto);
+            clients_monitor.broadcast(response);
             break;
         }
         case SETTINGS: {
@@ -77,13 +86,13 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
     }
 }
 
-void GameLoop::broadcast_state() {
-    if (world.has_updates()) {
-        ServerResponseDTO snapshot = world.build_snapshot();
-        clients_monitor.broadcast(snapshot);
-    }
-}
-
 void GameLoop::update_game_state(int ticks_to_advance) {
     world.update(ticks_to_advance);
+}
+
+void GameLoop::broadcast_state() {
+    if (world.has_world_updates()) {
+        ServerResponseDTO snapshot = world.build_snapshot();
+        clients_manager.broadcast(snapshot);
+    }
 }
