@@ -101,6 +101,8 @@ MovementResponse::MovementResponse(Protocol& protocol) : ClientDeserializer(prot
             };
         };
     }
+
+
 }
 
 
