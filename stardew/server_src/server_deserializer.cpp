@@ -18,7 +18,7 @@ OperationDTO Deserializer::deserialize() {
 }
 
 SesionAdmin_D::SesionAdmin_D(Protocol& protocol): Deserializer(protocol) {
-    for (uint8_t action: {EXIT_GAME, LIST_MAPS}) {
+    for (uint8_t action: {EXIT_CLIENT, LIST_MAPS}) {
         actionDispatcher[action] = [this, action]() {
             return OperationDTO{.domain = SESION_ADMIN, .action = action};
         };
