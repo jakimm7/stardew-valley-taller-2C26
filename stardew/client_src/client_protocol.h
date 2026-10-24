@@ -16,6 +16,8 @@ public:
     explicit ClientProtocol(Socket&& socket);
 
     void send_operation(const OperationDTO& operation_dto);
+
+    OperationDTO receive_operation_response();
 };
 
 #endif

@@ -34,3 +34,8 @@ void ClientProtocol::send_operation(const OperationDTO& operation_dto) {
     std::unique_ptr<Serializer> serializer = build_serializer(operation_dto.domain);
     serializer->serialize(operation_dto);
 }
+
+OperationDTO ClientProtocol::receive_operation_response() {
+    uint8_t domain = protocol.receive_uint8();
+    std::unique_ptr<
+}
