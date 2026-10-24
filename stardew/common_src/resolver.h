@@ -77,5 +77,4 @@ public:
      * */
     ~Resolver();
 };
-
 #endif
