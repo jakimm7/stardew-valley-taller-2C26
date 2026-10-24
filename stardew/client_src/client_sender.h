@@ -9,7 +9,7 @@
 
 class ClientSender: public Thread {
 private:
-    ClientProtocol& protocol_client;
+    ServerProtocol& protocol_client;
     Queue<OperationDTO>& exit_queue;
 public:
 
