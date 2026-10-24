@@ -1,0 +1,53 @@
+#include "protocol.h"
+
+#include <utility>
+
+#include <arpa/inet.h>
+
+#include "connection_closed.h"
+
+Protocol::Protocol(Socket&& socket): socket(std::move(socket)) {}
+
+void Protocol::send_uint8(const uint8_t& value) {
+    if (socket.sendall(&value, sizeof(value)) != sizeof(value))
+        throw ConnectionClosed();
+}
+
+uint8_t Protocol::receive_uint8() {
+    uint8_t value = 0;
+    if (socket.recvall(&value, sizeof(value)) != sizeof(value))
+        throw ConnectionClosed();
+    return value;
+}
+
+void Protocol::send_uint16(const uint16_t& value) {
+    uint16_t big_endian_value = htons(value);
+    if (socket.sendall(&big_endian_value, sizeof(big_endian_value)) != sizeof(big_endian_value))
+        throw ConnectionClosed();
+}
+
+uint16_t Protocol::receive_uint16() {
+    uint16_t big_endian_value = 0;
+    if (socket.recvall(&big_endian_value, sizeof(big_endian_value)) != sizeof(big_endian_value))
+        throw ConnectionClosed();
+    return ntohs(big_endian_value);
+}
+
+void Protocol::send_string(const std::string& str) {
+    uint16_t length = str.size();
+    send_uint16(length);
+
+    if (socket.sendall(str.c_str(), length) != length)
+        throw ConnectionClosed();
+}
+
+std::string Protocol::receive_string() {
+    uint16_t length = receive_uint16();
+    std::string str(length, '\0');
+
+    if (socket.recvall(str.data(), length) != length)
+        throw ConnectionClosed();
+    return str;
+}
+
+Protocol::~Protocol() {}
