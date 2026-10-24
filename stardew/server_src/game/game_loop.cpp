@@ -51,36 +51,34 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
     const OperationDTO& dto = cmd.dto;
 
     switch (dto.domain) {
-        case MOVEMENT:
-            world.move_player(player_id, dto.action);
+        case MOVEMENT: {
+            ServerResponseDTO response = world.move_player(player_id, dto.action);
+            clients_monitor.broadcast(response);
             break;
-
-        case MAP:
-            world.change_zone(player_id, dto.action);
+        }
+        case MAP: {
+            ServerResponseDTO response = world.change_zone(player_id, dto.action);
+            clients_monitor.send_to(player_id, response);
             break;
-
-        case INTERACT:
-            world.interact(player_id, dto);
-            break;
-
-        case CHAT:
-            world.process_chat(player_id, dto);
-            break;
-
-        case SETTINGS:
+        }
+        case SETTINGS: {
             if (dto.action == MULTIPLAYER) {
-                world.enable_multiplayer(player_id);
+                ServerResponseDTO response = world.enable_multiplayer(player_id);
+                clients_monitor.send_to(player_id, response);
             } else if (dto.action == EXIT_GAME) {
                 world.remove_player(player_id);
-                clients_manager.remove_client_queue(player_id);
+                clients_monitor.remove_client_queue(player_id);
             }
             break;
+        }
     }
 }
 
 void GameLoop::broadcast_state() {
-    ServerResponseDTO snapshot = world.build_snapshot();
-    clients_manager.broadcast(snapshot);
+    if (world.has_updates()) {
+        ServerResponseDTO snapshot = world.build_snapshot();
+        clients_monitor.broadcast(snapshot);
+    }
 }
 
 void GameLoop::update_game_state(int ticks_to_advance) {
