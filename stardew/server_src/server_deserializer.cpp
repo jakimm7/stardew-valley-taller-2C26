@@ -20,7 +20,7 @@ OperationDTO Deserializer::deserialize() {
 SesionAdmin_D::SesionAdmin_D(Protocol& protocol): Deserializer(protocol) {
     for (uint8_t action: {EXIT_CLIENT, LIST_MAPS}) {
         actionDispatcher[action] = [this, action]() {
-            return OperationDTO{.domain = SESION_ADMIN, .action = action};
+            return OperationDTO{.domain = SESSION_ADMIN, .action = action};
         };
     }
 
@@ -28,7 +28,7 @@ SesionAdmin_D::SesionAdmin_D(Protocol& protocol): Deserializer(protocol) {
         std::string game_name = this->protocol.receive_string();
         std::string player_name = this->protocol.receive_string();
         uint8_t map_id = this->protocol.receive_uint8();
-        return OperationDTO{.domain = SESION_ADMIN,
+        return OperationDTO{.domain = SESSION_ADMIN,
                             .action = CREATE_GAME,
                             .map_id = map_id,
                             .game_name = std::move(game_name),
@@ -38,7 +38,7 @@ SesionAdmin_D::SesionAdmin_D(Protocol& protocol): Deserializer(protocol) {
     actionDispatcher[JOIN_GAME] = [this]() {
         std::string join_code = this->protocol.receive_string();
         std::string player_name = this->protocol.receive_string();
-        return OperationDTO{.domain = SESION_ADMIN,
+        return OperationDTO{.domain = SESSION_ADMIN,
                             .action = JOIN_GAME,
                             .player_name = std::move(player_name),
                             .join_code = std::move(join_code)};
@@ -46,14 +46,14 @@ SesionAdmin_D::SesionAdmin_D(Protocol& protocol): Deserializer(protocol) {
 
     actionDispatcher[LIST_GAMES] = [this]() {
         std::string player_name = this->protocol.receive_string();
-        return OperationDTO{.domain = SESION_ADMIN,
+        return OperationDTO{.domain = SESSION_ADMIN,
                             .action = LIST_GAMES,
                             .player_name = player_name
         };
     };
 
     actionDispatcher[LOAD_GAME] = [this]() {
-        return build_2_bytes_dto(SESION_ADMIN, LOAD_GAME);
+        return build_2_bytes_dto(SESSION_ADMIN, LOAD_GAME);
     };
 }
 

@@ -4,7 +4,7 @@
 
 namespace Protocol_constants {
     // Dominios
-    constexpr uint8_t SESION_ADMIN = 0;
+    constexpr uint8_t SESSION_ADMIN = 0;
     constexpr uint8_t MOVEMENT = 1;
     constexpr uint8_t MAP = 2;
     constexpr uint8_t INTERACT = 3;
