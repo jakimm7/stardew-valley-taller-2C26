@@ -7,6 +7,7 @@ target_sources(taller_common
         resolver.cpp
         resolvererror.cpp
         Socket.cpp
+        protocol.cpp
         # TODO: Aca agregamos los .cpp que vayamos haciendo
     PUBLIC
         liberror.h
@@ -15,6 +16,9 @@ target_sources(taller_common
         Socket.h
         queue.h
         thread.h
+        dtos.h
+        protocol.h
+        protocol_constants.h
         # TODO: Aca agregamos cada .h nuevo
 
 )
