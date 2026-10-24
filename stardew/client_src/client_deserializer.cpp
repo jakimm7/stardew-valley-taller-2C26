@@ -46,7 +46,7 @@ SesionAdminResponse::SesionAdminResponse(Protocol& protocol) : ClientDeserialize
             uint8_t map_id = this->protocol.receive_uint8();
             std::string message = this->protocol.receive_string();
             return ServerResponseDTO{
-                .domain = SESION_ADMIN,
+                .domain = SESSION_ADMIN,
                 .action = action,
                 .status = status,
                 .actor_id = player_id,
@@ -65,7 +65,7 @@ SesionAdminResponse::SesionAdminResponse(Protocol& protocol) : ClientDeserialize
             maps[i].name = this->protocol.receive_string();
         }
         return ServerResponseDTO{
-            .domain = SESION_ADMIN,
+            .domain = SESSION_ADMIN,
             .action = LIST_MAPS,
             .maps = std::move(maps)
         };
@@ -80,9 +80,27 @@ SesionAdminResponse::SesionAdminResponse(Protocol& protocol) : ClientDeserialize
             games[i].players_count = this->protocol.receive_uint8();
         }
         return ServerResponseDTO{
-            .domain = SESION_ADMIN,
+            .domain = SESSION_ADMIN,
             .action = LIST_GAMES,
             .games = std::move(games)
         };
     };
 }
+
+MovementResponse::MovementResponse(Protocol& protocol) : ClientDeserializer(protocol) {
+    for (uint8_t dir: {UP, DOWN, LEFT, RIGHT}) {
+        this->actionDispatcher[dir] = [this, dir]() {
+            uint16_t pos_x = this->protocol.receive_uint16();
+            uint16_t pos_y = this->protocol.receive_uint16();
+            uint16_t energy = this->protocol.receive_uint16();
+            return ServerResponseDTO{
+                .domain = MOVEMENT,
+                .pos_x = pos_x, 
+                .pos_y = pos_y,
+                .energy = energy,
+            };
+        };
+    }
+}
+
+
