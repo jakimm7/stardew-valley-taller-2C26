@@ -1,0 +1,70 @@
+//
+// Created by lorenzopuchetta on 24/10/26.
+//
+
+#ifndef STARDEW_CLIENT_DESERIALIZER_H
+#define STARDEW_CLIENT_DESERIALIZER_H
+#include "../common_src/protocol.h"
+#include "../common_src/dtos.h"
+#include <functional>
+#include <unordered_map>
+
+
+class ClientDeserializer {
+protected:
+    using Handler = std::function<ServerResponseDTO()>;
+    Protocol& protocol;
+    std::unordered_map<uint8_t, Handler> actionDispatcher;
+
+    std::vector<EntityDTO> receive_entities();
+    std::vector<InventorySlotDTO> receive_items();
+public:
+    explicit ClientDeserializer(Protocol& protocol);
+    ClientDeserializer(const ClientDeserializer&) = delete;
+    ClientDeserializer& operator=(const ClientDeserializer&) = delete;
+    ClientDeserializer(ClientDeserializer&&) = delete;
+    ClientDeserializer& operator=(ClientDeserializer&&) = delete;
+
+    ServerResponseDTO deserialize();
+    virtual ~ClientDeserializer() = default;
+};
+
+class SesionAdminResponse : public ClientDeserializer {
+public:
+    explicit SesionAdminResponse(Protocol& protocol);
+    ~SesionAdminResponse() override = default;
+};
+
+class MovementResponse : public ClientDeserializer {
+public:
+    explicit MovementResponse(Protocol& protocol);
+    ~MovementResponse() override = default;
+};
+
+class InteractResponse : public ClientDeserializer {
+public:
+    explicit InteractResponse(Protocol& protocol);
+    ~InteractResponse() override = default;
+};
+
+class MapResponse  : public ClientDeserializer {
+public:
+    explicit MapResponse(Protocol& protocol);
+    ~MapResponse() override = default;
+};
+
+class ChatResponse : public ClientDeserializer {
+public:
+    explicit ChatResponse(Protocol& protocol);
+    ~ChatResponse() override = default;
+};
+
+class SettingsResponse : public ClientDeserializer {
+public:
+    explicit SettingsResponse(Protocol& protocol);
+    ~SettingsResponse() override = default;
+}
+
+
+
+#endif //STARDEW_CLIENT_DESERIALIZER_H
