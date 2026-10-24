@@ -8,7 +8,7 @@
 #include "../common_src/protocol.h"
 #include <functional>
 
-class Serializer {
+class ClientSerializer {
 protected:
     using Handler = std::function<void(const OperationDTO&)>;
 
@@ -18,51 +18,51 @@ protected:
     void send_2_strings(const std::string& string1, const std::string& string2);
     void send_3_bytes(uint8_t byte, uint16_t id);
 public:
-    explicit Serializer(Protocol& protocol);
-    Serializer(const Serializer&) = delete;
-    Serializer& operator=(const Serializer&) = delete;
-    Serializer(Serializer&&) = delete;
-    Serializer& operator=(Serializer&&) = delete;
+    explicit ClientSerializer(Protocol& protocol);
+    ClientSerializer(const ClientSerializer&) = delete;
+    ClientSerializer& operator=(const ClientSerializer&) = delete;
+    ClientSerializer(ClientSerializer&&) = delete;
+    ClientSerializer& operator=(ClientSerializer&&) = delete;
     void serialize(const OperationDTO& operationDTO);
-    virtual ~Serializer() = default;
+    virtual ~ClientSerializer() = default;
 };
 
-class SessionAdmin_S: public Serializer {
+class SessionAdmin_S: public ClientSerializer {
 public:
     explicit SessionAdmin_S(Protocol& protocol);
 
     ~SessionAdmin_S() override = default;
 };
 
-class Movement_S: public Serializer {
+class Movement_S: public ClientSerializer {
 public:
     explicit Movement_S(Protocol& protocol);
 
     ~Movement_S() override = default;
 };
 
-class Map_S: public Serializer {
+class Map_S: public ClientSerializer {
 public:
     explicit Map_S(Protocol& protocol);
 
     ~Map_S() override = default;
 };
 
-class Interact_S: public Serializer {
+class Interact_S: public ClientSerializer {
 public:
     explicit Interact_S(Protocol& protocol);
 
     ~Interact_S() override = default;
 };
 
-class Chat_S: public Serializer {
+class Chat_S: public ClientSerializer {
 public:
     explicit Chat_S(Protocol& protocol);
 
     ~Chat_S() override = default;
 };
 
-class Settings_S: public Serializer {
+class Settings_S: public ClientSerializer {
 public:
     explicit Settings_S(Protocol& protocol);
 

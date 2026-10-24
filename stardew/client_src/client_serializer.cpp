@@ -4,24 +4,24 @@
 
 using namespace Protocol_constants;
 
-void Serializer::send_2_strings(const std::string& string1, const std::string& string2) {
+void ClientSerializer::send_2_strings(const std::string& string1, const std::string& string2) {
     protocol.send_string(string1);
     protocol.send_string(string2);
 }
 
-void Serializer::send_3_bytes(uint8_t byte, uint16_t id) {
+void ClientSerializer::send_3_bytes(uint8_t byte, uint16_t id) {
     protocol.send_uint8(byte);
     protocol.send_uint16(id);
 }
 
-Serializer::Serializer(Protocol& protocol): protocol(protocol) {}
+ClientSerializer::ClientSerializer(Protocol& protocol): protocol(protocol) {}
 
-void Serializer::serialize(const OperationDTO& operationDTO) {
+void ClientSerializer::serialize(const OperationDTO& operationDTO) {
     protocol.send_uint8(operationDTO.action);
     actionDispatcher.at(operationDTO.action)(operationDTO);
 }
 
-SessionAdmin_S::SessionAdmin_S(Protocol& protocol) : Serializer(protocol) {
+SessionAdmin_S::SessionAdmin_S(Protocol& protocol) : ClientSerializer(protocol) {
     actionDispatcher[CREATE_GAME] = [this](const OperationDTO& operationDTO) {
         send_2_strings(operationDTO.game_name, operationDTO.player_name);
         this->protocol.send_uint8(operationDTO.map_id);
@@ -44,19 +44,19 @@ SessionAdmin_S::SessionAdmin_S(Protocol& protocol) : Serializer(protocol) {
     };
 }
 
-Movement_S::Movement_S(Protocol& protocol) : Serializer(protocol) {
+Movement_S::Movement_S(Protocol& protocol) : ClientSerializer(protocol) {
     for (uint8_t action: {UP, DOWN, RIGHT, LEFT}) {
         actionDispatcher[action] = [](const OperationDTO&) {};
     }
 }
 
-Map_S::Map_S(Protocol& protocol) : Serializer(protocol) {
+Map_S::Map_S(Protocol& protocol) : ClientSerializer(protocol) {
     for (uint8_t action: {FARM, COMMUNITY_CENTER, MARKET, CAVE, HOME}) {
         actionDispatcher[action] = [](const OperationDTO&) {};
     }
 }
 
-Interact_S::Interact_S(Protocol& protocol) : Serializer(protocol) {
+Interact_S::Interact_S(Protocol& protocol) : ClientSerializer(protocol) {
     for (uint8_t action: {MERCHANT, MONSTER, COW, MINE}) {
         actionDispatcher[action] = [this](const OperationDTO& operationDTO) {
             this->protocol.send_uint16(operationDTO.target_id);
@@ -107,7 +107,7 @@ Interact_S::Interact_S(Protocol& protocol) : Serializer(protocol) {
     actionDispatcher[BED] = [](const OperationDTO&) {};
 }
 
-Chat_S::Chat_S(Protocol& protocol) : Serializer(protocol) {
+Chat_S::Chat_S(Protocol& protocol) : ClientSerializer(protocol) {
     actionDispatcher[MERCHANT_CHAT] = [this](const OperationDTO& operationDTO) {
         this->protocol.send_uint16(operationDTO.target_id);
         this->protocol.send_string(operationDTO.message);
@@ -131,7 +131,7 @@ Chat_S::Chat_S(Protocol& protocol) : Serializer(protocol) {
     };
 }
 
-Settings_S::Settings_S(Protocol& protocol) : Serializer(protocol) {
+Settings_S::Settings_S(Protocol& protocol) : ClientSerializer(protocol) {
     for (uint8_t action: {SOUND_CONTROL, MUSIC_CONTROL}) {
         actionDispatcher[action] = [this](const OperationDTO& operationDTO) {
             this->protocol.send_uint8(operationDTO.sub_action);
