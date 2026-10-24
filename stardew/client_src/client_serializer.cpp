@@ -77,8 +77,9 @@ Interact_S::Interact_S(Protocol& protocol) : Serializer(protocol) {
         this->protocol.send_uint16(operationDTO.target_id);
         switch (operationDTO.sub_action) {
         case CULTIVATE: {
-                this->protocol.send_uint8(operationDTO.sub_target_id);
-            }
+            this->protocol.send_uint8(operationDTO.sub_target_id);
+            break;
+        }
         case TILL:
             break;
         default:
@@ -93,6 +94,7 @@ Interact_S::Interact_S(Protocol& protocol) : Serializer(protocol) {
         case FURNITURE: {
             this->protocol.send_uint16(operationDTO.pos_x);
             this->protocol.send_uint16(operationDTO.pos_y);
+            break;
             }
         case OBJECT:
             break;
@@ -116,6 +118,7 @@ Chat_S::Chat_S(Protocol& protocol) : Serializer(protocol) {
         switch (operationDTO.sub_action) {
         case PRIVATE_CHAT: {
             this->protocol.send_uint16(operationDTO.target_id);
+            break;
         }
         case CHEAT:
         case PUBLIC_CHAT: {
