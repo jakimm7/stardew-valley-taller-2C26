@@ -1,6 +1,19 @@
 #include <iostream>
+#include <string>
+
+#include "game_monitor.h"
+#include "server.h"
 
 int main() {
-    std::cout << "Servidor de Stardew Valley iniciando..." << std::endl;
+  try {
+    Server server("8080");
+    server.run();
     return 0;
+
+  } catch (const std::exception& e) {
+    std::cerr << e.what() << '\n';
+    return 1;
+  } catch (...) {
+    return 1;
+  }
 }

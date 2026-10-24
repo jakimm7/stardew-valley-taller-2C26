@@ -38,7 +38,9 @@ if(TALLER_CLIENT)
     add_subdirectory(client_src)
     set_project_warnings(taller_client ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
     target_include_directories(taller_client PRIVATE ${libSDL2pp_SOURCE_DIR})
-    target_link_libraries(taller_client taller_common SDL2pp::SDL2pp)
+    target_link_libraries(taller_client taller_common SDL2pp::SDL2pp
+                          SDL2_image::SDL2_image)
+    set_target_properties(taller_client PROPERTIES OUTPUT_NAME taller_cliente)
 endif()
 
 if(TALLER_SERVER)

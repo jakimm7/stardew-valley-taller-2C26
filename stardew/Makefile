@@ -6,7 +6,7 @@ build:
 	cmake --build build/ -j 4 $(EXTRA_COMPILE)
 
 run-client: build
-		@./build/taller_client
+		@./build/taller_cliente
 run-server: build
 		@./build/taller_server
 run-editor: build

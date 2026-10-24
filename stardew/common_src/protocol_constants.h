@@ -30,6 +30,7 @@ constexpr uint8_t COMMUNITY_CENTER = 1;
 constexpr uint8_t MARKET = 2;
 constexpr uint8_t CAVE = 3;
 constexpr uint8_t HOME = 4;
+constexpr uint8_t UPDATE_WORLD = 5;
 
 // Targets (entidades) del dominio de INTERACT
 constexpr uint8_t PLAYER = 0;

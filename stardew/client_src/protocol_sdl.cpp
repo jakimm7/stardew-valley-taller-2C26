@@ -5,6 +5,8 @@
 
 ProtocolSdl::ProtocolSdl(Socket&& socket) : protocol(std::move(socket)) {}
 
+uint16_t ProtocolSdl::receive_player_id() { return protocol.receive_uint16(); }
+
 void ProtocolSdl::send_movement(uint8_t direction) {
   protocol.send_uint8(Protocol_constants::MOVEMENT);
   protocol.send_uint8(direction);
@@ -34,3 +36,5 @@ std::optional<std::vector<EntityDTO>> ProtocolSdl::receive_world_state() {
     return std::nullopt;
   }
 }
+
+void ProtocolSdl::shutdown() { protocol.shutdown(); }

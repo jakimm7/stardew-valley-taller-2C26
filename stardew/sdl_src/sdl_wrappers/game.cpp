@@ -1,12 +1,13 @@
 #include "game.h"
 
-#include <SDL2/SDL.h>
+#include <SDL2/SDL.h>  //Sino, no me lee las flags de movimiento
 
 #include <SDL2pp/SDL2pp.hh>
-#include <chrono>
 #include <fstream>
 #include <iostream>
 #include <thread>
+
+#include "../../common_src/protocol_constants.h"
 
 Game::Game(int id_jugador, ProtocolSdl& protocol)
     : my_id(id_jugador),
@@ -34,10 +35,15 @@ void Game::event_handler() {
       if (event.key.keysym.sym == SDLK_d ||
           event.key.keysym.sym == SDLK_RIGHT) {
         protocol.send_movement(Protocol_constants::RIGHT);
-
       } else if (event.key.keysym.sym == SDLK_a ||
                  event.key.keysym.sym == SDLK_LEFT) {
         protocol.send_movement(Protocol_constants::LEFT);
+      } else if (event.key.keysym.sym == SDLK_w ||
+                 event.key.keysym.sym == SDLK_UP) {
+        protocol.send_movement(Protocol_constants::UP);
+      } else if (event.key.keysym.sym == SDLK_s ||
+                 event.key.keysym.sym == SDLK_DOWN) {
+        protocol.send_movement(Protocol_constants::DOWN);
       }
     }
   }
@@ -78,7 +84,7 @@ void Game::thread_receptor_red(ProtocolSdl& protocol, GameState& state,
       // Obtenemos la lista de entidades actualizada
       std::vector<EntityDTO> entidades = estado_opt.value();
 
-      // state.actualizar_mundo(entidades); LO TENGO QUE HACER
+      state.update_world(entidades);
 
     } else {
       // Si devuelve nullopt, significa que el servidor se desconectó
@@ -94,7 +100,9 @@ void Game::execute() {
   while (running) {
     event_handler();
     render();
+    SDL_Delay(16);
   }
 
+  protocol.shutdown();
   red_thread.join();
 }

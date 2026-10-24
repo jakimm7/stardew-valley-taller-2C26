@@ -6,7 +6,7 @@
 
 #include "connection_closed.h"
 
-Protocol::Protocol(Socket&& socket) : socket(std::move(socket)) {}
+Protocol::Protocol(Socket socket) : socket(std::move(socket)) {}
 
 void Protocol::send_uint8(const uint8_t& value) {
   if (socket.sendall(&value, sizeof(value)) != sizeof(value))
@@ -48,6 +48,11 @@ std::string Protocol::receive_string() {
 
   if (socket.recvall(str.data(), length) != length) throw ConnectionClosed();
   return str;
+}
+
+void Protocol::shutdown() {
+  socket.shutdown(2);
+  socket.close();
 }
 
 Protocol::~Protocol() {}
