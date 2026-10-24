@@ -4,6 +4,7 @@
 #define UPDATE_GAME_TICK 1
 
 #include "../../common_src/protocol_constants.h"
+
 using namespace Protocol_constants;
 
 GameLoop::GameLoop(Queue<PlayerOperation>& queue, int tps):
