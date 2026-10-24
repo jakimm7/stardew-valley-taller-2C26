@@ -36,7 +36,7 @@ SessionAdmin_S::SessionAdmin_S(Protocol& protocol) : Serializer(protocol) {
     };
 
     for (uint8_t action: {EXIT_CLIENT, LIST_MAPS}) {
-        actionDispatcher[action] = [](const OperationDTO& operationDTO) {};
+        actionDispatcher[action] = [](const OperationDTO&) {};
     }
 
     actionDispatcher[LIST_GAMES] = [this](const OperationDTO& operation_dto) {
@@ -46,13 +46,13 @@ SessionAdmin_S::SessionAdmin_S(Protocol& protocol) : Serializer(protocol) {
 
 Movement_S::Movement_S(Protocol& protocol) : Serializer(protocol) {
     for (uint8_t action: {UP, DOWN, RIGHT, LEFT}) {
-        actionDispatcher[action] = [](const OperationDTO& operationDTO) {};
+        actionDispatcher[action] = [](const OperationDTO&) {};
     }
 }
 
 Map_S::Map_S(Protocol& protocol) : Serializer(protocol) {
     for (uint8_t action: {FARM, COMMUNITY_CENTER, MARKET, CAVE, HOME}) {
-        actionDispatcher[action] = [](const OperationDTO& operationDTO) {};
+        actionDispatcher[action] = [](const OperationDTO&) {};
     }
 }
 
@@ -104,7 +104,7 @@ Interact_S::Interact_S(Protocol& protocol) : Serializer(protocol) {
         }
     };
 
-    actionDispatcher[BED] = [](const OperationDTO& operationDTO) {};
+    actionDispatcher[BED] = [](const OperationDTO&) {};
 }
 
 Chat_S::Chat_S(Protocol& protocol) : Serializer(protocol) {
@@ -139,7 +139,7 @@ Settings_S::Settings_S(Protocol& protocol) : Serializer(protocol) {
     }
 
     for (uint8_t action: {MULTIPLAYER, EXIT_GAME}) {
-        actionDispatcher[action] = [](const OperationDTO& operationDTO) {};
+        actionDispatcher[action] = [](const OperationDTO&) {};
     }
 }
 
