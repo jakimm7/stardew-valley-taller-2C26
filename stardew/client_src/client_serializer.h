@@ -10,12 +10,12 @@
 
 class Serializer {
 protected:
-    using Handler = std::function<void(OperationDTO&)>;
+    using Handler = std::function<void(const OperationDTO&)>;
 
     Protocol& protocol;
     std::unordered_map<uint8_t, Handler> actionDispatcher;
 
-    void send_2_strings(std::string& string1, std::string& string2);
+    void send_2_strings(const std::string& string1, const std::string& string2);
     void send_3_bytes(uint8_t byte, uint16_t byte2);
 public:
     explicit Serializer(Protocol& protocol);
@@ -23,7 +23,7 @@ public:
     Serializer& operator=(const Serializer&) = delete;
     Serializer(Serializer&&) = delete;
     Serializer& operator=(Serializer&&) = delete;
-    void serialize(OperationDTO& operationDTO);
+    void serialize(const OperationDTO& operationDTO);
     virtual ~Serializer() = default;
 };
 
