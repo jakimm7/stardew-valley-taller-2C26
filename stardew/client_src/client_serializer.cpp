@@ -77,7 +77,7 @@ Interact_S::Interact_S(Protocol& protocol) : Serializer(protocol) {
         this->protocol.send_uint16(operationDTO.target_id);
         switch (operationDTO.sub_action) {
         case CULTIVATE: {
-                this->protocol.send_uint8(operationDTO.target_id);
+                this->protocol.send_uint8(operationDTO.sub_target_id);
             }
         case TILL:
             break;
