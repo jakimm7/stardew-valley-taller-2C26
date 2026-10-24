@@ -9,6 +9,11 @@ void Serializer::send_2_strings(std::string& string1, std::string& string2) {
     protocol.send_string(string2);
 }
 
+void Serializer::send_3_bytes(uint8_t byte, uint16_t byte2) {
+    protocol.send_uint8(byte);
+    protocol.send_uint16(byte2);
+}
+
 Serializer::Serializer(Protocol& protocol): protocol(protocol) {}
 
 void Serializer::serialize(OperationDTO& operationDTO) {
@@ -31,7 +36,7 @@ SessionAdmin_S::SessionAdmin_S(Protocol& protocol) : Serializer(protocol) {
     };
 
     for (uint8_t action: {EXIT_CLIENT, LIST_MAPS}) {
-        actionDispatcher[action] = [this](OperationDTO& operationDTO) {};
+        actionDispatcher[action] = [](OperationDTO& operationDTO) {};
     }
 
     actionDispatcher[LIST_GAMES] = [this](OperationDTO& operation_dto) {
@@ -60,21 +65,18 @@ Interact_S::Interact_S(Protocol& protocol) : Serializer(protocol) {
 
     for (uint8_t action: {PLAYER, CROP}) {
         actionDispatcher[action] = [this](OperationDTO& operationDTO) {
-            this->protocol.send_uint8(operationDTO.sub_action);
-            this->protocol.send_uint16(operationDTO.target_id);
+            send_3_bytes(operationDTO.sub_action, operationDTO.target_id);
         };
     }
 
     actionDispatcher[CHEST] = [this](OperationDTO& operationDTO) {
-        this->protocol.send_uint8(operationDTO.sub_action);
-        this->protocol.send_uint16(operationDTO.target_id);
+        send_3_bytes(operationDTO.sub_action, operationDTO.target_id);
         this->protocol.send_uint16(operationDTO.sub_target_id);
         this->protocol.send_uint8(operationDTO.moved_quantity);
     };
 
     actionDispatcher[PARCEL] = [this](OperationDTO& operationDTO) {
-        this->protocol.send_uint8(operationDTO.sub_action);
-        this->protocol.send_uint16(operationDTO.target_id);
+        send_3_bytes(operationDTO.sub_action, operationDTO.target_id);
         switch (operationDTO.sub_action) {
         case CULTIVATE: {
             this->protocol.send_uint8(operationDTO.sub_target_id);
@@ -88,8 +90,7 @@ Interact_S::Interact_S(Protocol& protocol) : Serializer(protocol) {
     };
 
     actionDispatcher[INVENTORY] = [this](OperationDTO& operationDTO) {
-        this->protocol.send_uint8(operationDTO.sub_action);
-        this->protocol.send_uint16(operationDTO.target_id);
+        send_3_bytes(operationDTO.sub_action, operationDTO.target_id);
         switch (operationDTO.sub_action) {
         case FURNITURE: {
             this->protocol.send_uint16(operationDTO.pos_x);
@@ -103,7 +104,7 @@ Interact_S::Interact_S(Protocol& protocol) : Serializer(protocol) {
         }
     };
 
-    actionDispatcher[BED] = [this](OperationDTO& operationDTO) {};
+    actionDispatcher[BED] = [](OperationDTO& operationDTO) {};
 }
 
 Chat_S::Chat_S(Protocol& protocol) : Serializer(protocol) {
@@ -138,7 +139,7 @@ Settings_S::Settings_S(Protocol& protocol) : Serializer(protocol) {
     }
 
     for (uint8_t action: {MULTIPLAYER, EXIT_GAME}) {
-        actionDispatcher[action] = [this](OperationDTO& operationDTO) {};
+        actionDispatcher[action] = [](OperationDTO& operationDTO) {};
     }
 }
 
