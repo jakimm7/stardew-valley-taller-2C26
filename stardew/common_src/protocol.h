@@ -26,6 +26,8 @@ public:
     void send_string(const std::string& str);
     std::string receive_string();
 
+    void shutdown();
+
     virtual ~Protocol();
 };
 

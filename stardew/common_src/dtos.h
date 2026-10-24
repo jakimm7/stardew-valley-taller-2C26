@@ -2,10 +2,8 @@
 #define DTOS_H
 
 #include <cstdint>
-#include <stdint.h>
 #include <string>
-#include <c++/13/string>
-#include <c++/13/string>
+#include <vector>
 
 struct OperationDTO {
     uint8_t domain = 0;

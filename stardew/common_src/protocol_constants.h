@@ -3,6 +3,10 @@
 #include <stdint.h>
 
 namespace Protocol_constants {
+    // Estado de las respuestas del servidor
+    constexpr uint8_t STATUS_ERROR = 0;
+    constexpr uint8_t STATUS_OK = 1;
+
     // Dominios
     constexpr uint8_t SESION_ADMIN = 0;
     constexpr uint8_t MOVEMENT = 1;
@@ -51,7 +55,7 @@ namespace Protocol_constants {
     constexpr uint8_t PRIVATE_CHAT = 0;
     constexpr uint8_t PUBLIC_CHAT = 1;
     constexpr uint8_t CHEAT = 2;
-    constexpr uint8_t NONE_ID = -1;
+    constexpr uint16_t NONE_ID = UINT16_MAX;
 
     // Opciones para los settings
     constexpr uint8_t SOUND_CONTROL = 0;
