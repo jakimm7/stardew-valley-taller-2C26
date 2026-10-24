@@ -1,15 +1,14 @@
 #include "client_protocol.h"
 
 #include <utility>
-#include <memory>
 #include <stdexcept>
 
 #include "../common_src/protocol_constants.h"
-#include "client_serializer.h"
 
 using namespace Protocol_constants;
 
-Serializer ClientProtocol::build_serializer(uint8_t domain) {
+// USAR MAP (Despues lo haces)
+std::unique_ptr<Serializer> ClientProtocol::build_serializer(uint8_t domain) {
     switch (domain) {
         case SESSION_ADMIN:
             return std::make_unique<SessionAdmin_S>(protocol);
@@ -32,6 +31,6 @@ ClientProtocol::ClientProtocol(Socket&& socket): protocol(std::move(socket)) {}
 
 void ClientProtocol::send_operation(const OperationDTO& operation_dto) {
     protocol.send_uint8(operation_dto.domain);
-    Serializer serializer = build_serializer(operation_dto.domain);
-    serializer.serialize(operation_dto);
+    std::unique_ptr<Serializer> serializer = build_serializer(operation_dto.domain);
+    serializer->serialize(operation_dto);
 }
