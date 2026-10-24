@@ -33,6 +33,10 @@ SessionAdmin_S::SessionAdmin_S(Protocol& protocol) : Serializer(protocol) {
     for (uint8_t action: {EXIT_GAME, LIST_MAPS}) {
         actionDispatcher[action] = [this](OperationDTO& operationDTO) {};
     }
+
+    actionDispatcher[LIST_GAMES] = [this](OperationDTO& operation_dto) {
+        this->protocol.send_string(operation_dto.player_name);
+    };
 }
 
 Movement_S::Movement_S(Protocol& protocol) : Serializer(protocol) {
