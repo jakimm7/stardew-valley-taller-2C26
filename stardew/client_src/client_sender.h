@@ -9,10 +9,14 @@
 
 class ClientSender: public Thread {
 private:
-    ServerProtocol& protocol_client;
+    ClientProtocol& protocol_client;
     Queue<OperationDTO>& exit_queue;
 public:
+    ClientSender(ClientProtocol& protocol_client, Queue<OperationDTO>& exit_queue);
 
+    void run();
+
+    ~ClientSender() override = default;
 };
 
 #endif

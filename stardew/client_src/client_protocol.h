@@ -9,13 +9,13 @@
 #include "client_serializer.h"
 #include "client_deserializer.h"
 
-class ServerProtocol {
+class ClientProtocol {
 private:
     Protocol protocol;
     std::unique_ptr<ClientSerializer> build_serializer(uint8_t domain);
     std::unique_ptr<ClientDeserializer> build_deserializer(uint8_t domain);
 public:
-    explicit ServerProtocol(Socket&& socket);
+    explicit ClientProtocol(Socket&& socket);
 
     void send_operation(const OperationDTO& operation_dto);
 
