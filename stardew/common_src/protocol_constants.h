@@ -4,7 +4,7 @@
 
 namespace Protocol_constants {
     // Dominios
-    constexpr uint8_t SESION_ADMIN = 0;
+    constexpr uint8_t SESSION_ADMIN = 0;
     constexpr uint8_t MOVEMENT = 1;
     constexpr uint8_t MAP = 2;
     constexpr uint8_t INTERACT = 3;
@@ -15,6 +15,7 @@ namespace Protocol_constants {
     constexpr uint8_t CREATE_GAME = 0;
     constexpr uint8_t JOIN_GAME = 1;
     constexpr uint8_t LOAD_GAME = 2;
+    constexpr uint8_t EXIT_CLIENT = 3;
     constexpr uint8_t LIST_MAPS = 4;
     constexpr uint8_t LIST_GAMES = 5;
 
