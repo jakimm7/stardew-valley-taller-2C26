@@ -6,13 +6,14 @@
 #include "../../common_src/queue.h"
 #include "clients_manager.h"
 #include "game_world.h"
+#include "game_config.h"
 
 class GameLoop : public Thread {
 private:
     Queue<PlayerOperation>& command_queue;
-    int ticks_per_second;
-    ClientsManager clients_manager;
+    ClientsManager& clients_manager;
     GameWorld world;
+    int ticks_per_second;
 
     void process_pending_commands();
     void handle_operation(const PlayerOperation& operation);
@@ -20,7 +21,7 @@ private:
     void broadcast_state();
 
 public:
-    GameLoop(Queue<PlayerOperation>& queue, int tps);
+    GameLoop(Queue<PlayerOperation>& queue, ClientsManager& monitor, const GameConfig& cfg);
     void run() override;
 };
 

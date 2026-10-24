@@ -7,8 +7,11 @@
 
 using namespace Protocol_constants;
 
-GameLoop::GameLoop(Queue<PlayerOperation>& queue, int tps):
-    command_queue(queue), ticks_per_second(tps), _keep_running(true) {}
+GameLoop::GameLoop(Queue<PlayerOperation>& queue, ClientsManager& monitor, const GameConfig& cfg)
+    : command_queue(queue),
+      clients_manager(monitor),
+      world(cfg),
+      ticks_per_second(cfg.ticks_per_second) {}
 
 void GameLoop::run() {
     using namespace std::chrono;
@@ -18,7 +21,7 @@ void GameLoop::run() {
 
     auto actual_time = steady_clock::now();
 
-    while (_keep_running) {
+    while (should_keep_running()) {
 
         process_pending_commands();
         update_game_state(UPDATE_GAME_TICK);
