@@ -16,7 +16,7 @@ protected:
     std::unordered_map<uint8_t, Handler> actionDispatcher;
 
     void send_2_strings(const std::string& string1, const std::string& string2);
-    void send_3_bytes(uint8_t byte, uint16_t byte2);
+    void send_3_bytes(uint8_t byte, uint16_t id);
 public:
     explicit Serializer(Protocol& protocol);
     Serializer(const Serializer&) = delete;

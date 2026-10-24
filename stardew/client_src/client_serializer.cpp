@@ -9,9 +9,9 @@ void Serializer::send_2_strings(const std::string& string1, const std::string& s
     protocol.send_string(string2);
 }
 
-void Serializer::send_3_bytes(uint8_t byte, uint16_t byte2) {
+void Serializer::send_3_bytes(uint8_t byte, uint16_t id) {
     protocol.send_uint8(byte);
-    protocol.send_uint16(byte2);
+    protocol.send_uint16(id);
 }
 
 Serializer::Serializer(Protocol& protocol): protocol(protocol) {}
