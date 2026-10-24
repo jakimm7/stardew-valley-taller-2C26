@@ -11,58 +11,57 @@
 // maneja la conexion (el receiver) es quien tiene el socket y el Protocol.
 class ClientDeserializer {
 protected:
-    using Handler = std::function<OperationDTO(Protocol&)>;
-
+    using Handler = std::function<ServerResponseDTO()>;
     Protocol& protocol;
     std::unordered_map<uint8_t, Handler> actionDispatcher;
 
-    static OperationDTO build_2_bytes_dto(Protocol& protocol, uint8_t domain, uint8_t action);
+    std::vector<EntityDTO> receive_entities();
+    std::vector<InventorySlotDTO> receive_items();
 public:
-    explicit ClientDeserializer(Protocol& shared_protocol);
-    OperationDTO deserialize();
+    explicit ClientDeserializer(Protocol& protocol);
+    ClientDeserializer(const ClientDeserializer&) = delete;
+    ClientDeserializer& operator=(const ClientDeserializer&) = delete;
+    ClientDeserializer(ClientDeserializer&&) = delete;
+    ClientDeserializer& operator=(ClientDeserializer&&) = delete;
+
+    ServerResponseDTO deserialize();
     virtual ~ClientDeserializer() = default;
 };
 
-class SessionAdmin_CD: public ClientDeserializer {
+class SesionAdminResponse : public ClientDeserializer {
 public:
-    explicit SessionAdmin_CD(Protocol& shared_protocol);
-
-    ~SessionAdmin_CD() override = default;
+    explicit SesionAdminResponse(Protocol& protocol);
+    ~SesionAdminResponse() override = default;
 };
 
-class Movement_CD: public ClientDeserializer {
+class MovementResponse : public ClientDeserializer {
 public:
-    explicit Movement_CD(Protocol& shared_protocol);
-
-    ~Movement_CD() override = default;
+    explicit MovementResponse(Protocol& protocol);
+    ~MovementResponse() override = default;
 };
 
-class Map_CD: public ClientDeserializer {
+class InteractResponse : public ClientDeserializer {
 public:
-    explicit Map_CD(Protocol& protocol);
-
-    ~Map_CD() override = default;
+    explicit InteractResponse(Protocol& protocol);
+    ~InteractResponse() override = default;
 };
 
-class Interact_CD: public ClientDeserializer {
+class MapResponse : public ClientDeserializer {
 public:
-    explicit Interact_CD(Protocol& protocol);
-
-    ~Interact_CD() override = default;
+    explicit MapResponse(Protocol& protocol);
+    ~MapResponse() override = default;
 };
 
-class Chat_CD: public ClientDeserializer {
+class ChatResponse : public ClientDeserializer {
 public:
-    explicit Chat_CD(Protocol& protocol);
-
-    ~Chat_CD() override = default;
+    explicit ChatResponse(Protocol& protocol);
+    ~ChatResponse() override = default;
 };
 
-class Settings_CD: public ClientDeserializer {
+class SettingsResponse : public ClientDeserializer {
 public:
-    explicit Settings_CD(Protocol& protocol);
-
-    ~Settings_CD() override = default;
+    explicit SettingsResponse(Protocol& protocol);
+    ~SettingsResponse() override = default;
 };
 
 #endif

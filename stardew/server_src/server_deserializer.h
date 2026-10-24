@@ -1,5 +1,5 @@
-#ifndef DESERIALIZER_H
-#define DESERIALIZER_H
+#ifndef SERVER_DESERIALIZER_H
+#define SERVER_DESERIALIZER_H
 
 #include <cstdint>
 #include <unordered_map>

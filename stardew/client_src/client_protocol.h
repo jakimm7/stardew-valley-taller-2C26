@@ -19,7 +19,7 @@ public:
 
     void send_operation(const OperationDTO& operation_dto);
 
-    OperationDTO receive_operation_response();
+    ServerResponseDTO receive_operation_response();
 };
 
 #endif

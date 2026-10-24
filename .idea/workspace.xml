@@ -17,8 +17,13 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="bda6a175-19bc-449b-b6ca-c4c520ecbb2f" name="Changes" comment="">
+<<<<<<< HEAD
       <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+=======
+      <change beforePath="$PROJECT_DIR$/stardew/client_src/client_deserializer.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/client_src/client_deserializer.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/client_src/client_deserializer.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/client_src/client_deserializer.h" afterDir="false" />
+>>>>>>> feature/client-deserializer
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -28,6 +33,7 @@
   <component name="ClangdSettings">
     <option name="formatViaClangd" value="false" />
   </component>
+<<<<<<< HEAD
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
@@ -43,10 +49,76 @@
     <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/common_src/deserializer.cpp" root0="SKIP_HIGHLIGHTING" />
     <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/common_src/deserializer.h" root0="SKIP_HIGHLIGHTING" />
     <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/common_src/protocol_constants.h" root0="SKIP_HIGHLIGHTING" />
+=======
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+>>>>>>> feature/client-deserializer
   </component>
   <component name="MacroExpansionManager">
     <option name="directoryName" value="fd0mmJ8r" />
   </component>
+<<<<<<< HEAD
+=======
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.1590269174569972" />
+      <entry key="MS500" value="2.3311496238259313" />
+      <entry key="S2" value="4.396168247555961" />
+      <entry key="S5" value="6.992566188481536" />
+      <entry key="S10" value="9.948955894141358" />
+      <entry key="S30" value="13.911666308890945" />
+      <entry key="S60" value="15.336668972124015" />
+      <entry key="M2" value="16.136028925053722" />
+      <entry key="M5" value="16.646311278182967" />
+      <entry key="M10" value="16.821775562008305" />
+      <entry key="M15" value="16.8808747588135" />
+      <entry key="M30" value="16.94028233444942" />
+      <entry key="H1" value="16.970102298664102" />
+      <entry key="H2" value="16.985041418743506" />
+      <entry key="H4" value="16.99251827504149" />
+      <entry key="D1" value="16.99875270759587" />
+      <entry key="W1" value="16.99982180708544" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="0.0" />
+      <entry key="S10" value="0.0" />
+      <entry key="S30" value="0.0" />
+      <entry key="S60" value="0.0" />
+      <entry key="M2" value="0.0" />
+      <entry key="M5" value="0.0" />
+      <entry key="M10" value="0.0" />
+      <entry key="M15" value="0.0" />
+      <entry key="M30" value="0.0" />
+      <entry key="H1" value="0.0" />
+      <entry key="H2" value="0.0" />
+      <entry key="H4" value="0.0" />
+      <entry key="D1" value="0.0" />
+      <entry key="W1" value="0.0" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.6452183534027848" />
+      <entry key="MS500" value="2.1634247280529246" />
+      <entry key="S2" value="4.335435775973791" />
+      <entry key="S5" value="6.940980424742922" />
+      <entry key="S10" value="9.896635333650073" />
+      <entry key="S30" value="13.879628951485097" />
+      <entry key="S60" value="15.317783742191352" />
+      <entry key="M2" value="16.125760479686377" />
+      <entry key="M5" value="16.64199002575107" />
+      <entry key="M10" value="16.81957790631249" />
+      <entry key="M15" value="16.87940132084972" />
+      <entry key="M30" value="16.939541421751482" />
+      <entry key="H1" value="16.96973078886556" />
+      <entry key="H2" value="16.984855399851917" />
+      <entry key="H4" value="16.992425199518724" />
+      <entry key="D1" value="16.998737185824684" />
+      <entry key="W1" value="16.999819589464547" />
+    </decayedShown>
+  </component>
+>>>>>>> feature/client-deserializer
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 5,
   &quot;fromUser&quot;: false
@@ -75,8 +147,13 @@
     "cf.first.check.clang-format": "false",
     "cidr.known.project.marker": "true",
     "codeWithMe.voiceChat.enabledByDefault": "false",
+<<<<<<< HEAD
     "git-widget-placeholder": "feature/client__protocol",
     "last_opened_file_path": "/home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src",
+=======
+    "git-widget-placeholder": "feature/client-deserializer",
+    "last_opened_file_path": "/home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller",
+>>>>>>> feature/client-deserializer
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.jshint": "true",
     "node.js.detected.package.tslint": "true",
@@ -89,7 +166,10 @@
 }]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+<<<<<<< HEAD
       <recent name="$PROJECT_DIR$/stardew/server_src" />
+=======
+>>>>>>> feature/client-deserializer
       <recent name="$PROJECT_DIR$/stardew/client_src" />
       <recent name="$PROJECT_DIR$/stardew/common_src" />
     </key>
@@ -114,6 +194,7 @@
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
   </component>
+<<<<<<< HEAD
   <component name="XDebuggerManager">
     <breakpoint-manager>
       <breakpoints>
@@ -125,4 +206,6 @@
       </breakpoints>
     </breakpoint-manager>
   </component>
+=======
+>>>>>>> feature/client-deserializer
 </project>

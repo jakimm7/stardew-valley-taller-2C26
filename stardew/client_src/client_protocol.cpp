@@ -54,7 +54,7 @@ void ServerProtocol::send_operation(const OperationDTO& operation_dto) {
     serializer->serialize(operation_dto);
 }
 
-OperationDTO ServerProtocol::receive_operation_response() {
+ServerResponseDTO ServerProtocol::receive_operation_response() {
     uint8_t domain = protocol.receive_uint8();
     std::unique_ptr<ClientDeserializer> deserializer = build_deserializer(domain);
     return deserializer->deserialize();

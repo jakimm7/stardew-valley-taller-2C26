@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 cmake_minimum_required(VERSION 3.24)
 
 if (POLICY CMP0135)
@@ -69,3 +70,13 @@ if(TALLER_TEST)
     target_include_directories(taller_test PUBLIC ${gtest_SOURCE_DIR}/include ${gmock_SOURCE_DIR}/include)
     target_link_libraries(taller_test taller_common GTest::gtest_main)
 endif()
+=======
+cmake_minimum_required(VERSION 3.25)
+project(stardew LANGUAGES CXX)
+add_library(common_src STATIC
+        common_src/deserializer.cpp
+        common_src/protocol.cpp)
+target_include_directories(common_src PUBLIC common)
+target_compile_features(common_src PUBLIC cxx_std_20)
+target_compile_options(common_src PRIVATE -Wall -Wextra -pedantic)
+>>>>>>> feature/client-deserializer

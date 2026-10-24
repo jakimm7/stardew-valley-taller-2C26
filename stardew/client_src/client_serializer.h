@@ -1,5 +1,5 @@
-#ifndef SERIALIZER_H
-#define SERIALIZER_H
+#ifndef CLIENT_SERIALIZER_H
+#define CLIENT_SERIALIZER_H
 
 #include <cstdint>
 #include <unordered_map>
