@@ -2,6 +2,7 @@
 #define DTOS_H
 
 #include <cstdint>
+#include <string>
 #include <stdint.h>
 #include <string>
 #include <c++/13/string>

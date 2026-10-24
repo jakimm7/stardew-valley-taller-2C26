@@ -1,9 +1,5 @@
-//
-// Created by lorenzopuchetta on 23/10/26.
-//
-
-#ifndef STARDEW_SERVER_SERIALIZER_H
-#define STARDEW_SERVER_SERIALIZER_H
+#ifndef SERVER_SERIALIZER_H
+#define SERVER_SERIALIZER_H
 
 #include "../common_src/protocol.h"
 #include "../common_src/dtos.h"
@@ -16,10 +12,10 @@ private:
     void send_entities(const std::vector<EntityDTO>& entities);
     void send_items(const std::vector<InventorySlotDTO>& items);
 
-    void serializer_session(const ServerResponseDTO& dto);
-    void serializer_movement(const ServerResponseDTO& dto);
-    void serializer_map(const ServerResponseDTO& dto);
-    void serializer_settings(const ServerResponseDTO& dto);
+    void serialize_session(const ServerResponseDTO& dto);
+    void serialize_movement(const ServerResponseDTO& dto);
+    void serialize_map(const ServerResponseDTO& dto);
+    void serialize_settings(const ServerResponseDTO& dto);
 
 public:
     explicit ServerSerializer(Protocol& protocol);

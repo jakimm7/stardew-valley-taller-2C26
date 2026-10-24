@@ -1,10 +1,14 @@
 #ifndef CLIENT_DESERIALIZER_H
 #define CLIENT_DESERIALIZER_H
-#include "../common_src/protocol.h"
-#include "../common_src/dtos.h"
-#include <functional>
-#include <unordered_map>
 
+#include <cstdint>
+#include <unordered_map>
+#include <functional>
+#include "../common_src/dtos.h"
+#include "../common_src/protocol.h"
+
+// El deserializador no es dueño del protocolo: lo recibe por referencia y quien
+// maneja la conexion (el receiver) es quien tiene el socket y el Protocol.
 class ClientDeserializer {
 protected:
     using Handler = std::function<ServerResponseDTO()>;
@@ -42,7 +46,7 @@ public:
     ~InteractResponse() override = default;
 };
 
-class MapResponse  : public ClientDeserializer {
+class MapResponse : public ClientDeserializer {
 public:
     explicit MapResponse(Protocol& protocol);
     ~MapResponse() override = default;
@@ -58,8 +62,6 @@ class SettingsResponse : public ClientDeserializer {
 public:
     explicit SettingsResponse(Protocol& protocol);
     ~SettingsResponse() override = default;
-}
+};
 
-
-
-#endif //STARDEW_CLIENT_DESERIALIZER_H
+#endif

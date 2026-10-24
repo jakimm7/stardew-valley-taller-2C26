@@ -1,5 +1,5 @@
-#ifndef DESERIALIZER_H
-#define DESERIALIZER_H
+#ifndef SERVER_DESERIALIZER_H
+#define SERVER_DESERIALIZER_H
 
 #include <cstdint>
 #include <unordered_map>
@@ -9,7 +9,7 @@
 
 // El deserializador no es dueño del protocolo: lo recibe por referencia y quien
 // maneja la conexion (el receiver) es quien tiene el socket y el Protocol.
-class Deserializer {
+class ServerDeserializer {
 protected:
     using Handler = std::function<OperationDTO()>;
 
@@ -18,55 +18,55 @@ protected:
 
     OperationDTO build_2_bytes_dto(uint8_t domain, uint8_t action);
 public:
-    explicit Deserializer(Protocol& protocol);
-    Deserializer(const Deserializer&) = delete;
-    Deserializer& operator=(const Deserializer&) = delete;
-    Deserializer(Deserializer&&) = delete;
-    Deserializer& operator=(Deserializer&&) = delete;
+    explicit ServerDeserializer(Protocol& protocol);
+    ServerDeserializer(const ServerDeserializer&) = delete;
+    ServerDeserializer& operator=(const ServerDeserializer&) = delete;
+    ServerDeserializer(ServerDeserializer&&) = delete;
+    ServerDeserializer& operator=(ServerDeserializer&&) = delete;
     OperationDTO deserialize();
-    virtual ~Deserializer() = default;
+    virtual ~ServerDeserializer() = default;
 };
 
-class SesionAdmin_D: public Deserializer {
+class SessionAdmin_SD: public ServerDeserializer {
 public:
-    explicit SesionAdmin_D(Protocol& protocol);
+    explicit SessionAdmin_SD(Protocol& protocol);
 
-    ~SesionAdmin_D() override = default;
+    ~SessionAdmin_SD() override = default;
 };
 
-class Movement_D: public Deserializer {
+class Movement_SD: public ServerDeserializer {
 public:
-    explicit Movement_D(Protocol& protocol);
+    explicit Movement_SD(Protocol& protocol);
 
-    ~Movement_D() override = default;
+    ~Movement_SD() override = default;
 };
 
-class Map_D: public Deserializer {
+class Map_SD: public ServerDeserializer {
 public:
-    explicit Map_D(Protocol& protocol);
+    explicit Map_SD(Protocol& protocol);
 
-    ~Map_D() override = default;
+    ~Map_SD() override = default;
 };
 
-class Interact_D: public Deserializer {
+class Interact_SD: public ServerDeserializer {
 public:
-    explicit Interact_D(Protocol& protocol);
+    explicit Interact_SD(Protocol& protocol);
 
-    ~Interact_D() override = default;
+    ~Interact_SD() override = default;
 };
 
-class Chat_D: public Deserializer {
+class Chat_SD: public ServerDeserializer {
 public:
-    explicit Chat_D(Protocol& protocol);
+    explicit Chat_SD(Protocol& protocol);
 
-    ~Chat_D() override = default;
+    ~Chat_SD() override = default;
 };
 
-class Settings_D: public Deserializer {
+class Settings_SD: public ServerDeserializer {
 public:
-    explicit Settings_D(Protocol& protocol);
+    explicit Settings_SD(Protocol& protocol);
 
-    ~Settings_D() override = default;
+    ~Settings_SD() override = default;
 };
 
 #endif

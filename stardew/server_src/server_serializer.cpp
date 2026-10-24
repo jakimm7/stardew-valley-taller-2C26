@@ -1,19 +1,16 @@
-//
-// Created by lorenzopuchetta on 23/10/26.
-//
-
 #include "server_serializer.h"
 #include <stdexcept>
 #include <string>
 #include <vector>
 
 #include "../common_src/protocol_constants.h"
+using namespace Protocol_constants;
 
 ServerSerializer::ServerSerializer(Protocol& protocol) : protocol(protocol){}
 
 void ServerSerializer::serialize(const ServerResponseDTO& dto) {
     switch (dto.domain) {
-        case SESION_ADMIN:
+        case SESSION_ADMIN:
             serialize_session(dto);
             break;
         case MOVEMENT:

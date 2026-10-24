@@ -1,15 +1,12 @@
 #include "client_deserializer.h"
+#include <utility>
+#include <stdexcept>
 
 #include "../common_src/protocol_constants.h"
 
 using namespace Protocol_constants;
 
 ClientDeserializer::ClientDeserializer(Protocol& protocol) : protocol(protocol) {}
-
-ServerResponseDTO ClientDeserializer::deserialize() {
-    uint8_t action_id = this->protocol.receive_uint8();
-    return this->actionDispatcher.at(action_id)();
-}
 
 std::vector<EntityDTO> ClientDeserializer::receive_entities() {
     uint16_t count = this->protocol.receive_uint16();
@@ -33,6 +30,11 @@ std::vector<InventorySlotDTO> ClientDeserializer::receive_items() {
         items[i].quantity = this->protocol.receive_uint8();
     }
     return items;
+}
+
+ServerResponseDTO ClientDeserializer::deserialize() {
+    uint8_t action_id = this->protocol.receive_uint8();
+    return this->actionDispatcher.at(action_id)();
 }
 
 SesionAdminResponse::SesionAdminResponse(Protocol& protocol) : ClientDeserializer(protocol) {
@@ -84,6 +86,3 @@ SesionAdminResponse::SesionAdminResponse(Protocol& protocol) : ClientDeserialize
         };
     };
 }
-
-
-

@@ -5,19 +5,19 @@
 
 using namespace Protocol_constants;
 
-OperationDTO Deserializer::build_2_bytes_dto(uint8_t domain, uint8_t action) {
+OperationDTO ServerDeserializer::build_2_bytes_dto(uint8_t domain, uint8_t action) {
     uint16_t val16 = protocol.receive_uint16();
     return OperationDTO{.domain = domain, .action = action, .target_id = val16};
 }
 
-Deserializer::Deserializer(Protocol& protocol): protocol(protocol) {}
+ServerDeserializer::ServerDeserializer(Protocol& protocol): protocol(protocol) {}
 
-OperationDTO Deserializer::deserialize() {
+OperationDTO ServerDeserializer::deserialize() {
     uint8_t accion_id = protocol.receive_uint8();
     return actionDispatcher.at(accion_id)();
 }
 
-SesionAdmin_D::SesionAdmin_D(Protocol& protocol): Deserializer(protocol) {
+SessionAdmin_SD::SessionAdmin_SD(Protocol& protocol): ServerDeserializer(protocol) {
     for (uint8_t action: {EXIT_CLIENT, LIST_MAPS}) {
         actionDispatcher[action] = [this, action]() {
             return OperationDTO{.domain = SESSION_ADMIN, .action = action};
@@ -57,7 +57,7 @@ SesionAdmin_D::SesionAdmin_D(Protocol& protocol): Deserializer(protocol) {
     };
 }
 
-Movement_D::Movement_D(Protocol& protocol): Deserializer(protocol) {
+Movement_SD::Movement_SD(Protocol& protocol): ServerDeserializer(protocol) {
     for (uint8_t dir : {UP, DOWN, RIGHT, LEFT}) {
         actionDispatcher[dir] = [this, dir]() {
             return OperationDTO{.domain = MOVEMENT, .action = dir};
@@ -65,7 +65,7 @@ Movement_D::Movement_D(Protocol& protocol): Deserializer(protocol) {
     }
 }
 
-Map_D::Map_D(Protocol& protocol): Deserializer(protocol) {
+Map_SD::Map_SD(Protocol& protocol): ServerDeserializer(protocol) {
     for (uint8_t place : {FARM, COMMUNITY_CENTER, MARKET, CAVE, HOME}) {
         actionDispatcher[place] = [this, place]() {
             return OperationDTO{.domain = MAP, .action = place};
@@ -73,7 +73,7 @@ Map_D::Map_D(Protocol& protocol): Deserializer(protocol) {
     }
 }
 
-Interact_D::Interact_D(Protocol& protocol): Deserializer(protocol) {
+Interact_SD::Interact_SD(Protocol& protocol): ServerDeserializer(protocol) {
     actionDispatcher[CHEST] = [this]() {
         uint8_t sub_action = this->protocol.receive_uint8();
         uint16_t object_id = this->protocol.receive_uint16();
@@ -155,7 +155,7 @@ Interact_D::Interact_D(Protocol& protocol): Deserializer(protocol) {
     };
 }
 
-Chat_D::Chat_D(Protocol& protocol): Deserializer(protocol) {
+Chat_SD::Chat_SD(Protocol& protocol): ServerDeserializer(protocol) {
     actionDispatcher[MERCHANT_CHAT] = [this]() {
         uint16_t merchant_id = this->protocol.receive_uint16();
         std::string message = this->protocol.receive_string();
@@ -190,7 +190,7 @@ Chat_D::Chat_D(Protocol& protocol): Deserializer(protocol) {
     };
 }
 
-Settings_D::Settings_D(Protocol& protocol): Deserializer(protocol) {
+Settings_SD::Settings_SD(Protocol& protocol): ServerDeserializer(protocol) {
     for (uint8_t action : {SOUND_CONTROL, MUSIC_CONTROL}) {
         actionDispatcher[action] = [this, action]() {
             uint8_t sub_action = this->protocol.receive_uint8();
