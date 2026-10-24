@@ -46,13 +46,13 @@ SessionAdmin_S::SessionAdmin_S(Protocol& protocol) : Serializer(protocol) {
 
 Movement_S::Movement_S(Protocol& protocol) : Serializer(protocol) {
     for (uint8_t action: {UP, DOWN, RIGHT, LEFT}) {
-        actionDispatcher[action] = [this](const OperationDTO& operationDTO) {};
+        actionDispatcher[action] = [](const OperationDTO& operationDTO) {};
     }
 }
 
 Map_S::Map_S(Protocol& protocol) : Serializer(protocol) {
     for (uint8_t action: {FARM, COMMUNITY_CENTER, MARKET, CAVE, HOME}) {
-        actionDispatcher[action] = [this](const OperationDTO& operationDTO) {};
+        actionDispatcher[action] = [](const OperationDTO& operationDTO) {};
     }
 }
 
