@@ -14,7 +14,7 @@ private:
 public:
     ClientSender(ClientProtocol& protocol_client, Queue<OperationDTO>& exit_queue);
 
-    void run();
+    void run() override;
 
     ~ClientSender() override = default;
 };

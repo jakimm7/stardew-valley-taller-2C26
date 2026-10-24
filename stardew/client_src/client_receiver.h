@@ -15,7 +15,7 @@ private:
 public:
     ClientReceiver(ClientProtocol& protocol_client, Queue<ServerResponseDTO>& entry_queue);
 
-    void run();
+    void run() override;
 
     ~ClientReceiver() override = default;
 };
