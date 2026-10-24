@@ -30,7 +30,7 @@ SessionAdmin_S::SessionAdmin_S(Protocol& protocol) : Serializer(protocol) {
         this->protocol.send_uint16(operationDTO.target_id);
     };
 
-    for (uint8_t action: {EXIT_GAME, LIST_MAPS}) {
+    for (uint8_t action: {EXIT_CLIENT, LIST_MAPS}) {
         actionDispatcher[action] = [this](OperationDTO& operationDTO) {};
     }
 
@@ -117,6 +117,7 @@ Chat_S::Chat_S(Protocol& protocol) : Serializer(protocol) {
         case PRIVATE_CHAT: {
             this->protocol.send_uint16(operationDTO.target_id);
         }
+        case CHEAT:
         case PUBLIC_CHAT: {
             break;
         }
