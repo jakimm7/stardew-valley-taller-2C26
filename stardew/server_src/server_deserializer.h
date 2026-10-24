@@ -19,6 +19,10 @@ protected:
     OperationDTO build_2_bytes_dto(uint8_t domain, uint8_t action);
 public:
     explicit Deserializer(Protocol& protocol);
+    Deserializer(const Deserializer&) = delete;
+    Deserializer& operator=(const Deserializer&) = delete;
+    Deserializer(Deserializer&&) = delete;
+    Deserializer& operator=(Deserializer&&) = delete;
     OperationDTO deserialize();
     virtual ~Deserializer() = default;
 };
