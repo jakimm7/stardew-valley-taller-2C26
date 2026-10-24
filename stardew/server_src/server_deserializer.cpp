@@ -48,7 +48,7 @@ SesionAdmin_D::SesionAdmin_D(Protocol& protocol): Deserializer(protocol) {
         std::string player_name = this->protocol.receive_string();
         return OperationDTO{.domain = SESSION_ADMIN,
                             .action = LIST_GAMES,
-                            .player_name = player_name
+                            .player_name = std::move(player_name)
         };
     };
 
