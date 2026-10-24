@@ -11,17 +11,17 @@ using namespace Protocol_constants;
 std::unique_ptr<ClientSerializer> ClientProtocol::build_serializer(uint8_t domain) {
     switch (domain) {
         case SESSION_ADMIN:
-            return std::make_unique<SessionAdmin_S>(protocol);
+            return std::make_unique<SessionAdmin_CS>(protocol);
         case MOVEMENT:
-            return std::make_unique<Movement_S>(protocol);
+            return std::make_unique<Movement_CS>(protocol);
         case MAP:
-            return std::make_unique<Map_S>(protocol);
+            return std::make_unique<Map_CS>(protocol);
         case INTERACT:
-            return std::make_unique<Interact_S>(protocol);
+            return std::make_unique<Interact_CS>(protocol);
         case CHAT:
-            return std::make_unique<Chat_S>(protocol);
+            return std::make_unique<Chat_CS>(protocol);
         case SETTINGS:
-            return std::make_unique<Settings_S>(protocol);
+            return std::make_unique<Settings_CS>(protocol);
         default:
             throw std::runtime_error("Dominio inválido");
     }
@@ -30,13 +30,13 @@ std::unique_ptr<ClientSerializer> ClientProtocol::build_serializer(uint8_t domai
 std::unique_ptr<ClientDeserializer> ClientProtocol::build_deserializer(uint8_t domain) {
     switch (domain) {
     case SESSION_ADMIN:
-        return std::make_unique<SessionAdmin_D>(protocol);
+        return std::make_unique<SessionAdmin_CD>(protocol);
     case MOVEMENT:
-        return std::make_unique<Movement_D>(protocol);
+        return std::make_unique<Movement_CD>(protocol);
     case MAP:
-        return std::make_unique<Map_D>(protocol);
+        return std::make_unique<Map_CD>(protocol);
     case INTERACT:
-        return std::make_unique<Interact_D>(protocol);
+        return std::make_unique<Interact_CD>(protocol);
     case CHAT:
         return std::make_unique<Chat_D>(protocol);
     case SETTINGS:

@@ -21,7 +21,7 @@ void ClientSerializer::serialize(const OperationDTO& operationDTO) {
     actionDispatcher.at(operationDTO.action)(operationDTO);
 }
 
-SessionAdmin_S::SessionAdmin_S(Protocol& protocol) : ClientSerializer(protocol) {
+SessionAdmin_CS::SessionAdmin_CS(Protocol& protocol) : ClientSerializer(protocol) {
     actionDispatcher[CREATE_GAME] = [this](const OperationDTO& operationDTO) {
         send_2_strings(operationDTO.game_name, operationDTO.player_name);
         this->protocol.send_uint8(operationDTO.map_id);
@@ -44,19 +44,19 @@ SessionAdmin_S::SessionAdmin_S(Protocol& protocol) : ClientSerializer(protocol) 
     };
 }
 
-Movement_S::Movement_S(Protocol& protocol) : ClientSerializer(protocol) {
+Movement_CS::Movement_CS(Protocol& protocol) : ClientSerializer(protocol) {
     for (uint8_t action: {UP, DOWN, RIGHT, LEFT}) {
         actionDispatcher[action] = [](const OperationDTO&) {};
     }
 }
 
-Map_S::Map_S(Protocol& protocol) : ClientSerializer(protocol) {
+Map_CS::Map_CS(Protocol& protocol) : ClientSerializer(protocol) {
     for (uint8_t action: {FARM, COMMUNITY_CENTER, MARKET, CAVE, HOME}) {
         actionDispatcher[action] = [](const OperationDTO&) {};
     }
 }
 
-Interact_S::Interact_S(Protocol& protocol) : ClientSerializer(protocol) {
+Interact_CS::Interact_CS(Protocol& protocol) : ClientSerializer(protocol) {
     for (uint8_t action: {MERCHANT, MONSTER, COW, MINE}) {
         actionDispatcher[action] = [this](const OperationDTO& operationDTO) {
             this->protocol.send_uint16(operationDTO.target_id);
@@ -107,7 +107,7 @@ Interact_S::Interact_S(Protocol& protocol) : ClientSerializer(protocol) {
     actionDispatcher[BED] = [](const OperationDTO&) {};
 }
 
-Chat_S::Chat_S(Protocol& protocol) : ClientSerializer(protocol) {
+Chat_CS::Chat_CS(Protocol& protocol) : ClientSerializer(protocol) {
     actionDispatcher[MERCHANT_CHAT] = [this](const OperationDTO& operationDTO) {
         this->protocol.send_uint16(operationDTO.target_id);
         this->protocol.send_string(operationDTO.message);
@@ -131,7 +131,7 @@ Chat_S::Chat_S(Protocol& protocol) : ClientSerializer(protocol) {
     };
 }
 
-Settings_S::Settings_S(Protocol& protocol) : ClientSerializer(protocol) {
+Settings_CS::Settings_CS(Protocol& protocol) : ClientSerializer(protocol) {
     for (uint8_t action: {SOUND_CONTROL, MUSIC_CONTROL}) {
         actionDispatcher[action] = [this](const OperationDTO& operationDTO) {
             this->protocol.send_uint8(operationDTO.sub_action);

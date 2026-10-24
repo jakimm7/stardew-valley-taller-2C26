@@ -27,46 +27,46 @@ public:
     virtual ~ClientSerializer() = default;
 };
 
-class SessionAdmin_S: public ClientSerializer {
+class SessionAdmin_CS: public ClientSerializer {
 public:
-    explicit SessionAdmin_S(Protocol& protocol);
+    explicit SessionAdmin_CS(Protocol& protocol);
 
-    ~SessionAdmin_S() override = default;
+    ~SessionAdmin_CS() override = default;
 };
 
-class Movement_S: public ClientSerializer {
+class Movement_CS: public ClientSerializer {
 public:
-    explicit Movement_S(Protocol& protocol);
+    explicit Movement_CS(Protocol& protocol);
 
-    ~Movement_S() override = default;
+    ~Movement_CS() override = default;
 };
 
-class Map_S: public ClientSerializer {
+class Map_CS: public ClientSerializer {
 public:
-    explicit Map_S(Protocol& protocol);
+    explicit Map_CS(Protocol& protocol);
 
-    ~Map_S() override = default;
+    ~Map_CS() override = default;
 };
 
-class Interact_S: public ClientSerializer {
+class Interact_CS: public ClientSerializer {
 public:
-    explicit Interact_S(Protocol& protocol);
+    explicit Interact_CS(Protocol& protocol);
 
-    ~Interact_S() override = default;
+    ~Interact_CS() override = default;
 };
 
-class Chat_S: public ClientSerializer {
+class Chat_CS: public ClientSerializer {
 public:
-    explicit Chat_S(Protocol& protocol);
+    explicit Chat_CS(Protocol& protocol);
 
-    ~Chat_S() override = default;
+    ~Chat_CS() override = default;
 };
 
-class Settings_S: public ClientSerializer {
+class Settings_CS: public ClientSerializer {
 public:
-    explicit Settings_S(Protocol& protocol);
+    explicit Settings_CS(Protocol& protocol);
 
-    ~Settings_S() override = default;
+    ~Settings_CS() override = default;
 };
 
 #endif

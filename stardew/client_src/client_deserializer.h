@@ -23,46 +23,46 @@ public:
     virtual ~ClientDeserializer() = default;
 };
 
-class SessionAdmin_D: public ClientDeserializer {
+class SessionAdmin_CD: public ClientDeserializer {
 public:
-    explicit SessionAdmin_D(Protocol& shared_protocol);
+    explicit SessionAdmin_CD(Protocol& shared_protocol);
 
-    ~SessionAdmin_D() override = default;
+    ~SessionAdmin_CD() override = default;
 };
 
-class Movement_D: public ClientDeserializer {
+class Movement_CD: public ClientDeserializer {
 public:
-    explicit Movement_D(Protocol& shared_protocol);
+    explicit Movement_CD(Protocol& shared_protocol);
 
-    ~Movement_D() override = default;
+    ~Movement_CD() override = default;
 };
 
-class Map_D: public ClientDeserializer {
+class Map_CD: public ClientDeserializer {
 public:
-    explicit Map_D(Protocol& protocol);
+    explicit Map_CD(Protocol& protocol);
 
-    ~Map_D() override = default;
+    ~Map_CD() override = default;
 };
 
-class Interact_D: public ClientDeserializer {
+class Interact_CD: public ClientDeserializer {
 public:
-    explicit Interact_D(Protocol& protocol);
+    explicit Interact_CD(Protocol& protocol);
 
-    ~Interact_D() override = default;
+    ~Interact_CD() override = default;
 };
 
-class Chat_D: public ClientDeserializer {
+class Chat_CD: public ClientDeserializer {
 public:
-    explicit Chat_D(Protocol& protocol);
+    explicit Chat_CD(Protocol& protocol);
 
-    ~Chat_D() override = default;
+    ~Chat_CD() override = default;
 };
 
-class Settings_D: public ClientDeserializer {
+class Settings_CD: public ClientDeserializer {
 public:
-    explicit Settings_D(Protocol& protocol);
+    explicit Settings_CD(Protocol& protocol);
 
-    ~Settings_D() override = default;
+    ~Settings_CD() override = default;
 };
 
 #endif
