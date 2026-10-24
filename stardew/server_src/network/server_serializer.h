@@ -5,8 +5,8 @@
 #ifndef STARDEW_SERVER_SERIALIZER_H
 #define STARDEW_SERVER_SERIALIZER_H
 
-#include "../common_src/protocol.h"
-#include "../common_src/dtos.h"
+#include "../../common_src/protocol.h"
+#include "../../common_src/dtos.h"
 
 class ServerSerializer {
 private:

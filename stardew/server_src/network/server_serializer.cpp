@@ -2,12 +2,12 @@
 // Created by lorenzopuchetta on 23/10/26.
 //
 
-#include "server_serializer.h"
+#include "../server_serializer.h"
 #include <stdexcept>
 #include <string>
 #include <vector>
 
-#include "../common_src/protocol_constants.h"
+#include "../../common_src/protocol_constants.h"
 
 ServerSerializer::ServerSerializer(Protocol& protocol) : protocol(protocol){}
 
