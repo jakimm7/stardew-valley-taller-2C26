@@ -3,13 +3,17 @@
 
 #include <cstdint>
 #include <map>
+#include <random>
 #include <string>
 #include <vector>
 #include "../../common_src/dtos.h"
+#include "game_config.h"
 #include "player.h"
 
 class GameWorld {
 private:
+    const GameConfig& config;
+    std::mt19937 rng; // generador random para el oro
     std::map<uint16_t, Player> players;
     int current_ticks;
     bool is_multiplayer;
@@ -18,7 +22,7 @@ private:
     ServerResponseDTO build_zone_snapshot(const Player& player, uint8_t zone) const;
 
 public:
-    GameWorld();
+    explicit GameWorld(const GameConfig& cfg);
 
     void add_player(uint16_t player_id, const std::string& name);
     void remove_player(uint16_t player_id);
