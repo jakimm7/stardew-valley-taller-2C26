@@ -50,4 +50,8 @@ std::string Protocol::receive_string() {
     return str;
 }
 
+void Protocol::shutdown() {
+    socket.shutdown(2);
+}
+
 Protocol::~Protocol() {}

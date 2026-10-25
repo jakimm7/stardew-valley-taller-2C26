@@ -20,6 +20,8 @@ public:
     void send_operation(const ServerResponseDTO& server_response_dto);
 
     OperationDTO receive_operation_response();
+
+    void shutdown();
 };
 
 #endif

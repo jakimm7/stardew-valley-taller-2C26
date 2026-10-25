@@ -60,3 +60,7 @@ OperationDTO ServerProtocol::receive_operation_response() {
     std::unique_ptr<ServerDeserializer> deserializer = build_deserializer(domain);
     return deserializer->deserialize();
 }
+
+void ServerProtocol::shutdown() {
+    protocol.shutdown();
+}

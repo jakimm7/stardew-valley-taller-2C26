@@ -1,7 +1,7 @@
-#ifndef CLIENT_SENDER_H
-#define CLIENT_SENDER_H
+#ifndef SERVER_SENDER_H
+#define SERVER_SENDER_H
 
-#include <csdint>
+#include <cstdint>
 
 #include "../common_src/thread.h"
 #include "../common_src/queue.h"

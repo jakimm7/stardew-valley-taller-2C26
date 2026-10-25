@@ -8,7 +8,7 @@
 
 using namespace Protocol_constants;
 
-ServerReceiver::ServerReceiver(ServerProtocol& protocol, MatchMonitor& monitor, Queue<ServerResponseDTO>& exit_queue, uint16_t player_id):
+ServerReceiver::ServerReceiver(ServerProtocol& protocol, GamesManager& monitor, Queue<PlayerOperation>& exit_queue, uint16_t player_id):
         protocol(protocol), monitor(monitor), exit_queue(exit_queue), player_id(player_id) {}
 
 void ServerReceiver::run() {
@@ -29,15 +29,15 @@ void ServerReceiver::handle(OperationDTO operation) {
         match_queue = monitor.handle_session(player_id, operation, outgoing);
         return;
     }
-    match_queue->push(PlayerCommand{player_id, std::move(operation)});
+    exit_queue->push(PlayerOperation{.player_id = player_id, .dto = std::move(operation)});
 }
 
 void ServerReceiver::notify_disconnection() {
-    if (match_queue == nullptr)
+    if (exit_queue == nullptr)
         return;
     try {
-        match_queue->push(PlayerCommand{
-                player_id, OperationDTO{.domain = SETTINGS, .action = EXIT_GAME}});
+        exit_queue.push(PlayerOperation{
+                .player_id = player_id, .dto = OperationDTO{.domain = SETTINGS, .action = EXIT_GAME}});
     } catch (const ClosedQueue&) {
         // La partida ya termino: no hace falta avisar.
     }

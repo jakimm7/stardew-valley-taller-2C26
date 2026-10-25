@@ -16,7 +16,15 @@
     </configurations>
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="bda6a175-19bc-449b-b6ca-c4c520ecbb2f" name="Changes" comment="" />
+    <list default="true" id="bda6a175-19bc-449b-b6ca-c4c520ecbb2f" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/common_src/protocol.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/common_src/protocol.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/common_src/protocol.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/common_src/protocol.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/server_protocol.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/server_protocol.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/server_protocol.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/server_protocol.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/server_receiver.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/server_receiver.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/server_receiver.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/server_receiver.h" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -58,61 +66,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.2727647361212207" />
-      <entry key="MS500" value="3.4088920393390234" />
-      <entry key="S2" value="5.1324971358899445" />
-      <entry key="S5" value="5.6301266506166385" />
-      <entry key="S10" value="5.811006643216578" />
-      <entry key="S30" value="5.938210991552646" />
-      <entry key="S60" value="6.097765417293435" />
-      <entry key="M2" value="7.247753522197282" />
-      <entry key="M5" value="12.910415741504057" />
-      <entry key="M10" value="26.514514405428944" />
-      <entry key="M15" value="44.26091714725221" />
-      <entry key="M30" value="93.434520767338" />
-      <entry key="H1" value="149.400902034504" />
-      <entry key="H2" value="193.3681065175439" />
-      <entry key="H4" value="221.2205351109281" />
-      <entry key="D1" value="248.15620778611094" />
-      <entry key="W1" value="253.15530470800837" />
+      <entry key="MS100" value="1.8927580349812646E-21" />
+      <entry key="MS500" value="7.168346992270834E-5" />
+      <entry key="S2" value="0.09201417943423638" />
+      <entry key="S5" value="0.3857274285072303" />
+      <entry key="S10" value="0.7106332428338131" />
+      <entry key="S30" value="3.6293241804947254" />
+      <entry key="S60" value="8.05479295632477" />
+      <entry key="M2" value="14.223042487117914" />
+      <entry key="M5" value="27.534654226758757" />
+      <entry key="M10" value="53.40624273898196" />
+      <entry key="M15" value="80.45313201637799" />
+      <entry key="M30" value="152.18314925009125" />
+      <entry key="H1" value="250.80404798397723" />
+      <entry key="H2" value="347.7532164910597" />
+      <entry key="H4" value="419.2444907017969" />
+      <entry key="D1" value="496.24675882186796" />
+      <entry key="W1" value="511.410486985161" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="3.7530651503117763E-194" />
-      <entry key="S2" value="4.666335284450862E-49" />
-      <entry key="S5" value="6.020477134409857E-20" />
-      <entry key="S10" value="3.3468106954692757E-10" />
-      <entry key="S30" value="0.0011327435116155844" />
-      <entry key="S60" value="0.060532858126374996" />
-      <entry key="M2" value="0.5905988865387112" />
-      <entry key="M5" value="2.9972955010639257" />
-      <entry key="M10" value="7.07367938787106" />
-      <entry key="M15" value="11.334198704322771" />
-      <entry key="M30" value="21.637534156957745" />
-      <entry key="H1" value="32.328927948118086" />
-      <entry key="H2" value="40.332038824292226" />
-      <entry key="H4" value="45.27762310471609" />
-      <entry key="D1" value="49.9868205652681" />
-      <entry key="W1" value="50.85372608136936" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.000278893126672" />
+      <entry key="S2" value="1.1292288420309955" />
+      <entry key="S5" value="1.4411068341085707" />
+      <entry key="S10" value="1.6642319368594154" />
+      <entry key="S30" value="1.9169301676798836" />
+      <entry key="S60" value="2.212973975928083" />
+      <entry key="M2" value="2.889903961570248" />
+      <entry key="M5" value="5.209732925058708" />
+      <entry key="M10" value="9.733487661781213" />
+      <entry key="M15" value="14.33861621848131" />
+      <entry key="M30" value="26.87671893159342" />
+      <entry key="H1" value="44.63166206236588" />
+      <entry key="H2" value="62.15786362807668" />
+      <entry key="H4" value="75.03102468634826" />
+      <entry key="D1" value="88.82909263581854" />
+      <entry key="W1" value="91.53772701066198" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.1377789954877624" />
-      <entry key="MS500" value="3.04461530995985" />
-      <entry key="S2" value="4.795544568841996" />
-      <entry key="S5" value="5.448790020630789" />
-      <entry key="S10" value="5.710665400451918" />
-      <entry key="S30" value="5.903499655486203" />
-      <entry key="S60" value="6.138930956742686" />
-      <entry key="M2" value="7.822259273341627" />
-      <entry key="M5" value="15.887554816324393" />
-      <entry key="M10" value="33.56299962900606" />
-      <entry key="M15" value="55.56395008066176" />
-      <entry key="M30" value="115.0333953202609" />
-      <entry key="H1" value="181.69576826622233" />
-      <entry key="H2" value="233.6769704854272" />
-      <entry key="H4" value="266.484565779594" />
-      <entry key="D1" value="298.14043383437286" />
-      <entry key="W1" value="304.0086513357107" />
+      <entry key="MS100" value="0.01757903882326264" />
+      <entry key="MS500" value="0.44580889168480425" />
+      <entry key="S2" value="1.0015179407228199" />
+      <entry key="S5" value="1.6929071719638535" />
+      <entry key="S10" value="2.2884767959975476" />
+      <entry key="S30" value="5.482746156254652" />
+      <entry key="S60" value="10.210851114340135" />
+      <entry key="M2" value="17.067498964667603" />
+      <entry key="M5" value="32.70844599742823" />
+      <entry key="M10" value="63.1013383994249" />
+      <entry key="M15" value="94.75115911383298" />
+      <entry key="M30" value="179.01723443924814" />
+      <entry key="H1" value="295.3959497778468" />
+      <entry key="H2" value="409.8809362490678" />
+      <entry key="H4" value="494.2564062026899" />
+      <entry key="D1" value="585.0719124715306" />
+      <entry key="W1" value="602.9476296391755" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -143,7 +151,7 @@
     &quot;cf.first.check.clang-format&quot;: &quot;false&quot;,
     &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
     &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;feature/server-client-protocol&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;feature/server-sender-receiver&quot;,
     &quot;last_opened_file_path&quot;: &quot;/home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
@@ -181,5 +189,16 @@
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
+          <url>file://$PROJECT_DIR$/stardew/server_src/server_sender.h</url>
+          <line>3</line>
+          <option name="timeStamp" value="2" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
   </component>
 </project>
