@@ -56,7 +56,6 @@ SesionAdminResponse::SesionAdminResponse(Protocol& protocol) : ClientDeserialize
             };
         };
     }
-
     this->actionDispatcher[LIST_MAPS] = [this]() {
         uint16_t count = this->protocol.receive_uint16();
         std::vector<MapInfoDTO> maps(count);
@@ -99,10 +98,31 @@ MovementResponse::MovementResponse(Protocol& protocol) : ClientDeserializer(prot
                 .pos_y = pos_y,
                 .energy = energy,
             };
-        };
+        }
+    }
+}
+
+MapResponse::MapResponse(Protocol& protocol) : CLientDeserializer(protocol) {
+        for (uint8_t place : {FARM, COMMUNITY_CENTER, MARKET, CAVE, HOME}) {
+            this->actionDispatcher[place] = [this, place]() {
+                uint16_t hp = this->protocol.receive_uint16();
+                uint16_t energy = this->protocol.receive_uint16();
+                uint16_t gold = this->protocol.receive_uint16();
+                auto entities = this->protocol.receive_entities();
+                auto items = this->protocol.receive_items();
+                return ServerResponseDTO{
+                    .domain = MAP,
+                    .place = place,
+                    .map_id = place,
+                    .hp = hp,
+                    .energy = energy,
+                    .gold = gold,
+                    .entities = std::move(entities),
+                    .items = std::move(items)
+                };
+            };
+        }
     }
 
-
-}
 
 
