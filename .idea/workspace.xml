@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="BackendCodeEditorMiscSettings">
+    <option name="/Default/Environment/Hierarchy/GeneratedFilesCacheKey/Timestamp/@EntryValue" value="46" type="long" />
+    <option name="/Default/Housekeeping/FeatureSuggestion/FeatureSuggestionManager/DisabledSuggesters/=SwitchToGoToActionSuggester/@EntryIndexedValue" value="true" type="bool" />
+  </component>
+  <component name="CMakeProjectFlavorService">
+    <option name="flavorId" value="CMakePlainProjectFlavor" />
+  </component>
+  <component name="CMakeSettings">
+    <configurations>
+      <configuration PROFILE_NAME="Debug" ENABLED="true" CONFIG_NAME="Debug" />
+    </configurations>
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="bda6a175-19bc-449b-b6ca-c4c520ecbb2f" name="Changes" comment="" />
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="ClangdSettings">
+    <option name="formatViaClangd" value="false" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="HighlightingSettingsPerFile">
+    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/common_src/dtos.h" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/common_src/liberror.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/common_src/liberror.h" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/common_src/protocol_constants.h" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/common_src/queue.h" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/common_src/resolver.h" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/common_src/resolvererror.h" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/common_src/thread.h" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/animal.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/crops/potato.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/crops/pumpkin.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/enemies/skeleton.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/minerals/lapislazuli.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/minerals/lapislazuli.h" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/npc.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/npc.h" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/npcs/clint.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/npcs/marnie.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/npcs/marnie.h" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/npcs/pierre.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/npcs/pierre.h" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/npcs/robin.h" root0="SKIP_HIGHLIGHTING" />
+    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/set.cpp" root0="SKIP_HIGHLIGHTING" />
+  </component>
+  <component name="MacroExpansionManager">
+    <option name="directoryName" value="fd0mmJ8r" />
+  </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.2727647361212207" />
+      <entry key="MS500" value="3.4088920393390234" />
+      <entry key="S2" value="5.1324971358899445" />
+      <entry key="S5" value="5.6301266506166385" />
+      <entry key="S10" value="5.811006643216578" />
+      <entry key="S30" value="5.938210991552646" />
+      <entry key="S60" value="6.097765417293435" />
+      <entry key="M2" value="7.247753522197282" />
+      <entry key="M5" value="12.910415741504057" />
+      <entry key="M10" value="26.514514405428944" />
+      <entry key="M15" value="44.26091714725221" />
+      <entry key="M30" value="93.434520767338" />
+      <entry key="H1" value="149.400902034504" />
+      <entry key="H2" value="193.3681065175439" />
+      <entry key="H4" value="221.2205351109281" />
+      <entry key="D1" value="248.15620778611094" />
+      <entry key="W1" value="253.15530470800837" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="3.7530651503117763E-194" />
+      <entry key="S2" value="4.666335284450862E-49" />
+      <entry key="S5" value="6.020477134409857E-20" />
+      <entry key="S10" value="3.3468106954692757E-10" />
+      <entry key="S30" value="0.0011327435116155844" />
+      <entry key="S60" value="0.060532858126374996" />
+      <entry key="M2" value="0.5905988865387112" />
+      <entry key="M5" value="2.9972955010639257" />
+      <entry key="M10" value="7.07367938787106" />
+      <entry key="M15" value="11.334198704322771" />
+      <entry key="M30" value="21.637534156957745" />
+      <entry key="H1" value="32.328927948118086" />
+      <entry key="H2" value="40.332038824292226" />
+      <entry key="H4" value="45.27762310471609" />
+      <entry key="D1" value="49.9868205652681" />
+      <entry key="W1" value="50.85372608136936" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="1.1377789954877624" />
+      <entry key="MS500" value="3.04461530995985" />
+      <entry key="S2" value="4.795544568841996" />
+      <entry key="S5" value="5.448790020630789" />
+      <entry key="S10" value="5.710665400451918" />
+      <entry key="S30" value="5.903499655486203" />
+      <entry key="S60" value="6.138930956742686" />
+      <entry key="M2" value="7.822259273341627" />
+      <entry key="M5" value="15.887554816324393" />
+      <entry key="M10" value="33.56299962900606" />
+      <entry key="M15" value="55.56395008066176" />
+      <entry key="M30" value="115.0333953202609" />
+      <entry key="H1" value="181.69576826622233" />
+      <entry key="H2" value="233.6769704854272" />
+      <entry key="H4" value="266.484565779594" />
+      <entry key="D1" value="298.14043383437286" />
+      <entry key="W1" value="304.0086513357107" />
+    </decayedShown>
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 5,
+  &quot;fromUser&quot;: false
+}</component>
+  <component name="ProjectId" id="3KhrO8gRghN3y1dzGtC77MA8HyS" />
+  <component name="ProjectLevelVcsManager">
+    <ConfirmationsSetting value="1" id="Add" />
+  </component>
+  <component name="ProjectStatusUIService">{
+  &quot;uiKindId&quot;: &quot;Widget&quot;
+}</component>
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "CidrDebugProfileConversion": "true",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.RadMigrateCodeStyle": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.cidr.known.project.marker": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.readMode.enableVisualFormatting": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "cf.first.check.clang-format": "false",
+    "cidr.known.project.marker": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "git-widget-placeholder": "feature/server-serializer-deserializer",
+    "last_opened_file_path": "/home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.jshint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.jshint": "",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "python.packages.toolwindow.project.migrated.to.right.top.v2": "true"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/stardew/client_src" />
+      <recent name="$PROJECT_DIR$/stardew/common_src" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/stardew" />
+    </key>
+  </component>
+  <component name="SelectedDebugProfileService">{
+  &quot;profileIdByStamp&quot;: [],
+  &quot;modificationCount&quot;: 1
+}</component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="bda6a175-19bc-449b-b6ca-c4c520ecbb2f" name="Changes" comment="" />
+      <created>1792020606367</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1792020606367</updated>
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+</project>
