@@ -50,7 +50,7 @@ struct ServerResponseDTO {
     uint8_t domain = 0;
     uint8_t action = 0;
     uint8_t status = 0;
-    uint8_t subaction = 0;
+    uint8_t sub_action = 0;
     uint16_t actor_id = 0;
     uint16_t target_id = 0;
     uint8_t map_id = 0;

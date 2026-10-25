@@ -55,11 +55,19 @@ std::vector<MapInfoDTO> GamesManager::list_maps() const {
     return maps;
 }
 
-std::vector<GameInfoDTO> GamesManager::list_games() {
+GameSession* GamesManager::find_by_id(uint16_t game_id) {
+    std::lock_guard<std::mutex> lock(mutex);
+    auto it = games.find(game_id);
+    return it != games.end() ? it->second.get() : nullptr;
+}
+
+std::vector<GameInfoDTO> GamesManager::list_games(const std::string& player_name) {
     std::lock_guard<std::mutex> lock(mutex);
     std::vector<GameInfoDTO> infos;
-    for (auto& [id, game] : games)
-        infos.push_back(game->get_info());
+    for (auto& [id, game] : games) {
+        if (game->has_known_player(player_name))
+            infos.push_back(game->get_info());
+    }
     return infos;
 }
 

@@ -30,6 +30,7 @@ public:
     void change_zone(uint16_t player_id, uint8_t new_zone);
 
     ServerResponseDTO build_zone_snapshot(uint16_t player_id) const;
+    ServerResponseDTO build_player_chat(uint16_t sender_id, const OperationDTO& dto) const;
 
     void update(int ticks_to_advance);
 };

@@ -57,7 +57,7 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
     uint16_t player_id = cmd.player_id;
     const OperationDTO& dto = cmd.dto;
 
-    if (dto.domain == SESION_ADMIN) {
+    if (dto.domain == SESSION_ADMIN) {
         handle_join(player_id, dto);
         return;
     }
@@ -79,9 +79,9 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
             break;
         }
         case INTERACT:
-            // falta implementar GameWorld::interact
+            break;
         case CHAT:
-            // falta implementar GameWorld::process_chat
+            handle_chat(player_id, dto);
             break;
         case SETTINGS:
             if (dto.action == EXIT_GAME)
@@ -103,6 +103,26 @@ void GameLoop::handle_leave(uint16_t player_id) {
     uint8_t zone = world.get_player_zone(player_id);
     world.remove_player(player_id);
     send_zone_snapshots(zone);
+}
+
+void GameLoop::handle_chat(uint16_t player_id, const OperationDTO& dto) {
+    if (dto.action != PLAYER_CHAT)
+        return;
+
+    switch (dto.sub_action) {
+        case PUBLIC_CHAT:
+            clients_manager.broadcast(world.build_player_chat(player_id, dto));
+            break;
+        case PRIVATE_CHAT: {
+            ServerResponseDTO message = world.build_player_chat(player_id, dto);
+            if (dto.target_id != player_id && world.has_player(dto.target_id))
+                clients_manager.send_to(dto.target_id, message);
+            clients_manager.send_to(player_id, message);
+            break;
+        }
+        case CHEAT:
+            break;
+    }
 }
 
 void GameLoop::update_game_state(int ticks_to_advance) {

@@ -27,6 +27,7 @@ public:
     ServerResponseDTO build_movement_dto() const;
     EntityDTO to_entity_dto() const;
 
+    const std::string& get_name() const { return name; }
     uint8_t get_zone() const { return current_zone; }
     uint16_t get_hp() const { return hp; }
     uint16_t get_energy() const { return energy; }

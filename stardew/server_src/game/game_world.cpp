@@ -77,6 +77,18 @@ ServerResponseDTO GameWorld::build_zone_snapshot(uint16_t player_id) const {
     return dto;
 }
 
+ServerResponseDTO GameWorld::build_player_chat(uint16_t sender_id, const OperationDTO& dto) const {
+    ServerResponseDTO message{};
+    message.domain = CHAT;
+    message.action = PLAYER_CHAT;
+    message.sub_action = dto.sub_action;
+    message.actor_id = sender_id;
+    message.target_id = dto.target_id;
+    message.sender_name = players.at(sender_id).get_name();
+    message.message = dto.message;
+    return message;
+}
+
 void GameWorld::update(int ticks_to_advance) {
     current_ticks += ticks_to_advance;
 }

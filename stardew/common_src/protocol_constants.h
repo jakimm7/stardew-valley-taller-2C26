@@ -15,11 +15,11 @@ namespace Protocol_constants {
     constexpr uint8_t CHAT = 4;
     constexpr uint8_t SETTINGS = 5;
 
-    // Acciones del dominio de SESION_ADMIN
+    // Acciones del dominio de SESSION_ADMIN
     constexpr uint8_t CREATE_GAME = 0;
     constexpr uint8_t JOIN_GAME = 1;
     constexpr uint8_t LOAD_GAME = 2;
-    constexpr uint8_t EXIT_CLIENT = 3; // SALE DEL JUEGO DIRECTAMENTE (EJECUTABLE)
+    constexpr uint8_t EXIT_CLIENT = 3;
     constexpr uint8_t LIST_MAPS = 4;
     constexpr uint8_t LIST_GAMES = 5;
 

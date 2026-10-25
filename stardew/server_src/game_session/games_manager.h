@@ -33,9 +33,10 @@ public:
     bool is_valid_map(uint8_t map_id) const;
     GameSession& create_game(const std::string& name, uint8_t map_id);
     GameSession* find_by_join_code(const std::string& join_code);
+    GameSession* find_by_id(uint16_t game_id);
 
     std::vector<MapInfoDTO> list_maps() const;
-    std::vector<GameInfoDTO> list_games();
+    std::vector<GameInfoDTO> list_games(const std::string& player_name);
 
     void stop_all();
     ~GamesManager();

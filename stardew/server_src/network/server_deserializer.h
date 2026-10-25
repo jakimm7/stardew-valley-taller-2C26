@@ -4,8 +4,8 @@
 #include <cstdint>
 #include <unordered_map>
 #include <functional>
-#include "../common_src/dtos.h"
-#include "../common_src/protocol.h"
+#include "../../common_src/dtos.h"
+#include "../../common_src/protocol.h"
 
 // El deserializador no es dueño del protocolo: lo recibe por referencia y quien
 // maneja la conexion (el receiver) es quien tiene el socket y el Protocol.
