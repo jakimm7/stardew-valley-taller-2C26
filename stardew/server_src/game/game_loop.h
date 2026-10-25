@@ -17,8 +17,12 @@ private:
 
     void process_pending_commands();
     void handle_operation(const PlayerOperation& operation);
+    void handle_join(uint16_t player_id, const OperationDTO& dto);
+    void handle_leave(uint16_t player_id);
     void update_game_state(int ticks_to_advance);
-    void broadcast_state();
+
+    void send_to_zone(uint8_t zone, const ServerResponseDTO& dto);
+    void send_zone_snapshots(uint8_t zone);
 
 public:
     GameLoop(Queue<PlayerOperation>& queue, ClientsManager& monitor, const GameConfig& cfg);
