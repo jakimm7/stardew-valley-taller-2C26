@@ -53,7 +53,7 @@ ServerResponseDTO Player::build_movement_dto() const {
 
 EntityDTO Player::to_entity_dto() const {
     EntityDTO ent{};
-    ent.id = this->id;
+    ent.entity_id = this->id;
     ent.type = ENTITY_TYPE_PLAYER;
     ent.pos_x = this->pos_x;
     ent.pos_y = this->pos_y;

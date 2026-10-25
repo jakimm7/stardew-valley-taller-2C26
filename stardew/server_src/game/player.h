@@ -3,7 +3,7 @@
 
 #include <cstdint>
 #include <string>
-#include "../../../common_src/dtos.h"
+#include "../../common_src/dtos.h"
 
 class Player {
 private:
