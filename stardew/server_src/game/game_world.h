@@ -16,26 +16,22 @@ private:
     std::mt19937 rng; // generador random para el oro
     std::map<uint16_t, Player> players;
     int current_ticks;
-    bool is_multiplayer;
-    std::string join_code;
-
-    ServerResponseDTO build_zone_snapshot(const Player& player, uint8_t zone) const;
 
 public:
     explicit GameWorld(const GameConfig& cfg);
 
     void add_player(uint16_t player_id, const std::string& name);
     void remove_player(uint16_t player_id);
+    bool has_player(uint16_t player_id) const;
+    uint8_t get_player_zone(uint16_t player_id) const;
+    std::vector<uint16_t> players_in_zone(uint8_t zone) const;
 
     ServerResponseDTO move_player(uint16_t player_id, uint8_t direction);
-    ServerResponseDTO change_zone(uint16_t player_id, uint8_t new_zone);
-    ServerResponseDTO interact(uint16_t player_id, const OperationDTO& dto);
-    ServerResponseDTO process_chat(uint16_t player_id, const OperationDTO& dto);
-    ServerResponseDTO enable_multiplayer(uint16_t player_id);
+    void change_zone(uint16_t player_id, uint8_t new_zone);
+
+    ServerResponseDTO build_zone_snapshot(uint16_t player_id) const;
 
     void update(int ticks_to_advance);
-    bool has_world_updates() const;
-    ServerResponseDTO build_snapshot() const;
 };
 
 #endif
