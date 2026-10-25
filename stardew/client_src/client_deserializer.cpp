@@ -243,6 +243,39 @@ InteractResponse::InteractResponse(Protocol& protocol) : ClientDeserializer(prot
     };
 }
 
+ChatResponse::ChatResponse(Protocol& protocol) : ClientDeserializer(protocol) {
+    this->actionDispatcher[MERCHANT_CHAT] = [this]() {
+        uint8_t status = this->protocol.receive_uint8();
+        uint16_t merchant_id = this->protocol.receive_uint16();
+        uint16_t gold = this->protocol.receive_uint16();
+        std::string msg = this->protocol.receive_string();
+        auto items = this->receive_items();
+        return ServerResponseDTO{
+            .domain = CHAT,
+            .action = MERCHANT_CHAT,
+            .status = status,
+            .target_id = merchant_id,
+            .gold = gold,
+            .message = std::move(msg),
+            .items = std::move(items)
+        };
+    };
+
+    this-actionDispatcher[PLAYER_CHAT] = [this]() {
+        uint8_t mode = this->protocol.receive_uint8();
+        uint16_t target_id = this->protocol.receive_uint16();
+        std::string sender = this->protocol.receive_string();
+        std::string msg = this->protocol.receive_string();
+        return ServerResponseDTO{
+            .domain = CHAT,
+            .action = PLAYER_CHAT,
+            .sub_action = mode,
+            .target_id = target_id,
+            .sender_name = std::move(sender),
+            .message = std::move(msg)
+        };
+    };
+}
 
 
 
