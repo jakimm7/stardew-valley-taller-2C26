@@ -1,0 +1,82 @@
+#include "game_world.h"
+
+#include "../../common_src/protocol_constants.h"
+using namespace Protocol_constants;
+
+GameWorld::GameWorld(const GameConfig& cfg)
+    : config(cfg), rng(std::random_device{}()), current_ticks(0) {}
+
+void GameWorld::add_player(uint16_t player_id, const std::string& name) {
+    std::uniform_int_distribution<uint16_t> gold_dist(
+        config.min_initial_gold,
+        config.max_initial_gold
+    );
+    uint16_t initial_gold = gold_dist(rng);
+
+    players.emplace(
+        player_id,
+        Player(
+            player_id,
+            name,
+            FARM,
+            config.spawn_x,
+            config.spawn_y,
+            config.initial_hp,
+            config.initial_energy,
+            initial_gold
+        )
+    );
+}
+
+void GameWorld::remove_player(uint16_t player_id) {
+    players.erase(player_id);
+}
+
+bool GameWorld::has_player(uint16_t player_id) const {
+    return players.contains(player_id);
+}
+
+uint8_t GameWorld::get_player_zone(uint16_t player_id) const {
+    return players.at(player_id).get_zone();
+}
+
+std::vector<uint16_t> GameWorld::players_in_zone(uint8_t zone) const {
+    std::vector<uint16_t> ids;
+    for (const auto& [id, player] : players) {
+        if (player.get_zone() == zone)
+            ids.push_back(id);
+    }
+    return ids;
+}
+
+ServerResponseDTO GameWorld::move_player(uint16_t player_id, uint8_t direction) {
+    Player& player = players.at(player_id);
+    player.move(direction, config.player_step);
+    return player.build_movement_dto();
+}
+
+void GameWorld::change_zone(uint16_t player_id, uint8_t new_zone) {
+    Player& player = players.at(player_id);
+    player.change_zone(new_zone, config.zone_spawn_x, config.zone_spawn_y);
+}
+
+ServerResponseDTO GameWorld::build_zone_snapshot(uint16_t player_id) const {
+    const Player& player = players.at(player_id);
+
+    ServerResponseDTO dto{};
+    dto.domain = MAP;
+    dto.action = player.get_zone();
+    dto.actor_id = player_id;
+    dto.hp = player.get_hp();
+    dto.energy = player.get_energy();
+    dto.gold = player.get_gold();
+    for (const auto& [id, other] : players) {
+        if (other.get_zone() == player.get_zone())
+            dto.entities.push_back(other.to_entity_dto());
+    }
+    return dto;
+}
+
+void GameWorld::update(int ticks_to_advance) {
+    current_ticks += ticks_to_advance;
+}

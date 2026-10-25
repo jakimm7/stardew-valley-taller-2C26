@@ -3,10 +3,7 @@
 
 #include <cstdint>
 #include <string>
-#include <stdint.h>
-#include <string>
-#include <c++/13/string>
-#include <c++/13/string>
+#include <vector>
 
 struct OperationDTO {
     uint8_t domain = 0;
@@ -62,7 +59,7 @@ struct ServerResponseDTO {
     uint16_t hp = 0;
     uint16_t energy = 0;
     uint16_t gold = 0;
-    std::string join_code; // Este solo se usa en SETTINGS -> MULTIPLAYER
+    std::string join_code; // Este solo se usa en SETTINGS -> MULTUPLAYER
     std::string sender_name;
     std::string message;
     std::vector<EntityDTO> entities = {};

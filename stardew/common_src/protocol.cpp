@@ -3,8 +3,10 @@
 #include <utility>
 
 #include <arpa/inet.h>
+#include <sys/socket.h>
 
 #include "connection_closed.h"
+#include "liberror.h"
 
 Protocol::Protocol(Socket&& socket): socket(std::move(socket)) {}
 
@@ -48,6 +50,14 @@ std::string Protocol::receive_string() {
     if (socket.recvall(str.data(), length) != length)
         throw ConnectionClosed();
     return str;
+}
+
+void Protocol::shutdown() {
+    try {
+        socket.shutdown(SHUT_RDWR);
+    } catch (const LibError&) {
+        // El otro lado ya habia cerrado la conexion
+    }
 }
 
 Protocol::~Protocol() {}

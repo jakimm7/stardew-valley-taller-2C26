@@ -1,0 +1,44 @@
+#ifndef GAMES_MANAGER_H
+#define GAMES_MANAGER_H
+
+#include <cstdint>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <random>
+#include <string>
+#include <vector>
+
+#include "../../common_src/dtos.h"
+#include "game_session.h"
+#include "../game/game_config.h"
+
+class GamesManager {
+private:
+    std::mutex mutex;
+    const GameConfig& config;
+    std::mt19937 rng;
+    std::map<uint16_t, std::unique_ptr<GameSession>> games;
+    uint16_t next_game_id;
+
+    std::string generate_join_code();
+    GameSession* find_by_join_code_locked(const std::string& join_code);
+
+public:
+    explicit GamesManager(const GameConfig& cfg);
+
+    GamesManager(const GamesManager&) = delete;
+    GamesManager& operator=(const GamesManager&) = delete;
+
+    bool is_valid_map(uint8_t map_id) const;
+    GameSession& create_game(const std::string& name, uint8_t map_id);
+    GameSession* find_by_join_code(const std::string& join_code);
+
+    std::vector<MapInfoDTO> list_maps() const;
+    std::vector<GameInfoDTO> list_games();
+
+    void stop_all();
+    ~GamesManager();
+};
+
+#endif
