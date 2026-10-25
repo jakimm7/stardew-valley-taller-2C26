@@ -1,28 +1,48 @@
-#include "client_handler.h"
+#include "../client_handler.h"
+#include "server_sender.h"
+#include "server_receiver.h"
 
-#include <utility>
-
-ClientHandler::ClientHandler(Socket&& peer, GamesManager& games_manager)
-    : protocol(std::move(peer)),
-      sender(protocol, sender_queue),
-      receiver(protocol, sender_queue, games_manager) {}
+ClientHandler::ClientHandler(Socket&& socket, GamesManager& games_monitor, uint16_t player_id) :
+        protocol(std::move(socket)), exit_queue(), sender(protocol, exit_queue),
+        receiver(protocol, games_monitor, exit_queue, player_id), started(false), killed(false) { }
 
 void ClientHandler::start() {
-    receiver.start();
     sender.start();
-}
-
-bool ClientHandler::is_dead() const {
-    return !receiver.is_alive() && !sender.is_alive();
+    receiver.start();
+    started = true;
 }
 
 void ClientHandler::kill() {
-    receiver.stop();
+    if (killed)
+        return;
+    killed = true;
+
     sender.stop();
-    protocol.shutdown();
+    receiver.stop();
+
+    try {
+        exit_queue.close();
+    } catch (const std::exception&) {
+        // ya estaba cerrada: no hay nada que hacer
+    }
+
+    try {
+        protocol.shutdown();
+    } catch (const std::exception&) {
+        // el cliente ya se había ido: el shutdown puede fallar y no importa
+    }
+
+    if (started) {
+        sender.join();
+        receiver.join();
+    }
 }
 
-void ClientHandler::join() {
-    receiver.join();
-    sender.join();
+bool ClientHandler::is_dead() const { return !receiver.is_alive(); }
+
+ClientHandler::~ClientHandler() {
+    try {
+        kill();
+    } catch (...) {
+    }
 }

@@ -28,9 +28,9 @@ void ServerReceiver::run() {
 
 void ServerReceiver::handle(OperationDTO operation) {
     if (session == nullptr)
-        //
+        // MAL
     else
-        //
+        // MAL
 }
 
 // FALTA JUNTAR CON LO DEL LOBBY

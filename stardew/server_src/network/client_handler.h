@@ -1,31 +1,32 @@
 #ifndef CLIENT_HANDLER_H
 #define CLIENT_HANDLER_H
 
-#include "../../common_src/dtos.h"
-#include "../../common_src/queue.h"
-#include "../../common_src/socket.h"
-#include "../game_session/games_manager.h"
+#include <cstdint>
+
 #include "server_protocol.h"
 #include "server_receiver.h"
 #include "server_sender.h"
+#include "../../common_src/queue.h"
 
 class ClientHandler {
 private:
     ServerProtocol protocol;
-    Queue<ServerResponseDTO> sender_queue;
+    Queue<ServerResponseDTO> exit_queue;
     ServerSender sender;
     ServerReceiver receiver;
-
+    bool started;
+    bool killed;
 public:
-    ClientHandler(Socket&& peer, GamesManager& games_manager);
-
+    ClientHandler(ServerProtocol& protocol, GamesManager& monitor,
+                       Queue<ServerResponseDTO>& exit_queue, uint16_t player_id);
+    void start();
+    void kill();
+    bool is_dead() const;
     ClientHandler(const ClientHandler&) = delete;
     ClientHandler& operator=(const ClientHandler&) = delete;
-
-    void start();
-    bool is_dead() const;
-    void kill();
-    void join();
+    ClientHandler(ClientHandler&&) = delete;
+    ClientHandler& operator=(ClientHandler&&) = delete;
+    ~ClientHandler();
 };
 
 #endif
