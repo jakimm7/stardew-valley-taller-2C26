@@ -4,7 +4,7 @@
 #include "../../common_src/player_operation.h"
 #include "../../common_src/thread.h"
 #include "../../common_src/queue.h"
-#include "clients_manager.h"
+#include "../game_session/clients_manager.h"
 #include "game_world.h"
 #include "game_config.h"
 
