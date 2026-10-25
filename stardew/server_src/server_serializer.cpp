@@ -35,7 +35,7 @@ void ServerSerializer::send_header(const ServerResponseDTO& dto) {
 void ServerSerializer::send_entities(const std::vector<EntityDTO>& entities) {
     protocol.send_uint16(static_cast<uint16_t>(entities.size()));
     for (const auto& entity : entities) {
-        protocol.send_uint16(entity.id);
+        protocol.send_uint16(entity.entity_id);
         protocol.send_uint8(entity.type);
         protocol.send_uint16(entity.pos_x);
         protocol.send_uint16(entity.pos_y);
@@ -44,10 +44,10 @@ void ServerSerializer::send_entities(const std::vector<EntityDTO>& entities) {
     }
 }
 
-void ServerSerializer::send_items(const std::vector<InventoryItemDTO>& items) {
+void ServerSerializer::send_items(const std::vector<InventorySlotDTO>& items) {
     protocol.send_uint16(static_cast<uint16_t>(items.size()));
     for (const auto& item : items) {
-        protocol.send_uint16(item.id);
+        protocol.send_uint16(item.item_id);
         protocol.send_uint8(item.quantity);
     }
 }
@@ -84,7 +84,6 @@ void ServerSerializer::serialize_movement(const ServerResponseDTO& dto) {
         case LEFT:
         case RIGHT:
             send_header(dto);
-            protocol.send_uint16(dto.actor_id);
             protocol.send_uint16(dto.pos_x);
             protocol.send_uint16(dto.pos_y);
             protocol.send_uint16(dto.energy);

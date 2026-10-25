@@ -22,4 +22,4 @@ public:
     void serialize(const ServerResponseDTO& dto);
 };
 
-#endif //STARDEW_SERVER_SERIALIZER_H
+#endif 
