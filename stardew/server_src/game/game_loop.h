@@ -1,0 +1,33 @@
+#ifndef GAME_LOOP_H
+#define GAME_LOOP_H
+
+#include "../../common_src/player_operation.h"
+#include "../../common_src/thread.h"
+#include "../../common_src/queue.h"
+#include "../game_session/clients_manager.h"
+#include "game_world.h"
+#include "game_config.h"
+
+class GameLoop : public Thread {
+private:
+    Queue<PlayerOperation>& command_queue;
+    ClientsManager& clients_manager;
+    GameWorld world;
+    int ticks_per_second;
+
+    void process_pending_commands();
+    void handle_operation(const PlayerOperation& operation);
+    void handle_join(uint16_t player_id, const OperationDTO& dto);
+    void handle_leave(uint16_t player_id);
+    void handle_chat(uint16_t player_id, const OperationDTO& dto);
+    void update_game_state(int ticks_to_advance);
+
+    void send_to_zone(uint8_t zone, const ServerResponseDTO& dto);
+    void send_zone_snapshots(uint8_t zone);
+
+public:
+    GameLoop(Queue<PlayerOperation>& queue, ClientsManager& monitor, const GameConfig& cfg);
+    void run() override;
+};
+
+#endif

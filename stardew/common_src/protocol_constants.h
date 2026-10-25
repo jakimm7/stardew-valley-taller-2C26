@@ -3,6 +3,10 @@
 #include <stdint.h>
 
 namespace Protocol_constants {
+    // Estado de las respuestas del servidor
+    constexpr uint8_t STATUS_ERROR = 0;
+    constexpr uint8_t STATUS_OK = 1;
+
     // Dominios
     constexpr uint8_t SESSION_ADMIN = 0;
     constexpr uint8_t MOVEMENT = 1;
@@ -11,11 +15,11 @@ namespace Protocol_constants {
     constexpr uint8_t CHAT = 4;
     constexpr uint8_t SETTINGS = 5;
 
-    // Acciones del dominio de SESION_ADMIN
+    // Acciones del dominio de SESSION_ADMIN
     constexpr uint8_t CREATE_GAME = 0;
     constexpr uint8_t JOIN_GAME = 1;
     constexpr uint8_t LOAD_GAME = 2;
-    constexpr uint8_t EXIT_CLIENT = 3; // SALE DEL JUEGO DIRECTAMENTE (EJECUTABLE)
+    constexpr uint8_t EXIT_CLIENT = 3;
     constexpr uint8_t LIST_MAPS = 4;
     constexpr uint8_t LIST_GAMES = 5;
 
@@ -52,7 +56,7 @@ namespace Protocol_constants {
     constexpr uint8_t PRIVATE_CHAT = 0;
     constexpr uint8_t PUBLIC_CHAT = 1;
     constexpr uint8_t CHEAT = 2;
-    constexpr uint8_t NONE_ID = -1;
+    constexpr uint16_t NONE_ID = UINT16_MAX;
 
     // Opciones para los settings
     constexpr uint8_t SOUND_CONTROL = 0;

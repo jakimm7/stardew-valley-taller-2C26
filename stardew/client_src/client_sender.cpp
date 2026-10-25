@@ -1,0 +1,16 @@
+#include "client_sender.h"
+#include <stdexcept>
+
+ClientSender::ClientSender(ClientProtocol& protocol_client, Queue<OperationDTO>& exit_queue): protocol_client(protocol_client), exit_queue(exit_queue){}
+
+void ClientSender::run() {
+    try {
+        while (true) {
+            OperationDTO operation_dto = exit_queue.pop();
+            protocol_client.send_operation(operation_dto);
+        }
+    } catch (const ClosedQueue&) {
+    } catch (const std::exception& e) {
+        std::cerr << "Unexpected error: " << e.what() << "\n";
+    }
+}
