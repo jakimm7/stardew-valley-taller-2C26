@@ -19,18 +19,17 @@ void ServerSerializer::serialize(const ServerResponseDTO& dto) {
         case MAP:
             serialize_map(dto);
             break;
-        case INTERACT:
-            serialize_interact(dto);
-            break;
-        case CHAT:
-            serialize_chat(dto);
-            break;
         case SETTINGS:
             serialize_settings(dto);
             break;
         default:
             throw std::invalid_argument("Dominio de respuesta no soportada");
     }
+}
+
+void ServerSerializer::send_header(const ServerResponseDTO& dto) {
+    protocol.send_uint8(dto.domain);
+    protocol.send_uint8(dto.action);
 }
 
 void ServerSerializer::send_entities(const std::vector<EntityDTO>& entities) {
@@ -58,7 +57,7 @@ void ServerSerializer::serialize_session(const ServerResponseDTO& dto) {
         case CREATE_GAME:
         case JOIN_GAME:
         case LOAD_GAME:
-            protocol.send_uint8(dto.action);
+            send_header(dto);
             protocol.send_uint8(dto.status);
             protocol.send_uint16(dto.target_id);
             protocol.send_uint16(dto.actor_id);
@@ -66,20 +65,11 @@ void ServerSerializer::serialize_session(const ServerResponseDTO& dto) {
             protocol.send_string(dto.message);
             break;
         case LIST_MAPS:
-            protocol.send_uint8(dto.action);
+            send_header(dto);
             protocol.send_uint16(static_cast<uint16_t>(dto.maps.size()));
             for (const auto& map : dto.maps) {
                 protocol.send_uint8(map.map_id);
                 protocol.send_string(map.name);
-            }
-            break;
-        case LIST_GAMES:
-            protocol.send_uint8(dto.action);
-            protocol.send_uint16(static_cast<uint16_t>(dto.games.size()));
-            for (const auto& game : dto.games) {
-                protocol.send_uint16(game.game_id);
-                protocol.send_string(game.game_name);
-                protocol.send_uint8(game.players_count);
             }
             break;
         default:
@@ -93,8 +83,7 @@ void ServerSerializer::serialize_movement(const ServerResponseDTO& dto) {
         case DOWN:
         case LEFT:
         case RIGHT:
-            protocol.send_uint8(dto.action);
-            protocol.send_uint16(dto.actor_id);
+            send_header(dto);
             protocol.send_uint16(dto.pos_x);
             protocol.send_uint16(dto.pos_y);
             protocol.send_uint16(dto.energy);
@@ -111,7 +100,7 @@ void ServerSerializer::serialize_map(const ServerResponseDTO& dto) {
         case MARKET:
         case CAVE:
         case HOME:
-            protocol.send_uint8(dto.action);
+            send_header(dto);
             protocol.send_uint16(dto.hp);
             protocol.send_uint16(dto.energy);
             protocol.send_uint16(dto.gold);
@@ -123,108 +112,12 @@ void ServerSerializer::serialize_map(const ServerResponseDTO& dto) {
     }
 }
 
-void ServerSerializer::serialize_interact(const ServerResponseDTO& dto) {
-    switch (dto.action) {
-        case PLAYER:
-            protocol.send_uint8(dto.action);
-            protocol.send_uint8(dto.status);
-            protocol.send_uint8(dto.sub_action);
-            protocol.send_uint16(dto.target_id);
-            protocol.send_string(dto.message);
-            send_items(dto.items);
-            break;
-        case CHEST:
-            protocol.send_uint8(dto.action);
-            protocol.send_uint8(dto.status);
-            protocol.send_uint8(dto.sub_action);
-            protocol.send_uint16(dto.target_id);
-            send_items(dto.items);
-            break;
-        case MERCHANT:
-            protocol.send_uint8(dto.action);
-            protocol.send_uint16(dto.target_id);
-            protocol.send_string(dto.sender_name);
-            protocol.send_string(dto.message);
-            break;
-        case MONSTER:
-            protocol.send_uint8(dto.action);
-            protocol.send_uint16(dto.target_id);
-            protocol.send_uint16(dto.hp);
-            protocol.send_uint16(dto.energy);
-            send_entities(dto.entities);
-            break;
-        case CROP:
-        case PARCEL:
-        case COW:
-        case MINE:
-            protocol.send_uint8(dto.action);
-            protocol.send_uint8(dto.status);
-            protocol.send_uint8(dto.sub_action);
-            protocol.send_uint16(dto.target_id);
-            protocol.send_uint16(dto.energy);
-            send_items(dto.items);
-            break;
-        case INVENTORY:
-            protocol.send_uint8(dto.action);
-            protocol.send_uint8(dto.status);
-            protocol.send_uint8(dto.sub_action);
-            protocol.send_uint16(dto.target_id);
-            if (dto.sub_action == FURNITURE) {
-                protocol.send_uint16(dto.pos_x);
-                protocol.send_uint16(dto.pos_y);
-            }
-            send_items(dto.items);
-            break;
-        case BED:
-            protocol.send_uint8(dto.action);
-            protocol.send_uint16(dto.hp);
-            protocol.send_uint16(dto.energy);
-            protocol.send_uint16(dto.gold);
-            protocol.send_string(dto.message);
-            break;
-        default:
-            throw std::invalid_argument("Interacción no soportada");
-    }
-}
-
-void ServerSerializer::serialize_chat(const ServerResponseDTO& dto) {
-    switch (dto.action) {
-        case MERCHANT_CHAT:
-            protocol.send_uint8(dto.action);
-            protocol.send_uint8(dto.status);
-            protocol.send_uint16(dto.target_id);
-            protocol.send_uint16(dto.gold);
-            protocol.send_string(dto.message);
-            send_items(dto.items);
-            break;
-        case PLAYER_CHAT:
-            protocol.send_uint8(dto.action);
-            protocol.send_uint8(dto.sub_action);
-            protocol.send_uint16(dto.target_id);
-            protocol.send_string(dto.sender_name);
-            protocol.send_string(dto.message);
-            break;
-        default:
-            throw std::invalid_argument("Acción de chat no soportada");
-    }
-}
-
 void ServerSerializer::serialize_settings(const ServerResponseDTO& dto) {
     switch (dto.action) {
-        case SOUND_CONTROL:
-        case MUSIC_CONTROL:
-            protocol.send_uint8(dto.action);
-            protocol.send_uint8(dto.status);
-            protocol.send_uint8(dto.sub_action);
-            break;
         case MULTIPLAYER:
-            protocol.send_uint8(dto.action);
+            send_header(dto);
             protocol.send_uint8(dto.status);
             protocol.send_string(dto.join_code);
-            break;
-        case EXIT_GAME:
-            protocol.send_uint8(dto.action);
-            protocol.send_uint8(dto.status);
             break;
         default:
             throw std::invalid_argument("Acción de settings no soportada");

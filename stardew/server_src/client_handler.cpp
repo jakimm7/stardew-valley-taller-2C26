@@ -1,6 +1,6 @@
 #include "client_handler.h"
 #include "server_sender.h"
-#include "server_receiver.h"
+#include "network/server_receiver.h"
 
 ClientHandler::ClientHandler(Socket&& socket, GamesManager& games_monitor, uint16_t player_id) :
         protocol(std::move(socket)), exit_queue(), sender(protocol, exit_queue),

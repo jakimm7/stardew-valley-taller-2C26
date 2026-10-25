@@ -18,12 +18,26 @@
   <component name="ChangeListManager">
     <list default="true" id="bda6a175-19bc-449b-b6ca-c4c520ecbb2f" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/stardew/common_src/protocol.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/common_src/protocol.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/stardew/common_src/protocol.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/common_src/protocol.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/stardew/server_src/server_protocol.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/server_protocol.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/stardew/server_src/server_protocol.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/server_protocol.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/stardew/server_src/server_receiver.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/server_receiver.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/stardew/server_src/server_receiver.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/server_receiver.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/client_handler.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/client_handler.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/client_handler.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/client_handler.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/network/server_protocol.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/network/server_protocol.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/network/server_protocol.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/network/server_protocol.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/network/server_receiver.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/network/server_receiver.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/network/server_receiver.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/network/server_receiver.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/network/server_sender.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/network/server_sender.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/network/server_sender.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/network/server_sender.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/network/server_serializer.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/network/server_serializer.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/network/server_serializer.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/network/server_serializer.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/server_deserializer.cpp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/server_deserializer.h" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/server_protocol.cpp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/server_protocol.h" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/server_receiver.cpp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/server_receiver.h" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/server_sender.cpp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/server_sender.h" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/server_serializer.cpp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/server_serializer.h" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -37,90 +51,68 @@
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
   <component name="HighlightingSettingsPerFile">
-    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/common_src/dtos.h" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/common_src/liberror.cpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/common_src/liberror.h" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/common_src/protocol_constants.h" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/common_src/queue.h" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/common_src/resolver.h" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/common_src/resolvererror.h" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/common_src/thread.h" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/animal.cpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/crops/potato.cpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/crops/pumpkin.cpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/enemies/skeleton.cpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/minerals/lapislazuli.cpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/minerals/lapislazuli.h" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/npc.cpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/npc.h" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/npcs/clint.cpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/npcs/marnie.cpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/npcs/marnie.h" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/npcs/pierre.cpp" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/npcs/pierre.h" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/npcs/robin.h" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/game/set.cpp" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/stardew/server_src/network/server_receiver.cpp" root0="FORCE_HIGHLIGHTING" />
   </component>
   <component name="MacroExpansionManager">
     <option name="directoryName" value="fd0mmJ8r" />
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.8927580349812646E-21" />
-      <entry key="MS500" value="7.168346992270834E-5" />
-      <entry key="S2" value="0.09201417943423638" />
-      <entry key="S5" value="0.3857274285072303" />
-      <entry key="S10" value="0.7106332428338131" />
-      <entry key="S30" value="3.6293241804947254" />
-      <entry key="S60" value="8.05479295632477" />
-      <entry key="M2" value="14.223042487117914" />
-      <entry key="M5" value="27.534654226758757" />
-      <entry key="M10" value="53.40624273898196" />
-      <entry key="M15" value="80.45313201637799" />
-      <entry key="M30" value="152.18314925009125" />
-      <entry key="H1" value="250.80404798397723" />
-      <entry key="H2" value="347.7532164910597" />
-      <entry key="H4" value="419.2444907017969" />
-      <entry key="D1" value="496.24675882186796" />
-      <entry key="W1" value="511.410486985161" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0000000000090257" />
+      <entry key="S2" value="1.002830166060705" />
+      <entry key="S5" value="1.175475923491967" />
+      <entry key="S10" value="1.7185386615798606" />
+      <entry key="S30" value="2.858968506007477" />
+      <entry key="S60" value="3.372339065283501" />
+      <entry key="M2" value="4.06760258769456" />
+      <entry key="M5" value="10.152490600396145" />
+      <entry key="M10" value="29.08861677459918" />
+      <entry key="M15" value="52.46975779898639" />
+      <entry key="M30" value="122.12125772082607" />
+      <entry key="H1" value="225.50712793690178" />
+      <entry key="H2" value="331.9389088226645" />
+      <entry key="H4" value="412.6587810049739" />
+      <entry key="D1" value="501.3302483259205" />
+      <entry key="W1" value="518.9801093741813" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.000278893126672" />
-      <entry key="S2" value="1.1292288420309955" />
-      <entry key="S5" value="1.4411068341085707" />
-      <entry key="S10" value="1.6642319368594154" />
-      <entry key="S30" value="1.9169301676798836" />
-      <entry key="S60" value="2.212973975928083" />
-      <entry key="M2" value="2.889903961570248" />
-      <entry key="M5" value="5.209732925058708" />
-      <entry key="M10" value="9.733487661781213" />
-      <entry key="M15" value="14.33861621848131" />
-      <entry key="M30" value="26.87671893159342" />
-      <entry key="H1" value="44.63166206236588" />
-      <entry key="H2" value="62.15786362807668" />
-      <entry key="H4" value="75.03102468634826" />
-      <entry key="D1" value="88.82909263581854" />
-      <entry key="W1" value="91.53772701066198" />
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="7.38223806399996E-278" />
+      <entry key="S2" value="7.218876975153211E-70" />
+      <entry key="S5" value="3.260277741864367E-28" />
+      <entry key="S10" value="2.542543550047536E-14" />
+      <entry key="S30" value="4.672246463683079E-5" />
+      <entry key="S60" value="0.010135352179356513" />
+      <entry key="M2" value="0.18148780324525035" />
+      <entry key="M5" value="1.6519298666826927" />
+      <entry key="M10" value="5.359446624099412" />
+      <entry key="M15" value="9.57125249208573" />
+      <entry key="M30" value="21.96160905755315" />
+      <entry key="H1" value="40.606308172464104" />
+      <entry key="H2" value="59.850373674477474" />
+      <entry key="H4" value="74.3949755784294" />
+      <entry key="D1" value="90.3027146003024" />
+      <entry key="W1" value="93.46007572930753" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.01757903882326264" />
-      <entry key="MS500" value="0.44580889168480425" />
-      <entry key="S2" value="1.0015179407228199" />
-      <entry key="S5" value="1.6929071719638535" />
-      <entry key="S10" value="2.2884767959975476" />
-      <entry key="S30" value="5.482746156254652" />
-      <entry key="S60" value="10.210851114340135" />
-      <entry key="M2" value="17.067498964667603" />
-      <entry key="M5" value="32.70844599742823" />
-      <entry key="M10" value="63.1013383994249" />
-      <entry key="M15" value="94.75115911383298" />
-      <entry key="M30" value="179.01723443924814" />
-      <entry key="H1" value="295.3959497778468" />
-      <entry key="H2" value="409.8809362490678" />
-      <entry key="H4" value="494.2564062026899" />
-      <entry key="D1" value="585.0719124715306" />
-      <entry key="W1" value="602.9476296391755" />
+      <entry key="MS100" value="0.0025241266223388526" />
+      <entry key="MS500" value="0.3022889189634941" />
+      <entry key="S2" value="0.7439238042304093" />
+      <entry key="S5" value="1.0523131301755198" />
+      <entry key="S10" value="1.6388370467389441" />
+      <entry key="S30" value="2.8204397188711487" />
+      <entry key="S60" value="3.360397468806152" />
+      <entry key="M2" value="4.235319704269302" />
+      <entry key="M5" value="11.789826559335113" />
+      <entry key="M10" value="34.42636079591717" />
+      <entry key="M15" value="62.014033989810194" />
+      <entry key="M30" value="144.04852554145344" />
+      <entry key="H1" value="266.0777443456139" />
+      <entry key="H2" value="391.76059342116486" />
+      <entry key="H4" value="487.0350068647622" />
+      <entry key="D1" value="591.6289961696882" />
+      <entry key="W1" value="612.4395939644103" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -170,6 +162,7 @@
       <recent name="$PROJECT_DIR$/stardew/common_src" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/stardew/server_src/network" />
       <recent name="$PROJECT_DIR$/stardew" />
     </key>
   </component>
@@ -189,16 +182,5 @@
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
-  </component>
-  <component name="XDebuggerManager">
-    <breakpoint-manager>
-      <breakpoints>
-        <line-breakpoint enabled="true" type="com.jetbrains.cidr.execution.debugger.OCBreakpointType">
-          <url>file://$PROJECT_DIR$/stardew/server_src/server_sender.h</url>
-          <line>3</line>
-          <option name="timeStamp" value="2" />
-        </line-breakpoint>
-      </breakpoints>
-    </breakpoint-manager>
   </component>
 </project>

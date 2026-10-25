@@ -3,9 +3,9 @@
 
 #include <cstdint>
 
-#include "server_protocol.h"
+#include "network/server_protocol.h"
 #include "server_receiver.h"
-#include "server_sender.h"
+#include "network/server_sender.h"
 #include "../common_src/queue.h"
 
 class ClientHandler {
