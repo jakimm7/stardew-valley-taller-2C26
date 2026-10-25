@@ -2,7 +2,9 @@
 #define GAME_CONFIG_H
 
 #include <cstdint>
+#include <stdexcept>
 #include <string>
+#include <vector>
 #include <toml++/toml.hpp>
 
 #define DEFAULT_TPS 30
@@ -15,6 +17,7 @@
 #define DEFAULT_ZONE_SPAWN_X 5
 #define DEFAULT_ZONE_SPAWN_Y 5
 #define DEFAULT_PLAYER_STEP 1
+#define DEFAULT_MAX_PLAYERS 4
 
 struct GameConfig {
     int ticks_per_second;
@@ -27,6 +30,8 @@ struct GameConfig {
     uint16_t zone_spawn_x;
     uint16_t zone_spawn_y;
     uint16_t player_step;
+    uint8_t max_players;
+    std::vector<std::string> maps;
 
     static GameConfig load_from_file(const std::string& path) {
         toml::table config_data = toml::parse_file(path);
@@ -42,6 +47,23 @@ struct GameConfig {
         cfg.zone_spawn_x = config_data["player"]["zone_spawn_x"].value_or(DEFAULT_ZONE_SPAWN_X);
         cfg.zone_spawn_y = config_data["player"]["zone_spawn_y"].value_or(DEFAULT_ZONE_SPAWN_Y);
         cfg.player_step = config_data["player"]["player_step"].value_or(DEFAULT_PLAYER_STEP);
+        cfg.max_players = config_data["server"]["max_players"].value_or(DEFAULT_MAX_PLAYERS);
+
+        if (const toml::array* map_names = config_data["server"]["maps"].as_array()) {
+            for (const auto& map_name : *map_names) {
+                if (auto name = map_name.value<std::string>())
+                    cfg.maps.push_back(*name);
+            }
+        }
+
+        if (cfg.ticks_per_second <= 0)
+            throw std::runtime_error("config: server.ticks_per_second debe ser mayor a 0");
+        if (cfg.max_players == 0)
+            throw std::runtime_error("config: server.max_players debe ser mayor a 0");
+        if (cfg.min_initial_gold > cfg.max_initial_gold)
+            throw std::runtime_error("config: player.min_initial_gold no puede superar a max_initial_gold");
+        if (cfg.maps.empty())
+            throw std::runtime_error("config: server.maps debe tener al menos un mapa");
 
         return cfg;
     }
