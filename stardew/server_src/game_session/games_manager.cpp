@@ -2,11 +2,9 @@
 
 #include <utility>
 
-namespace {
 constexpr char JOIN_CODE_ALPHABET[] = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 constexpr size_t JOIN_CODE_ALPHABET_SIZE = sizeof(JOIN_CODE_ALPHABET) - 1;
 constexpr size_t JOIN_CODE_LENGTH = 6;
-}
 
 GamesManager::GamesManager(const GameConfig& cfg)
     : config(cfg), rng(std::random_device{}()), next_game_id(0) {}
@@ -23,7 +21,7 @@ std::string GamesManager::generate_join_code() {
 }
 
 bool GamesManager::is_valid_map(uint8_t map_id) const {
-    return map_id < config.maps.size();
+    return map_id < config.server.maps.size();
 }
 
 GameSession& GamesManager::create_game(const std::string& name, uint8_t map_id) {
@@ -50,8 +48,8 @@ GameSession* GamesManager::find_by_join_code(const std::string& join_code) {
 
 std::vector<MapInfoDTO> GamesManager::list_maps() const {
     std::vector<MapInfoDTO> maps;
-    for (size_t i = 0; i < config.maps.size(); i++)
-        maps.push_back(MapInfoDTO{.map_id = static_cast<uint8_t>(i), .name = config.maps[i]});
+    for (size_t i = 0; i < config.server.maps.size(); i++)
+        maps.push_back(MapInfoDTO{.map_id = static_cast<uint8_t>(i), .name = config.server.maps[i]});
     return maps;
 }
 

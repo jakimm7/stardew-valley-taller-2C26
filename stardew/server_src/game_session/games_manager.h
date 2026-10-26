@@ -11,7 +11,7 @@
 
 #include "../../common_src/dtos.h"
 #include "game_session.h"
-#include "../game/game_config.h"
+#include "../config/game_config.h"
 
 class GamesManager {
 private:

@@ -18,7 +18,6 @@ find_package(Threads REQUIRED)
 
 # ---- common ----
 add_library(common_src STATIC
-        common_src/deserializer.cpp
         common_src/liberror.cpp
         common_src/protocol.cpp
         common_src/resolver.cpp
@@ -30,20 +29,13 @@ target_compile_options(common_src PRIVATE -Wall -Wextra -pedantic)
 target_link_libraries(common_src PUBLIC Threads::Threads)
 
 # ---- server ----
-# server_src/game/model queda afuera hasta que las entidades tengan contenido.
-add_executable(server
-        server_src/main.cpp
-        server_src/server.cpp
-        server_src/game/clients_manager.cpp
-        server_src/game/game.cpp
+add_library(server_lib STATIC
+        server_src/config/config_loader.cpp
         server_src/game/game_loop.cpp
         server_src/game/game_world.cpp
-        server_src/game/games_manager.cpp
         server_src/game/player.cpp
-        server_src/network/acceptor.cpp
-        server_src/network/client_handler.cpp
-        server_src/network/server_receiver.cpp
-        server_src/network/server_sender.cpp
-        server_src/network/server_serializer.cpp)
-target_compile_options(server PRIVATE -Wall -Wextra -pedantic)
-target_link_libraries(server PRIVATE common_src tomlplusplus::tomlplusplus)
+        server_src/game_session/clients_manager.cpp
+        server_src/game_session/game_session.cpp
+        server_src/game_session/games_manager.cpp)
+target_compile_options(server_lib PRIVATE -Wall -Wextra -pedantic)
+target_link_libraries(server_lib PUBLIC common_src tomlplusplus::tomlplusplus)

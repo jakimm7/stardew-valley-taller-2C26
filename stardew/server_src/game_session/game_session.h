@@ -9,7 +9,7 @@
 #include "../../common_src/dtos.h"
 #include "../../common_src/player_operation.h"
 #include "../../common_src/queue.h"
-#include "../game/game_config.h"
+#include "../config/game_config.h"
 #include "../game/game_loop.h"
 #include "clients_manager.h"
 

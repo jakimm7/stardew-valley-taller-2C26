@@ -9,7 +9,7 @@ GameLoop::GameLoop(Queue<PlayerOperation>& queue, ClientsManager& monitor, const
     : command_queue(queue),
       clients_manager(monitor),
       world(cfg),
-      ticks_per_second(cfg.ticks_per_second) {}
+      ticks_per_second(cfg.server.ticks_per_second) {}
 
 void GameLoop::run() {
     using namespace std::chrono;

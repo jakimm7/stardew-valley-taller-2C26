@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 #include "../../common_src/dtos.h"
-#include "game_config.h"
+#include "../config/game_config.h"
 #include "player.h"
 
 class GameWorld {
