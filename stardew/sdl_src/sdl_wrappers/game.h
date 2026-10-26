@@ -31,6 +31,7 @@ class Game {
 
   void event_handler();
   void process_server_messages();
+  int render_direction(std::string direction);
   void render();
 
  public:

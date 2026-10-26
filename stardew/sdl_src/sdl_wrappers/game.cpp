@@ -62,8 +62,7 @@ void Game::process_server_messages() {
         game_state.update_world(response.entities);
       } else if (response.domain == MOVEMENT) {
         game_state.update_entity(response.actor_id, response.pos_x,
-                                 response.pos_y,
-                                 response.action == LEFT ? "left" : "right");
+                                 response.pos_y, response.action);
       } else if (response.domain == SETTINGS &&
                  response.action == MULTIPLAYER) {
         std::cout << "Codigo multiplayer: " << response.join_code << std::endl;
@@ -78,21 +77,32 @@ void Game::process_server_messages() {
   }
 }
 
+int Game::render_direction(std::string direction) {
+  if (direction == "right") {
+    return RIGHT_MOVEMENT;
+  } else if (direction == "up") {
+    return UP_MOVEMENT;
+  } else if (direction == "left") {
+    return LEFT_MOVEMENT;
+  }
+  return DOWN_MOVEMENT;
+}
+
 void Game::render() {
   renderer.Clear();
-  auto background =
-      texture_manager.get_texture("assets/img/Stardew-Valley-1.jpg");
+  auto background = texture_manager.get_texture(BACKGROUND_PATH);
   renderer.Copy(*background, SDL2pp::Rect(0, 0, 1200, 720),
                 SDL2pp::Rect(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT));
 
   auto entidades = game_state.get_copy();
 
   for (const auto& [id, entidad] : entidades) {
-    auto textura = texture_manager.get_texture(
-        "assets/img/Caverns/Enemies/Orcs/Orc_Walk.png");
+    auto textura = texture_manager.get_texture(CLINT_PATH);
 
-    SDL2pp::Rect src_rect(SPRITE_SOURCE_X, SPRITE_SOURCE_Y, SPRITE_SOURCE_WIDTH,
-                          SPRITE_SOURCE_HEIGHT);
+    int direction_row = render_direction(entidad.state);
+
+    SDL2pp::Rect src_rect(SPRITE_SOURCE_X, direction_row * SPRITE_FRAME_HEIGHT,
+                          SPRITE_SOURCE_WIDTH, SPRITE_SOURCE_HEIGHT);
     SDL2pp::Rect dst_rect(entidad.x * TILE_SIZE,
                           entidad.y * TILE_SIZE + SPRITE_DRAW_OFFSET_Y,
                           SPRITE_DRAW_WIDTH, SPRITE_DRAW_HEIGHT);
