@@ -1,22 +1,33 @@
+#include <cstdint>
 #include <iostream>
+#include <memory>
 #include <QApplication>
 #include "lobby/lobby_window.h"
 #include "lobby/lobby_backend.h"
 int main(int argc, char* argv[]) {
-    // 1. Inicializa el entorno de Qt con los argumentos del sistema
     QApplication app(argc, argv);
 
-    // 2. Instancia tu pantalla de lobby (asegurate de usar el nombre exacto de tu clase)
     lobby_backend backend;
     lobby_window window(backend);
+    bool entered_game = false;
+    uint16_t player_id = 0;
+    QObject::connect(&window, &lobby_window::gameStarted, &window,
+                     [&](uint16_t, uint16_t id, uint8_t) {
+                         entered_game = true;
+                         player_id = id;
+                         window.close();
+                     });
     window.show();
 
-    // 3. Cede el control al loop gráfico. El programa se queda acá hasta que la ventana se cierre.
     int qt_exit_code = app.exec();
 
-    // 4. (Futuro) Acá es donde vas a arrancar SDL
-    // Si la ventana se cerró porque el usuario entró a una partida con éxito,
-    // extraés el socket de 'window', instanciás tu cliente SDL y le das Play.
+    if (!entered_game) {
+        backend.notifyExitClient();
+        return qt_exit_code;
+    }
+    std::unique_ptr<ClientProtocol> protocol = backend.releaseProtocol();
+    std::cout << "Entraste a la partida como jugador " << player_id << "\n";
+    // TODO: Game game(player_id, *protocol); game.execute();  (el Game SDL esta en dev)
 
     return qt_exit_code;
 }

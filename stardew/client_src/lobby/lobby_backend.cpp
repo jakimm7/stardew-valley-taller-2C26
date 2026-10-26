@@ -40,7 +40,7 @@ JoinResults lobby_backend::joinRoom(const std::string& join_code, const std::str
     return to_join_results(send_request(operation));
 }
 
-JoinResults lobby_backend::loadRoom(uint8_t game_id) {
+JoinResults lobby_backend::loadRoom(uint16_t game_id) {
     OperationDTO operation{.domain = SESSION_ADMIN, .action = LOAD_GAME, .target_id = game_id};
     return to_join_results(send_request(operation));
 }
@@ -53,7 +53,7 @@ std::unique_ptr<ClientProtocol> lobby_backend::releaseProtocol() {
 }
 
 void lobby_backend::notifyExitClient() {
-    if (!isConnected()) {
+    if (isConnected()) {
         try {
             protocol->send_operation(OperationDTO{.domain = SESSION_ADMIN, .action = EXIT_CLIENT});
         } catch (std::exception& e) {

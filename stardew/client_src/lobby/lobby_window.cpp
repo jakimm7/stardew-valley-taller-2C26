@@ -162,6 +162,10 @@ void lobby_window::setupJoinByCodePage() {
     layout->addStretch();
 
     connect(btn_back, &QPushButton::clicked, this, [this]() {
+        stacked_widget->setCurrentIndex(PAGE_MAIN_MENU);
+    });
+
+    connect(btn_join, &QPushButton::clicked, this, [this]() {
         const std::string code = input_join_code->text().trimmed().toStdString();
         if (code.empty()) {
             QMessageBox::warning(this, "Error", "The code cannot be empty.");

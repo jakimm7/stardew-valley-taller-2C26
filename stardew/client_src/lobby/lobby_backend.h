@@ -39,7 +39,7 @@ public:
 
     JoinResults createRoom(const std::string& char_name, const std::string& game_name, uint8_t map_id);
     JoinResults joinRoom(const std::string& join_code, const std::string& char_name);
-    JoinResults loadRoom(uint8_t game_id);
+    JoinResults loadRoom(uint16_t game_id);
 
     bool isConnected() const;
 
@@ -51,4 +51,4 @@ public:
 };
 
 
-#endif //STARDEW_VALLEY_LOBBY_BACKEND_H
+#endif
