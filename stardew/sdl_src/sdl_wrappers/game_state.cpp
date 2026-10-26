@@ -1,21 +1,23 @@
 #include "game_state.h"
 
 #include "../../common_src/protocol_constants.h"
+#include "../sdl_constants.h"
 
 using namespace Protocol_constants;
+using namespace SDL_Constants;
 
 std::string GameState::direction_to_state(uint8_t direction) {
   switch (direction) {
     case DOWN:
-      return "down";
+      return DOWN_MOVEMENT_STR;
     case RIGHT:
-      return "right";
+      return RIGHT_MOVEMENT_STR;
     case UP:
-      return "up";
+      return UP_MOVEMENT_STR;
     case LEFT:
-      return "left";
+      return LEFT_MOVEMENT_STR;
     default:
-      return "down";
+      return DOWN_MOVEMENT_STR;
   }
 }
 

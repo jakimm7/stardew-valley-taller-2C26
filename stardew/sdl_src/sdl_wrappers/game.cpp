@@ -77,7 +77,7 @@ void Game::process_server_messages() {
   }
 }
 
-int Game::render_direction(std::string direction) {
+int Game::render_direction(std::string direction) const {
   if (direction == "right") {
     return RIGHT_MOVEMENT;
   } else if (direction == "up") {
@@ -88,31 +88,42 @@ int Game::render_direction(std::string direction) {
   return DOWN_MOVEMENT;
 }
 
-void Game::render() {
-  renderer.Clear();
+void Game::set_color_by_id(int id, SDL2pp::Texture& texture) const {
+  if (id != my_id) {
+    texture.SetColorMod(255, 100, 100);
+  } else {
+    texture.SetColorMod(255, 255, 255);
+  }
+}
+
+void Game::render_background(SDL2pp::Renderer& renderer,
+                             TextureManager& texture_manager) const {
   auto background = texture_manager.get_texture(BACKGROUND_PATH);
   renderer.Copy(*background, SDL2pp::Rect(0, 0, 1200, 720),
                 SDL2pp::Rect(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT));
+}
+
+void Game::render_pj(EntityRender entidad, int id, SDL2pp::Texture& textura) {
+  int direction_row = render_direction(entidad.state);
+
+  SDL2pp::Rect src_rect(SPRITE_SOURCE_X, direction_row * SPRITE_FRAME_HEIGHT,
+                        SPRITE_SOURCE_WIDTH, SPRITE_SOURCE_HEIGHT);
+  SDL2pp::Rect dst_rect(entidad.x * TILE_SIZE,
+                        entidad.y * TILE_SIZE + SPRITE_DRAW_OFFSET_Y,
+                        SPRITE_DRAW_WIDTH, SPRITE_DRAW_HEIGHT);
+  set_color_by_id(id, textura);
+  renderer.Copy(textura, src_rect, dst_rect);
+}
+
+void Game::render() {
+  renderer.Clear();
+  render_background(renderer, texture_manager);
 
   auto entidades = game_state.get_copy();
 
   for (const auto& [id, entidad] : entidades) {
     auto textura = texture_manager.get_texture(CLINT_PATH);
-
-    int direction_row = render_direction(entidad.state);
-
-    SDL2pp::Rect src_rect(SPRITE_SOURCE_X, direction_row * SPRITE_FRAME_HEIGHT,
-                          SPRITE_SOURCE_WIDTH, SPRITE_SOURCE_HEIGHT);
-    SDL2pp::Rect dst_rect(entidad.x * TILE_SIZE,
-                          entidad.y * TILE_SIZE + SPRITE_DRAW_OFFSET_Y,
-                          SPRITE_DRAW_WIDTH, SPRITE_DRAW_HEIGHT);
-    if (id != my_id) {
-      textura->SetColorMod(255, 100, 100);
-    } else {
-      textura->SetColorMod(255, 255, 255);
-    }
-
-    renderer.Copy(*textura, src_rect, dst_rect);
+    render_pj(entidad, id, *textura);
   }
 
   renderer.Present();

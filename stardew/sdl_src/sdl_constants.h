@@ -39,6 +39,12 @@ constexpr int RIGHT_MOVEMENT = 1;
 constexpr int UP_MOVEMENT = 2;
 constexpr int LEFT_MOVEMENT = 3;
 
+// Direcciones de movimiento STRING
+constexpr char DOWN_MOVEMENT_STR[] = "down";
+constexpr char RIGHT_MOVEMENT_STR[] = "right";
+constexpr char UP_MOVEMENT_STR[] = "up";
+constexpr char LEFT_MOVEMENT_STR[] = "left";
+
 }  // namespace SDL_Constants
 
 #endif  // SDL_CONSTANTS_H
