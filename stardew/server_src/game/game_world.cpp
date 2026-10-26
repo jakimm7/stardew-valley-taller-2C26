@@ -8,8 +8,8 @@ GameWorld::GameWorld(const GameConfig& cfg)
 
 void GameWorld::add_player(uint16_t player_id, const std::string& name) {
     std::uniform_int_distribution<uint16_t> gold_dist(
-        config.min_initial_gold,
-        config.max_initial_gold
+        config.player.min_initial_gold,
+        config.player.max_initial_gold
     );
     uint16_t initial_gold = gold_dist(rng);
 
@@ -19,10 +19,10 @@ void GameWorld::add_player(uint16_t player_id, const std::string& name) {
             player_id,
             name,
             FARM,
-            config.spawn_x,
-            config.spawn_y,
-            config.initial_hp,
-            config.initial_energy,
+            config.player.spawn_x,
+            config.player.spawn_y,
+            config.player.initial_hp,
+            config.player.initial_energy,
             initial_gold
         )
     );
@@ -51,13 +51,13 @@ std::vector<uint16_t> GameWorld::players_in_zone(uint8_t zone) const {
 
 ServerResponseDTO GameWorld::move_player(uint16_t player_id, uint8_t direction) {
     Player& player = players.at(player_id);
-    player.move(direction, config.player_step);
+    player.move(direction, config.player.player_step);
     return player.build_movement_dto();
 }
 
 void GameWorld::change_zone(uint16_t player_id, uint8_t new_zone) {
     Player& player = players.at(player_id);
-    player.change_zone(new_zone, config.zone_spawn_x, config.zone_spawn_y);
+    player.change_zone(new_zone, config.player.zone_spawn_x, config.player.zone_spawn_y);
 }
 
 ServerResponseDTO GameWorld::build_zone_snapshot(uint16_t player_id) const {

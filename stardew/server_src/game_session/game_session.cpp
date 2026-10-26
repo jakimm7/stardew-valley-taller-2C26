@@ -9,7 +9,7 @@ GameSession::GameSession(uint16_t game_id, const std::string& name, uint8_t map_
       name(name),
       map_id(map_id),
       join_code(join_code),
-      max_players(cfg.max_players),
+      max_players(cfg.server.max_players),
       multiplayer(false),
       next_player_id(0),
       loop(commands, clients, cfg) {

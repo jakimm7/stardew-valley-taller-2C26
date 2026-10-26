@@ -6,7 +6,7 @@
 #include "../../common_src/queue.h"
 #include "../game_session/clients_manager.h"
 #include "game_world.h"
-#include "game_config.h"
+#include "../config/game_config.h"
 
 class GameLoop : public Thread {
 private:
