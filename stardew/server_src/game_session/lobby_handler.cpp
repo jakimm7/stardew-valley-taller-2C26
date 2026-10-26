@@ -11,11 +11,8 @@ std::optional<JoinedGame> LobbyHandler::handle(const OperationDTO& operation) {
     if (!operation.player_name.empty())
         player_name = operation.player_name;
 
-    // Lo voy a dejar comentado por las dudas, porque puede que despues lo necesite para alguna excepcion pero en principio no
-    // if (operation.domain != SESSION_ADMIN) {
-    //     respond_error(operation.domain, operation.action, "Todavia no estas en una partida");
-    //     return std::nullopt;
-    // }
+    if (operation.domain != SESSION_ADMIN)
+        return std::nullopt;
 
     switch (operation.action) {
         case CREATE_GAME:

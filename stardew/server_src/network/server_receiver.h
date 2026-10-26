@@ -7,7 +7,7 @@
 #include "../../common_src/queue.h"
 #include "../../common_src/thread.h"
 #include "../game_session/games_manager.h"
-#include "lobby_handler.h"
+#include "../game_session/lobby_handler.h"
 #include "server_protocol.h"
 
 // Cuando esta en el lobby, le manda cada mensaje al LobbyHandler
@@ -26,6 +26,7 @@ private:
     void handle(OperationDTO operation);
     void handle_game_message(OperationDTO operation);
     void enable_multiplayer();
+    void send_settings_response(uint8_t action, uint8_t sub_action);
     void leave_game();
 
 public:

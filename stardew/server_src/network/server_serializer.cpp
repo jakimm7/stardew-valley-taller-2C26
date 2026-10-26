@@ -22,14 +22,10 @@ void ServerSerializer::serialize(const ServerResponseDTO& dto) {
         case SETTINGS:
             serialize_settings(dto);
             break;
+        // TODO: INTERACT y CHAT
         default:
             throw std::invalid_argument("Dominio de respuesta no soportada");
     }
-}
-
-void ServerSerializer::send_header(const ServerResponseDTO& dto) {
-    protocol.send_uint8(dto.domain);
-    protocol.send_uint8(dto.action);
 }
 
 void ServerSerializer::send_entities(const std::vector<EntityDTO>& entities) {
@@ -57,7 +53,7 @@ void ServerSerializer::serialize_session(const ServerResponseDTO& dto) {
         case CREATE_GAME:
         case JOIN_GAME:
         case LOAD_GAME:
-            send_header(dto);
+            protocol.send_uint8(dto.action);
             protocol.send_uint8(dto.status);
             protocol.send_uint16(dto.target_id);
             protocol.send_uint16(dto.actor_id);
@@ -65,11 +61,20 @@ void ServerSerializer::serialize_session(const ServerResponseDTO& dto) {
             protocol.send_string(dto.message);
             break;
         case LIST_MAPS:
-            send_header(dto);
+            protocol.send_uint8(dto.action);
             protocol.send_uint16(static_cast<uint16_t>(dto.maps.size()));
             for (const auto& map : dto.maps) {
                 protocol.send_uint8(map.map_id);
                 protocol.send_string(map.name);
+            }
+            break;
+        case LIST_GAMES:
+            protocol.send_uint8(dto.action);
+            protocol.send_uint16(static_cast<uint16_t>(dto.games.size()));
+            for (const auto& game : dto.games) {
+                protocol.send_uint16(game.game_id);
+                protocol.send_string(game.game_name);
+                protocol.send_uint8(game.players_count);
             }
             break;
         default:
@@ -83,7 +88,8 @@ void ServerSerializer::serialize_movement(const ServerResponseDTO& dto) {
         case DOWN:
         case LEFT:
         case RIGHT:
-            send_header(dto);
+            protocol.send_uint8(dto.action);
+            protocol.send_uint16(dto.actor_id);
             protocol.send_uint16(dto.pos_x);
             protocol.send_uint16(dto.pos_y);
             protocol.send_uint16(dto.energy);
@@ -100,7 +106,7 @@ void ServerSerializer::serialize_map(const ServerResponseDTO& dto) {
         case MARKET:
         case CAVE:
         case HOME:
-            send_header(dto);
+            protocol.send_uint8(dto.action);
             protocol.send_uint16(dto.hp);
             protocol.send_uint16(dto.energy);
             protocol.send_uint16(dto.gold);
@@ -114,10 +120,20 @@ void ServerSerializer::serialize_map(const ServerResponseDTO& dto) {
 
 void ServerSerializer::serialize_settings(const ServerResponseDTO& dto) {
     switch (dto.action) {
+        case SOUND_CONTROL:
+        case MUSIC_CONTROL:
+            protocol.send_uint8(dto.action);
+            protocol.send_uint8(dto.status);
+            protocol.send_uint8(dto.sub_action);
+            break;
         case MULTIPLAYER:
-            send_header(dto);
+            protocol.send_uint8(dto.action);
             protocol.send_uint8(dto.status);
             protocol.send_string(dto.join_code);
+            break;
+        case EXIT_GAME:
+            protocol.send_uint8(dto.action);
+            protocol.send_uint8(dto.status);
             break;
         default:
             throw std::invalid_argument("Acción de settings no soportada");

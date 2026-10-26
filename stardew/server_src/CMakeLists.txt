@@ -1,6 +1,7 @@
 target_sources(taller_server PRIVATE
         main.cpp
         server.cpp
+        config/config_loader.cpp
         game/game_loop.cpp
         game/game_world.cpp
         game/player.cpp
@@ -14,9 +15,7 @@ target_sources(taller_server PRIVATE
         network/server_protocol.cpp
         network/server_receiver.cpp
         network/server_sender.cpp
-        network/server_serializer.cpp
-        network/server_sender.cpp
-        network/server_receiver.cpp)
+        network/server_serializer.cpp)
 
 set_source_files_properties(
         network/acceptor.cpp network/server_receiver.cpp network/server_sender.cpp

@@ -20,7 +20,7 @@ ServerReceiver::ServerReceiver(ServerProtocol& protocol, GamesManager& games,
 void ServerReceiver::run() {
     try {
         while (should_keep_running()) {
-            handle(protocol.receive_operation_response());
+            handle(protocol.receive_operation());
         }
     } catch (const ConnectionClosed&) {
         // El cliente se fue (o cerramos nosotros): salida normal.
@@ -48,8 +48,8 @@ void ServerReceiver::handle(OperationDTO operation) {
         return;
     }
     if (std::optional<JoinedGame> joined = lobby.handle(operation)) {
-        session = joined.session;
-        player_id = joined.player_id;
+        session = joined->session;
+        player_id = joined->player_id;
     }
 }
 
@@ -60,6 +60,12 @@ void ServerReceiver::handle_game_message(OperationDTO operation) {
     }
     if (operation.domain == SETTINGS && operation.action == EXIT_GAME) {
         leave_game();
+        send_settings_response(EXIT_GAME, 0);
+        return;
+    }
+    if (operation.domain == SETTINGS &&
+        (operation.action == SOUND_CONTROL || operation.action == MUSIC_CONTROL)) {
+        send_settings_response(operation.action, operation.sub_action);
         return;
     }
     session->push_command(PlayerOperation{player_id, std::move(operation)});
@@ -71,6 +77,15 @@ void ServerReceiver::enable_multiplayer() {
     response.action = MULTIPLAYER;
     response.status = STATUS_OK;
     response.join_code = session->enable_multiplayer();
+    responses_queue.push(response);
+}
+
+void ServerReceiver::send_settings_response(uint8_t action, uint8_t sub_action) {
+    ServerResponseDTO response{};
+    response.domain = SETTINGS;
+    response.action = action;
+    response.status = STATUS_OK;
+    response.sub_action = sub_action;
     responses_queue.push(response);
 }
 
