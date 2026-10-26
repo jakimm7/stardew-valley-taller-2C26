@@ -1,6 +1,7 @@
 #ifndef ACCEPTOR_H
 #define ACCEPTOR_H
 
+#include <cstdint>
 #include <list>
 #include <memory>
 
@@ -14,6 +15,7 @@ private:
     Socket skt;
     GamesManager& games_manager;
     std::list<std::unique_ptr<ClientHandler>> clients;
+    uint16_t next_client_id;
 
     void reap_dead();
     void kill_all();

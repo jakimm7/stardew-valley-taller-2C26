@@ -6,7 +6,7 @@
 #include "../../common_src/queue.h"
 #include "../game_session/clients_manager.h"
 #include "game_world.h"
-#include "game_config.h"
+#include "../config/game_config.h"
 
 class GameLoop : public Thread {
 private:
@@ -19,7 +19,6 @@ private:
     void handle_operation(const PlayerOperation& operation);
     void handle_join(uint16_t player_id, const OperationDTO& dto);
     void handle_leave(uint16_t player_id);
-    void handle_chat(uint16_t player_id, const OperationDTO& dto);
     void update_game_state(int ticks_to_advance);
 
     void send_to_zone(uint8_t zone, const ServerResponseDTO& dto);

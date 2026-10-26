@@ -3,7 +3,7 @@
 
 #include <string>
 
-#include "game/game_config.h"
+#include "config/game_config.h"
 #include "game_session/games_manager.h"
 #include "network/acceptor.h"
 

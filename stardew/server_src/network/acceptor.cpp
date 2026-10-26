@@ -8,13 +8,13 @@
 #include "../../common_src/liberror.h"
 
 Acceptor::Acceptor(const char* port, GamesManager& games_manager)
-    : skt(port), games_manager(games_manager) {}
+    : skt(port), games_manager(games_manager), next_client_id(0) {}
 
 void Acceptor::run() {
     try {
         while (should_keep_running()) {
             Socket peer = skt.accept();
-            auto client = std::make_unique<ClientHandler>(std::move(peer), games_manager);
+            auto client = std::make_unique<ClientHandler>(std::move(peer), games_manager, next_client_id++);
             client->start();
             clients.push_back(std::move(client));
             reap_dead();
@@ -37,17 +37,12 @@ void Acceptor::stop() {
 
 void Acceptor::reap_dead() {
     clients.remove_if([](const std::unique_ptr<ClientHandler>& client) {
-        if (!client->is_dead())
-            return false;
-        client->join();
-        return true;
+        return client->is_dead();
     });
 }
 
 void Acceptor::kill_all() {
     for (auto& client : clients)
         client->kill();
-    for (auto& client : clients)
-        client->join();
     clients.clear();
 }

@@ -10,7 +10,7 @@ ServerSender::ServerSender(ServerProtocol& protocol, Queue<ServerResponseDTO>& e
 void ServerSender::run() {
     try {
         while (should_keep_running()) {
-            protocol.send_operation(exit_queue.pop());
+            protocol.send_response(exit_queue.pop());
         }
     } catch (const ClosedQueue&) {
         // El ClientHandler cerro la cola: el cliente se desconecta o el server cierra.

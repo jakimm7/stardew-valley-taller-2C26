@@ -7,7 +7,7 @@ ClientReceiver::ClientReceiver(ClientProtocol& protocol_client, Queue<ServerResp
 
 void ClientReceiver::run() {
     try {
-        while (true) {
+        while (should_keep_running()) {
             ServerResponseDTO server_response_dto = protocol_client.receive_operation_response();
             entry_queue.push(server_response_dto);
         }

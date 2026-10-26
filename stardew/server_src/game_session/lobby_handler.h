@@ -7,7 +7,13 @@
 
 #include "../../common_src/dtos.h"
 #include "../../common_src/queue.h"
+#include "game_session.h"
 #include "games_manager.h"
+
+struct JoinedGame {
+    GameSession* session;
+    uint16_t player_id;
+};
 
 // Solo interpreta los mensajes de SESSION_ADMIN
 // Lo usa solo el receiver de esa conexion, desde su hilo.

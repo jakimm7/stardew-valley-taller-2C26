@@ -3,23 +3,28 @@
 
 #include <cstdint>
 #include <memory>
+#include <unordered_map>
 
-#include "../../common_src/protocol.h"
 #include "../../common_src/dtos.h"
+#include "../../common_src/protocol.h"
+#include "../../common_src/socket.h"
 #include "server_deserializer.h"
 #include "server_serializer.h"
 
 class ServerProtocol {
 private:
     Protocol protocol;
-    std::unique_ptr<ServerSerializer> build_serializer(uint8_t domain);
-    std::unique_ptr<ServerDeserializer> build_deserializer(uint8_t domain);
+    ServerSerializer serializer;
+    std::unordered_map<uint8_t, std::unique_ptr<ServerDeserializer>> deserializers;
+
 public:
     explicit ServerProtocol(Socket&& socket);
 
-    void send_operation(const ServerResponseDTO& server_response_dto);
+    ServerProtocol(const ServerProtocol&) = delete;
+    ServerProtocol& operator=(const ServerProtocol&) = delete;
 
-    OperationDTO receive_operation_response();
+    OperationDTO receive_operation();
+    void send_response(const ServerResponseDTO& response);
 
     void shutdown();
 };

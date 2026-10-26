@@ -1,12 +1,14 @@
 target_sources(taller_server PRIVATE
         main.cpp
         server.cpp
+        config/config_loader.cpp
         game/game_loop.cpp
         game/game_world.cpp
         game/player.cpp
         game_session/clients_manager.cpp
         game_session/game_session.cpp
         game_session/games_manager.cpp
+        game_session/lobby_handler.cpp
         network/acceptor.cpp
         network/client_handler.cpp
         network/server_deserializer.cpp

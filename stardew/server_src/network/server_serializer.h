@@ -8,7 +8,6 @@ class ServerSerializer {
 private:
     Protocol& protocol;
 
-    void send_header(const ServerResponseDTO& dto);
     void send_entities(const std::vector<EntityDTO>& entities);
     void send_items(const std::vector<InventorySlotDTO>& items);
 

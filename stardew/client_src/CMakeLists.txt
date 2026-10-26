@@ -1,6 +1,14 @@
 target_sources(taller_client PRIVATE
-        main.cpp
+        client_deserializer.cpp
+        client_protocol.cpp
+        client_receiver.cpp
+        client_sender.cpp
         client_serializer.cpp
+        main.cpp
 
         PUBLIC
+        client_deserializer.h
+        client_protocol.h
+        client_receiver.h
+        client_sender.h
         client_serializer.h)

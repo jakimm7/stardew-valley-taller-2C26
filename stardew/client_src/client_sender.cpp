@@ -1,11 +1,12 @@
 #include "client_sender.h"
+#include <iostream>
 #include <stdexcept>
 
 ClientSender::ClientSender(ClientProtocol& protocol_client, Queue<OperationDTO>& exit_queue): protocol_client(protocol_client), exit_queue(exit_queue){}
 
 void ClientSender::run() {
     try {
-        while (true) {
+        while (should_keep_running()) {
             OperationDTO operation_dto = exit_queue.pop();
             protocol_client.send_operation(operation_dto);
         }
