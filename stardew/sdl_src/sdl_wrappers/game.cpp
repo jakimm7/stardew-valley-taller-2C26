@@ -1,7 +1,6 @@
 #include "game.h"
 
-#include <SDL2/SDL.h>  //Sino, no me lee las flags de movimiento y para cargar imagenes
-#include <SDL2/SDL_image.h>
+#include <SDL2/SDL_image.h>  // Sin este include no me lee las flags
 
 #include <SDL2pp/SDL2pp.hh>
 #include <fstream>
@@ -26,10 +25,7 @@ Game::Game(int id_jugador, ClientProtocol& protocol)
       protocol(protocol),
       game_state(),
       sender(protocol, outgoing),
-      receiver(protocol, incoming) {
-  IMG_Init(IMG_INIT_PNG);
-  texture_manager.get_texture("assets/img/Caverns/Enemies/Orcs/Orc_Walk.png");
-}
+      receiver(protocol, incoming) {}
 
 void Game::event_handler() {
   SDL_Event event;
