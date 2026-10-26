@@ -1,10 +1,14 @@
-#include "../client_handler.h"
-#include "server_sender.h"
-#include "server_receiver.h"
+#include "client_handler.h"
 
-ClientHandler::ClientHandler(Socket&& socket, GamesManager& games_monitor, uint16_t player_id) :
-        protocol(std::move(socket)), exit_queue(), sender(protocol, exit_queue),
-        receiver(protocol, games_monitor, exit_queue, player_id), started(false), killed(false) { }
+#include <utility>
+
+ClientHandler::ClientHandler(Socket&& socket, GamesManager& games, uint16_t client_id):
+        protocol(std::move(socket)),
+        exit_queue(),
+        sender(protocol, exit_queue),
+        receiver(protocol, games, exit_queue, client_id),
+        started(false),
+        killed(false) {}
 
 void ClientHandler::start() {
     sender.start();
@@ -23,15 +27,17 @@ void ClientHandler::kill() {
     try {
         exit_queue.close();
     } catch (const std::exception&) {
-        // ya estaba cerrada: no hay nada que hacer
+        // La cola ya estaba cerrada, no hay que hacer nada, la excepción "muere" aca
     }
 
+    // Aca apagamos el socket por si el receiver estaba colgado esperando mensajes del protocolo
     try {
         protocol.shutdown();
     } catch (const std::exception&) {
-        // el cliente ya se había ido: el shutdown puede fallar y no importa
+        // El socket ya se había cerrado, el cliente ya se habia ido
     }
 
+    // joineo
     if (started) {
         sender.join();
         receiver.join();
