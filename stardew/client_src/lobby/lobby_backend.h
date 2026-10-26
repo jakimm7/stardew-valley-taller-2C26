@@ -37,7 +37,7 @@ public:
     std::vector<MapInfoDTO> getMapList();
     std::vector<GameInfoDTO> getRoomList(const std::string& char_name);
 
-    JoinResults createRoom(const std::string& char_name, std::string& game_name, uint8_t map_id);
+    JoinResults createRoom(const std::string& char_name, const std::string& game_name, uint8_t map_id);
     JoinResults joinRoom(const std::string& join_code, const std::string& char_name);
     JoinResults loadRoom(uint8_t game_id);
 

@@ -25,7 +25,7 @@ class lobby_window : public QMainWindow {
     Q_OBJECT
 
 signals:
-    void gameStarted(uint16_t game_id, uint16_t player_id, uint8_t map_id)
+    void gameStarted(uint16_t game_id, uint16_t player_id, uint8_t map_id);
 
 private:
     enum PageIndex {
@@ -60,7 +60,7 @@ private:
     void refreshMapList();
     void refreshRoomTable();
 
-    void enterGame(const JoinResult& result);
+    void enterGame(const JoinResults& result);
 
     void runGuarded(const std::function<void()>& action);
     void handleConnectionLost(const std::exception& erro);

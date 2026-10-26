@@ -30,7 +30,7 @@ std::vector<GameInfoDTO> lobby_backend::getRoomList(const std::string& char_name
     return std::move(reply.games);
 }
 
-JoinResults lobby_backend::createRoom(const std::string& char_name, std::string& game_name, uint8_t map_id) {
+JoinResults lobby_backend::createRoom(const std::string& char_name, const std::string& game_name, uint8_t map_id) {
     OperationDTO operation{.domain = SESSION_ADMIN, .action = CREATE_GAME, .map_id = map_id, .game_name = game_name, .player_name = char_name};
    return to_join_results(send_request(operation));
 }

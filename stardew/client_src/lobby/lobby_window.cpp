@@ -33,7 +33,7 @@ void lobby_window::setupConnectPage() {
     auto page = new QWidget();
     auto layout = new QVBoxLayout(page);
     input_player_name = new QLineEdit();
-    input_player_name->setPlaceHolderText("Your character name");
+    input_player_name->setPlaceholderText("Your character name");
     input_player_name->setMaxLength(MAX_NAME_LEN);
 
     input_host = new QLineEdit("127.0.0.1");
@@ -52,7 +52,7 @@ void lobby_window::setupConnectPage() {
     layout->addStretch();
 
     connect(btn_connect, &QPushButton::clicked, this, [this]() {
-        const std::string name = playerNamme();
+        const std::string name = playername();
         const std::string ip = input_host->text().trimmed().toStdString();
         const std::string port = input_port->text().trimmed().toStdString();
         if (name.empty() || ip.empty() || port.empty()) {
@@ -111,7 +111,7 @@ void lobby_window::setupCreateRoomPage() {
     auto layout = new QVBoxLayout(page);
 
     input_room_name = new QLineEdit();
-    input_room_name->setPlaceHolderText("Name of the game");
+    input_room_name->setPlaceholderText("Name of the game");
     input_room_name->setMaxLength(MAX_NAME_LEN);
 
     combo_maps = new QComboBox();
@@ -131,14 +131,14 @@ void lobby_window::setupCreateRoomPage() {
     });
 
     connect(btn_create, &QPushButton::clicked, this, [this]() {
-        const std::string game_name = input_room_name->text().trimmed().toStdString();
+        const std::string &game_name = input_room_name->text().trimmed().toStdString();
         if (game_name.empty()) {
             QMessageBox::warning(this, "Error", "The game must have a name.");
             return;
         }
         runGuarded([this, game_name]() {
-            const auto map_id = static_cast<uint8_t>(combo_maps->currentData().toUint());
-            enterGame(backend.createRoom(playerName(), game_name, map_id));
+            const auto map_id = static_cast<uint8_t>(combo_maps->currentData().toUInt());
+            enterGame(backend.createRoom(playername(), game_name, map_id));
         });
     });
     stacked_widget->addWidget(page);
@@ -149,7 +149,7 @@ void lobby_window::setupJoinByCodePage() {
     auto layout = new QVBoxLayout(page);
 
     input_join_code = new QLineEdit();
-    input_join_code->setPlaceHolderText("Ej: A5BPXZ");
+    input_join_code->setPlaceholderText("Ej: A5BPXZ");
 
     auto btn_join = new QPushButton("Join");
     auto btn_back = new QPushButton("Back");
@@ -168,7 +168,7 @@ void lobby_window::setupJoinByCodePage() {
             return;
         }
         runGuarded([this, code]() {
-            enterGame(backend.joinRoom(code, playerName()));
+            enterGame(backend.joinRoom(code, playername()));
         });
     });
     stacked_widget->addWidget(page);
@@ -201,7 +201,7 @@ void lobby_window::setupLoadGamePage() {
         const int row = table_rooms->currentRow();
         if (row < 0) return;
         const auto game_id = static_cast<uint16_t>(table_rooms->item(row, 0)->data(Qt::UserRole).toUInt());
-        runGuarded([this, game_id]() { enterGame(backend.loadRoom(game_id)) });
+        runGuarded([this, game_id]() { enterGame(backend.loadRoom(game_id)); });
     });
     stacked_widget->addWidget(page);
 }
@@ -210,12 +210,12 @@ void lobby_window::refreshMapList() {
     combo_maps->clear();
     for (const MapInfoDTO& map: backend.getMapList()) {
         combo_maps->addItem(QString::fromStdString(map.name),
-                            static_cast<unsigned int>(map.map_id));  // el id viaja como dato
+                            (map.map_id));
     }
 }
 
 void lobby_window::refreshRoomTable() {
-    const std::vector<GameInfoDTO> games = backend.getRoomList(playerName());
+    const std::vector<GameInfoDTO> games = backend.getRoomList(playername());
     table_rooms->setRowCount(0);
 
     for (const auto& game: games) {
@@ -229,7 +229,7 @@ void lobby_window::refreshRoomTable() {
     }
 }
 
-void lobby_window::enterGame(const JoinResult& result) {
+void lobby_window::enterGame(const JoinResults& result) {
     if (!result.ok) {
         QMessageBox::warning(this, "Could not enter the game", QString::fromStdString(result.message));
         return;
@@ -241,16 +241,16 @@ void lobby_window::runGuarded(const std::function<void()>& action) {
     try {
         action();
     } catch (const std::exception& error) {
-        handleConnectionError(error);
+        handleConnectionLost(error);
     }
 }
 
-void lobby_window::handleConnectionError(const std::exception& error) {
+void lobby_window::handleConnectionLost(const std::exception& error) {
     QMessageBox::critical(this, "Connection Lost", QString::fromUtf8(error.what()));
     backend.disconnect();
     stacked_widget->setCurrentIndex(PAGE_CONNECT);
 }
 
-std::string lobby_window::playerName() const {
+std::string lobby_window::playername() const {
     return input_player_name->text().trimmed().toStdString();
 }
