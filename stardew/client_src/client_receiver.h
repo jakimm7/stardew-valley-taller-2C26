@@ -1,7 +1,7 @@
 #ifndef CLIENT_RECEIVER_H
 #define CLIENT_RECEIVER_H
 
-#include <csdint>
+#include <cstdint>
 
 #include "client_protocol.h"
 #include "../common_src/thread.h"

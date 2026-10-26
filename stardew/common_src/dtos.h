@@ -59,9 +59,9 @@ struct ServerResponseDTO {
     uint16_t hp = 0;
     uint16_t energy = 0;
     uint16_t gold = 0;
-    std::string join_code; // Este solo se usa en SETTINGS -> MULTUPLAYER
-    std::string sender_name;
-    std::string message;
+    std::string join_code = ""; // Este solo se usa en SETTINGS -> MULTUPLAYER
+    std::string sender_name = "";
+    std::string message = "";
     std::vector<EntityDTO> entities = {};
     std::vector<MapInfoDTO> maps = {};
     std::vector<GameInfoDTO> games = {};
