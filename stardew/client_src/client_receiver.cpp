@@ -15,4 +15,8 @@ void ClientReceiver::run() {
     } catch (const std::exception& e) {
         std::cerr << "Unexpected error: " << e.what() << "\n";
     }
+    try {
+        entry_queue.close();
+    } catch (const std::runtime_error&) {
+    }
 }

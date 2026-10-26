@@ -10,19 +10,23 @@
 
 #include "../../common_src/protocol_constants.h"
 
-Game::Game(int id_jugador, ProtocolSdl& protocol)
+namespace {
+constexpr int TILE_SIZE = 32;
+}
+
+Game::Game(int id_jugador, ClientProtocol& protocol)
     : my_id(id_jugador),
       running(true),
       sdl(SDL_INIT_VIDEO),
       window("Cliente Multijugador - Jugador " + std::to_string(id_jugador),
              SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, 1200, 720,
              SDL_WINDOW_SHOWN),
-      renderer(window, -1,
-               SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC),
+      renderer(window, -1, SDL_RENDERER_PRESENTVSYNC),
       texture_manager(renderer),
       protocol(protocol),
       game_state(),
-      world_state_receiver(protocol, game_state) {
+      sender(protocol, outgoing),
+      receiver(protocol, incoming) {
   texture_manager.get_texture("assets/img/Caverns/Enemies/Orcs/Orc_Walk.png");
 }
 
@@ -36,18 +40,42 @@ void Game::event_handler() {
     } else if (event.type == SDL_KEYDOWN) {
       if (event.key.keysym.sym == SDLK_d ||
           event.key.keysym.sym == SDLK_RIGHT) {
-        protocol.send_movement(Protocol_constants::RIGHT);
+        outgoing.push(OperationDTO{.domain = Protocol_constants::MOVEMENT, .action = Protocol_constants::RIGHT});
       } else if (event.key.keysym.sym == SDLK_a ||
                  event.key.keysym.sym == SDLK_LEFT) {
-        protocol.send_movement(Protocol_constants::LEFT);
+        outgoing.push(OperationDTO{.domain = Protocol_constants::MOVEMENT, .action = Protocol_constants::LEFT});
       } else if (event.key.keysym.sym == SDLK_w ||
                  event.key.keysym.sym == SDLK_UP) {
-        protocol.send_movement(Protocol_constants::UP);
+        outgoing.push(OperationDTO{.domain = Protocol_constants::MOVEMENT, .action = Protocol_constants::UP});
       } else if (event.key.keysym.sym == SDLK_s ||
                  event.key.keysym.sym == SDLK_DOWN) {
-        protocol.send_movement(Protocol_constants::DOWN);
+        outgoing.push(OperationDTO{.domain = Protocol_constants::MOVEMENT, .action = Protocol_constants::DOWN});
+      } else if (event.key.keysym.sym == SDLK_m) {
+        outgoing.push(OperationDTO{.domain = Protocol_constants::SETTINGS, .action = Protocol_constants::MULTIPLAYER});
       }
     }
+  }
+}
+
+void Game::process_server_messages() {
+  ServerResponseDTO response;
+  try {
+    while (incoming.try_pop(response)) {
+      if (response.domain == Protocol_constants::MAP) {
+        game_state.update_world(response.entities);
+      } else if (response.domain == Protocol_constants::MOVEMENT) {
+        game_state.update_entity(response.actor_id, response.pos_x, response.pos_y,
+                                 response.action == Protocol_constants::LEFT ? "left" : "right");
+      } else if (response.domain == Protocol_constants::SETTINGS &&
+                 response.action == Protocol_constants::MULTIPLAYER) {
+        std::cout << "Codigo multiplayer: " << response.join_code << std::endl;
+        window.SetTitle("Cliente Multijugador - Jugador " + std::to_string(my_id) +
+                        " - Codigo: " + response.join_code);
+      }
+    }
+  } catch (const ClosedQueue&) {
+    std::cerr << "El servidor cerro la conexion\n";
+    running = false;
   }
 }
 
@@ -62,7 +90,7 @@ void Game::render() {
         "assets/img/Caverns/Enemies/Orcs/Orc_Walk.png");
 
     SDL2pp::Rect src_rect(0, 0, 96, 96);
-    SDL2pp::Rect dst_rect(entidad.x, entidad.y, 96, 96);
+    SDL2pp::Rect dst_rect(entidad.x * TILE_SIZE, entidad.y * TILE_SIZE, 96, 96);
 
     if (id != my_id) {
       textura->SetColorMod(255, 100, 100);
@@ -77,13 +105,19 @@ void Game::render() {
 }
 
 void Game::execute() {
-  world_state_receiver.start();
+  sender.start();
+  receiver.start();
 
   while (running) {
     event_handler();
+    process_server_messages();
     render();
   }
 
-  world_state_receiver.stop();
-  world_state_receiver.join();
+  outgoing.push(OperationDTO{.domain = Protocol_constants::SESSION_ADMIN,
+                             .action = Protocol_constants::EXIT_CLIENT});
+  outgoing.close();
+  sender.join();
+  protocol.shutdown();
+  receiver.join();
 }

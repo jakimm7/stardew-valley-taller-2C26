@@ -4,10 +4,13 @@
 #include <SDL2pp/SDL2pp.hh>
 #include <atomic>
 
-#include "../../client_src/protocol_sdl.h"
+#include "../../client_src/client_protocol.h"
+#include "../../client_src/client_receiver.h"
+#include "../../client_src/client_sender.h"
+#include "../../common_src/dtos.h"
+#include "../../common_src/queue.h"
 #include "game_state.h"
 #include "texture_manager.h"
-#include "world_state_receiver.h"
 
 class Game {
  private:
@@ -19,18 +22,21 @@ class Game {
   SDL2pp::Renderer renderer;
 
   TextureManager texture_manager;
-  ProtocolSdl& protocol;
+  ClientProtocol& protocol;
   GameState game_state;
-  WorldStateReceiver world_state_receiver;
+  Queue<OperationDTO> outgoing;
+  Queue<ServerResponseDTO> incoming;
+  ClientSender sender;
+  ClientReceiver receiver;
 
   void event_handler();
+  void process_server_messages();
   void render();
 
  public:
-  explicit Game(int id_jugador, ProtocolSdl& protocol);
+  explicit Game(int id_jugador, ClientProtocol& protocol);
   ~Game() = default;
 
-  // Arranca el juego
   void execute();
 };
 

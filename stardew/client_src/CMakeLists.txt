@@ -5,6 +5,9 @@ target_sources(taller_client PRIVATE
         client_sender.cpp
         client_serializer.cpp
         main.cpp
+        ../sdl_src/sdl_wrappers/game.cpp
+        ../sdl_src/sdl_wrappers/game_state.cpp
+        ../sdl_src/sdl_wrappers/texture_manager.cpp
 
         PUBLIC
         client_deserializer.h

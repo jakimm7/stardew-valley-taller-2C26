@@ -3,7 +3,7 @@
 #include <SDL2/SDL_image.h>
 
 TextureManager::TextureManager(SDL2pp::Renderer& renderer)
-    : renderer(renderer) {};
+    : renderer(renderer) {}
 
 std::shared_ptr<SDL2pp::Texture> TextureManager::get_texture(
     const std::string& path) {

@@ -2,10 +2,18 @@
 #define GAME_STATE_H
 
 #include <mutex>
+#include <string>
 #include <unordered_map>
 #include <vector>
 
 #include "../../common_src/dtos.h"
+
+struct EntityRender {
+  int id;
+  int x;
+  int y;
+  std::string state;
+};
 
 class GameState {
  private:
