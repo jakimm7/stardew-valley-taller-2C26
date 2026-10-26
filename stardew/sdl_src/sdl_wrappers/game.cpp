@@ -1,7 +1,6 @@
 #include "game.h"
 
-#include <SDL2/SDL.h>  //Sino, no me lee las flags de movimiento
-#include <SDL2/SDL_image.h>
+#include <SDL2/SDL_image.h>  // Sin este include no me lee las flags
 
 #include <SDL2pp/SDL2pp.hh>
 #include <fstream>
@@ -9,26 +8,24 @@
 #include <thread>
 
 #include "../../common_src/protocol_constants.h"
+#include "../sdl_constants.h"
 
-namespace {
-constexpr int TILE_SIZE = 32;
-}
+using namespace Protocol_constants;
+using namespace SDL_Constants;
 
 Game::Game(int id_jugador, ClientProtocol& protocol)
     : my_id(id_jugador),
       running(true),
       sdl(SDL_INIT_VIDEO),
       window("Cliente Multijugador - Jugador " + std::to_string(id_jugador),
-             SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, 1200, 720,
-             SDL_WINDOW_SHOWN),
+             SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, WINDOW_WIDTH,
+             WINDOW_HEIGHT, SDL_WINDOW_SHOWN),
       renderer(window, -1, SDL_RENDERER_PRESENTVSYNC),
       texture_manager(renderer),
       protocol(protocol),
       game_state(),
       sender(protocol, outgoing),
-      receiver(protocol, incoming) {
-  texture_manager.get_texture("assets/img/Caverns/Enemies/Orcs/Orc_Walk.png");
-}
+      receiver(protocol, incoming) {}
 
 void Game::event_handler() {
   SDL_Event event;
@@ -40,18 +37,18 @@ void Game::event_handler() {
     } else if (event.type == SDL_KEYDOWN) {
       if (event.key.keysym.sym == SDLK_d ||
           event.key.keysym.sym == SDLK_RIGHT) {
-        outgoing.push(OperationDTO{.domain = Protocol_constants::MOVEMENT, .action = Protocol_constants::RIGHT});
+        outgoing.push(OperationDTO{.domain = MOVEMENT, .action = RIGHT});
       } else if (event.key.keysym.sym == SDLK_a ||
                  event.key.keysym.sym == SDLK_LEFT) {
-        outgoing.push(OperationDTO{.domain = Protocol_constants::MOVEMENT, .action = Protocol_constants::LEFT});
+        outgoing.push(OperationDTO{.domain = MOVEMENT, .action = LEFT});
       } else if (event.key.keysym.sym == SDLK_w ||
                  event.key.keysym.sym == SDLK_UP) {
-        outgoing.push(OperationDTO{.domain = Protocol_constants::MOVEMENT, .action = Protocol_constants::UP});
+        outgoing.push(OperationDTO{.domain = MOVEMENT, .action = UP});
       } else if (event.key.keysym.sym == SDLK_s ||
                  event.key.keysym.sym == SDLK_DOWN) {
-        outgoing.push(OperationDTO{.domain = Protocol_constants::MOVEMENT, .action = Protocol_constants::DOWN});
+        outgoing.push(OperationDTO{.domain = MOVEMENT, .action = DOWN});
       } else if (event.key.keysym.sym == SDLK_m) {
-        outgoing.push(OperationDTO{.domain = Protocol_constants::SETTINGS, .action = Protocol_constants::MULTIPLAYER});
+        outgoing.push(OperationDTO{.domain = SETTINGS, .action = MULTIPLAYER});
       }
     }
   }
@@ -61,15 +58,16 @@ void Game::process_server_messages() {
   ServerResponseDTO response;
   try {
     while (incoming.try_pop(response)) {
-      if (response.domain == Protocol_constants::MAP) {
+      if (response.domain == MAP) {
         game_state.update_world(response.entities);
-      } else if (response.domain == Protocol_constants::MOVEMENT) {
-        game_state.update_entity(response.actor_id, response.pos_x, response.pos_y,
-                                 response.action == Protocol_constants::LEFT ? "left" : "right");
-      } else if (response.domain == Protocol_constants::SETTINGS &&
-                 response.action == Protocol_constants::MULTIPLAYER) {
+      } else if (response.domain == MOVEMENT) {
+        game_state.update_entity(response.actor_id, response.pos_x,
+                                 response.pos_y, response.action);
+      } else if (response.domain == SETTINGS &&
+                 response.action == MULTIPLAYER) {
         std::cout << "Codigo multiplayer: " << response.join_code << std::endl;
-        window.SetTitle("Cliente Multijugador - Jugador " + std::to_string(my_id) +
+        window.SetTitle("Cliente Multijugador - Jugador " +
+                        std::to_string(my_id) +
                         " - Codigo: " + response.join_code);
       }
     }
@@ -79,26 +77,53 @@ void Game::process_server_messages() {
   }
 }
 
+int Game::render_direction(std::string direction) const {
+  if (direction == "right") {
+    return RIGHT_MOVEMENT;
+  } else if (direction == "up") {
+    return UP_MOVEMENT;
+  } else if (direction == "left") {
+    return LEFT_MOVEMENT;
+  }
+  return DOWN_MOVEMENT;
+}
+
+void Game::set_color_by_id(int id, SDL2pp::Texture& texture) const {
+  if (id != my_id) {
+    texture.SetColorMod(255, 100, 100);
+  } else {
+    texture.SetColorMod(255, 255, 255);
+  }
+}
+
+void Game::render_background(SDL2pp::Renderer& renderer,
+                             TextureManager& texture_manager) const {
+  auto background = texture_manager.get_texture(BACKGROUND_PATH);
+  renderer.Copy(*background, SDL2pp::Rect(0, 0, 1200, 720),
+                SDL2pp::Rect(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT));
+}
+
+void Game::render_pj(EntityRender entidad, int id, SDL2pp::Texture& textura) {
+  int direction_row = render_direction(entidad.state);
+
+  SDL2pp::Rect src_rect(SPRITE_SOURCE_X, direction_row * SPRITE_FRAME_HEIGHT,
+                        SPRITE_SOURCE_WIDTH, SPRITE_SOURCE_HEIGHT);
+  SDL2pp::Rect dst_rect(entidad.x * TILE_SIZE,
+                        entidad.y * TILE_SIZE + SPRITE_DRAW_OFFSET_Y,
+                        SPRITE_DRAW_WIDTH, SPRITE_DRAW_HEIGHT);
+  set_color_by_id(id, textura);
+  renderer.Copy(textura, src_rect, dst_rect);
+}
+
 void Game::render() {
   renderer.Clear();
-  renderer.SetDrawColor(0, 0, 0, 255);
+  render_background(renderer, texture_manager);
 
   auto entidades = game_state.get_copy();
 
   for (const auto& [id, entidad] : entidades) {
-    auto textura = texture_manager.get_texture(
-        "assets/img/Caverns/Enemies/Orcs/Orc_Walk.png");
-
-    SDL2pp::Rect src_rect(0, 0, 96, 96);
-    SDL2pp::Rect dst_rect(entidad.x * TILE_SIZE, entidad.y * TILE_SIZE, 96, 96);
-
-    if (id != my_id) {
-      textura->SetColorMod(255, 100, 100);
-    } else {
-      textura->SetColorMod(255, 255, 255);
-    }
-
-    renderer.Copy(*textura, src_rect, dst_rect);
+    auto textura = texture_manager.get_texture(CLINT_PATH);
+    render_pj(entidad, id, *textura);
   }
 
   renderer.Present();
@@ -114,8 +139,7 @@ void Game::execute() {
     render();
   }
 
-  outgoing.push(OperationDTO{.domain = Protocol_constants::SESSION_ADMIN,
-                             .action = Protocol_constants::EXIT_CLIENT});
+  outgoing.push(OperationDTO{.domain = SESSION_ADMIN, .action = EXIT_CLIENT});
   outgoing.close();
   sender.join();
   protocol.shutdown();

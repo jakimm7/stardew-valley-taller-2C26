@@ -31,6 +31,11 @@ class Game {
 
   void event_handler();
   void process_server_messages();
+  int render_direction(std::string direction) const;
+  void set_color_by_id(int id, SDL2pp::Texture& texture) const;
+  void render_background(SDL2pp::Renderer& renderer,
+                         TextureManager& texture_manager) const;
+  void render_pj(EntityRender entidad, int id, SDL2pp::Texture& textura);
   void render();
 
  public:
