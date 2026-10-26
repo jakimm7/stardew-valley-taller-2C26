@@ -12,8 +12,8 @@ std::shared_ptr<SDL2pp::Texture> TextureManager::get_texture(
     return it->second;
   }
 
-  SDL_Texture* textura_pura = IMG_LoadTexture(renderer.Get(), path.c_str());
-  auto nueva_textura = std::make_shared<SDL2pp::Texture>(textura_pura);
+  auto surface = std::make_shared<SDL2pp::Surface>(IMG_Load(path.c_str()));
+  auto nueva_textura = std::make_shared<SDL2pp::Texture>(renderer, *surface);
 
   textures[path] = nueva_textura;
   return nueva_textura;
