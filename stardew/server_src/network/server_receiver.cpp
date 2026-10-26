@@ -48,8 +48,8 @@ void ServerReceiver::handle(OperationDTO operation) {
         return;
     }
     if (std::optional<JoinedGame> joined = lobby.handle(operation)) {
-        session = joined->session;
-        player_id = joined->player_id;
+        session = joined.session;
+        player_id = joined.player_id;
     }
 }
 
@@ -76,5 +76,5 @@ void ServerReceiver::enable_multiplayer() {
 
 void ServerReceiver::leave_game() {
     session->remove_player(player_id);
-    session = nullptr; 
+    session = nullptr;
 }

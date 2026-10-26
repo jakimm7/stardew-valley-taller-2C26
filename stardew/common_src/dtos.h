@@ -67,4 +67,11 @@ struct ServerResponseDTO {
     std::vector<GameInfoDTO> games = {};
     std::vector<InventorySlotDTO> items = {};
 };
+
+// Partida a la que entro el jugador y el id que le asigno.
+struct JoinedGame {
+    GameSession* session;
+    uint16_t player_id;
+};
+
 #endif
