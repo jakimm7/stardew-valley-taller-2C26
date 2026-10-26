@@ -7,13 +7,16 @@ target_sources(taller_server PRIVATE
         game_session/clients_manager.cpp
         game_session/game_session.cpp
         game_session/games_manager.cpp
+        game_session/lobby_handler.cpp
         network/acceptor.cpp
         network/client_handler.cpp
         network/server_deserializer.cpp
         network/server_protocol.cpp
         network/server_receiver.cpp
         network/server_sender.cpp
-        network/server_serializer.cpp)
+        network/server_serializer.cpp
+        network/server_sender.cpp
+        network/server_receiver.cpp)
 
 set_source_files_properties(
         network/acceptor.cpp network/server_receiver.cpp network/server_sender.cpp
