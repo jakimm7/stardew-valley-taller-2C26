@@ -1,8 +1,8 @@
 #include "client_deserializer.h"
 
-#include <filesystem>
+#include <string>
 #include <utility>
-#include <stdexcept>
+#include <vector>
 
 #include "../common_src/protocol_constants.h"
 
@@ -91,38 +91,41 @@ SesionAdminResponse::SesionAdminResponse(Protocol& protocol) : ClientDeserialize
 MovementResponse::MovementResponse(Protocol& protocol) : ClientDeserializer(protocol) {
     for (uint8_t dir: {UP, DOWN, LEFT, RIGHT}) {
         this->actionDispatcher[dir] = [this, dir]() {
+            uint16_t actor_id = this->protocol.receive_uint16();
             uint16_t pos_x = this->protocol.receive_uint16();
             uint16_t pos_y = this->protocol.receive_uint16();
             uint16_t energy = this->protocol.receive_uint16();
             return ServerResponseDTO{
                 .domain = MOVEMENT,
-                .pos_x = pos_x, 
+                .action = dir,
+                .actor_id = actor_id,
+                .pos_x = pos_x,
                 .pos_y = pos_y,
-                .energy = energy,
+                .energy = energy
             };
-        }
+        };
     }
 }
 
 MapResponse::MapResponse(Protocol& protocol) : ClientDeserializer(protocol) {
-        for (uint8_t place : {FARM, COMMUNITY_CENTER, MARKET, CAVE, HOME}) {
-            this->actionDispatcher[place] = [this, place]() {
-                uint16_t hp = this->protocol.receive_uint16();
-                uint16_t energy = this->protocol.receive_uint16();
-                uint16_t gold = this->protocol.receive_uint16();
-                auto entities = this->receive_entities();
-                auto items = this->receive_items();
-                return ServerResponseDTO{
-                    .domain = MAP,
-                    .place = place,
-                    .map_id = place,
-                    .hp = hp,
-                    .energy = energy,
-                    .gold = gold,
-                    .entities = std::move(entities),
-                    .items = std::move(items)};
+    for (uint8_t place : {FARM, COMMUNITY_CENTER, MARKET, CAVE, HOME}) {
+        this->actionDispatcher[place] = [this, place]() {
+            uint16_t hp = this->protocol.receive_uint16();
+            uint16_t energy = this->protocol.receive_uint16();
+            uint16_t gold = this->protocol.receive_uint16();
+            auto entities = this->receive_entities();
+            auto items = this->receive_items();
+            return ServerResponseDTO{
+                .domain = MAP,
+                .action = place,
+                .hp = hp,
+                .energy = energy,
+                .gold = gold,
+                .entities = std::move(entities),
+                .items = std::move(items)
             };
-        }
+        };
+    }
 }
 
 InteractResponse::InteractResponse(Protocol& protocol) : ClientDeserializer(protocol) {
@@ -136,9 +139,11 @@ InteractResponse::InteractResponse(Protocol& protocol) : ClientDeserializer(prot
             .domain = INTERACT,
             .action = PLAYER,
             .status = status,
+            .sub_action = sub_action,
             .target_id = target_id,
-            .msg = std::move(msg),
-            .items = std::move(items)};
+            .message = std::move(msg),
+            .items = std::move(items)
+        };
     };
 
     this->actionDispatcher[CHEST] = [this]() {
@@ -152,7 +157,8 @@ InteractResponse::InteractResponse(Protocol& protocol) : ClientDeserializer(prot
             .status = status,
             .sub_action = sub_action,
             .target_id = chest_id,
-            .items = std::move(items)};
+            .items = std::move(items)
+        };
     };
 
     this->actionDispatcher[MERCHANT] = [this]() {
@@ -164,21 +170,23 @@ InteractResponse::InteractResponse(Protocol& protocol) : ClientDeserializer(prot
             .action = MERCHANT,
             .target_id = merchant_id,
             .sender_name = std::move(name),
-            .message = std::move(msg)};
+            .message = std::move(msg)
+        };
     };
 
     this->actionDispatcher[MONSTER] = [this]() {
         uint16_t monster_id = this->protocol.receive_uint16();
         uint16_t hp = this->protocol.receive_uint16();
         uint16_t energy = this->protocol.receive_uint16();
-        auto entities = this->preceive_entities();
+        auto entities = this->receive_entities();
         return ServerResponseDTO{
             .domain = INTERACT,
             .action = MONSTER,
             .target_id = monster_id,
             .hp = hp,
             .energy = energy,
-            .entities = std::move(entities)};
+            .entities = std::move(entities)
+        };
     };
 
     for (uint8_t entity : {CROP, PARCEL, COW, MINE}) {
@@ -195,15 +203,17 @@ InteractResponse::InteractResponse(Protocol& protocol) : ClientDeserializer(prot
                 .sub_action = sub_action,
                 .target_id = target_id,
                 .energy = energy,
-                .items = std::move(items)};
+                .items = std::move(items)
+            };
         };
     }
 
     this->actionDispatcher[INVENTORY] = [this]() {
         uint8_t status = this->protocol.receive_uint8();
         uint8_t sub_action = this->protocol.receive_uint8();
-        uint16_t objet_id = this->protocol.receive_uint16();
-        uint16_t pos_x = 0, pos_y = 0;
+        uint16_t object_id = this->protocol.receive_uint16();
+        uint16_t pos_x = 0;
+        uint16_t pos_y = 0;
         if (sub_action == FURNITURE) {
             pos_x = this->protocol.receive_uint16();
             pos_y = this->protocol.receive_uint16();
@@ -217,10 +227,11 @@ InteractResponse::InteractResponse(Protocol& protocol) : ClientDeserializer(prot
             .target_id = object_id,
             .pos_x = pos_x,
             .pos_y = pos_y,
-            .items = std::move(items)};
+            .items = std::move(items)
+        };
     };
 
-    this->actionDispatcher[BED] {
+    this->actionDispatcher[BED] = [this]() {
         uint16_t hp = this->protocol.receive_uint16();
         uint16_t energy = this->protocol.receive_uint16();
         uint16_t gold = this->protocol.receive_uint16();
@@ -228,11 +239,11 @@ InteractResponse::InteractResponse(Protocol& protocol) : ClientDeserializer(prot
         return ServerResponseDTO{
             .domain = INTERACT,
             .action = BED,
-            .status = status,
             .hp = hp,
             .energy = energy,
             .gold = gold,
-            .message = std::move(msg)};
+            .message = std::move(msg)
+        };
     };
 }
 
@@ -250,10 +261,11 @@ ChatResponse::ChatResponse(Protocol& protocol) : ClientDeserializer(protocol) {
             .target_id = merchant_id,
             .gold = gold,
             .message = std::move(msg),
-            .items = std::move(items)};
+            .items = std::move(items)
+        };
     };
 
-    this-actionDispatcher[PLAYER_CHAT] = [this]() {
+    this->actionDispatcher[PLAYER_CHAT] = [this]() {
         uint8_t mode = this->protocol.receive_uint8();
         uint16_t target_id = this->protocol.receive_uint16();
         std::string sender = this->protocol.receive_string();
@@ -264,7 +276,8 @@ ChatResponse::ChatResponse(Protocol& protocol) : ClientDeserializer(protocol) {
             .sub_action = mode,
             .target_id = target_id,
             .sender_name = std::move(sender),
-            .message = std::move(msg)};
+            .message = std::move(msg)
+        };
     };
 }
 
@@ -275,9 +288,10 @@ SettingsResponse::SettingsResponse(Protocol& protocol) : ClientDeserializer(prot
             uint8_t sub_action = this->protocol.receive_uint8();
             return ServerResponseDTO{
                 .domain = SETTINGS,
-                .action = actiom,
+                .action = action,
                 .status = status,
-                .sub_action = sub_action};
+                .sub_action = sub_action
+            };
         };
     }
     this->actionDispatcher[MULTIPLAYER] = [this]() {
@@ -287,17 +301,15 @@ SettingsResponse::SettingsResponse(Protocol& protocol) : ClientDeserializer(prot
             .domain = SETTINGS,
             .action = MULTIPLAYER,
             .status = status,
-            .join_code = std::move(code)};
+            .join_code = std::move(code)
+        };
     };
     this->actionDispatcher[EXIT_GAME] = [this]() {
         uint8_t status = this->protocol.receive_uint8();
         return ServerResponseDTO{
             .domain = SETTINGS,
+            .action = EXIT_GAME,
             .status = status
         };
     };
-
 }
-
-
-
