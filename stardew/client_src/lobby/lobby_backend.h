@@ -24,7 +24,7 @@ private:
 
     ServerResponseDTO send_request(const OperationDTO& operation);
     static JoinResults to_join_results(const ServerResponseDTO& reply);
-    void require_conection() const;
+    void require_connection() const;
 public:
     lobby_backend() = default;
     ~lobby_backend() = default;
