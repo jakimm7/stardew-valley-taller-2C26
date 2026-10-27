@@ -75,6 +75,9 @@ void ServerSerializer::serialize_session(const ServerResponseDTO& dto) {
                 protocol.send_uint16(game.game_id);
                 protocol.send_string(game.game_name);
                 protocol.send_uint8(game.players_count);
+                protocol.send_string(game.char_name);
+                protocol.send_uint8(game.skin_id);
+                protocol.send_uint8(game.is_multiplayer ? 1 : 0);
             }
             break;
         default:
