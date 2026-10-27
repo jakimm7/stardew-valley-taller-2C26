@@ -34,21 +34,29 @@ std::optional<JoinedGame> LobbyHandler::handle(const OperationDTO& operation) {
 }
 
 std::optional<JoinedGame> LobbyHandler::create_game(const OperationDTO& operation) {
+    if (operation.skin_id >= SKIN_COUNT) {
+        respond_error(SESSION_ADMIN, CREATE_GAME, "Aspecto invalido");
+        return std::nullopt;
+    }
     if (!games.is_valid_map(operation.map_id)) {
         respond_error(SESSION_ADMIN, CREATE_GAME, "Mapa invalido");
         return std::nullopt;
     }
     GameSession& game = games.create_game(operation.game_name, operation.map_id);
-    return enter(game, CREATE_GAME);
+    return enter(game, CREATE_GAME, operation.skin_id);
 }
 
 std::optional<JoinedGame> LobbyHandler::join_game(const OperationDTO& operation) {
+    if (operation.skin_id >= SKIN_COUNT) {
+        respond_error(SESSION_ADMIN, JOIN_GAME, "Aspecto invalido");
+        return std::nullopt;
+    }
     GameSession* game = games.find_by_join_code(operation.join_code);
     if (game == nullptr || !game->is_multiplayer()) {
         respond_error(SESSION_ADMIN, JOIN_GAME, "Codigo de partida invalido");
         return std::nullopt;
     }
-    return enter(*game, JOIN_GAME);
+    return enter(*game, JOIN_GAME, operation.skin_id);
 }
 
 std::optional<JoinedGame> LobbyHandler::load_game(const OperationDTO& operation) {
@@ -60,10 +68,10 @@ std::optional<JoinedGame> LobbyHandler::load_game(const OperationDTO& operation)
     return enter(*game, LOAD_GAME);
 }
 
-std::optional<JoinedGame> LobbyHandler::enter(GameSession& game, uint8_t action) {
+std::optional<JoinedGame> LobbyHandler::enter(GameSession& game, uint8_t action,uint8_t skin_id) {
     // add_player valida (llena, nombre repetido, no participo), asigna el player_id,
     // responde OK por responses_queue y registra la cola en el ClientsManager de la sesion.
-    JoinResult result = game.add_player(player_name, action, responses_queue);
+    JoinResult result = game.add_player(player_name, skin_id, action, responses_queue);
     if (!result.accepted) {
         respond_error(SESSION_ADMIN, action, result.error);
         return std::nullopt;

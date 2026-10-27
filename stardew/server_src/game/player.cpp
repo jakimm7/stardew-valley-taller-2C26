@@ -10,7 +10,7 @@ using namespace SDL_Constants;
 
 Player::Player(uint16_t id, const std::string& name, uint8_t initial_zone,
                uint16_t x, uint16_t y, uint16_t hp, uint16_t energy,
-               uint16_t gold)
+               uint16_t gold, uint8_t skin_id)
     : id(id),
       name(name),
       current_zone(initial_zone),
@@ -19,7 +19,8 @@ Player::Player(uint16_t id, const std::string& name, uint8_t initial_zone,
       direction(DOWN),
       hp(hp),
       energy(energy),
-      gold(gold) {}
+      gold(gold),
+      skin_id(skin_id){}
 
 void Player::move(uint8_t new_direction, uint16_t step) {
   this->direction = new_direction;

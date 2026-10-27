@@ -6,7 +6,7 @@ using namespace Protocol_constants;
 GameWorld::GameWorld(const GameConfig& cfg)
     : config(cfg), rng(std::random_device{}()), current_ticks(0) {}
 
-void GameWorld::add_player(uint16_t player_id, const std::string& name) {
+void GameWorld::add_player(uint16_t player_id, const std::string& name, uint8_t skin_id) {
     std::uniform_int_distribution<uint16_t> gold_dist(
         config.player.min_initial_gold,
         config.player.max_initial_gold
@@ -23,7 +23,8 @@ void GameWorld::add_player(uint16_t player_id, const std::string& name) {
             config.player.spawn_y,
             config.player.initial_hp,
             config.player.initial_energy,
-            initial_gold
+            initial_gold,
+            skin_id
         )
     );
 }
