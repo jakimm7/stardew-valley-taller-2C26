@@ -97,33 +97,58 @@ void Game::set_color_by_id(int id, SDL2pp::Texture& texture) const {
 }
 
 void Game::render_background(SDL2pp::Renderer& renderer,
-                             TextureManager& texture_manager) const {
+                             TextureManager& texture_manager,
+                             const SDL2pp::Rect& camera) const {
   auto background = texture_manager.get_texture(BACKGROUND_PATH);
-  renderer.Copy(*background, SDL2pp::Rect(0, 0, 1200, 720),
+
+  renderer.Copy(*background, camera,
                 SDL2pp::Rect(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT));
 }
 
-void Game::render_pj(EntityRender entidad, int id, SDL2pp::Texture& textura) {
+void Game::render_pj(EntityRender entidad, int id, SDL2pp::Texture& textura,
+                     const SDL2pp::Rect& camera) {
   int direction_row = render_direction(entidad.state);
 
   SDL2pp::Rect src_rect(SPRITE_SOURCE_X, direction_row * SPRITE_FRAME_HEIGHT,
                         SPRITE_SOURCE_WIDTH, SPRITE_SOURCE_HEIGHT);
-  SDL2pp::Rect dst_rect(entidad.x * TILE_SIZE,
-                        entidad.y * TILE_SIZE + SPRITE_DRAW_OFFSET_Y,
-                        SPRITE_DRAW_WIDTH, SPRITE_DRAW_HEIGHT);
+
+  SDL2pp::Rect dst_rect(
+      (entidad.x * TILE_SIZE) - camera.x,
+      ((entidad.y * TILE_SIZE) + SPRITE_DRAW_OFFSET_Y) - camera.y,
+      SPRITE_DRAW_WIDTH, SPRITE_DRAW_HEIGHT);
+
   set_color_by_id(id, textura);
   renderer.Copy(textura, src_rect, dst_rect);
 }
 
 void Game::render() {
   renderer.Clear();
-  render_background(renderer, texture_manager);
 
   auto entidades = game_state.get_copy();
 
+  SDL2pp::Rect camera(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
+
+  auto it = entidades.find(my_id);
+  if (it != entidades.end()) {
+    const EntityRender& mi_pj = it->second;
+
+    int pixel_x = mi_pj.x * TILE_SIZE;
+    int pixel_y = mi_pj.y * TILE_SIZE;
+
+    camera.x = pixel_x + (SPRITE_DRAW_WIDTH / 2) - (WINDOW_WIDTH / 2);
+    camera.y = pixel_y + (SPRITE_DRAW_HEIGHT / 2) - (WINDOW_HEIGHT / 2);
+
+    if (camera.x < 0) camera.x = 0;
+    if (camera.y < 0) camera.y = 0;
+    if (camera.x > MAP_WIDTH - camera.w) camera.x = MAP_WIDTH - camera.w;
+    if (camera.y > MAP_HEIGHT - camera.h) camera.y = MAP_HEIGHT - camera.h;
+  }
+
+  render_background(renderer, texture_manager, camera);
+
   for (const auto& [id, entidad] : entidades) {
     auto textura = texture_manager.get_texture(CLINT_PATH);
-    render_pj(entidad, id, *textura);
+    render_pj(entidad, id, *textura, camera);
   }
 
   renderer.Present();
