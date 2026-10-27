@@ -38,8 +38,10 @@ class Game {
                          const SDL2pp::Rect& camera) const;
   void render_pj(EntityRender entidad, int id, SDL2pp::Texture& textura,
                  const SDL2pp::Rect& camera);
-  void render_ui(SDL2pp::Renderer& renderer,
-                 TextureManager& texture_manager) const;
+  void render_ui_bar(SDL2pp::Renderer& renderer,
+                     TextureManager& texture_manager) const;
+  void render_ui_clock(SDL2pp::Renderer& renderer,
+                       TextureManager& texture_manager) const;
   void render();
 
  public:

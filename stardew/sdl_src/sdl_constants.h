@@ -49,9 +49,17 @@ constexpr char LEFT_MOVEMENT_STR[] = "left";
 constexpr char BARS[] = "assets/img/Health/empty_bars.png";
 
 // Tamaño de la barra de vida
-constexpr int BAR_WIDTH = 48;
-constexpr int BAR_HEIGHT = 120;
+constexpr int BAR_WIDTH = 64;
+constexpr int BAR_HEIGHT = 148;
 constexpr int BAR_PADDING = 20;
+
+// Ruta del reloj
+constexpr char CLOCK[] = "assets/img/Clock/clock_base.png";
+
+// Tamaño del reloj
+constexpr int CLOCK_WIDTH = 212;
+constexpr int CLOCK_HEIGHT = 175;
+constexpr int CLOCK_PADDING = 20;
 
 }  // namespace SDL_Constants
 
