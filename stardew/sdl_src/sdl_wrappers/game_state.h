@@ -15,7 +15,7 @@ class GameState {
   std::string direction_to_state(uint8_t direction);
 
  public:
-  // Llamado por el HILO DE RED cuando recibe datos del server
+  // Actualiza el estado de una entidad específica
   void update_entity(int id, int x, int y, uint8_t direction);
 
   // Actualiza el estado del mundo con la lista de entidades
