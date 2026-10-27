@@ -45,6 +45,14 @@ constexpr char RIGHT_MOVEMENT_STR[] = "right";
 constexpr char UP_MOVEMENT_STR[] = "up";
 constexpr char LEFT_MOVEMENT_STR[] = "left";
 
+// Ruta de la barra de vida
+constexpr char BARS[] = "assets/img/Health/empty_bars.png";
+
+// Tamaño de la barra de vida
+constexpr int BAR_WIDTH = 48;
+constexpr int BAR_HEIGHT = 120;
+constexpr int BAR_PADDING = 20;
+
 }  // namespace SDL_Constants
 
 #endif  // SDL_CONSTANTS_H
