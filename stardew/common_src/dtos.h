@@ -16,6 +16,7 @@ struct OperationDTO {
   uint8_t map_id = 0;
   uint16_t pos_x = 0;  // INVENTORY/mueble
   uint16_t pos_y = 0;  // INVENTORY/mueble
+  uint8_t skin_id = 0;
   std::string game_name = "";
   std::string player_name = "";
   std::string join_code = "";
@@ -32,6 +33,9 @@ struct GameInfoDTO {  // Queda para despúes muchachos, es para la petición de
   uint16_t game_id = 0;
   std::string game_name;
   uint8_t players_count = 0;
+  std::string char_name;
+  uint8_t skin_id = 0;
+  bool is_multiplayer = false;
 };
 
 struct EntityDTO {
