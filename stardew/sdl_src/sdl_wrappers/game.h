@@ -11,6 +11,7 @@
 #include "../../common_src/queue.h"
 #include "game_state.h"
 #include "texture_manager.h"
+#include "ui_renderer.h"
 
 class Game {
  private:
@@ -22,8 +23,10 @@ class Game {
   SDL2pp::Renderer renderer;
 
   TextureManager texture_manager;
-  ClientProtocol& protocol;
+  UIRenderer ui_renderer;
+
   GameState game_state;
+  ClientProtocol& protocol;
   Queue<OperationDTO> outgoing;
   Queue<ServerResponseDTO> incoming;
   ClientSender sender;
@@ -38,10 +41,6 @@ class Game {
                          const SDL2pp::Rect& camera) const;
   void render_pj(EntityRender entidad, int id, SDL2pp::Texture& textura,
                  const SDL2pp::Rect& camera);
-  void render_ui_bar(SDL2pp::Renderer& renderer,
-                     TextureManager& texture_manager) const;
-  void render_ui_clock(SDL2pp::Renderer& renderer,
-                       TextureManager& texture_manager) const;
   void render();
 
  public:
