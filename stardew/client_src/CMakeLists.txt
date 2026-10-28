@@ -11,6 +11,7 @@ target_sources(taller_client PRIVATE
         ../sdl_src/sdl_wrappers/game_state.cpp
         ../sdl_src/sdl_wrappers/texture_manager.cpp
         ../sdl_src/sdl_wrappers/ui_renderer.cpp
+        ../sdl_src/sdl_wrappers/camera_renderer.cpp
         PUBLIC
         client_deserializer.h
         client_protocol.h
@@ -23,4 +24,6 @@ target_sources(taller_client PRIVATE
         ../sdl_src/sdl_wrappers/game.h
         ../sdl_src/sdl_wrappers/game_state.h
         ../sdl_src/sdl_wrappers/texture_manager.h
+        ../sdl_src/sdl_wrappers/camera_renderer.h
+        ../sdl_src/sdl_wrappers/i_renderer.h
 )

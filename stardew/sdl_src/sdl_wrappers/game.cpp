@@ -23,12 +23,13 @@ Game::Game(int id_jugador, ClientProtocol& protocol)
       renderer(window, -1, SDL_RENDERER_PRESENTVSYNC),
       texture_manager(renderer),
       ui_renderer(renderer, texture_manager),
+      camera_renderer(renderer, texture_manager, game_state, id_jugador),
       game_state(),
       protocol(protocol),
       sender(protocol, outgoing),
       receiver(protocol, incoming) {
-  texture_manager.get_texture(BACKGROUND_PATH);
-  texture_manager.get_texture(CLINT_PATH);
+  renderers.push_back(&camera_renderer);
+  renderers.push_back(&ui_renderer);
 }
 
 void Game::event_handler() {
@@ -81,81 +82,11 @@ void Game::process_server_messages() {
   }
 }
 
-int Game::render_direction(std::string direction) const {
-  if (direction == "right") {
-    return RIGHT_MOVEMENT;
-  } else if (direction == "up") {
-    return UP_MOVEMENT;
-  } else if (direction == "left") {
-    return LEFT_MOVEMENT;
-  }
-  return DOWN_MOVEMENT;
-}
-
-void Game::set_color_by_id(int id, SDL2pp::Texture& texture) const {
-  if (id != my_id) {
-    texture.SetColorMod(255, 100, 100);
-  } else {
-    texture.SetColorMod(255, 255, 255);
-  }
-}
-
-void Game::render_background(SDL2pp::Renderer& renderer,
-                             TextureManager& texture_manager,
-                             const SDL2pp::Rect& camera) const {
-  auto background = texture_manager.get_texture(BACKGROUND_PATH);
-
-  renderer.Copy(*background, camera,
-                SDL2pp::Rect(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT));
-}
-
-void Game::render_pj(EntityRender entidad, int id, SDL2pp::Texture& textura,
-                     const SDL2pp::Rect& camera) {
-  int direction_row = render_direction(entidad.state);
-
-  SDL2pp::Rect src_rect(SPRITE_SOURCE_X, direction_row * SPRITE_FRAME_HEIGHT,
-                        SPRITE_SOURCE_WIDTH, SPRITE_SOURCE_HEIGHT);
-
-  SDL2pp::Rect dst_rect(
-      (entidad.x * TILE_SIZE) - camera.x,
-      ((entidad.y * TILE_SIZE) + SPRITE_DRAW_OFFSET_Y) - camera.y,
-      SPRITE_DRAW_WIDTH, SPRITE_DRAW_HEIGHT);
-
-  set_color_by_id(id, textura);
-  renderer.Copy(textura, src_rect, dst_rect);
-}
-
-void Game::render() {
+void Game::render_game() {
   renderer.Clear();
-
-  auto entidades = game_state.get_copy();
-
-  SDL2pp::Rect camera(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
-
-  auto it = entidades.find(my_id);
-  if (it != entidades.end()) {
-    const EntityRender& mi_pj = it->second;
-
-    int pixel_x = mi_pj.x * TILE_SIZE;
-    int pixel_y = mi_pj.y * TILE_SIZE;
-
-    camera.x = pixel_x + (SPRITE_DRAW_WIDTH / 2) - (WINDOW_WIDTH / 2);
-    camera.y = pixel_y + (SPRITE_DRAW_HEIGHT / 2) - (WINDOW_HEIGHT / 2);
-
-    if (camera.x < 0) camera.x = 0;
-    if (camera.y < 0) camera.y = 0;
-    if (camera.x > MAP_WIDTH - camera.w) camera.x = MAP_WIDTH - camera.w;
-    if (camera.y > MAP_HEIGHT - camera.h) camera.y = MAP_HEIGHT - camera.h;
+  for (IRenderer* r : renderers) {
+    r->render();
   }
-
-  render_background(renderer, texture_manager, camera);
-
-  for (const auto& [id, entidad] : entidades) {
-    auto textura = texture_manager.get_texture(CLINT_PATH);
-    render_pj(entidad, id, *textura, camera);
-  }
-
-  ui_renderer.render_ui();
   renderer.Present();
 }
 
@@ -166,7 +97,7 @@ void Game::execute() {
   while (running) {
     event_handler();
     process_server_messages();
-    render();
+    render_game();
   }
 
   outgoing.push(OperationDTO{.domain = SESSION_ADMIN, .action = EXIT_CLIENT});

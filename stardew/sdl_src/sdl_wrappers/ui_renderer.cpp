@@ -35,7 +35,7 @@ void UIRenderer::render_ui_clock(SDL2pp::Renderer& renderer,
   renderer.Copy(*clock, SDL2pp::NullOpt, dst_rect);
 }
 
-void UIRenderer::render_ui() const {
+void UIRenderer::render() {
   render_ui_bar(renderer, texture_manager);
   render_ui_clock(renderer, texture_manager);
 }

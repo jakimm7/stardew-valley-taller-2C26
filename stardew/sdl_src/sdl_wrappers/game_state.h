@@ -15,7 +15,7 @@ class GameState {
   std::string direction_to_state(uint8_t direction);
 
  public:
-  // Actualiza el estado de una entidad específica
+  // Actualiza el estado de una entity específica
   void update_entity(int id, int x, int y, uint8_t direction);
 
   // Actualiza el estado del mundo con la lista de entidades

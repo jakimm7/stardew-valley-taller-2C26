@@ -3,9 +3,10 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "i_renderer.h"
 #include "texture_manager.h"
 
-class UIRenderer {
+class UIRenderer : public IRenderer {
  private:
   SDL2pp::Renderer& renderer;
   TextureManager& texture_manager;
@@ -19,7 +20,7 @@ class UIRenderer {
   UIRenderer(SDL2pp::Renderer& renderer, TextureManager& texture_manager);
   ~UIRenderer() = default;
 
-  void render_ui() const;
+  void render() override;
 };
 
 #endif
