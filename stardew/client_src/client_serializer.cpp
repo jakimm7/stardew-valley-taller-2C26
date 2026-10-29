@@ -46,7 +46,7 @@ SessionAdmin_CS::SessionAdmin_CS(Protocol& protocol) : ClientSerializer(protocol
     };
 
     actionDispatcher[CUSTOMIZE] = [this](const OperationDTO& operation_dto) {
-        send_3_bytes(operation_dto.sub_action, operation_dto.target_id)
+        send_3_bytes(operation_dto.sub_action, operation_dto.target_id);
     };
 }
 

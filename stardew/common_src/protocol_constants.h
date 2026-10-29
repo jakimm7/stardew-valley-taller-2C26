@@ -7,6 +7,7 @@ namespace Protocol_constants {
     constexpr uint8_t STATUS_ERROR = 0;
     constexpr uint8_t STATUS_OK = 1;
     constexpr uint8_t SKIN_COUNT = 3;
+    
     // Dominios
     constexpr uint8_t SESSION_ADMIN = 0;
     constexpr uint8_t MOVEMENT = 1;

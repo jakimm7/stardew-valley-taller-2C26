@@ -61,8 +61,8 @@ SessionAdmin_SD::SessionAdmin_SD(Protocol& protocol): ServerDeserializer(protoco
     };
 
     actionDispatcher[CUSTOMIZE] = [this]() {
-        uint8_t clothe = this->protocol.receive_uint8();
-        uint16_t clothe_id = this->protocol.receive_uint16();
+        uint8_t custo_target = this->protocol.receive_uint8();
+        uint16_t custo_id = this->protocol.receive_uint16();
         return OperationDTO{.domain = SESSION_ADMIN,
                             .action = CUSTOMIZE,
                             .sub_action = clothe,
