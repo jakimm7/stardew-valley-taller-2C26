@@ -13,3 +13,10 @@ spawn_y = 10
 zone_spawn_x = 5
 zone_spawn_y = 5
 player_step = 1
+sword_damage = 15
+
+[day]
+speed = "medium"
+slow_minutes = 20
+medium_minutes = 14
+fast_minutes = 7

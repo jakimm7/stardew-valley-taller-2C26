@@ -1,19 +1,35 @@
+#include <cstdlib>
 #include <exception>
+#include <filesystem>
 #include <iostream>
+#include <string>
+
 
 #include "server.h"
 
+#define IDX_PORT 0
+
+std::string config_path() {
+    const char* home = std::getenv("HOME");
+    if (home) {
+        std::string installed = std::string(home) + "/.config/stardew_valley/server.toml";
+        if (std::filesystem::exists(installed))
+            return installed;
+    }
+    return "config/server.toml";
+}
+
 int main(int argc, char* argv[]) {
-    if (argc != 3) {
-        std::cerr << "Uso: " << argv[0] << " <puerto> <archivo_config.toml>\n";
-        return 1;
+    if (argc != 2) {
+        std::cerr << "Uso: " << argv[IDX_PORT] << " <puerto>\n";
+        return EXIT_FAILURE;
     }
     try {
-        Server server(argv[1], argv[2]);
+        Server server(argv[1],config_path());
         server.run();
-        return 0;
+        return EXIT_SUCCESS;
     } catch (const std::exception& e) {
         std::cerr << "Error: " << e.what() << "\n";
-        return 1;
+        return EXIT_FAILURE;
     }
 }
