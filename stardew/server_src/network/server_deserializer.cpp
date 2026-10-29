@@ -61,12 +61,18 @@ SessionAdmin_SD::SessionAdmin_SD(Protocol& protocol): ServerDeserializer(protoco
     };
 
     actionDispatcher[CUSTOMIZE] = [this]() {
-        uint8_t custo_target = this->protocol.receive_uint8();
-        uint16_t custo_id = this->protocol.receive_uint16();
+        int i = 0;
+        std::vector<SkinLayerDTO> skin;
+        while (i < 5) {
+            uint8_t layer_id = this->protocol.receive_uint8();
+            uint16_t custo_id = this->protocol.receive_uint16();
+            skin.push_back(SkinLayerDTO{.layer_id = layer_id, .custo_id = custo_id});
+            i++;
+        }
+
         return OperationDTO{.domain = SESSION_ADMIN,
                             .action = CUSTOMIZE,
-                            .sub_action = clothe,
-                            .target_id = clothe_id
+                            .skin = std::move(skin)
         };
     };
 }

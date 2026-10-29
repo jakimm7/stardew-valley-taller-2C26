@@ -77,7 +77,7 @@ namespace Protocol_constants {
     constexpr uint8_t CULTIVATE = 1;
 
     // Provisoria (solo para DEMO)
-    constexpr uint8_t DECREASE_HP = 0;
+    constexpr uint8_t DECREASE_HP_ACT = 0;
 }
 
 #endif  // STARDEW_PROTOCOL_CONSTANTS_H
