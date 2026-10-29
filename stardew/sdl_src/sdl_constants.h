@@ -59,6 +59,8 @@ constexpr char BARS[] = "assets/img/Health/bars.png";
 constexpr int BAR_WIDTH = 64;
 constexpr int BAR_HEIGHT = 148;
 constexpr int BAR_PADDING = 20;
+constexpr int FRAME_X = WINDOW_WIDTH - BAR_WIDTH - BAR_PADDING;
+constexpr int FRAME_Y = WINDOW_HEIGHT - BAR_HEIGHT - BAR_PADDING;
 
 // Recorte para la barra de energia
 constexpr int MAX_ENERGY = 100;
@@ -85,6 +87,9 @@ constexpr char CLOCK[] = "assets/img/Clock/clock_base.png";
 constexpr int CLOCK_WIDTH = 212;
 constexpr int CLOCK_HEIGHT = 175;
 constexpr int CLOCK_PADDING = 20;
+
+// Ruta de la fuente del chat
+constexpr char CHAT_FONT_PATH[] = "assets/fonts/chat_font.ttf";
 
 }  // namespace SDL_Constants
 

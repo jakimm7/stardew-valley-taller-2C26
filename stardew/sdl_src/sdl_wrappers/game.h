@@ -22,6 +22,7 @@ class Game {
   SDL2pp::SDL sdl;
   SDL2pp::Window window;
   SDL2pp::Renderer renderer;
+  // SDL2pp::SDLTTF ttf;
 
   TextureManager texture_manager;
   GameState game_state;

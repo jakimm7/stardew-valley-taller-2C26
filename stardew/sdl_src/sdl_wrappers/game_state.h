@@ -18,17 +18,17 @@ class GameState {
   // Actualiza el estado de una entity específica
   void update_entity(int id, int x, int y, uint8_t direction);
 
-  // Actualiza la salud de una entity específica
-  void update_world(const std::vector<EntityDTO>& world);
-
   // Actualiza la energía de una entity específica
   void update_entity_energy(int id, uint8_t energy);
+
+  // Actualiza la salud de una entity específica
+  void update_entity_health(int id, uint8_t health);
 
   // Devuelve un mapa con las copias actuales de las entidades
   std::unordered_map<int, EntityRender> get_copy();
 
   // Actualiza el estado del mundo con la lista de entidades
-  void update_entity_health(int id, uint8_t health);
+  void update_world(const std::vector<EntityDTO>& world);
 };
 
 #endif
