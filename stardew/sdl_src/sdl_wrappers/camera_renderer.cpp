@@ -60,9 +60,10 @@ void CameraRenderer::render_pj(EntityRender entity, int id,
 }
 
 void CameraRenderer::render() {
+  renderer.SetScale(CAMERA_ZOOM, CAMERA_ZOOM);
   auto entities = game_state.get_copy();
 
-  SDL2pp::Rect camera(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
+  SDL2pp::Rect camera(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
 
   auto it = entities.find(my_id);
   if (it != entities.end()) {
@@ -71,8 +72,8 @@ void CameraRenderer::render() {
     int pixel_x = mi_pj.x * TILE_SIZE;
     int pixel_y = mi_pj.y * TILE_SIZE;
 
-    camera.x = pixel_x + (SPRITE_DRAW_WIDTH / 2) - (WINDOW_WIDTH / 2);
-    camera.y = pixel_y + (SPRITE_DRAW_HEIGHT / 2) - (WINDOW_HEIGHT / 2);
+    camera.x = pixel_x + (SPRITE_DRAW_WIDTH / 2) - (LOGICAL_WIDTH / 2);
+    camera.y = pixel_y + (SPRITE_DRAW_HEIGHT / 2) - (LOGICAL_HEIGHT / 2);
 
     if (camera.x < 0) camera.x = 0;
     if (camera.y < 0) camera.y = 0;
@@ -86,4 +87,6 @@ void CameraRenderer::render() {
     auto textura = texture_manager.get_texture(CLINT_PATH);
     render_pj(entity, id, *textura, camera);
   }
+
+  renderer.SetScale(CAMERA_ZOOM_BASE, CAMERA_ZOOM_BASE);
 }

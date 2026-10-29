@@ -11,13 +11,13 @@ constexpr int MAP_HEIGHT = 1664;
 
 // Recorte de la hoja de sprites de Clint: 4 columnas x 4 direcciones.
 constexpr char CLINT_PATH[] = "assets/img/Market/NPCs/NPC_Clint.png";
-constexpr int TILE_SIZE = 32;
+constexpr int TILE_SIZE = 12;
 constexpr int SPRITE_SOURCE_X = 0;
 constexpr int SPRITE_SOURCE_WIDTH = 16;
 constexpr int SPRITE_SOURCE_HEIGHT = 32;
 constexpr int SPRITE_FRAME_HEIGHT = 32;
-constexpr int SPRITE_DRAW_WIDTH = 24;
-constexpr int SPRITE_DRAW_HEIGHT = 48;
+constexpr int SPRITE_DRAW_WIDTH = 36;
+constexpr int SPRITE_DRAW_HEIGHT = 72;
 constexpr int SPRITE_DRAW_OFFSET_Y = 0;
 
 // Fondo
@@ -45,7 +45,13 @@ constexpr char RIGHT_MOVEMENT_STR[] = "right";
 constexpr char UP_MOVEMENT_STR[] = "up";
 constexpr char LEFT_MOVEMENT_STR[] = "left";
 
-// Ruta de la barra de vida
+// Calculos para la camara
+constexpr float CAMERA_ZOOM = 1.15f;
+constexpr float CAMERA_ZOOM_BASE = 1.00f;
+constexpr int LOGICAL_WIDTH = WINDOW_WIDTH / CAMERA_ZOOM;
+constexpr int LOGICAL_HEIGHT = WINDOW_HEIGHT / CAMERA_ZOOM;
+
+// Ruta de la barras
 constexpr char EMPTY_BARS[] = "assets/img/Health/empty_bars.png";
 constexpr char BARS[] = "assets/img/Health/bars.png";
 
