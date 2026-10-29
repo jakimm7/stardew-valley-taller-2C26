@@ -7,7 +7,7 @@ namespace Protocol_constants {
     constexpr uint8_t STATUS_ERROR = 0;
     constexpr uint8_t STATUS_OK = 1;
     constexpr uint8_t SKIN_COUNT = 3;
-    
+
     // Dominios
     constexpr uint8_t SESSION_ADMIN = 0;
     constexpr uint8_t MOVEMENT = 1;
@@ -16,6 +16,8 @@ namespace Protocol_constants {
     constexpr uint8_t CHAT = 4;
     constexpr uint8_t SETTINGS = 5;
     constexpr uint8_t CUSTOMIZE = 6;
+    constexpr uint8_t SERVER_IMPULSE = 7; // Respuestas que da el server sin que haya una operacion x parte del cliente (ejemplo que se baje la vida)
+    constexpr uint8_t DECREASE_HP = 8; // PROVISORIA PARA DEMO
 
     // Acciones del dominio de SESSION_ADMIN
     constexpr uint8_t CREATE_GAME = 0;
@@ -24,7 +26,6 @@ namespace Protocol_constants {
     constexpr uint8_t EXIT_CLIENT = 3;
     constexpr uint8_t LIST_MAPS = 4;
     constexpr uint8_t LIST_GAMES = 5;
-
 
     // Acciones del dominio de MOVEMENT
     constexpr uint8_t UP = 0;
@@ -74,6 +75,9 @@ namespace Protocol_constants {
     // Modos de interactuar con parcela
     constexpr uint8_t TILL = 0; // Labrar
     constexpr uint8_t CULTIVATE = 1;
-}  // namespace Protocol_constants
+
+    // Provisoria (solo para DEMO)
+    constexpr uint8_t DECREASE_HP = 0;
+}
 
 #endif  // STARDEW_PROTOCOL_CONSTANTS_H

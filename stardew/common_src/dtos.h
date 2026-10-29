@@ -16,10 +16,16 @@ struct OperationDTO {
   uint16_t pos_x = 0;  // INVENTORY/mueble
   uint16_t pos_y = 0;  // INVENTORY/mueble
   uint8_t skin_id = 0;
+  std::vector<SkinLayerDTO> skin; // muchas capas (layer) de skin hacen a la skin
   std::string game_name = "";
   std::string player_name = "";
   std::string join_code = "";
   std::string message = "";
+};
+
+struct SkinLayerDTO {
+  uint8_t layer_id = 0; // capa de custo, es decir, qué customizas
+  uint16_t custo_id = 0; // que ropa le pones
 };
 
 struct MapInfoDTO {

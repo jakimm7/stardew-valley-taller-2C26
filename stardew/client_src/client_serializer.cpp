@@ -46,7 +46,9 @@ SessionAdmin_CS::SessionAdmin_CS(Protocol& protocol) : ClientSerializer(protocol
     };
 
     actionDispatcher[CUSTOMIZE] = [this](const OperationDTO& operation_dto) {
-        send_3_bytes(operation_dto.sub_action, operation_dto.target_id);
+        for (SkinLayerDTO skin_layer: operation_dto.skin) {
+            send_3_bytes(skin_layer.layer_id, skin_layer.custo_id);
+        }
     };
 }
 
@@ -147,5 +149,11 @@ Settings_CS::Settings_CS(Protocol& protocol) : ClientSerializer(protocol) {
     for (uint8_t action: {MULTIPLAYER, EXIT_GAME}) {
         actionDispatcher[action] = [](const OperationDTO&) {};
     }
+}
+
+DecreaseLife_CS::DecreaseLife_CS(Protocol& protocol): ClientSerializer(protocol) {
+    actionDispatcher[DECREASE_HP] = [this](const OperationDTO& operationDTO) {
+
+    };
 }
 
