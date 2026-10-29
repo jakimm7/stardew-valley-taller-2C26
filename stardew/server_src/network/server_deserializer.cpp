@@ -59,6 +59,16 @@ SessionAdmin_SD::SessionAdmin_SD(Protocol& protocol): ServerDeserializer(protoco
     actionDispatcher[LOAD_GAME] = [this]() {
         return build_2_bytes_dto(SESSION_ADMIN, LOAD_GAME);
     };
+
+    actionDispatcher[CUSTOMIZE] = [this]() {
+        uint8_t clothe = this->protocol.receive_uint8();
+        uint16_t clothe_id = this->protocol.receive_uint16();
+        return OperationDTO{.domain = SESSION_ADMIN,
+                            .action = CUSTOMIZE,
+                            .sub_action = clothe,
+                            .target_id = clothe_id
+        };
+    };
 }
 
 Movement_SD::Movement_SD(Protocol& protocol): ServerDeserializer(protocol) {

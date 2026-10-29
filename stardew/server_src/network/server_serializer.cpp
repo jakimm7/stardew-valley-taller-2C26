@@ -80,6 +80,10 @@ void ServerSerializer::serialize_session(const ServerResponseDTO& dto) {
                 protocol.send_uint8(game.is_multiplayer ? 1 : 0);
             }
             break;
+        case CUSTOMIZE:
+            protocol.send_uint8(dto.action);
+            protocol.send_uint8(dto.status);
+            break;
         default:
             throw std::invalid_argument("Acción de sesion no soportada");
     }

@@ -89,6 +89,15 @@ SesionAdminResponse::SesionAdminResponse(Protocol& protocol) : ClientDeserialize
             .games = std::move(games)
         };
     };
+
+    this->actionDispatcher[CUSTOMIZE] = [this]() {
+        uint8_t status = this->protocol.receive_uint8();
+        return ServerResponseDTO{
+            .domain = SESSION_ADMIN,
+            .action = CUSTOMIZE,
+            .status = status
+        };
+    };
 }
 
 MovementResponse::MovementResponse(Protocol& protocol) : ClientDeserializer(protocol) {

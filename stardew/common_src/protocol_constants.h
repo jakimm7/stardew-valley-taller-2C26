@@ -14,6 +14,7 @@ namespace Protocol_constants {
     constexpr uint8_t INTERACT = 3;
     constexpr uint8_t CHAT = 4;
     constexpr uint8_t SETTINGS = 5;
+    constexpr uint8_t CUSTOMIZE = 6;
 
     // Acciones del dominio de SESSION_ADMIN
     constexpr uint8_t CREATE_GAME = 0;
