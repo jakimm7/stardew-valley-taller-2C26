@@ -22,9 +22,9 @@ Game::Game(int id_jugador, ClientProtocol& protocol)
              WINDOW_HEIGHT, SDL_WINDOW_SHOWN),
       renderer(window, -1, SDL_RENDERER_PRESENTVSYNC),
       texture_manager(renderer),
-      ui_renderer(renderer, texture_manager),
-      camera_renderer(renderer, texture_manager, game_state, id_jugador),
       game_state(),
+      camera_renderer(renderer, texture_manager, game_state, id_jugador),
+      ui_renderer(my_id, renderer, texture_manager, game_state),
       protocol(protocol),
       sender(protocol, outgoing),
       receiver(protocol, incoming) {

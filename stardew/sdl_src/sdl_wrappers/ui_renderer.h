@@ -3,21 +3,25 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "game_state.h"
 #include "i_renderer.h"
 #include "texture_manager.h"
 
 class UIRenderer : public IRenderer {
  private:
+  int my_id;
   SDL2pp::Renderer& renderer;
   TextureManager& texture_manager;
+  GameState& game_state;
 
-  void render_ui_bar(SDL2pp::Renderer& renderer,
-                     TextureManager& texture_manager) const;
-  void render_ui_clock(SDL2pp::Renderer& renderer,
-                       TextureManager& texture_manager) const;
+  void render_ui_bar() const;
+  void render_ui_energy_bar() const;
+  void render_ui_health_bar() const;
+  void render_ui_clock() const;
 
  public:
-  UIRenderer(SDL2pp::Renderer& renderer, TextureManager& texture_manager);
+  UIRenderer(int id, SDL2pp::Renderer& renderer,
+             TextureManager& texture_manager, GameState& game_state);
   ~UIRenderer() = default;
 
   void render() override;

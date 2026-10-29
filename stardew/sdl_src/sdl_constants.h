@@ -46,7 +46,8 @@ constexpr char UP_MOVEMENT_STR[] = "up";
 constexpr char LEFT_MOVEMENT_STR[] = "left";
 
 // Ruta de la barra de vida
-constexpr char BARS[] = "assets/img/Health/empty_bars.png";
+constexpr char EMPTY_BARS[] = "assets/img/Health/empty_bars.png";
+constexpr char BARS[] = "assets/img/Health/bars.png";
 
 // Tamaño de la barra de vida
 constexpr int BAR_WIDTH = 64;

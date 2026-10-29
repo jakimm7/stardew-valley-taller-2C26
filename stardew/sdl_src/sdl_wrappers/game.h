@@ -24,11 +24,11 @@ class Game {
   SDL2pp::Renderer renderer;
 
   TextureManager texture_manager;
-  UIRenderer ui_renderer;
+  GameState game_state;
   CameraRenderer camera_renderer;
   std::vector<IRenderer*> renderers;
 
-  GameState game_state;
+  UIRenderer ui_renderer;
   ClientProtocol& protocol;
   Queue<OperationDTO> outgoing;
   Queue<ServerResponseDTO> incoming;
