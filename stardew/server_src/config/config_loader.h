@@ -1,0 +1,25 @@
+#ifndef CONFIG_LOADER_H
+#define CONFIG_LOADER_H
+
+#include <string>
+
+#include <toml++/toml.hpp>
+
+#include "game_config.h"
+
+class ConfigLoader {
+private:
+    toml::table data;
+
+    ServerConfig load_server() const;
+    PlayerConfig load_player() const;
+    DayConfig load_day() const;
+    PricesConfig load_prices() const;
+    EnemiesConfig load_enemies() const;
+
+public:
+    explicit ConfigLoader(const std::string& path);
+    GameConfig load() const;
+};
+
+#endif

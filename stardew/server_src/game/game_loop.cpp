@@ -1,0 +1,123 @@
+#include "game_loop.h"
+#include <chrono>
+#include <iostream>
+#include <thread>
+#include "../../common_src/protocol_constants.h"
+using namespace Protocol_constants;
+
+GameLoop::GameLoop(Queue<PlayerOperation>& queue, ClientsManager& monitor, const GameConfig& cfg)
+    : command_queue(queue),
+      clients_manager(monitor),
+      world(cfg),
+      ticks_per_second(cfg.server.ticks_per_second) {}
+
+void GameLoop::run() {
+    using namespace std::chrono;
+
+    const auto rate = duration_cast<steady_clock::duration>(
+        duration<double>(1.0 / ticks_per_second)
+    );
+
+    auto actual_time = steady_clock::now();
+    int ticks_to_advance = 1;
+
+    try {
+        while (should_keep_running()) {
+            process_pending_commands();
+            update_game_state(ticks_to_advance);
+            ticks_to_advance = 1;
+
+            auto elapsed = steady_clock::now() - actual_time;
+            auto rest = rate - elapsed;
+
+            if (rest < steady_clock::duration::zero()) {
+                auto behind = -rest;
+                rest = rate - (behind % rate);
+                auto lost = behind + rest;
+                actual_time += lost;
+                ticks_to_advance += static_cast<int>(lost / rate);
+            }
+
+            std::this_thread::sleep_for(rest);
+            actual_time += rate;
+        }
+    } catch (const ClosedQueue&) {
+        // La partida se cerró
+    }
+}
+
+void GameLoop::process_pending_commands() {
+    PlayerOperation cmd;
+    while (command_queue.try_pop(cmd)) {
+        handle_operation(cmd);
+    }
+}
+
+void GameLoop::handle_operation(const PlayerOperation& cmd) {
+    uint16_t player_id = cmd.player_id;
+    const OperationDTO& dto = cmd.dto;
+
+    if (dto.domain == SESSION_ADMIN) {
+        handle_join(player_id, dto);
+        return;
+    }
+
+    if (!world.has_player(player_id))
+        return;
+
+    switch (dto.domain) {
+        case MOVEMENT: {
+            ServerResponseDTO response = world.move_player(player_id, dto.action);
+            send_to_zone(world.get_player_zone(player_id), response);
+            break;
+        }
+        case MAP: {
+            uint8_t old_zone = world.get_player_zone(player_id);
+            world.change_zone(player_id, dto.action);
+            send_zone_snapshots(old_zone);
+            send_zone_snapshots(dto.action);
+            break;
+        }
+        case INTERACT:
+            // TODO: interacciones
+            break;
+        case CHAT:
+            // TODO: chat
+            break;
+        case SETTINGS:
+            if (dto.action == EXIT_GAME)
+                handle_leave(player_id);
+            break;
+        default:
+            std::cerr << "GameLoop: dominio desconocido " << int(dto.domain) << "\n";
+    }
+}
+
+void GameLoop::handle_join(uint16_t player_id, const OperationDTO& dto) {
+    if (world.has_player(player_id))
+        return;
+    world.add_player(player_id, dto.player_name, dto.skin_id);
+    send_zone_snapshots(world.get_player_zone(player_id));
+}
+
+void GameLoop::handle_leave(uint16_t player_id) {
+    uint8_t zone = world.get_player_zone(player_id);
+    world.remove_player(player_id);
+    send_zone_snapshots(zone);
+}
+
+void GameLoop::update_game_state(int ticks_to_advance) {
+    world.update(ticks_to_advance);
+}
+
+void GameLoop::send_to_zone(uint8_t zone, const ServerResponseDTO& dto) {
+    for (uint16_t id : world.players_in_zone(zone)) {
+        clients_manager.send_to(id, dto);
+    }
+}
+
+void GameLoop::send_zone_snapshots(uint8_t zone) {
+    for (uint16_t id : world.players_in_zone(zone)) {
+        clients_manager.send_to(id, world.build_zone_snapshot(id));
+    }
+}

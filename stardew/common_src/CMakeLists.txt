@@ -20,12 +20,13 @@ target_sources(taller_common
         protocol.h
         protocol_constants.h
         connection_closed.h
+        player_operation.h
         # TODO: Aca agregamos cada .h nuevo
 
 )
 
 set_source_files_properties(
-        liberror.cpp resolver.cpp resolvererror.cpp socket.cpp
+        liberror.cpp resolver.cpp resolvererror.cpp socket.cpp protocol.cpp
         TARGET_DIRECTORY taller_common
         PROPERTIES COMPILE_OPTIONS "-Wno-suggest-override")
 

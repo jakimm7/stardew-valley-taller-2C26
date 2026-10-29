@@ -1,0 +1,63 @@
+#ifndef GAME_SESSION_H
+#define GAME_SESSION_H
+
+#include <cstdint>
+#include <map>
+#include <mutex>
+#include <set>
+#include <string>
+
+#include "../../common_src/dtos.h"
+#include "../../common_src/player_operation.h"
+#include "../../common_src/queue.h"
+#include "../config/game_config.h"
+#include "../game/game_loop.h"
+#include "clients_manager.h"
+
+struct JoinResult {
+    bool accepted;
+    uint16_t player_id;
+    std::string error;
+};
+
+class GameSession {
+private:
+    const uint16_t game_id;
+    const std::string name;
+    const uint8_t map_id;
+    const std::string join_code;
+    const uint8_t max_players;
+
+    std::mutex mutex;
+    bool multiplayer;
+    uint16_t next_player_id;
+    std::map<uint16_t, std::string> connected_players;
+    std::map<std::string, uint8_t> known_players;
+
+    Queue<PlayerOperation> commands;
+    ClientsManager clients;
+    GameLoop loop;
+
+public:
+    GameSession(uint16_t game_id, const std::string& name, uint8_t map_id,
+         const std::string& join_code, const GameConfig& cfg);
+
+    GameSession(const GameSession&) = delete;
+    GameSession& operator=(const GameSession&) = delete;
+
+    JoinResult add_player(const std::string& player_name, uint8_t skin_id, uint8_t action,
+                          Queue<ServerResponseDTO>& client_queue);
+    void remove_player(uint16_t player_id);
+    void push_command(const PlayerOperation& operation);
+
+    std::string enable_multiplayer();
+    bool is_multiplayer();
+    bool has_known_player(const std::string& player_name);
+    const std::string& get_join_code() const { return join_code; }
+    uint16_t get_id() const { return game_id; }
+    GameInfoDTO get_info(const std::string& player_name);
+
+    ~GameSession();
+};
+
+#endif

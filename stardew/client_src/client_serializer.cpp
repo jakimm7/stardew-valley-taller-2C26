@@ -25,10 +25,12 @@ SessionAdmin_CS::SessionAdmin_CS(Protocol& protocol) : ClientSerializer(protocol
     actionDispatcher[CREATE_GAME] = [this](const OperationDTO& operationDTO) {
         send_2_strings(operationDTO.game_name, operationDTO.player_name);
         this->protocol.send_uint8(operationDTO.map_id);
+        this->protocol.send_uint8(operationDTO.skin_id);
     };
 
     actionDispatcher[JOIN_GAME] = [this](const OperationDTO& operationDTO) {
         send_2_strings(operationDTO.join_code, operationDTO.player_name);
+        this->protocol.send_uint8(operationDTO.skin_id);
     };
 
     actionDispatcher[LOAD_GAME] = [this](const OperationDTO& operationDTO) {
