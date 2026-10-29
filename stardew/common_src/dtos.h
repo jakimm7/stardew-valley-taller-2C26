@@ -40,6 +40,8 @@ struct EntityDTO {
   uint16_t pos_x = 0;
   uint16_t pos_y = 0;
   uint8_t direction = 0;
+  uint8_t hp = 0;
+  uint8_t energy = 0;
   uint8_t state = 0;
 };
 
@@ -74,6 +76,8 @@ struct EntityRender {
   int id;
   int x;
   int y;
+  int hp;
+  int energy;
   std::string state;
 };
 

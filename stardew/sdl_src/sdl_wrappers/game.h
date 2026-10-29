@@ -38,6 +38,7 @@ class Game {
   void event_handler();
   void process_server_messages();
   void render_game();
+  void close_everything();
 
  public:
   explicit Game(int id_jugador, ClientProtocol& protocol);

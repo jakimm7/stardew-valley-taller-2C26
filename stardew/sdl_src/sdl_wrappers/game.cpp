@@ -58,7 +58,10 @@ void Game::event_handler() {
     }
   }
 }
-
+//                                                 ---------------
+//                                                 ordenar estos if's
+//                                                 xq me duele la cabeza
+//                                                 ---------------
 void Game::process_server_messages() {
   ServerResponseDTO response;
   try {
@@ -74,12 +77,26 @@ void Game::process_server_messages() {
         window.SetTitle("Cliente Multijugador - Jugador " +
                         std::to_string(my_id) +
                         " - Codigo: " + response.join_code);
-      }
+      } /*else if (response.domain == HEALTH) {
+        // tiene que tener alguna data de la cantidad de vida que se saco
+        game_state.update_entity_health(response.actor_id, response.hp);
+      } else if (response.domain == ENERGY) {
+        // tiene que tener alguna data de la cantidad de energia que se saco
+        game_state.update_entity_energy(response.actor_id, response.energy);
+      }*/
     }
   } catch (const ClosedQueue&) {
     std::cerr << "El servidor cerro la conexion\n";
     running = false;
   }
+}
+
+void Game::close_everything() {
+  outgoing.push(OperationDTO{.domain = SESSION_ADMIN, .action = EXIT_CLIENT});
+  outgoing.close();
+  sender.join();
+  protocol.shutdown();
+  receiver.join();
 }
 
 void Game::render_game() {
@@ -100,9 +117,5 @@ void Game::execute() {
     render_game();
   }
 
-  outgoing.push(OperationDTO{.domain = SESSION_ADMIN, .action = EXIT_CLIENT});
-  outgoing.close();
-  sender.join();
-  protocol.shutdown();
-  receiver.join();
+  close_everything();
 }
