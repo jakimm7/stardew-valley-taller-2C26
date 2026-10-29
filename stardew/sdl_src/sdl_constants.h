@@ -56,21 +56,21 @@ constexpr int BAR_PADDING = 20;
 
 // Recorte para la barra de energia
 constexpr int MAX_ENERGY = 100;
-constexpr int SOURCE_X = 6;
-constexpr int SOURCE_Y = 49;
-constexpr int SOURCE_WIDTH = 12;
-constexpr int SOURCE_HEIGHT = 67;
-constexpr int FRAME_SOURCE_WIDTH = 43;
-constexpr int FRAME_SOURCE_HEIGHT = 119;
+constexpr int SOURCE_X_ENERGY = 6;
+constexpr int SOURCE_Y_ENERGY = 49;
+constexpr int SOURCE_WIDTH_ENERGY = 12;
+constexpr int SOURCE_HEIGHT_ENERGY = 67;
+constexpr int FRAME_SOURCE_WIDTH_ENERGY = 43;
+constexpr int FRAME_SOURCE_HEIGHT_ENERGY = 119;
 
 // Recorte para la barra de vida
 constexpr int MAX_HP = 100;
-constexpr int SOURCE_X = 29;
-constexpr int SOURCE_Y = 20;
-constexpr int SOURCE_WIDTH = 11;
-constexpr int SOURCE_HEIGHT = 94;
-constexpr int FRAME_SOURCE_WIDTH = 43;
-constexpr int FRAME_SOURCE_HEIGHT = 119;
+constexpr int SOURCE_X_HP = 29;
+constexpr int SOURCE_Y_HP = 20;
+constexpr int SOURCE_WIDTH_HP = 11;
+constexpr int SOURCE_HEIGHT_HP = 94;
+constexpr int FRAME_SOURCE_WIDTH_HP = 43;
+constexpr int FRAME_SOURCE_HEIGHT_HP = 119;
 
 // Ruta del reloj
 constexpr char CLOCK[] = "assets/img/Clock/clock_base.png";
