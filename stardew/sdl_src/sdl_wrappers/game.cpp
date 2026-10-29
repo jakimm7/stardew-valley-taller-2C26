@@ -54,7 +54,12 @@ void Game::event_handler() {
         outgoing.push(OperationDTO{.domain = MOVEMENT, .action = DOWN});
       } else if (event.key.keysym.sym == SDLK_m) {
         outgoing.push(OperationDTO{.domain = SETTINGS, .action = MULTIPLAYER});
-      }
+      } /*else if (event.key.keysym.sym == SDLK_j) {
+        outgoing.push(OperationDTO{.domain = INTERACT,
+                                   .action = PLAYER,
+                                   .sub_action = DEBUG_DAMAGE,
+                                   .target_id = static_cast<uint16_t>(my_id)});
+      }*/
     }
   }
 }
@@ -77,13 +82,7 @@ void Game::process_server_messages() {
         window.SetTitle("Cliente Multijugador - Jugador " +
                         std::to_string(my_id) +
                         " - Codigo: " + response.join_code);
-      } /*else if (response.domain == HEALTH) {
-        // tiene que tener alguna data de la cantidad de vida que se saco
-        game_state.update_entity_health(response.actor_id, response.hp);
-      } else if (response.domain == ENERGY) {
-        // tiene que tener alguna data de la cantidad de energia que se saco
-        game_state.update_entity_energy(response.actor_id, response.energy);
-      }*/
+      }
     }
   } catch (const ClosedQueue&) {
     std::cerr << "El servidor cerro la conexion\n";

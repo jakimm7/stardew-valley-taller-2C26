@@ -54,6 +54,24 @@ constexpr int BAR_WIDTH = 64;
 constexpr int BAR_HEIGHT = 148;
 constexpr int BAR_PADDING = 20;
 
+// Recorte para la barra de energia
+constexpr int MAX_ENERGY = 100;
+constexpr int SOURCE_X = 6;
+constexpr int SOURCE_Y = 49;
+constexpr int SOURCE_WIDTH = 12;
+constexpr int SOURCE_HEIGHT = 67;
+constexpr int FRAME_SOURCE_WIDTH = 43;
+constexpr int FRAME_SOURCE_HEIGHT = 119;
+
+// Recorte para la barra de vida
+constexpr int MAX_HP = 100;
+constexpr int SOURCE_X = 29;
+constexpr int SOURCE_Y = 20;
+constexpr int SOURCE_WIDTH = 11;
+constexpr int SOURCE_HEIGHT = 94;
+constexpr int FRAME_SOURCE_WIDTH = 43;
+constexpr int FRAME_SOURCE_HEIGHT = 119;
+
 // Ruta del reloj
 constexpr char CLOCK[] = "assets/img/Clock/clock_base.png";
 
