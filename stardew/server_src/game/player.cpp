@@ -7,6 +7,9 @@ using namespace SDL_Constants;
 
 #define ENTITY_TYPE_PLAYER 0
 #define ENTITY_STATE_IDLE 0
+constexpr int EXHAUSTED_PERCENT = 10;
+constexpr int BADLY_HURT_PERCENT = 20;
+
 
 Player::Player(uint16_t id, const std::string& name, uint8_t initial_zone,
                uint16_t x, uint16_t y, uint16_t hp, uint16_t energy,
@@ -19,7 +22,9 @@ Player::Player(uint16_t id, const std::string& name, uint8_t initial_zone,
       direction(DOWN),
       hp(hp),
       energy(energy),
-      gold(gold) {}
+      gold(gold),
+      max_hp(hp),
+      max_energy(energy){}
 
 void Player::move(uint8_t new_direction, uint16_t step) {
   this->direction = new_direction;
@@ -68,4 +73,42 @@ EntityDTO Player::to_entity_dto() const {
   ent.direction = this->direction;
   ent.state = ENTITY_STATE_IDLE;
   return ent;
+}
+
+void Player::spend_energy(uint16_t amount) {
+  if (this->energy >= amount) {
+    this->energy -= amount;
+  } else {
+    this->energy = 0;
+  }
+}
+
+void Player::take_damage(uint16_t amount) {
+  if (this->hp >= amount) {
+    this->hp -= amount;
+  } else {
+    this->hp = 0;
+  }
+}
+
+bool Player::is_exhausted() const {
+  return this->energy * 100 <= this->max_energy * EXHAUSTED_PERCENT;
+}
+
+bool Player::is_badly_hurt() const {
+  return this->hp * 100 <= this->max_hp * BADLY_HURT_PERCENT;
+}
+
+bool Player::is_unconscious() const {
+  return this->hp == 0 or this->energy == 0;
+}
+
+void Player::restore_full() {
+  this->hp = this->max_hp;
+  this->energy = this->max_energy;
+}
+
+void Player::restore_half() {
+  this->hp = this->max_hp / 2;
+  this->energy = this->max_energy / 2;
 }
