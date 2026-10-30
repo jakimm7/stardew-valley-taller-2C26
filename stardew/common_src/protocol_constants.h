@@ -84,6 +84,15 @@ constexpr uint8_t CULTIVATE = 1;
 constexpr uint8_t DECREASE_HP_ACT = 0;
 constexpr int HP_QUANTUM = 25;  // Cantidad de vida que se quita al jugador
                                 // cuando se presiona la tecla J
+    // skin Layers
+    constexpr uint8_t LAYER_BODY = 0;
+    constexpr uint8_t LAYER_PANTS = 1;
+    constexpr uint8_t LAYER_SHIRT = 2;
+    constexpr uint8_t LAYER_ACCESSORY = 3;
+    constexpr uint8_t LAYER_HAIR = 4;
+    constexpr uint8_t LAYER_HAT = 5;
+    constexpr uint8_t SKIN_LAYER_COUNT = 6;
+
 }  // namespace Protocol_constants
 
 #endif  // STARDEW_PROTOCOL_CONSTANTS_H

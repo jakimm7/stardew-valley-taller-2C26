@@ -20,7 +20,6 @@ struct OperationDTO {
     uint8_t map_id = 0;
     uint16_t pos_x = 0;  // INVENTORY/mueble
     uint16_t pos_y = 0;  // INVENTORY/mueble
-    uint8_t skin_id = 0;
     std::vector<SkinLayerDTO> skin = {};  // muchas capas (layer) de skin hacen a la skin
     std::string game_name = "";
     std::string player_name = "";
@@ -39,7 +38,7 @@ struct GameInfoDTO {  // Queda para despúes muchachos, es para la petición de
     std::string game_name;
     uint8_t players_count = 0;
     std::string char_name;
-    uint8_t skin_id = 0;
+    std::vector<SkinLayerDTO> skin = {};  // muchas capas (layer) de skin hacen a la skin
     bool is_multiplayer = false;
 };
 

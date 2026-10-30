@@ -41,7 +41,7 @@ ServerResponseDTO ClientDeserializer::deserialize() {
     return this->actionDispatcher.at(action_id)();
 }
 
-SesionAdminResponse::SesionAdminResponse(Protocol& protocol): ClientDeserializer(protocol) {
+SesionAdmin_CD::SesionAdmin_CD(Protocol& protocol): ClientDeserializer(protocol) {
     for (uint8_t action: {CREATE_GAME, JOIN_GAME, LOAD_GAME}) {
         this->actionDispatcher[action] = [this, action]() {
             uint8_t status = this->protocol.receive_uint8();
@@ -77,7 +77,12 @@ SesionAdminResponse::SesionAdminResponse(Protocol& protocol): ClientDeserializer
             games[i].game_name = this->protocol.receive_string();
             games[i].players_count = this->protocol.receive_uint8();
             games[i].char_name = this->protocol.receive_string();
-            games[i].skin_id = this->protocol.receive_uint8();
+            for (int j = 0; i < SKIN_COUNT; j++) {
+                games[i].skin[j] = SkinLayerDTO{
+                    .layer_id = this->protocol.receive_uint8(),
+                    .custo_id = this->protocol.receive_uint16()
+                };
+            }
             games[i].is_multiplayer = this->protocol.receive_uint8();
         }
         return ServerResponseDTO{
@@ -90,7 +95,7 @@ SesionAdminResponse::SesionAdminResponse(Protocol& protocol): ClientDeserializer
     };
 }
 
-MovementResponse::MovementResponse(Protocol& protocol): ClientDeserializer(protocol) {
+Movement_CD::Movement_CD(Protocol& protocol): ClientDeserializer(protocol) {
     for (uint8_t dir: {UP, DOWN, LEFT, RIGHT}) {
         this->actionDispatcher[dir] = [this, dir]() {
             uint16_t actor_id = this->protocol.receive_uint16();
@@ -107,7 +112,7 @@ MovementResponse::MovementResponse(Protocol& protocol): ClientDeserializer(proto
     }
 }
 
-MapResponse::MapResponse(Protocol& protocol): ClientDeserializer(protocol) {
+Map_CD::Map_CD(Protocol& protocol): ClientDeserializer(protocol) {
     for (uint8_t place: {FARM, COMMUNITY_CENTER, MARKET, CAVE, HOME}) {
         this->actionDispatcher[place] = [this, place]() {
             uint16_t hp = this->protocol.receive_uint16();
@@ -126,7 +131,7 @@ MapResponse::MapResponse(Protocol& protocol): ClientDeserializer(protocol) {
     }
 }
 
-InteractResponse::InteractResponse(Protocol& protocol): ClientDeserializer(protocol) {
+Interact_CD::Interact_CD(Protocol& protocol): ClientDeserializer(protocol) {
     this->actionDispatcher[PLAYER] = [this]() {
         uint8_t status = this->protocol.receive_uint8();
         uint8_t sub_action = this->protocol.receive_uint8();
@@ -231,7 +236,7 @@ InteractResponse::InteractResponse(Protocol& protocol): ClientDeserializer(proto
     };
 }
 
-ChatResponse::ChatResponse(Protocol& protocol): ClientDeserializer(protocol) {
+Chat_CD::Chat_CD(Protocol& protocol): ClientDeserializer(protocol) {
     this->actionDispatcher[MERCHANT_CHAT] = [this]() {
         uint8_t status = this->protocol.receive_uint8();
         uint16_t merchant_id = this->protocol.receive_uint16();
@@ -261,7 +266,7 @@ ChatResponse::ChatResponse(Protocol& protocol): ClientDeserializer(protocol) {
     };
 }
 
-SettingsResponse::SettingsResponse(Protocol& protocol): ClientDeserializer(protocol) {
+Settings_CD::Settings_CD(Protocol& protocol): ClientDeserializer(protocol) {
     for (uint8_t action: {SOUND_CONTROL, MUSIC_CONTROL}) {
         this->actionDispatcher[action] = [this, action]() {
             uint8_t status = this->protocol.receive_uint8();
@@ -286,7 +291,7 @@ SettingsResponse::SettingsResponse(Protocol& protocol): ClientDeserializer(proto
     };
 }
 
-DecreaseLifeResponse::DecreaseLifeResponse(Protocol& protocol): ClientDeserializer(protocol) {
+DecreaseLife_CD::DecreaseLife_CD(Protocol& protocol): ClientDeserializer(protocol) {
     this->actionDispatcher[DECREASE_HP_ACT] = [this]() {
         uint16_t hp = this->protocol.receive_uint16();
         uint8_t status = this->protocol.receive_uint8();
@@ -295,7 +300,7 @@ DecreaseLifeResponse::DecreaseLifeResponse(Protocol& protocol): ClientDeserializ
     };
 }
 
-ServerImpulseResponse::ServerImpulseResponse(Protocol& protocol)
+ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol)
     : ClientDeserializer(protocol) {
     this->actionDispatcher[TIME_UPDATE] = [this]() {
         uint16_t day = this->protocol.receive_uint16();

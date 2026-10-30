@@ -12,7 +12,6 @@
 class ServerSerializer {
 protected:
     using Handler = std::function<void(const ServerResponseDTO&)>;
-
     Protocol& protocol;
     std::unordered_map<uint8_t, Handler> actionDispatcher;
 
