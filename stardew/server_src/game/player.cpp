@@ -54,9 +54,6 @@ void Player::change_zone(uint8_t new_zone, uint16_t spawn_x, uint16_t spawn_y) {
   this->pos_y = spawn_y;
 }
 
-void Player::decrease_hp(uint16_t damage) {
-  hp = damage >= hp ? 0 : hp - damage;
-}
 
 ServerResponseDTO Player::build_movement_dto() const {
   ServerResponseDTO dto{};
@@ -82,20 +79,13 @@ EntityDTO Player::to_entity_dto() const {
   return ent;
 }
 
+
 void Player::spend_energy(uint16_t amount) {
-  if (this->energy >= amount) {
-    this->energy -= amount;
-  } else {
-    this->energy = 0;
-  }
+  this->energy = amount >= this->energy ? 0 : this->energy - amount;
 }
 
-void Player::take_damage(uint16_t amount) {
-  if (this->hp >= amount) {
-    this->hp -= amount;
-  } else {
-    this->hp = 0;
-  }
+void Player::decrease_hp(uint16_t damage) {
+  this->hp = damage >= this->hp ? 0 : this->hp - damage;
 }
 
 bool Player::is_exhausted() const {
