@@ -9,12 +9,12 @@
 #include "../../client_src/client_sender.h"
 #include "../../common_src/dtos.h"
 #include "../../common_src/queue.h"
-#include "camera_renderer.h"
+#include "../renders/camera_renderer.h"
+#include "../renders/ui_renderer.h"
 #include "game_state.h"
 #include "input_handler.h"
 #include "server_handler.h"
 #include "texture_manager.h"
-#include "ui_renderer.h"
 
 class Game {
  private:

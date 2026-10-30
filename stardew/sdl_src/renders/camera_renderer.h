@@ -4,9 +4,9 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../../common_src/dtos.h"
-#include "game_state.h"
+#include "../sdl_wrappers/game_state.h"
+#include "../sdl_wrappers/texture_manager.h"
 #include "i_renderer.h"
-#include "texture_manager.h"
 
 class CameraRenderer : public IRenderer {
  private:
