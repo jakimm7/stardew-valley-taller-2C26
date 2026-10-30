@@ -89,6 +89,9 @@ void lobby_window::setupMainMenuPage() {
                 QMessageBox::warning(this, "Error", "The server has no maps available.");
                 return;
             }
+            is_joining_by_code = false;
+            farm_container->setVisible(true);
+            btn_confirm_setup->setText("Create Game");
             input_room_name->clear();
             stacked_widget->setCurrentIndex(PAGE_CREATE_ROOM);
         });
@@ -110,36 +113,70 @@ void lobby_window::setupCreateRoomPage() {
     auto page = new QWidget();
     auto layout = new QVBoxLayout(page);
 
+    farm_container = new QWidget();
+    auto farm_layout = new QVBoxLayout(farm_container);
+    farm_layout->setContentsMargins(0, 0, 0, 0);
+
     input_room_name = new QLineEdit();
     input_room_name->setPlaceholderText("Name of the game");
     input_room_name->setMaxLength(MAX_NAME_LEN);
-
     combo_maps = new QComboBox();
 
-    auto btn_create = new QPushButton("Create Game");
+    farm_layout->addWidget(new QLabel("Game name:"));
+    farm_layout->addWidget(input_room_name);
+    farm_layout->addWidget(new QLabel("Play Map:"));
+    farm_layout->addWidget(combo_maps);
+
+    lbl_skin_preview = new QLabel();
+    lbl_skin_preview->setAlignment(Qt::AlignCenter);
+    auto skin_controls = new QHBoxLayout();
+    auto btn_prev_skin = new QPushButton("<");
+    auto btn_next_skin = new QPushButton(">");
+    skin_controls->addWidget(btn_prev_skin);
+    skin_controls->addWidget(lbl_skin_preview);
+    skin_controls->addWidget(btn_next_skin);
+    updateSkinPreview();
+
+    btn_confirm_setup = new QPushButton("Create Game");
     auto btn_back = new QPushButton("Back Menu");
 
-    layout->addWidget(new QLabel("Game name:"));
-    layout->addWidget(input_room_name);
-    layout->addWidget(new QLabel("Play Map:"));
-    layout->addWidget(combo_maps);
-    layout->addWidget(btn_create);
+    layout->addWidget(farm_container);
+    layout->addWidget(new QLabel("Customize Character:"));
+    layout->addLayout(skin_controls);
+    layout->addWidget(btn_confirm_setup);
     layout->addWidget(btn_back);
 
-    connect(btn_back, &QPushButton::clicked, this, [this]() {
-        stacked_widget->setCurrentIndex(PAGE_MAIN_MENU);
+    connect(btn_prev_skin, &QPushButton::clicked, this, [this]() {
+        current_skin_id = (current_skin_id == 0) ? 2 : current_skin_id - 1;
+        updateSkinPreview();
     });
 
-    connect(btn_create, &QPushButton::clicked, this, [this]() {
-        const std::string &game_name = input_room_name->text().trimmed().toStdString();
-        if (game_name.empty()) {
-            QMessageBox::warning(this, "Error", "The game must have a name.");
-            return;
+    connect(btn_next_skin, &QPushButton::clicked, this, [this]() {
+        current_skin_id = (current_skin_id + 1) % 3;
+        updateSkinPreview();
+    });
+
+    connect(btn_back, &QPushButton::clicked, this, [this]() {
+        stacked_widget->setCurrentIndex(is_joining_by_code ? PAGE_JOIN_BY_CODE : PAGE_MAIN_MENU);
+    });
+
+    connect(btn_confirm_setup, &QPushButton::clicked, this, [this]() {
+        if (!is_joining_by_code) {
+            const std::string game_name = input_room_name->text().trimmed().toStdString();
+            if (game_name.empty()) {
+                QMessageBox::warning(this, "Error", "The game must have a name.");
+                return;
+            }
+            runGuarded([this, game_name]() {
+                const auto map_id = static_cast<uint8_t>(combo_maps->currentData().toUInt());
+                enterGame(backend.createRoom(playername(), game_name, map_id, current_skin_id));
+            });
+        } else {
+            const std::string code = input_join_code->text().trimmed().toStdString();
+            runGuarded([this, code]() {
+                enterGame(backend.joinRoom(code, playername(), current_skin_id));
+            });
         }
-        runGuarded([this, game_name]() {
-            const auto map_id = static_cast<uint8_t>(combo_maps->currentData().toUInt());
-            enterGame(backend.createRoom(playername(), game_name, map_id));
-        });
     });
     stacked_widget->addWidget(page);
 }
@@ -171,9 +208,12 @@ void lobby_window::setupJoinByCodePage() {
             QMessageBox::warning(this, "Error", "The code cannot be empty.");
             return;
         }
-        runGuarded([this, code]() {
-            enterGame(backend.joinRoom(code, playername()));
-        });
+        is_joining_by_code = true;
+        farm_container->setVisible(false);
+        btn_confirm_setup->setText("Join Game");
+        current_skin_id = 0;
+        updateSkinPreview();
+        stacked_widget->setCurrentIndex(PAGE_CREATE_ROOM);
     });
     stacked_widget->addWidget(page);
 }
@@ -183,8 +223,9 @@ void lobby_window::setupLoadGamePage() {
     auto layout = new QVBoxLayout(page);
 
     table_rooms = new QTableWidget();
-    table_rooms->setColumnCount(2);
-    table_rooms->setHorizontalHeaderLabels({"Game", "Players"});
+    table_rooms->setColumnCount(4);
+    table_rooms->setHorizontalHeaderLabels({"Game", "Character", "Avatar", "Multiplayer"});
+    table_rooms->setIconSize(QSize(32,32));
     table_rooms->setEditTriggers(QAbstractItemView::NoEditTriggers);
     table_rooms->setSelectionBehavior(QAbstractItemView::SelectRows);
     table_rooms->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
@@ -229,7 +270,31 @@ void lobby_window::refreshRoomTable() {
         auto name_item = new QTableWidgetItem(QString::fromStdString(game.game_name));
         name_item->setData(Qt::UserRole, static_cast<unsigned int>(game.game_id));
         table_rooms->setItem(row, 0, name_item);
-        table_rooms->setItem(row, 1, new QTableWidgetItem(QString::number(static_cast<int>(game.players_count))));
+
+        table_rooms->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(game.char_name)));
+
+        // 3. Imagen del personaje de esa partida
+        auto avatar_item = new QTableWidgetItem();
+        avatar_item->setIcon(QIcon(getSkinPixmap(game.skin_id)));
+        table_rooms->setItem(row, 2, avatar_item);
+
+        // 4. Si la partida es o no multiplayer
+        QString is_mp = game.is_multiplayer ? "Multiplayer" : "Singleplayer";
+        table_rooms->setItem(row, 3, new QTableWidgetItem(is_mp));
+    }
+}
+
+QPixmap lobby_window::getSkinPixmap(uint8_t skin_id) const {
+    QPixmap pix(48, 48);
+    if (skin_id == 0) pix.fill(Qt::cyan);
+    else if (skin_id == 1) pix.fill(Qt::magenta);
+    else pix.fill(Qt::yellow);
+    return pix;
+}
+
+void lobby_window::updateSkinPreview() {
+    if (lbl_skin_preview) {
+        lbl_skin_preview->setPixmap(getSkinPixmap(current_skin_id));
     }
 }
 

@@ -25,10 +25,12 @@ SessionAdmin_CS::SessionAdmin_CS(Protocol& protocol) : ClientSerializer(protocol
     actionDispatcher[CREATE_GAME] = [this](const OperationDTO& operationDTO) {
         send_2_strings(operationDTO.game_name, operationDTO.player_name);
         this->protocol.send_uint8(operationDTO.map_id);
+        this->protocol.send_uint8(operationDTO.skin_id);
     };
 
     actionDispatcher[JOIN_GAME] = [this](const OperationDTO& operationDTO) {
         send_2_strings(operationDTO.join_code, operationDTO.player_name);
+        this->protocol.send_uint8(operationDTO.skin_id);
     };
 
     actionDispatcher[LOAD_GAME] = [this](const OperationDTO& operationDTO) {
@@ -41,6 +43,12 @@ SessionAdmin_CS::SessionAdmin_CS(Protocol& protocol) : ClientSerializer(protocol
 
     actionDispatcher[LIST_GAMES] = [this](const OperationDTO& operation_dto) {
         this->protocol.send_string(operation_dto.player_name);
+    };
+
+    actionDispatcher[CUSTOMIZE] = [this](const OperationDTO& operation_dto) {
+        for (SkinLayerDTO skin_layer: operation_dto.skin) {
+            send_3_bytes(skin_layer.layer_id, skin_layer.custo_id);
+        }
     };
 }
 
@@ -141,5 +149,9 @@ Settings_CS::Settings_CS(Protocol& protocol) : ClientSerializer(protocol) {
     for (uint8_t action: {MULTIPLAYER, EXIT_GAME}) {
         actionDispatcher[action] = [](const OperationDTO&) {};
     }
+}
+
+DecreaseLife_CS::DecreaseLife_CS(Protocol& protocol): ClientSerializer(protocol) {
+    actionDispatcher[DECREASE_HP] = [](const OperationDTO&) {};
 }
 

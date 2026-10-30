@@ -75,7 +75,14 @@ void ServerSerializer::serialize_session(const ServerResponseDTO& dto) {
                 protocol.send_uint16(game.game_id);
                 protocol.send_string(game.game_name);
                 protocol.send_uint8(game.players_count);
+                protocol.send_string(game.char_name);
+                protocol.send_uint8(game.skin_id);
+                protocol.send_uint8(game.is_multiplayer ? 1 : 0);
             }
+            break;
+        case CUSTOMIZE:
+            protocol.send_uint8(dto.action);
+            protocol.send_uint8(dto.status);
             break;
         default:
             throw std::invalid_argument("Acción de sesion no soportada");
@@ -137,5 +144,19 @@ void ServerSerializer::serialize_settings(const ServerResponseDTO& dto) {
             break;
         default:
             throw std::invalid_argument("Acción de settings no soportada");
+    }
+}
+
+// PROVISORIO
+
+void ServerSerializer::serialize_action(const ServerResponseDTO& dto) {
+    switch (dto.action) {
+        case DECREASE_HP_ACT:
+            protocol.send_uint8(dto.action);
+            protocol.send_uint16(dto.hp);
+            protocol.send_uint8(dto.status);
+            break;
+        default:
+            throw std::invalid_argument("ERROR");
     }
 }

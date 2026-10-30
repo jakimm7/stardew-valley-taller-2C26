@@ -96,7 +96,7 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
 void GameLoop::handle_join(uint16_t player_id, const OperationDTO& dto) {
     if (world.has_player(player_id))
         return;
-    world.add_player(player_id, dto.player_name);
+    world.add_player(player_id, dto.player_name, dto.skin_id);
     send_zone_snapshots(world.get_player_zone(player_id));
 }
 

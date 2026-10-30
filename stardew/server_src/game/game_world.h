@@ -20,7 +20,7 @@ private:
 public:
     explicit GameWorld(const GameConfig& cfg);
 
-    void add_player(uint16_t player_id, const std::string& name);
+    void add_player(uint16_t player_id, const std::string& name, uint8_t skin_id);
     void remove_player(uint16_t player_id);
     bool has_player(uint16_t player_id) const;
     uint8_t get_player_zone(uint16_t player_id) const;
