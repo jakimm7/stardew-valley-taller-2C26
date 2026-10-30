@@ -26,10 +26,23 @@ void ServerSerializer::serialize(const ServerResponseDTO& dto) {
         case DECREASE_HP:
             serialize_action(dto);
             break;
+        case SERVER_IMPULSE:
+            serialize_server_impulse(dto);
+            break;
         // TODO: INTERACT y CHAT
         default:
             throw std::invalid_argument("Dominio de respuesta no soportada");
     }
+}
+
+void ServerSerializer::serialize_server_impulse(const ServerResponseDTO& dto) {
+    if (dto.action != TIME_UPDATE)
+        throw std::invalid_argument("Accion de impulso no soportada");
+
+    protocol.send_uint8(dto.action);
+    protocol.send_uint16(dto.day);
+    protocol.send_uint8(dto.hour);
+    protocol.send_uint8(dto.minute);
 }
 
 void ServerSerializer::send_entities(const std::vector<EntityDTO>& entities) {

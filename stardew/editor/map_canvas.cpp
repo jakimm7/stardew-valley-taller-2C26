@@ -9,22 +9,25 @@
 #include <algorithm>
 #include <fstream>
 
-MapCanvas::MapCanvas(int initial_cols, int initial_rows, int initial_tile_size, QWidget* parent) :
-QWidget(parent), cols(initial_cols), rows(initial_rows), tile_size(initial_tile_size), current_selected_tile(1),
-activeLayer(EditLayer::Ground), hover_x(-1), hover_y(-1), layer_ground(static_cast<size_t>(initial_cols * initial_rows), 1),
-layer_objects(static_cast<size_t>(initial_cols * initial_rows), 0) {
+MapCanvas::MapCanvas(int initial_cols, int initial_rows, int initial_tile_size, QWidget* parent):
+        QWidget(parent),
+        cols(initial_cols),
+        rows(initial_rows),
+        tile_size(initial_tile_size),
+        current_selected_tile(1),
+        activeLayer(EditLayer::Ground),
+        hover_x(-1),
+        hover_y(-1),
+        layer_ground(static_cast<size_t>(initial_cols * initial_rows), 1),
+        layer_objects(static_cast<size_t>(initial_cols * initial_rows), 0) {
 
-    setFixedSize(cols * tile_size,  rows * tile_size );
+    setFixedSize(cols * tile_size, rows * tile_size);
     setMouseTracking(true);
 }
 
-void MapCanvas::setCurrentTile(uint16_t tile_id) {
-    current_selected_tile = tile_id;
-}
+void MapCanvas::setCurrentTile(uint16_t tile_id) { current_selected_tile = tile_id; }
 
-void MapCanvas::setActiveLayer(EditLayer layer) {
-    activeLayer = layer;
-}
+void MapCanvas::setActiveLayer(EditLayer layer) { activeLayer = layer; }
 
 void MapCanvas::registerTilePixmap(uint16_t tile_id, const QPixmap& pixmap) {
     tile_pixmaps[tile_id] = pixmap;
@@ -57,7 +60,7 @@ void MapCanvas::resizeMap(int new_cols, int new_rows) {
     layer_ground = std::move(new_ground);
     layer_objects = std::move(new_objects);
 
-    setFixedSize(cols * tile_size,  rows * tile_size);
+    setFixedSize(cols * tile_size, rows * tile_size);
     update();
 }
 
@@ -81,14 +84,14 @@ void MapCanvas::paintEvent(QPaintEvent* /*event*/) {
                 painter.drawPixmap(rect, tile_pixmaps[obj_id]);
             }
 
-            painter.setPen(QPen(QColor(0,0,0,70), 1, Qt::SolidLine));
+            painter.setPen(QPen(QColor(0, 0, 0, 70), 1, Qt::SolidLine));
             painter.drawRect(rect);
         }
     }
 
     if (hover_x >= 0 && hover_x < cols && hover_y >= 0 && hover_y < rows) {
-        QRect hover_rect(hover_x * tile_size, hover_y *tile_size, tile_size, tile_size);
-        painter.fillRect(hover_rect, QColor(255,255,255,55));
+        QRect hover_rect(hover_x * tile_size, hover_y * tile_size, tile_size, tile_size);
+        painter.fillRect(hover_rect, QColor(255, 255, 255, 55));
         painter.setPen(QPen(Qt::white, 2));
         painter.drawRect(hover_rect);
     }
@@ -130,7 +133,7 @@ void MapCanvas::mouseMoveEvent(QMouseEvent* event) {
 
     if (event->buttons() & Qt::LeftButton) {
         applyToolAt(event->pos().x(), event->pos().y());
-    }else {
+    } else {
         update();
     }
 }
@@ -141,6 +144,5 @@ void MapCanvas::leaveEvent(QEvent* /*event*/) {
     update();
 }
 
-bool MapCanvas::saveToToml(const std::string& filepath, const std::string& map_name, const std::string& tileset_name)
-
-}
+bool MapCanvas::saveToToml(const std::string& filepath, const std::string& map_name,
+                           const std::string& tileset_name) const {}

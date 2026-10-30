@@ -16,6 +16,7 @@ private:
     void serialize_map(const ServerResponseDTO& dto);
     void serialize_settings(const ServerResponseDTO& dto);
     void serialize_action(const ServerResponseDTO& dto);
+    void serialize_server_impulse(const ServerResponseDTO& dto);
 
 public:
     explicit ServerSerializer(Protocol& protocol);
