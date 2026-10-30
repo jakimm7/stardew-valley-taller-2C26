@@ -88,11 +88,6 @@ SesionAdmin_CD::SesionAdmin_CD(Protocol& protocol): ClientDeserializer(protocol)
         return ServerResponseDTO{
                 .domain = SESSION_ADMIN, .action = LIST_GAMES, .games = std::move(games)};
     };
-
-    this->actionDispatcher[CUSTOMIZE] = [this]() {
-        uint8_t status = this->protocol.receive_uint8();
-        return ServerResponseDTO{.domain = SESSION_ADMIN, .action = CUSTOMIZE, .status = status};
-    };
 }
 
 Movement_CD::Movement_CD(Protocol& protocol): ClientDeserializer(protocol) {

@@ -68,10 +68,6 @@ SessionAdmin_SS::SessionAdmin_SS(Protocol& protocol): ServerSerializer(protocol)
             this->protocol.send_uint8(game.is_multiplayer ? 1 : 0);
         }
     };
-
-    actionDispatcher[CUSTOMIZE] = [this](const ServerResponseDTO& dto) {
-        this->protocol.send_uint8(dto.status);
-    };
 }
 
 Movement_SS::Movement_SS(Protocol& protocol): ServerSerializer(protocol) {

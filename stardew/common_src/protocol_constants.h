@@ -15,10 +15,9 @@ constexpr uint8_t MAP = 2;
 constexpr uint8_t INTERACT = 3;
 constexpr uint8_t CHAT = 4;
 constexpr uint8_t SETTINGS = 5;
-constexpr uint8_t CUSTOMIZE = 6;
-constexpr uint8_t SERVER_IMPULSE = 7;  // Respuestas que da el server sin que haya una operacion x
+constexpr uint8_t SERVER_IMPULSE = 6;  // Respuestas que da el server sin que haya una operacion x
                                        // parte del cliente (ejemplo que se baje la vida)
-constexpr uint8_t DECREASE_HP = 8;  // PROVISORIA PARA DEMO
+constexpr uint8_t DECREASE_HP = 7;  // PROVISORIA PARA DEMO
 
 // Acciones del dominio de SESSION_ADMIN
 constexpr uint8_t CREATE_GAME = 0;
