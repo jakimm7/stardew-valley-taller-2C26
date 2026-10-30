@@ -69,4 +69,11 @@ public:
     ~Settings_CS() override = default;
 };
 
+class DecreaseLife_CS: public ClientSerializer {
+public:
+    explicit DecreaseLife_CS(Protocol& protocol);
+
+    ~DecreaseLife_CS() override = default;
+};
+
 #endif

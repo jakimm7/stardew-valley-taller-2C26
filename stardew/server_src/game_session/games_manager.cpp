@@ -64,7 +64,7 @@ std::vector<GameInfoDTO> GamesManager::list_games(const std::string& player_name
     std::vector<GameInfoDTO> infos;
     for (auto& [id, game] : games) {
         if (game->has_known_player(player_name))
-            infos.push_back(game->get_info());
+            infos.push_back(game->get_info(player_name));
     }
     return infos;
 }

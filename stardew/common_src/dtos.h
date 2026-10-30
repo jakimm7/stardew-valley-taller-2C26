@@ -5,17 +5,23 @@
 #include <string>
 #include <vector>
 
+struct SkinLayerDTO {
+  uint8_t layer_id = 0; // capa de custo, es decir, qué customizas
+  uint16_t custo_id = 0; // que ropa le pones
+};
+
 struct OperationDTO {
   uint8_t domain = 0;
   uint8_t action = 0;
   uint8_t sub_action = 0;
   uint16_t target_id = 0;
-  uint16_t sub_target_id =
-      0;  // CHEST: id del cofre. PARCEL/cultivar: id de la semilla
+  uint16_t sub_target_id = 0;  // CHEST: id del cofre. PARCEL/cultivar: id de la semilla
   uint8_t moved_quantity = 0;  // CHEST: unidades a mover
   uint8_t map_id = 0;
   uint16_t pos_x = 0;  // INVENTORY/mueble
   uint16_t pos_y = 0;  // INVENTORY/mueble
+  uint8_t skin_id = 0;
+  std::vector<SkinLayerDTO> skin = {}; // muchas capas (layer) de skin hacen a la skin
   std::string game_name = "";
   std::string player_name = "";
   std::string join_code = "";
@@ -32,6 +38,9 @@ struct GameInfoDTO {  // Queda para despúes muchachos, es para la petición de
   uint16_t game_id = 0;
   std::string game_name;
   uint8_t players_count = 0;
+  std::string char_name;
+  uint8_t skin_id = 0;
+  bool is_multiplayer = false;
 };
 
 struct EntityDTO {
@@ -40,6 +49,8 @@ struct EntityDTO {
   uint16_t pos_x = 0;
   uint16_t pos_y = 0;
   uint8_t direction = 0;
+  uint8_t hp = 0;
+  uint8_t energy = 0;
   uint8_t state = 0;
 };
 
@@ -74,6 +85,8 @@ struct EntityRender {
   int id;
   int x;
   int y;
+  int hp;
+  int energy;
   std::string state;
 };
 

@@ -64,4 +64,11 @@ public:
     ~SettingsResponse() override = default;
 };
 
+// PROVISORIO
+
+class DecreaseLifeResponse : public ClientDeserializer {
+public:
+    explicit DecreaseLifeResponse(Protocol& protocol);
+    ~DecreaseLifeResponse() override = default;
+};
 #endif

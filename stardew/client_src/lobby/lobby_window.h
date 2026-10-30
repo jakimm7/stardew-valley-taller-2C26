@@ -13,6 +13,8 @@
 #include <cstdint>
 #include <exception>
 #include <functional>
+#include <QLabel>
+#include <QPushButton>
 #include <string>
 #include <qt6/QtCore/qcompilerdetection.h>
 #include <qt6/QtCore/qtmetamacros.h>
@@ -50,6 +52,16 @@ private:
 
     QLineEdit* input_join_code = nullptr;
     QTableWidget* table_rooms = nullptr;
+
+    QWidget* farm_container = nullptr;
+    QLabel* lbl_skin_preview = nullptr;
+    QPushButton* btn_confirm_setup = nullptr;
+
+    bool is_joining_by_code = false;
+    uint8_t current_skin_id = 0;
+
+    QPixmap getSkinPixmap(uint8_t skin_id) const;
+    void updateSkinPreview();
 
     void setupConnectPage();
     void setupMainMenuPage();

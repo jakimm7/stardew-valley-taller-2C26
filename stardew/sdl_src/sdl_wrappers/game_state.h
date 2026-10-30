@@ -15,14 +15,20 @@ class GameState {
   std::string direction_to_state(uint8_t direction);
 
  public:
-  // Actualiza el estado de una entidad específica
+  // Actualiza el estado de una entity específica
   void update_entity(int id, int x, int y, uint8_t direction);
+
+  // Actualiza la energía de una entity específica
+  void update_entity_energy(int id, uint8_t energy);
+
+  // Actualiza la salud de una entity específica
+  void update_entity_health(int id, uint8_t health);
+
+  // Devuelve un mapa con las copias actuales de las entidades
+  std::unordered_map<int, EntityRender> get_copy();
 
   // Actualiza el estado del mundo con la lista de entidades
   void update_world(const std::vector<EntityDTO>& world);
-
-  // Llamado por el HILO PRINCIPAL para dibujar
-  std::unordered_map<int, EntityRender> get_copy();
 };
 
 #endif

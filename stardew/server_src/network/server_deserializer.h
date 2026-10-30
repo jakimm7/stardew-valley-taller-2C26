@@ -69,4 +69,13 @@ public:
     ~Settings_SD() override = default;
 };
 
+// PROVISORIO
+
+class DecreaseLife_SD: public ServerDeserializer {
+public:
+    explicit DecreaseLife_SD(Protocol& protocol);
+
+    ~DecreaseLife_SD() override = default;
+};
+
 #endif

@@ -32,7 +32,7 @@ private:
     bool multiplayer;
     uint16_t next_player_id;
     std::map<uint16_t, std::string> connected_players;
-    std::set<std::string> known_players;
+    std::map<std::string, uint8_t> known_players;
 
     Queue<PlayerOperation> commands;
     ClientsManager clients;
@@ -45,7 +45,7 @@ public:
     GameSession(const GameSession&) = delete;
     GameSession& operator=(const GameSession&) = delete;
 
-    JoinResult add_player(const std::string& player_name, uint8_t action,
+    JoinResult add_player(const std::string& player_name, uint8_t skin_id, uint8_t action,
                           Queue<ServerResponseDTO>& client_queue);
     void remove_player(uint16_t player_id);
     void push_command(const PlayerOperation& operation);
@@ -55,7 +55,7 @@ public:
     bool has_known_player(const std::string& player_name);
     const std::string& get_join_code() const { return join_code; }
     uint16_t get_id() const { return game_id; }
-    GameInfoDTO get_info();
+    GameInfoDTO get_info(const std::string& player_name);
 
     ~GameSession();
 };

@@ -3,74 +3,85 @@
 #include <stdint.h>
 
 namespace Protocol_constants {
-    // Estado de las respuestas del servidor
-    constexpr uint8_t STATUS_ERROR = 0;
-    constexpr uint8_t STATUS_OK = 1;
+// Estado de las respuestas del servidor
+constexpr uint8_t STATUS_ERROR = 0;
+constexpr uint8_t STATUS_OK = 1;
+constexpr uint8_t SKIN_COUNT = 3;
 
-    // Dominios
-    constexpr uint8_t SESSION_ADMIN = 0;
-    constexpr uint8_t MOVEMENT = 1;
-    constexpr uint8_t MAP = 2;
-    constexpr uint8_t INTERACT = 3;
-    constexpr uint8_t CHAT = 4;
-    constexpr uint8_t SETTINGS = 5;
+// Dominios
+constexpr uint8_t SESSION_ADMIN = 0;
+constexpr uint8_t MOVEMENT = 1;
+constexpr uint8_t MAP = 2;
+constexpr uint8_t INTERACT = 3;
+constexpr uint8_t CHAT = 4;
+constexpr uint8_t SETTINGS = 5;
+constexpr uint8_t CUSTOMIZE = 6;
+constexpr uint8_t SERVER_IMPULSE =
+    7;  // Respuestas que da el server sin que haya una operacion x parte del
+        // cliente (ejemplo que se baje la vida)
+constexpr uint8_t DECREASE_HP = 8;  // PROVISORIA PARA DEMO
 
-    // Acciones del dominio de SESSION_ADMIN
-    constexpr uint8_t CREATE_GAME = 0;
-    constexpr uint8_t JOIN_GAME = 1;
-    constexpr uint8_t LOAD_GAME = 2;
-    constexpr uint8_t EXIT_CLIENT = 3;
-    constexpr uint8_t LIST_MAPS = 4;
-    constexpr uint8_t LIST_GAMES = 5;
+// Acciones del dominio de SESSION_ADMIN
+constexpr uint8_t CREATE_GAME = 0;
+constexpr uint8_t JOIN_GAME = 1;
+constexpr uint8_t LOAD_GAME = 2;
+constexpr uint8_t EXIT_CLIENT = 3;
+constexpr uint8_t LIST_MAPS = 4;
+constexpr uint8_t LIST_GAMES = 5;
 
-    // Acciones del dominio de MOVEMENT
-    constexpr uint8_t UP = 0;
-    constexpr uint8_t DOWN = 1;
-    constexpr uint8_t RIGHT = 2;
-    constexpr uint8_t LEFT = 3;
+// Acciones del dominio de MOVEMENT
+constexpr uint8_t UP = 0;
+constexpr uint8_t DOWN = 1;
+constexpr uint8_t RIGHT = 2;
+constexpr uint8_t LEFT = 3;
 
-    // Acciones del domimio de MAP
-    constexpr uint8_t FARM = 0;
-    constexpr uint8_t COMMUNITY_CENTER = 1;
-    constexpr uint8_t MARKET = 2;
-    constexpr uint8_t CAVE = 3;
-    constexpr uint8_t HOME = 4;
+// Acciones del domimio de MAP
+constexpr uint8_t FARM = 0;
+constexpr uint8_t COMMUNITY_CENTER = 1;
+constexpr uint8_t MARKET = 2;
+constexpr uint8_t CAVE = 3;
+constexpr uint8_t HOME = 4;
 
-    // Targets (entidades) del dominio de INTERACT
-    constexpr uint8_t PLAYER = 0;
-    constexpr uint8_t CHEST = 1;
-    constexpr uint8_t MERCHANT = 2;
-    constexpr uint8_t MONSTER = 3;
-    constexpr uint8_t CROP = 4; // CULTIVO
-    constexpr uint8_t PARCEL = 5;
-    constexpr uint8_t INVENTORY = 6;
-    constexpr uint8_t COW = 7;
-    constexpr uint8_t MINE = 8;
-    constexpr uint8_t BED = 9;
+// Targets (entidades) del dominio de INTERACT
+constexpr uint8_t PLAYER = 0;
+constexpr uint8_t CHEST = 1;
+constexpr uint8_t MERCHANT = 2;
+constexpr uint8_t MONSTER = 3;
+constexpr uint8_t CROP = 4;  // CULTIVO
+constexpr uint8_t PARCEL = 5;
+constexpr uint8_t INVENTORY = 6;
+constexpr uint8_t COW = 7;
+constexpr uint8_t MINE = 8;
+constexpr uint8_t BED = 9;
 
-    // Targets del dominio de CHAT
-    constexpr uint8_t MERCHANT_CHAT = 0;
-    constexpr uint8_t PLAYER_CHAT = 1;
+// Targets del dominio de CHAT
+constexpr uint8_t MERCHANT_CHAT = 0;
+constexpr uint8_t PLAYER_CHAT = 1;
 
-    // Modos de chat para jugadores
-    constexpr uint8_t PRIVATE_CHAT = 0;
-    constexpr uint8_t PUBLIC_CHAT = 1;
-    constexpr uint8_t CHEAT = 2;
-    constexpr uint16_t NONE_ID = UINT16_MAX;
+// Modos de chat para jugadores
+constexpr uint8_t PRIVATE_CHAT = 0;
+constexpr uint8_t PUBLIC_CHAT = 1;
+constexpr uint8_t CHEAT = 2;
+constexpr uint16_t NONE_ID = UINT16_MAX;
 
-    // Opciones para los settings
-    constexpr uint8_t SOUND_CONTROL = 0;
-    constexpr uint8_t MUSIC_CONTROL = 1;
-    constexpr uint8_t MULTIPLAYER = 2;
-    constexpr uint8_t EXIT_GAME = 3;
+// Opciones para los settings
+constexpr uint8_t SOUND_CONTROL = 0;
+constexpr uint8_t MUSIC_CONTROL = 1;
+constexpr uint8_t MULTIPLAYER = 2;
+constexpr uint8_t EXIT_GAME = 3;
 
-    // Tipos de objetos en inventario
-    constexpr uint8_t OBJECT = 0;
-    constexpr uint8_t FURNITURE = 1;
+// Tipos de objetos en inventario
+constexpr uint8_t OBJECT = 0;
+constexpr uint8_t FURNITURE = 1;
 
-    // Modos de interactuar con parcela
-    constexpr uint8_t TILL = 0; // Labrar
-    constexpr uint8_t CULTIVATE = 1;
+// Modos de interactuar con parcela
+constexpr uint8_t TILL = 0;  // Labrar
+constexpr uint8_t CULTIVATE = 1;
+
+// Provisoria (solo para DEMO)
+constexpr uint8_t DECREASE_HP_ACT = 0;
+constexpr int HP_QUANTUM = 25;  // Cantidad de vida que se quita al jugador
+                                // cuando se presiona la tecla J
 }  // namespace Protocol_constants
 
 #endif  // STARDEW_PROTOCOL_CONSTANTS_H
