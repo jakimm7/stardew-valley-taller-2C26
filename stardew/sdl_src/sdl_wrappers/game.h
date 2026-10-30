@@ -13,7 +13,7 @@
 #include "../renders/ui_renderer.h"
 #include "game_state.h"
 #include "input_handler.h"
-#include "server_handler.h"
+#include "output_handler.h"
 #include "texture_manager.h"
 
 class Game {
@@ -38,7 +38,7 @@ class Game {
   ClientSender sender;
   ClientReceiver receiver;
   InputHandler input_handler;
-  ServerHandler server_handler;
+  OutputHandler output_handler;
 
   void render_game();
   void close_everything();

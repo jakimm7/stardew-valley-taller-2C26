@@ -27,7 +27,10 @@ void InputHandler::poll_events() {
       {SDLK_j,
        {.domain = DECREASE_HP,
         .action = DECREASE_HP_ACT,
-        .target_id = static_cast<uint16_t>(my_id)}}};
+        .target_id = static_cast<uint16_t>(my_id)}}
+      //, {SDLK_ENTER, {.domain = CHAT, .action = PLAYER_CHAT, .message =
+      //game_state.get_chat_message()}}
+  };
 
   SDL_Event event;
   while (SDL_PollEvent(&event)) {

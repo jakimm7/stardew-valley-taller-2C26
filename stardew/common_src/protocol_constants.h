@@ -81,7 +81,7 @@ constexpr uint8_t CULTIVATE = 1;
 // Provisoria (solo para DEMO)
 constexpr uint8_t DECREASE_HP_ACT = 0;
 constexpr int HP_QUANTUM = 25;  // Cantidad de vida que se quita al jugador
-                                // cuando se presiona la tecla j
+                                // cuando se presiona la tecla J
 }  // namespace Protocol_constants
 
 #endif  // STARDEW_PROTOCOL_CONSTANTS_H

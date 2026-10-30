@@ -1,4 +1,4 @@
-#include "server_handler.h"
+#include "output_handler.h"
 
 #include <iostream>
 
@@ -6,7 +6,7 @@
 
 using namespace Protocol_constants;
 
-ServerHandler::ServerHandler(int id_jugador, SDL2pp::Window& window,
+OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window,
                              std::atomic<bool>& running,
                              Queue<ServerResponseDTO>& incoming,
                              GameState& game_State)
@@ -35,13 +35,13 @@ ServerHandler::ServerHandler(int id_jugador, SDL2pp::Window& window,
   };
 }
 
-void ServerHandler::set_title(const ServerResponseDTO& response) const {
+void OutputHandler::set_title(const ServerResponseDTO& response) const {
   std::cout << "Codigo multiplayer: " << response.join_code << std::endl;
   window.SetTitle("Cliente Multijugador - Jugador " + std::to_string(my_id) +
                   " - Codigo: " + response.join_code);
 }
 
-void ServerHandler::process_messages() {
+void OutputHandler::process_messages() {
   ServerResponseDTO response;
   try {
     while (incoming.try_pop(response)) {

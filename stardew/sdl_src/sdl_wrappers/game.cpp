@@ -28,7 +28,7 @@ Game::Game(int id_jugador, ClientProtocol& protocol)
       sender(protocol, outgoing),
       receiver(protocol, incoming),
       input_handler(my_id, outgoing, running),
-      server_handler(id_jugador, window, running, incoming, game_state) {
+      output_handler(id_jugador, window, running, incoming, game_state) {
   renderers.push_back(&camera_renderer);
   renderers.push_back(&ui_renderer);
 }
@@ -55,7 +55,7 @@ void Game::execute() {
 
   while (running) {
     input_handler.poll_events();
-    server_handler.process_messages();
+    output_handler.process_messages();
     render_game();
   }
 

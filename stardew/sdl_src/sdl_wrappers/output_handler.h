@@ -1,5 +1,5 @@
-#ifndef SERVER_HANDLER_H_
-#define SERVER_HANDLER_H_
+#ifndef OUTPUT_HANDLER_H_
+#define OUTPUT_HANDLER_H_
 
 #include <SDL2pp/SDL2pp.hh>
 #include <atomic>
@@ -8,7 +8,7 @@
 #include "../../common_src/queue.h"
 #include "game_state.h"
 
-class ServerHandler {
+class OutputHandler {
  private:
   int my_id;
   SDL2pp::Window& window;
@@ -21,7 +21,7 @@ class ServerHandler {
   void set_title(const ServerResponseDTO& response) const;
 
  public:
-  ServerHandler(int id_jugador, SDL2pp::Window& window,
+  OutputHandler(int id_jugador, SDL2pp::Window& window,
                 std::atomic<bool>& running, Queue<ServerResponseDTO>& incoming,
                 GameState& game_state);
 
