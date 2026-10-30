@@ -11,6 +11,8 @@
 #include "../../common_src/queue.h"
 #include "camera_renderer.h"
 #include "game_state.h"
+#include "input_handler.h"
+#include "server_handler.h"
 #include "texture_manager.h"
 #include "ui_renderer.h"
 
@@ -35,6 +37,8 @@ class Game {
   Queue<ServerResponseDTO> incoming;
   ClientSender sender;
   ClientReceiver receiver;
+  InputHandler input_handler;
+  ServerHandler server_handler;
 
   void event_handler();
   void process_server_messages();
