@@ -18,7 +18,7 @@ class GameWorld {
   std::mt19937 rng;  // generador random para el oro
   std::map<uint16_t, Player> players;
   GameClock clock;
-  bool minute_changed;
+  bool minute_is_10_multiple;
 
  public:
   explicit GameWorld(const GameConfig& cfg);
@@ -36,9 +36,10 @@ class GameWorld {
   ServerResponseDTO build_zone_snapshot(uint16_t player_id) const;
   ServerResponseDTO build_player_chat(uint16_t sender_id,
                                       const OperationDTO& dto) const;
+  ServerResponseDTO build_time_change() const;
 
   void update(int ticks_to_advance);
-  bool has_minute_changed() const;
+  bool is_minute_10_multiple() const;
 };
 
 #endif

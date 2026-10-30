@@ -5,7 +5,7 @@ using namespace Protocol_constants;
 
 GameWorld::GameWorld(const GameConfig& cfg) : config(cfg), rng(std::random_device{}()),
     clock(cfg.server.ticks_per_second, cfg.day.real_minutes_per_day),
-    minute_changed(false) {}
+    minute_is_10_multiple(false) {}
 
 void GameWorld::add_player(uint16_t player_id, const std::string& name,
                            uint8_t skin_id) {
@@ -93,11 +93,26 @@ ServerResponseDTO GameWorld::build_player_chat(uint16_t sender_id,
 }
 
 void GameWorld::update(int ticks_to_advance) {
-  int previous_minute = clock.get_day_time().minute;
+  int previous_ten = clock.get_day_time().minute / 10;
   clock.update_time(ticks_to_advance);
-  minute_changed = previous_minute != clock.get_day_time().minute;
+  if (clock.is_day_over()) clock.start_new_day();
+  int current_ten = clock.get_day_time().minute / 10;
+  minute_is_10_multiple = previous_ten != current_ten;
+  if (clock.is_day_over()) clock.start_new_day(); // ver todos los detalles q me faltan manejar
 }
 
-bool GameWorld::has_minute_changed() const {
-  return minute_changed;
+bool GameWorld::is_minute_10_multiple() const {
+  return minute_is_10_multiple;
+}
+
+ServerResponseDTO GameWorld::build_time_change() const {
+  DayTime time = clock.get_day_time();
+  ServerResponseDTO dto{};
+  dto.domain = SERVER_IMPULSE;
+  dto.action = TIME_UPDATE;
+  dto.day = time.day;
+  dto.hour = time.hour;
+  dto.minute = time.minute;
+
+  return dto;
 }

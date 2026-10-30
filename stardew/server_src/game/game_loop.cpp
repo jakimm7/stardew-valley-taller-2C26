@@ -102,6 +102,7 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
 void GameLoop::handle_join(uint16_t player_id, const OperationDTO& dto) {
   if (world.has_player(player_id)) return;
   world.add_player(player_id, dto.player_name, dto.skin_id);
+  clients_manager.send_to(player_id, world.build_time_change());
   send_zone_snapshots(world.get_player_zone(player_id));
 }
 
@@ -113,8 +114,8 @@ void GameLoop::handle_leave(uint16_t player_id) {
 
 void GameLoop::update_game_state(int ticks_to_advance) {
   world.update(ticks_to_advance);
-  if (world.has_minute_changed()) {
-    // mandar la hora a todos
+  if (world.is_minute_10_multiple()) {
+    clients_manager.broadcast(world.build_time_change());
   }
 }
 

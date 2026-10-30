@@ -42,6 +42,9 @@ constexpr uint8_t MARKET = 2;
 constexpr uint8_t CAVE = 3;
 constexpr uint8_t HOME = 4;
 
+    // Acciones del dominio SERVER_IMPULSE
+    constexpr uint8_t TIME_UPDATE = 0;
+
 // Targets (entidades) del dominio de INTERACT
 constexpr uint8_t PLAYER = 0;
 constexpr uint8_t CHEST = 1;
