@@ -4,17 +4,16 @@
 #include <cstdint>
 
 struct DayTime {
-    int current_day;
+    int day;
     int hour;
     int minute;
 };
 
 class GameClock {
 private:
-    int current_ticks;
+    int ticks_today;
     int current_day;
-    int ticks_per_second;
-    uint16_t real_minutes_per_day;
+    int ticks_per_day;
 public:
     GameClock(int ticks_per_second, uint16_t real_minutes_per_day);
 
