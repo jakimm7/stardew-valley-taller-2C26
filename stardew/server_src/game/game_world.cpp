@@ -3,8 +3,8 @@
 #include "../../common_src/protocol_constants.h"
 using namespace Protocol_constants;
 
-GameWorld::GameWorld(const GameConfig& cfg)
-    : config(cfg), rng(std::random_device{}()), current_ticks(0) {}
+GameWorld::GameWorld(const GameConfig& cfg) : config(cfg), rng(std::random_device{}()),
+    clock(cfg.server.ticks_per_second, cfg.day.real_minutes_per_day) {}
 
 void GameWorld::add_player(uint16_t player_id, const std::string& name) {
     std::uniform_int_distribution<uint16_t> gold_dist(
@@ -90,5 +90,5 @@ ServerResponseDTO GameWorld::build_player_chat(uint16_t sender_id, const Operati
 }
 
 void GameWorld::update(int ticks_to_advance) {
-    current_ticks += ticks_to_advance;
+    clock.update_time(ticks_to_advance);
 }

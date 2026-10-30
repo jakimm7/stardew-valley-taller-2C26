@@ -9,13 +9,14 @@
 #include "../../common_src/dtos.h"
 #include "../config/game_config.h"
 #include "player.h"
+#include "game_clock.h"
 
 class GameWorld {
 private:
     const GameConfig& config;
     std::mt19937 rng; // generador random para el oro
     std::map<uint16_t, Player> players;
-    int current_ticks;
+    GameClock clock;
 
 public:
     explicit GameWorld(const GameConfig& cfg);
