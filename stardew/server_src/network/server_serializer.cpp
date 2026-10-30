@@ -146,3 +146,17 @@ void ServerSerializer::serialize_settings(const ServerResponseDTO& dto) {
             throw std::invalid_argument("Acción de settings no soportada");
     }
 }
+
+// PROVISORIO
+
+void ServerSerializer::serialize_action(const ServerResponseDTO& dto) {
+    switch (dto.action) {
+        case DECREASE_HP_ACT:
+            protocol.send_uint8(dto.action);
+            protocol.send_uint16(dto.hp);
+            protocol.send_uint8(dto.status);
+            break;
+        default:
+            throw std::invalid_argument("ERROR");
+    }
+}

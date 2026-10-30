@@ -223,3 +223,9 @@ Settings_SD::Settings_SD(Protocol& protocol): ServerDeserializer(protocol) {
         };
     }
 }
+
+DecreaseLife_SD::DecreaseLife_SD(Protocol& protocol) : ServerDeserializer(protocol) {
+    actionDispatcher[DECREASE_HP_ACT] = [this]() {
+        return OperationDTO{.domain = DECREASE_HP, .action = DECREASE_HP_ACT};
+    };
+}

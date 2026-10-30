@@ -325,3 +325,16 @@ SettingsResponse::SettingsResponse(Protocol& protocol) : ClientDeserializer(prot
         };
     };
 }
+
+DecreaseLifeResponse::DecreaseLifeResponse(Protocol& protocol) : ClientDeserializer(protocol) {
+    this->actionDispatcher[DECREASE_HP_ACT] = [this]() {
+        uint16_t hp = this->protocol.receive_uint16();
+        uint8_t status = this->protocol.receive_uint8();
+        return ServerResponseDTO{
+            .domain = DECREASE_HP,
+            .action = DECREASE_HP_ACT,
+            .status = status,
+            .hp = hp
+        };
+    };
+}
