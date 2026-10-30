@@ -29,6 +29,10 @@ ServerHandler::ServerHandler(int id_jugador, SDL2pp::Window& window,
       set_title(response);
     }
   };
+
+  domain_handlers[DECREASE_HP] = [this](const ServerResponseDTO& response) {
+    game_state.update_entity_health(my_id, static_cast<uint8_t>(response.hp));
+  };
 }
 
 void ServerHandler::set_title(const ServerResponseDTO& response) const {
@@ -49,6 +53,6 @@ void ServerHandler::process_messages() {
     }
   } catch (const ClosedQueue&) {
     std::cerr << "El servidor cerro la conexion\n";
-    running = false;  // Acordate del .store() para el atomic
+    running = false;
   }
 }

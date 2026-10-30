@@ -6,33 +6,36 @@
 #include <random>
 #include <string>
 #include <vector>
+
 #include "../../common_src/dtos.h"
 #include "../config/game_config.h"
 #include "player.h"
 
 class GameWorld {
-private:
-    const GameConfig& config;
-    std::mt19937 rng; // generador random para el oro
-    std::map<uint16_t, Player> players;
-    int current_ticks;
+ private:
+  const GameConfig& config;
+  std::mt19937 rng;  // generador random para el oro
+  std::map<uint16_t, Player> players;
+  int current_ticks;
 
-public:
-    explicit GameWorld(const GameConfig& cfg);
+ public:
+  explicit GameWorld(const GameConfig& cfg);
 
-    void add_player(uint16_t player_id, const std::string& name, uint8_t skin_id);
-    void remove_player(uint16_t player_id);
-    bool has_player(uint16_t player_id) const;
-    uint8_t get_player_zone(uint16_t player_id) const;
-    std::vector<uint16_t> players_in_zone(uint8_t zone) const;
+  void add_player(uint16_t player_id, const std::string& name, uint8_t skin_id);
+  void remove_player(uint16_t player_id);
+  bool has_player(uint16_t player_id) const;
+  uint8_t get_player_zone(uint16_t player_id) const;
+  std::vector<uint16_t> players_in_zone(uint8_t zone) const;
 
-    ServerResponseDTO move_player(uint16_t player_id, uint8_t direction);
-    void change_zone(uint16_t player_id, uint8_t new_zone);
+  ServerResponseDTO move_player(uint16_t player_id, uint8_t direction);
+  ServerResponseDTO decrease_player_hp(uint16_t player_id, uint16_t damage);
+  void change_zone(uint16_t player_id, uint8_t new_zone);
 
-    ServerResponseDTO build_zone_snapshot(uint16_t player_id) const;
-    ServerResponseDTO build_player_chat(uint16_t sender_id, const OperationDTO& dto) const;
+  ServerResponseDTO build_zone_snapshot(uint16_t player_id) const;
+  ServerResponseDTO build_player_chat(uint16_t sender_id,
+                                      const OperationDTO& dto) const;
 
-    void update(int ticks_to_advance);
+  void update(int ticks_to_advance);
 };
 
 #endif

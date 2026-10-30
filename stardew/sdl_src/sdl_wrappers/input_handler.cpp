@@ -9,9 +9,9 @@
 
 using namespace Protocol_constants;
 
-InputHandler::InputHandler(Queue<OperationDTO>& queue,
+InputHandler::InputHandler(int id, Queue<OperationDTO>& queue,
                            std::atomic<bool>& running_flag)
-    : outgoing_queue(queue), is_running(running_flag) {}
+    : my_id(id), outgoing_queue(queue), is_running(running_flag) {}
 
 void InputHandler::poll_events() {
   static const std::unordered_map<SDL_Keycode, OperationDTO> key_bindings = {
@@ -23,10 +23,11 @@ void InputHandler::poll_events() {
       {SDLK_UP, {.domain = MOVEMENT, .action = UP}},
       {SDLK_s, {.domain = MOVEMENT, .action = DOWN}},
       {SDLK_DOWN, {.domain = MOVEMENT, .action = DOWN}},
-      {SDLK_m, {.domain = SETTINGS, .action = MULTIPLAYER}}
-      //  {SDLK_j, {.domain = INTERACT, .action = PLAYER, .sub_action =
-      //  DEBUG_DAMAGE, .target_id = static_cast<uint16_t>(my_id)}}
-  };
+      {SDLK_m, {.domain = SETTINGS, .action = MULTIPLAYER}},
+      {SDLK_j,
+       {.domain = DECREASE_HP,
+        .action = DECREASE_HP_ACT,
+        .target_id = static_cast<uint16_t>(my_id)}}};
 
   SDL_Event event;
   while (SDL_PollEvent(&event)) {

@@ -74,7 +74,7 @@ constexpr int FRAME_SOURCE_HEIGHT_ENERGY = 119;
 // Recorte para la barra de vida
 constexpr int MAX_HP = 100;
 constexpr int SOURCE_X_HP = 29;
-constexpr int SOURCE_Y_HP = 20;
+constexpr int SOURCE_Y_HP = 22;
 constexpr int SOURCE_WIDTH_HP = 11;
 constexpr int SOURCE_HEIGHT_HP = 94;
 constexpr int FRAME_SOURCE_WIDTH_HP = 43;

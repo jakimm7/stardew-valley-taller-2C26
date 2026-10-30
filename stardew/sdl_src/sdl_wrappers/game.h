@@ -40,8 +40,6 @@ class Game {
   InputHandler input_handler;
   ServerHandler server_handler;
 
-  void event_handler();
-  void process_server_messages();
   void render_game();
   void close_everything();
 

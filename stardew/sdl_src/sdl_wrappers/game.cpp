@@ -27,15 +27,11 @@ Game::Game(int id_jugador, ClientProtocol& protocol)
       protocol(protocol),
       sender(protocol, outgoing),
       receiver(protocol, incoming),
-      input_handler(outgoing, running),
+      input_handler(my_id, outgoing, running),
       server_handler(id_jugador, window, running, incoming, game_state) {
   renderers.push_back(&camera_renderer);
   renderers.push_back(&ui_renderer);
 }
-
-void Game::event_handler() { input_handler.poll_events(); }
-
-void Game::process_server_messages() { server_handler.process_messages(); }
 
 void Game::close_everything() {
   outgoing.push(OperationDTO{.domain = SESSION_ADMIN, .action = EXIT_CLIENT});
@@ -58,8 +54,8 @@ void Game::execute() {
   receiver.start();
 
   while (running) {
-    event_handler();
-    process_server_messages();
+    input_handler.poll_events();
+    server_handler.process_messages();
     render_game();
   }
 

@@ -20,7 +20,7 @@ Player::Player(uint16_t id, const std::string& name, uint8_t initial_zone,
       hp(hp),
       energy(energy),
       gold(gold),
-      skin_id(skin_id){}
+      skin_id(skin_id) {}
 
 void Player::move(uint8_t new_direction, uint16_t step) {
   this->direction = new_direction;
@@ -49,6 +49,10 @@ void Player::change_zone(uint8_t new_zone, uint16_t spawn_x, uint16_t spawn_y) {
   this->pos_y = spawn_y;
 }
 
+void Player::decrease_hp(uint16_t damage) {
+  hp = damage >= hp ? 0 : hp - damage;
+}
+
 ServerResponseDTO Player::build_movement_dto() const {
   ServerResponseDTO dto{};
   dto.domain = MOVEMENT;
@@ -68,5 +72,7 @@ EntityDTO Player::to_entity_dto() const {
   ent.pos_y = this->pos_y;
   ent.direction = this->direction;
   ent.state = ENTITY_STATE_IDLE;
+  ent.hp = this->hp;
+  ent.energy = this->energy;
   return ent;
 }

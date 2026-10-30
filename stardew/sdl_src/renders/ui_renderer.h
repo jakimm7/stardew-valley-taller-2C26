@@ -15,7 +15,8 @@ class UIRenderer : public IRenderer {
   TextureManager& texture_manager;
   GameState& game_state;
 
-  void cutting_calc(int max_value, int source_height, int source_x,
+  void cutting_calc(int current_value, int max_value, int source_height,
+                    int source_x,
                     int source_y, int frame_source_width, int source_width,
                     int frame_source_height) const;
 

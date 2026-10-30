@@ -18,14 +18,11 @@ UIRenderer::UIRenderer(int id, SDL2pp::Renderer& renderer,
   texture_manager.get_texture(CLOCK);
 };
 
-void UIRenderer::cutting_calc(int max_value, int source_height, int source_x,
+void UIRenderer::cutting_calc(int current_value, int max_value,
+                              int source_height, int source_x,
                               int source_y, int frame_source_width,
                               int source_width, int frame_source_height) const {
-  auto entities = game_state.get_copy();
-  auto player = entities.find(my_id);
-  if (player == entities.end()) return;
-
-  int current_value = std::clamp(player->second.hp, 0, MAX_HP);
+  current_value = std::clamp(current_value, 0, max_value);
   int current_fill = (current_value * source_height) / max_value;
   if (current_fill == 0) return;
 
@@ -58,13 +55,21 @@ void UIRenderer::render_ui_bar() const {
 }
 
 void UIRenderer::render_ui_energy_bar() const {
-  cutting_calc(MAX_ENERGY, SOURCE_HEIGHT_ENERGY, SOURCE_X_ENERGY,
+  auto entities = game_state.get_copy();
+  auto player = entities.find(my_id);
+  if (player == entities.end()) return;
+  cutting_calc(player->second.energy, MAX_ENERGY, SOURCE_HEIGHT_ENERGY,
+               SOURCE_X_ENERGY,
                SOURCE_Y_ENERGY, FRAME_SOURCE_WIDTH_ENERGY, SOURCE_WIDTH_ENERGY,
                FRAME_SOURCE_HEIGHT_ENERGY);
 }
 
 void UIRenderer::render_ui_health_bar() const {
-  cutting_calc(MAX_HP, SOURCE_HEIGHT_HP, SOURCE_X_HP, SOURCE_Y_HP,
+  auto entities = game_state.get_copy();
+  auto player = entities.find(my_id);
+  if (player == entities.end()) return;
+  cutting_calc(player->second.hp, MAX_HP, SOURCE_HEIGHT_HP, SOURCE_X_HP,
+               SOURCE_Y_HP,
                FRAME_SOURCE_WIDTH_HP, SOURCE_WIDTH_HP, FRAME_SOURCE_HEIGHT_HP);
 }
 
