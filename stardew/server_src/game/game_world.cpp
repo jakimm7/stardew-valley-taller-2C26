@@ -91,11 +91,9 @@ void GameWorld::update(int ticks_to_advance) {
     int previous_ten = clock.get_day_time().minute / 10;
     clock.update_time(ticks_to_advance);
     if (clock.is_day_over())
-        clock.start_new_day();
+        clock.start_new_day();  // ver todos los detalles q me faltan manejar
     int current_ten = clock.get_day_time().minute / 10;
     minute_is_10_multiple = previous_ten != current_ten;
-    if (clock.is_day_over())
-        clock.start_new_day();  // ver todos los detalles q me faltan manejar
 }
 
 bool GameWorld::is_minute_10_multiple() const { return minute_is_10_multiple; }
