@@ -113,7 +113,11 @@ void GameLoop::handle_leave(uint16_t player_id) {
 
 void GameLoop::update_game_state(int ticks_to_advance) {
   world.update(ticks_to_advance);
+  if (world.has_minute_changed()) {
+    // mandar la hora a todos
+  }
 }
+
 
 void GameLoop::send_to_zone(uint8_t zone, const ServerResponseDTO& dto) {
   for (uint16_t id : world.players_in_zone(zone)) {

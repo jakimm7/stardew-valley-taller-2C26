@@ -92,5 +92,11 @@ ServerResponseDTO GameWorld::build_player_chat(uint16_t sender_id,
 }
 
 void GameWorld::update(int ticks_to_advance) {
+  int previous_minute = clock.get_day_time().minute;
   clock.update_time(ticks_to_advance);
+  minute_changed = previous_minute != clock.get_day_time().minute;
+}
+
+bool GameWorld::has_minute_changed() const {
+  return minute_changed;
 }

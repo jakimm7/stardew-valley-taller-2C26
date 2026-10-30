@@ -18,6 +18,7 @@ class GameWorld {
   std::mt19937 rng;  // generador random para el oro
   std::map<uint16_t, Player> players;
   GameClock clock;
+  bool minute_changed;
 
  public:
   explicit GameWorld(const GameConfig& cfg);
