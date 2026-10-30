@@ -5,18 +5,20 @@
 #include "lobby_window.h"
 
 #include <QHeaderView>
-#include <QString>
 #include <QIntValidator>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QString>
 #include <QVBoxLayout>
 #include <string>
 #include <vector>
+
 #include <qt6/QtCore/qstring.h>
 #include <sys/socket.h>
 
-lobby_window::lobby_window(lobby_backend& backend, QWidget* parent): QMainWindow(parent), backend(backend) {
+lobby_window::lobby_window(lobby_backend& backend, QWidget* parent):
+        QMainWindow(parent), backend(backend) {
     stacked_widget = new QStackedWidget(this);
     setCentralWidget(stacked_widget);
 
@@ -56,15 +58,19 @@ void lobby_window::setupConnectPage() {
         const std::string ip = input_host->text().trimmed().toStdString();
         const std::string port = input_port->text().trimmed().toStdString();
         if (name.empty() || ip.empty() || port.empty()) {
-            QMessageBox::warning(this, "Error", "Fill in the player name, the server and the port.");
+            QMessageBox::warning(this, "Error",
+                                 "Fill in the player name, the server and the port.");
             return;
         }
         try {
             backend.connectToServer(ip, port);
             stacked_widget->setCurrentIndex(PAGE_MAIN_MENU);
         } catch (const std::exception& error) {
-            QMessageBox::warning(this, "Could not connect", QString("Couldnot connect to %1:%2\n%3")
-                .arg(QString::fromStdString(ip), QString::fromStdString(port), QString::fromUtf8(error.what())));
+            QMessageBox::warning(
+                    this, "Could not connect",
+                    QString("Couldnot connect to %1:%2\n%3")
+                            .arg(QString::fromStdString(ip), QString::fromStdString(port),
+                                 QString::fromUtf8(error.what())));
         }
     });
     stacked_widget->addWidget(page);
@@ -198,9 +204,8 @@ void lobby_window::setupJoinByCodePage() {
     layout->addWidget(btn_back);
     layout->addStretch();
 
-    connect(btn_back, &QPushButton::clicked, this, [this]() {
-        stacked_widget->setCurrentIndex(PAGE_MAIN_MENU);
-    });
+    connect(btn_back, &QPushButton::clicked, this,
+            [this]() { stacked_widget->setCurrentIndex(PAGE_MAIN_MENU); });
 
     connect(btn_join, &QPushButton::clicked, this, [this]() {
         const std::string code = input_join_code->text().trimmed().toStdString();
@@ -225,7 +230,7 @@ void lobby_window::setupLoadGamePage() {
     table_rooms = new QTableWidget();
     table_rooms->setColumnCount(4);
     table_rooms->setHorizontalHeaderLabels({"Game", "Character", "Avatar", "Multiplayer"});
-    table_rooms->setIconSize(QSize(32,32));
+    table_rooms->setIconSize(QSize(32, 32));
     table_rooms->setEditTriggers(QAbstractItemView::NoEditTriggers);
     table_rooms->setSelectionBehavior(QAbstractItemView::SelectRows);
     table_rooms->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
@@ -238,14 +243,15 @@ void lobby_window::setupLoadGamePage() {
     layout->addWidget(btn_load);
     layout->addWidget(btn_back);
 
-    connect(btn_back, &QPushButton::clicked, this, [this]() {
-        stacked_widget->setCurrentIndex(PAGE_MAIN_MENU);
-    });
+    connect(btn_back, &QPushButton::clicked, this,
+            [this]() { stacked_widget->setCurrentIndex(PAGE_MAIN_MENU); });
 
     connect(btn_load, &QPushButton::clicked, this, [this]() {
         const int row = table_rooms->currentRow();
-        if (row < 0) return;
-        const auto game_id = static_cast<uint16_t>(table_rooms->item(row, 0)->data(Qt::UserRole).toUInt());
+        if (row < 0)
+            return;
+        const auto game_id =
+                static_cast<uint16_t>(table_rooms->item(row, 0)->data(Qt::UserRole).toUInt());
         runGuarded([this, game_id]() { enterGame(backend.loadRoom(game_id)); });
     });
     stacked_widget->addWidget(page);
@@ -254,8 +260,7 @@ void lobby_window::setupLoadGamePage() {
 void lobby_window::refreshMapList() {
     combo_maps->clear();
     for (const MapInfoDTO& map: backend.getMapList()) {
-        combo_maps->addItem(QString::fromStdString(map.name),
-                            (map.map_id));
+        combo_maps->addItem(QString::fromStdString(map.name), (map.map_id));
     }
 }
 
@@ -286,9 +291,12 @@ void lobby_window::refreshRoomTable() {
 
 QPixmap lobby_window::getSkinPixmap(uint8_t skin_id) const {
     QPixmap pix(48, 48);
-    if (skin_id == 0) pix.fill(Qt::cyan);
-    else if (skin_id == 1) pix.fill(Qt::magenta);
-    else pix.fill(Qt::yellow);
+    if (skin_id == 0)
+        pix.fill(Qt::cyan);
+    else if (skin_id == 1)
+        pix.fill(Qt::magenta);
+    else
+        pix.fill(Qt::yellow);
     return pix;
 }
 
@@ -300,7 +308,8 @@ void lobby_window::updateSkinPreview() {
 
 void lobby_window::enterGame(const JoinResults& result) {
     if (!result.ok) {
-        QMessageBox::warning(this, "Could not enter the game", QString::fromStdString(result.message));
+        QMessageBox::warning(this, "Could not enter the game",
+                             QString::fromStdString(result.message));
         return;
     }
     emit gameStarted(result.game_id, result.player_id, result.map_id);

@@ -3,8 +3,8 @@
 
 #include "npc.h"
 
-class Marnie : public NPC {
-  //...
+class Marnie: public NPC {
+    //...
 };
 
 #endif

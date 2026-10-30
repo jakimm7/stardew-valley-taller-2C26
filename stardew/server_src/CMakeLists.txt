@@ -4,6 +4,7 @@ target_sources(taller_server PRIVATE
         config/config_loader.cpp
         game/game_loop.cpp
         game/game_world.cpp
+        game/game_clock.cpp
         game/player.cpp
         game_session/clients_manager.cpp
         game_session/game_session.cpp

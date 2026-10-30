@@ -1,4 +1,5 @@
 #include "server_serializer.h"
+
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -6,7 +7,7 @@
 #include "../../common_src/protocol_constants.h"
 using namespace Protocol_constants;
 
-ServerSerializer::ServerSerializer(Protocol& protocol) : protocol(protocol){}
+ServerSerializer::ServerSerializer(Protocol& protocol): protocol(protocol) {}
 
 void ServerSerializer::serialize(const ServerResponseDTO& dto) {
     switch (dto.domain) {
@@ -22,27 +23,45 @@ void ServerSerializer::serialize(const ServerResponseDTO& dto) {
         case SETTINGS:
             serialize_settings(dto);
             break;
+        case DECREASE_HP:
+            serialize_action(dto);
+            break;
+        case SERVER_IMPULSE:
+            serialize_server_impulse(dto);
+            break;
         // TODO: INTERACT y CHAT
         default:
             throw std::invalid_argument("Dominio de respuesta no soportada");
     }
 }
 
+void ServerSerializer::serialize_server_impulse(const ServerResponseDTO& dto) {
+    if (dto.action != TIME_UPDATE)
+        throw std::invalid_argument("Accion de impulso no soportada");
+
+    protocol.send_uint8(dto.action);
+    protocol.send_uint16(dto.day);
+    protocol.send_uint8(dto.hour);
+    protocol.send_uint8(dto.minute);
+}
+
 void ServerSerializer::send_entities(const std::vector<EntityDTO>& entities) {
     protocol.send_uint16(static_cast<uint16_t>(entities.size()));
-    for (const auto& entity : entities) {
+    for (const auto& entity: entities) {
         protocol.send_uint16(entity.entity_id);
         protocol.send_uint8(entity.type);
         protocol.send_uint16(entity.pos_x);
         protocol.send_uint16(entity.pos_y);
         protocol.send_uint8(entity.direction);
         protocol.send_uint8(entity.state);
+        protocol.send_uint8(entity.hp);
+        protocol.send_uint8(entity.energy);
     }
 }
 
 void ServerSerializer::send_items(const std::vector<InventorySlotDTO>& items) {
     protocol.send_uint16(static_cast<uint16_t>(items.size()));
-    for (const auto& item : items) {
+    for (const auto& item: items) {
         protocol.send_uint16(item.item_id);
         protocol.send_uint8(item.quantity);
     }
@@ -63,7 +82,7 @@ void ServerSerializer::serialize_session(const ServerResponseDTO& dto) {
         case LIST_MAPS:
             protocol.send_uint8(dto.action);
             protocol.send_uint16(static_cast<uint16_t>(dto.maps.size()));
-            for (const auto& map : dto.maps) {
+            for (const auto& map: dto.maps) {
                 protocol.send_uint8(map.map_id);
                 protocol.send_string(map.name);
             }
@@ -71,7 +90,7 @@ void ServerSerializer::serialize_session(const ServerResponseDTO& dto) {
         case LIST_GAMES:
             protocol.send_uint8(dto.action);
             protocol.send_uint16(static_cast<uint16_t>(dto.games.size()));
-            for (const auto& game : dto.games) {
+            for (const auto& game: dto.games) {
                 protocol.send_uint16(game.game_id);
                 protocol.send_string(game.game_name);
                 protocol.send_uint8(game.players_count);

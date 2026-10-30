@@ -7,6 +7,7 @@
 
 #include "../../common_src/dtos.h"
 #include "../../common_src/queue.h"
+
 #include "game_session.h"
 #include "games_manager.h"
 

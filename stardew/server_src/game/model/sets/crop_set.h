@@ -3,8 +3,8 @@
 
 #include "set.h"
 
-class CropSet : public Set {
-  //...
+class CropSet: public Set {
+    //...
 };
 
 #endif

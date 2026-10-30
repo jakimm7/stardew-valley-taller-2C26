@@ -3,8 +3,8 @@
 
 #include "mineral.h"
 
-class Silver : public Mineral {
-  //...
+class Silver: public Mineral {
+    //...
 };
 
 #endif

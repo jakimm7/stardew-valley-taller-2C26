@@ -2,13 +2,14 @@
 #define GAME_LOOP_H
 
 #include "../../common_src/player_operation.h"
-#include "../../common_src/thread.h"
 #include "../../common_src/queue.h"
-#include "../game_session/clients_manager.h"
-#include "game_world.h"
+#include "../../common_src/thread.h"
 #include "../config/game_config.h"
+#include "../game_session/clients_manager.h"
 
-class GameLoop : public Thread {
+#include "game_world.h"
+
+class GameLoop: public Thread {
 private:
     Queue<PlayerOperation>& command_queue;
     ClientsManager& clients_manager;

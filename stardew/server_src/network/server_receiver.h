@@ -8,6 +8,7 @@
 #include "../../common_src/thread.h"
 #include "../game_session/games_manager.h"
 #include "../game_session/lobby_handler.h"
+
 #include "server_protocol.h"
 
 // Cuando esta en el lobby, le manda cada mensaje al LobbyHandler
@@ -16,12 +17,13 @@
 class ServerReceiver: public Thread {
 private:
     ServerProtocol& protocol;
-    Queue<ServerResponseDTO>& responses_queue; // esto lo lee el sender
+    Queue<ServerResponseDTO>& responses_queue;  // esto lo lee el sender
     const uint16_t client_id;
     LobbyHandler lobby;
 
-    GameSession* session;  // la inicializamos en nullptr, quiere decir que el cliente esta en el lobby
-    uint16_t player_id; // se asigna en gamesession
+    GameSession*
+            session;  // la inicializamos en nullptr, quiere decir que el cliente esta en el lobby
+    uint16_t player_id;  // se asigna en gamesession
 
     void handle(OperationDTO operation);
     void handle_game_message(OperationDTO operation);

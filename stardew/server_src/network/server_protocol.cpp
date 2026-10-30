@@ -13,6 +13,7 @@ ServerProtocol::ServerProtocol(Socket&& socket): protocol(std::move(socket)), se
     deserializers[INTERACT] = std::make_unique<Interact_SD>(protocol);
     deserializers[CHAT] = std::make_unique<Chat_SD>(protocol);
     deserializers[SETTINGS] = std::make_unique<Settings_SD>(protocol);
+    deserializers[DECREASE_HP] = std::make_unique<DecreaseLife_SD>(protocol);
 }
 
 OperationDTO ServerProtocol::receive_operation() {
@@ -25,6 +26,4 @@ void ServerProtocol::send_response(const ServerResponseDTO& response) {
     serializer.serialize(response);
 }
 
-void ServerProtocol::shutdown() {
-    protocol.shutdown();
-}
+void ServerProtocol::shutdown() { protocol.shutdown(); }

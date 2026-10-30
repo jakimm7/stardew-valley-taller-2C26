@@ -1,9 +1,13 @@
 #include "client_receiver.h"
-#include <stdexcept>
+
 #include <iostream>
+#include <stdexcept>
+
 #include "../common_src/connection_closed.h"
 
-ClientReceiver::ClientReceiver(ClientProtocol& protocol_client, Queue<ServerResponseDTO>& entry_queue): entry_queue(entry_queue), protocol_client(protocol_client){}
+ClientReceiver::ClientReceiver(ClientProtocol& protocol_client,
+                               Queue<ServerResponseDTO>& entry_queue):
+        entry_queue(entry_queue), protocol_client(protocol_client) {}
 
 void ClientReceiver::run() {
     try {
@@ -17,6 +21,5 @@ void ClientReceiver::run() {
     }
     try {
         entry_queue.close();
-    } catch (const std::runtime_error&) {
-    }
+    } catch (const std::runtime_error&) {}
 }

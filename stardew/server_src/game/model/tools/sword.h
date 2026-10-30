@@ -3,8 +3,8 @@
 
 #include "tool.h"
 
-class Sword : public Tool {
-  //...
+class Sword: public Tool {
+    //...
 };
 
 #endif

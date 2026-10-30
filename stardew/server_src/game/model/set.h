@@ -2,7 +2,7 @@
 #define __SET_H__
 
 class Set {
-  //...
+    //...
 };
 
 #endif
