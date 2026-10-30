@@ -16,6 +16,7 @@ Game::Game(int id_jugador, ClientProtocol& protocol):
         my_id(id_jugador),
         running(true),
         sdl(SDL_INIT_VIDEO),
+        ttf(),
         window("Cliente Multijugador - Jugador " + std::to_string(id_jugador),
                SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, WINDOW_WIDTH, WINDOW_HEIGHT,
                SDL_WINDOW_SHOWN),

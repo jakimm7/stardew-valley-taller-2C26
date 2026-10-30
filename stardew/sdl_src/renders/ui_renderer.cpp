@@ -10,7 +10,7 @@ UIRenderer::UIRenderer(int id, SDL2pp::Renderer& renderer, TextureManager& textu
                        GameState& game_state):
         my_id(id),
         renderer(renderer),
-        // chat_font(CHAT_FONT_PATH, 24),
+        clock_font(CHAT_FONT_PATH, CLOCK_FONT_SIZE),
         texture_manager(texture_manager),
         game_state(game_state) {
     texture_manager.get_texture(EMPTY_BARS);
@@ -71,15 +71,35 @@ void UIRenderer::render_ui_health_bar() const {
                  FRAME_SOURCE_WIDTH_HP, SOURCE_WIDTH_HP, FRAME_SOURCE_HEIGHT_HP);
 }
 
+std::string UIRenderer::calc_time_text() const {
+    GameTime game_time = game_state.get_time();
+
+    int display_hour = game_time.hour % 12;
+    if (display_hour == 0)
+        display_hour = 12;
+    std::string meridiem = game_time.hour < 12 ? AM_STR : PM_STR;
+    std::string minute = std::to_string(game_time.minute);
+    if (game_time.minute < 10)
+        minute = "0" + minute;
+    std::string time_text = std::to_string(display_hour) + ":" + minute + " " + meridiem;
+
+    return time_text;
+}
+
 void UIRenderer::render_ui_clock() const {
     auto clock = texture_manager.get_texture(CLOCK);
 
-    int pos_x = WINDOW_WIDTH - CLOCK_WIDTH - CLOCK_PADDING;
-    int pos_y = CLOCK_PADDING;
-
-    SDL2pp::Rect dst_rect(pos_x, pos_y, CLOCK_WIDTH, CLOCK_HEIGHT);
+    SDL2pp::Rect dst_rect(POS_X_CLOCK, POS_Y_CLOCK, CLOCK_WIDTH, CLOCK_HEIGHT);
 
     renderer.Copy(*clock, SDL2pp::NullOpt, dst_rect);
+
+    std::string time_text = calc_time_text();
+
+    SDL2pp::Texture time_texture(renderer,
+                                 clock_font.RenderText_Blended(time_text, TEXT_COLOR_CLOCK));
+    SDL2pp::Rect text_rect(POS_X_CLOCK + CLOCK_TEXT_OFFSET_X, POS_Y_CLOCK + CLOCK_TEXT_OFFSET_Y,
+                           time_texture.GetWidth(), time_texture.GetHeight());
+    renderer.Copy(time_texture, SDL2pp::NullOpt, text_rect);
 }
 
 // Esto no deberia tener un mensaje como parametro, sino que

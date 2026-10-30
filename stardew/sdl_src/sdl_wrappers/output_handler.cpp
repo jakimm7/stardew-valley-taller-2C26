@@ -32,7 +32,11 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
         game_state.update_entity_health(my_id, static_cast<uint8_t>(response.hp));
     };
 
-    domain_handlers[SERVER_IMPULSE] = [](const ServerResponseDTO&) {};
+    domain_handlers[SERVER_IMPULSE] = [this](const ServerResponseDTO& response) {
+        if (response.action == TIME_UPDATE) {
+            game_state.update_time(response.day, response.hour, response.minute);
+        }
+    };
 }
 
 void OutputHandler::set_title(const ServerResponseDTO& response) const {
