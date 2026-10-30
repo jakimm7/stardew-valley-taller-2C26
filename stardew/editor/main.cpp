@@ -1,15 +1,15 @@
 #include <QApplication>
 #include <QWidget>
 
+#include "editor_window.h"
+
 
 int main(int argc, char *argv[]) {
 
-    QApplication app(argc, argv);
-    QWidget window;
-    window.resize(800, 600);
-    window.setWindowTitle("Stardew Valley - Creador de Mapas");
+   QApplication app(argc, argv);
 
-    window.show();
+   EditorWindow window(nullptr);
 
-    return app.exec();
+   window.show();
+   return app.exec();
 }
