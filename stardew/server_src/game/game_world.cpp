@@ -4,7 +4,8 @@
 using namespace Protocol_constants;
 
 GameWorld::GameWorld(const GameConfig& cfg) : config(cfg), rng(std::random_device{}()),
-    clock(cfg.server.ticks_per_second, cfg.day.real_minutes_per_day) {}
+    clock(cfg.server.ticks_per_second, cfg.day.real_minutes_per_day),
+    minute_changed(false) {}
 
 void GameWorld::add_player(uint16_t player_id, const std::string& name,
                            uint8_t skin_id) {

@@ -38,6 +38,7 @@ class GameWorld {
                                       const OperationDTO& dto) const;
 
   void update(int ticks_to_advance);
+  bool has_minute_changed() const;
 };
 
 #endif
