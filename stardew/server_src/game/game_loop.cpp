@@ -83,7 +83,8 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
       // TODO: interacciones
       break;
     case DECREASE_HP: {
-      ServerResponseDTO response = world.decrease_player_hp(player_id, 25);
+      ServerResponseDTO response =
+          world.decrease_player_hp(player_id, HP_QUANTUM);
       clients_manager.send_to(player_id, response);
       break;
     }
