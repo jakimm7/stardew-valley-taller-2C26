@@ -3,8 +3,8 @@
 
 #include "set.h"
 
-class CombatSet : public Set {
-  //...
+class CombatSet: public Set {
+    //...
 };
 
 #endif

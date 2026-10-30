@@ -49,6 +49,5 @@ bool ClientHandler::is_dead() const { return !receiver.is_alive(); }
 ClientHandler::~ClientHandler() {
     try {
         kill();
-    } catch (...) {
-    }
+    } catch (...) {}
 }

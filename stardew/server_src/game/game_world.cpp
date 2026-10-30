@@ -3,94 +3,109 @@
 #include "../../common_src/protocol_constants.h"
 using namespace Protocol_constants;
 
-GameWorld::GameWorld(const GameConfig& cfg) : config(cfg), rng(std::random_device{}()),
-    clock(cfg.server.ticks_per_second, cfg.day.real_minutes_per_day) {}
+GameWorld::GameWorld(const GameConfig& cfg):
+        config(cfg),
+        rng(std::random_device{}()),
+        clock(cfg.server.ticks_per_second, cfg.day.real_minutes_per_day),
+        minute_is_10_multiple(false) {}
 
-void GameWorld::add_player(uint16_t player_id, const std::string& name,
-                           uint8_t skin_id) {
-  std::uniform_int_distribution<uint16_t> gold_dist(
-      config.player.min_initial_gold, config.player.max_initial_gold);
-  uint16_t initial_gold = gold_dist(rng);
+void GameWorld::add_player(uint16_t player_id, const std::string& name, uint8_t skin_id) {
+    std::uniform_int_distribution<uint16_t> gold_dist(config.player.min_initial_gold,
+                                                      config.player.max_initial_gold);
+    uint16_t initial_gold = gold_dist(rng);
 
-  players.emplace(player_id,
-                  Player(player_id, name, FARM, config.player.spawn_x,
-                         config.player.spawn_y, config.player.initial_hp,
-                         config.player.initial_energy, initial_gold, skin_id));
+    players.emplace(player_id, Player(player_id, name, FARM, config.player.spawn_x,
+                                      config.player.spawn_y, config.player.initial_hp,
+                                      config.player.initial_energy, initial_gold, skin_id));
 }
 
 void GameWorld::remove_player(uint16_t player_id) { players.erase(player_id); }
 
-bool GameWorld::has_player(uint16_t player_id) const {
-  return players.contains(player_id);
-}
+bool GameWorld::has_player(uint16_t player_id) const { return players.contains(player_id); }
 
 uint8_t GameWorld::get_player_zone(uint16_t player_id) const {
-  return players.at(player_id).get_zone();
+    return players.at(player_id).get_zone();
 }
 
 std::vector<uint16_t> GameWorld::players_in_zone(uint8_t zone) const {
-  std::vector<uint16_t> ids;
-  for (const auto& [id, player] : players) {
-    if (player.get_zone() == zone) ids.push_back(id);
-  }
-  return ids;
+    std::vector<uint16_t> ids;
+    for (const auto& [id, player]: players) {
+        if (player.get_zone() == zone)
+            ids.push_back(id);
+    }
+    return ids;
 }
 
-ServerResponseDTO GameWorld::move_player(uint16_t player_id,
-                                         uint8_t direction) {
-  Player& player = players.at(player_id);
-  player.move(direction, config.player.player_step);
-  return player.build_movement_dto();
+ServerResponseDTO GameWorld::move_player(uint16_t player_id, uint8_t direction) {
+    Player& player = players.at(player_id);
+    player.move(direction, config.player.player_step);
+    return player.build_movement_dto();
 }
 
-ServerResponseDTO GameWorld::decrease_player_hp(uint16_t player_id,
-                                                uint16_t damage) {
-  Player& player = players.at(player_id);
-  player.decrease_hp(damage);
-  ServerResponseDTO response{};
-  response.domain = DECREASE_HP;
-  response.action = DECREASE_HP_ACT;
-  response.status = STATUS_OK;
-  response.hp = player.get_hp();
-  return response;
+ServerResponseDTO GameWorld::decrease_player_hp(uint16_t player_id, uint16_t damage) {
+    Player& player = players.at(player_id);
+    player.decrease_hp(damage);
+    ServerResponseDTO response{};
+    response.domain = DECREASE_HP;
+    response.action = DECREASE_HP_ACT;
+    response.status = STATUS_OK;
+    response.hp = player.get_hp();
+    return response;
 }
 
 void GameWorld::change_zone(uint16_t player_id, uint8_t new_zone) {
-  Player& player = players.at(player_id);
-  player.change_zone(new_zone, config.player.zone_spawn_x,
-                     config.player.zone_spawn_y);
+    Player& player = players.at(player_id);
+    player.change_zone(new_zone, config.player.zone_spawn_x, config.player.zone_spawn_y);
 }
 
 ServerResponseDTO GameWorld::build_zone_snapshot(uint16_t player_id) const {
-  const Player& player = players.at(player_id);
+    const Player& player = players.at(player_id);
 
-  ServerResponseDTO dto{};
-  dto.domain = MAP;
-  dto.action = player.get_zone();
-  dto.actor_id = player_id;
-  dto.hp = player.get_hp();
-  dto.energy = player.get_energy();
-  dto.gold = player.get_gold();
-  for (const auto& [id, other] : players) {
-    if (other.get_zone() == player.get_zone())
-      dto.entities.push_back(other.to_entity_dto());
-  }
-  return dto;
+    ServerResponseDTO dto{};
+    dto.domain = MAP;
+    dto.action = player.get_zone();
+    dto.actor_id = player_id;
+    dto.hp = player.get_hp();
+    dto.energy = player.get_energy();
+    dto.gold = player.get_gold();
+    for (const auto& [id, other]: players) {
+        if (other.get_zone() == player.get_zone())
+            dto.entities.push_back(other.to_entity_dto());
+    }
+    return dto;
 }
 
-ServerResponseDTO GameWorld::build_player_chat(uint16_t sender_id,
-                                               const OperationDTO& dto) const {
-  ServerResponseDTO message{};
-  message.domain = CHAT;
-  message.action = PLAYER_CHAT;
-  message.sub_action = dto.sub_action;
-  message.actor_id = sender_id;
-  message.target_id = dto.target_id;
-  message.sender_name = players.at(sender_id).get_name();
-  message.message = dto.message;
-  return message;
+ServerResponseDTO GameWorld::build_player_chat(uint16_t sender_id, const OperationDTO& dto) const {
+    ServerResponseDTO message{};
+    message.domain = CHAT;
+    message.action = PLAYER_CHAT;
+    message.sub_action = dto.sub_action;
+    message.actor_id = sender_id;
+    message.target_id = dto.target_id;
+    message.sender_name = players.at(sender_id).get_name();
+    message.message = dto.message;
+    return message;
 }
 
 void GameWorld::update(int ticks_to_advance) {
-  clock.update_time(ticks_to_advance);
+    int previous_ten = clock.get_day_time().minute / 10;
+    clock.update_time(ticks_to_advance);
+    if (clock.is_day_over())
+        clock.start_new_day();  // ver todos los detalles q me faltan manejar
+    int current_ten = clock.get_day_time().minute / 10;
+    minute_is_10_multiple = previous_ten != current_ten;
+}
+
+bool GameWorld::is_minute_10_multiple() const { return minute_is_10_multiple; }
+
+ServerResponseDTO GameWorld::build_time_change() const {
+    DayTime time = clock.get_day_time();
+    ServerResponseDTO dto{};
+    dto.domain = SERVER_IMPULSE;
+    dto.action = TIME_UPDATE;
+    dto.day = time.day;
+    dto.hour = time.hour;
+    dto.minute = time.minute;
+
+    return dto;
 }

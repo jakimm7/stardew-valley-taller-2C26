@@ -4,7 +4,6 @@
 #include <iostream>
 #include <string>
 
-
 #include "server.h"
 
 #define IDX_PORT 0
@@ -25,7 +24,7 @@ int main(int argc, char* argv[]) {
         return EXIT_FAILURE;
     }
     try {
-        Server server(argv[1],config_path());
+        Server server(argv[1], config_path());
         server.run();
         return EXIT_SUCCESS;
     } catch (const std::exception& e) {

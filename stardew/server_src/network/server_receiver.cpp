@@ -15,7 +15,7 @@ ServerReceiver::ServerReceiver(ServerProtocol& protocol, GamesManager& games,
         client_id(client_id),
         lobby(games, responses_queue),
         session(nullptr),
-        player_id(0){}
+        player_id(0) {}
 
 void ServerReceiver::run() {
     try {

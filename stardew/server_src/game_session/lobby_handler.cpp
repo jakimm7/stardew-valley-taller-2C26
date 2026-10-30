@@ -68,7 +68,7 @@ std::optional<JoinedGame> LobbyHandler::load_game(const OperationDTO& operation)
     return enter(*game, LOAD_GAME);
 }
 
-std::optional<JoinedGame> LobbyHandler::enter(GameSession& game, uint8_t action,uint8_t skin_id) {
+std::optional<JoinedGame> LobbyHandler::enter(GameSession& game, uint8_t action, uint8_t skin_id) {
     // add_player valida (llena, nombre repetido, no participo), asigna el player_id,
     // responde OK por responses_queue y registra la cola en el ClientsManager de la sesion.
     JoinResult result = game.add_player(player_name, skin_id, action, responses_queue);

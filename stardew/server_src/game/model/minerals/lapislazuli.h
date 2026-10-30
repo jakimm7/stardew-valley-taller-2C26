@@ -3,8 +3,8 @@
 
 #include "mineral.h"
 
-class Lapislazuli : public Mineral {
-  //...
+class Lapislazuli: public Mineral {
+    //...
 };
 
 #endif

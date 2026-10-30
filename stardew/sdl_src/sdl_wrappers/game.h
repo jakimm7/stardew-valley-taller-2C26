@@ -1,8 +1,9 @@
 #ifndef GAME_H_
 #define GAME_H_
 
-#include <SDL2pp/SDL2pp.hh>
 #include <atomic>
+
+#include <SDL2pp/SDL2pp.hh>
 
 #include "../../client_src/client_protocol.h"
 #include "../../client_src/client_receiver.h"
@@ -11,43 +12,44 @@
 #include "../../common_src/queue.h"
 #include "../renders/camera_renderer.h"
 #include "../renders/ui_renderer.h"
+
 #include "game_state.h"
 #include "input_handler.h"
 #include "output_handler.h"
 #include "texture_manager.h"
 
 class Game {
- private:
-  int my_id;
-  std::atomic<bool> running;
+private:
+    int my_id;
+    std::atomic<bool> running;
 
-  SDL2pp::SDL sdl;
-  SDL2pp::Window window;
-  SDL2pp::Renderer renderer;
-  // SDL2pp::SDLTTF ttf;
+    SDL2pp::SDL sdl;
+    SDL2pp::Window window;
+    SDL2pp::Renderer renderer;
+    // SDL2pp::SDLTTF ttf;
 
-  TextureManager texture_manager;
-  GameState game_state;
-  CameraRenderer camera_renderer;
-  std::vector<IRenderer*> renderers;
+    TextureManager texture_manager;
+    GameState game_state;
+    CameraRenderer camera_renderer;
+    std::vector<IRenderer*> renderers;
 
-  UIRenderer ui_renderer;
-  ClientProtocol& protocol;
-  Queue<OperationDTO> outgoing;
-  Queue<ServerResponseDTO> incoming;
-  ClientSender sender;
-  ClientReceiver receiver;
-  InputHandler input_handler;
-  OutputHandler output_handler;
+    UIRenderer ui_renderer;
+    ClientProtocol& protocol;
+    Queue<OperationDTO> outgoing;
+    Queue<ServerResponseDTO> incoming;
+    ClientSender sender;
+    ClientReceiver receiver;
+    InputHandler input_handler;
+    OutputHandler output_handler;
 
-  void render_game();
-  void close_everything();
+    void render_game();
+    void close_everything();
 
- public:
-  explicit Game(int id_jugador, ClientProtocol& protocol);
-  ~Game() = default;
+public:
+    explicit Game(int id_jugador, ClientProtocol& protocol);
+    ~Game() = default;
 
-  void execute();
+    void execute();
 };
 
 #endif

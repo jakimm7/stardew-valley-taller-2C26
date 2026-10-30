@@ -32,7 +32,7 @@ ServerConfig ConfigLoader::load_server() const {
     cfg.max_players = require<uint8_t>(section, "max_players");
 
     if (const toml::array* map_names = section["maps"].as_array()) {
-        for (const auto& map_name : *map_names) {
+        for (const auto& map_name: *map_names) {
             if (auto name = map_name.value<std::string>())
                 cfg.maps.push_back(*name);
         }
@@ -62,9 +62,11 @@ PlayerConfig ConfigLoader::load_player() const {
     cfg.sword_damage = require<uint16_t>(section, "sword_damage");
 
     if (cfg.initial_hp == 0 || cfg.initial_energy == 0)
-        throw std::runtime_error("config: player.initial_hp e initial_energy deben ser mayores a 0");
+        throw std::runtime_error(
+                "config: player.initial_hp e initial_energy deben ser mayores a 0");
     if (cfg.min_initial_gold > cfg.max_initial_gold)
-        throw std::runtime_error("config: player.min_initial_gold no puede superar a max_initial_gold");
+        throw std::runtime_error(
+                "config: player.min_initial_gold no puede superar a max_initial_gold");
     return cfg;
 }
 

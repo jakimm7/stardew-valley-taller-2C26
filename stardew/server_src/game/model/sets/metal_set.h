@@ -3,8 +3,8 @@
 
 #include "set.h"
 
-class MetalSet : public Set {
-  //...
+class MetalSet: public Set {
+    //...
 };
 
 #endif

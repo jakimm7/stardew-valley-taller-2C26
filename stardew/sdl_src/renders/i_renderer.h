@@ -2,10 +2,10 @@
 #define I_RENDERER_H
 
 class IRenderer {
- public:
-  virtual void render() = 0;
+public:
+    virtual void render() = 0;
 
-  virtual ~IRenderer() = default;
+    virtual ~IRenderer() = default;
 };
 
 #endif

@@ -13,12 +13,12 @@ void ClientsManager::remove_client_queue(uint16_t player_id) {
 void ClientsManager::try_send(Queue<ServerResponseDTO>& queue, const ServerResponseDTO& dto) {
     try {
         queue.try_push(dto);
-    } catch (const ClosedQueue&) { }
+    } catch (const ClosedQueue&) {}
 }
 
 void ClientsManager::broadcast(const ServerResponseDTO& dto) {
     std::lock_guard<std::mutex> lock(mutex);
-    for (auto& [player_id, queue_ptr] : client_queues) {
+    for (auto& [player_id, queue_ptr]: client_queues) {
         try_send(*queue_ptr, dto);
     }
 }

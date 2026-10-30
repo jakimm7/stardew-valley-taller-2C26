@@ -3,8 +3,8 @@
 
 #include "tool.h"
 
-class WateringCan : public Tool {
-  //...
+class WateringCan: public Tool {
+    //...
 };
 
 #endif
