@@ -1,8 +1,8 @@
 #ifndef SERVER_SERIALIZER_H
 #define SERVER_SERIALIZER_H
 
-#include "../../common_src/protocol.h"
 #include "../../common_src/dtos.h"
+#include "../../common_src/protocol.h"
 
 class ServerSerializer {
 private:
@@ -22,4 +22,4 @@ public:
     void serialize(const ServerResponseDTO& dto);
 };
 
-#endif 
+#endif

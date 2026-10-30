@@ -8,9 +8,10 @@
 #include "../../common_src/socket.h"
 #include "../../common_src/thread.h"
 #include "../game_session/games_manager.h"
+
 #include "client_handler.h"
 
-class Acceptor : public Thread {
+class Acceptor: public Thread {
 private:
     Socket skt;
     GamesManager& games_manager;

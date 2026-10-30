@@ -3,6 +3,7 @@
 //
 
 #include "lobby_backend.h"
+
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -18,7 +19,7 @@ void lobby_backend::connectToServer(const std::string& ip, const std::string& po
     protocol = std::make_unique<ClientProtocol>(Socket(ip.c_str(), port.c_str()));
 }
 
-std::vector<MapInfoDTO>lobby_backend::getMapList() {
+std::vector<MapInfoDTO> lobby_backend::getMapList() {
     OperationDTO operation{.domain = SESSION_ADMIN, .action = LIST_MAPS};
     ServerResponseDTO reply = send_request(operation);
     return std::move(reply.maps);
@@ -30,18 +31,24 @@ std::vector<GameInfoDTO> lobby_backend::getRoomList(const std::string& char_name
     return std::move(reply.games);
 }
 
-JoinResults lobby_backend::createRoom(const std::string& char_name, const std::string& game_name, uint8_t map_id, uint8_t skin_id) {
+JoinResults lobby_backend::createRoom(const std::string& char_name, const std::string& game_name,
+                                      uint8_t map_id, uint8_t skin_id) {
     OperationDTO operation{.domain = SESSION_ADMIN,
-        .action = CREATE_GAME,
-        .map_id = map_id,
-        .skin_id = skin_id,
-        .game_name = game_name,
-        .player_name = char_name};
-   return to_join_results(send_request(operation));
+                           .action = CREATE_GAME,
+                           .map_id = map_id,
+                           .skin_id = skin_id,
+                           .game_name = game_name,
+                           .player_name = char_name};
+    return to_join_results(send_request(operation));
 }
 
-JoinResults lobby_backend::joinRoom(const std::string& join_code, const std::string& char_name, uint8_t skin_id) {
-    OperationDTO operation{.domain = SESSION_ADMIN, .action = JOIN_GAME, .skin_id = skin_id, .player_name = char_name, .join_code = join_code };
+JoinResults lobby_backend::joinRoom(const std::string& join_code, const std::string& char_name,
+                                    uint8_t skin_id) {
+    OperationDTO operation{.domain = SESSION_ADMIN,
+                           .action = JOIN_GAME,
+                           .skin_id = skin_id,
+                           .player_name = char_name,
+                           .join_code = join_code};
     return to_join_results(send_request(operation));
 }
 
@@ -61,9 +68,7 @@ void lobby_backend::notifyExitClient() {
     if (isConnected()) {
         try {
             protocol->send_operation(OperationDTO{.domain = SESSION_ADMIN, .action = EXIT_CLIENT});
-        } catch (std::exception& e) {
-
-        }
+        } catch (std::exception& e) {}
     }
     disconnect();
 }
@@ -77,8 +82,9 @@ ServerResponseDTO lobby_backend::send_request(const OperationDTO& operation) {
 
     if (reply.domain != SESSION_ADMIN || reply.action != operation.action) {
         throw std::runtime_error("respuesta inesperada del servidor: se pidio la accion " +
-            std::to_string(operation.action) + " y llego el dominio " + std::to_string(reply.domain)
-            + ", accion " + std::to_string(reply.action));
+                                 std::to_string(operation.action) + " y llego el dominio " +
+                                 std::to_string(reply.domain) + ", accion " +
+                                 std::to_string(reply.action));
     }
     return reply;
 }
@@ -100,4 +106,3 @@ void lobby_backend::require_connection() const {
         throw std::logic_error("el lobby no tiene una conexión con el servidor");
     }
 }
-

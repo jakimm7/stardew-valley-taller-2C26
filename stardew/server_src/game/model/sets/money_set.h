@@ -3,8 +3,8 @@
 
 #include "set.h"
 
-class MoneySet : public Set {
-  //...
+class MoneySet: public Set {
+    //...
 };
 
 #endif

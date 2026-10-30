@@ -3,8 +3,8 @@
 
 #include "crop.h"
 
-class StrawBerry : public Crop {
-  //...
+class StrawBerry: public Crop {
+    //...
 };
 
 #endif

@@ -6,29 +6,29 @@
 #include "../../common_src/dtos.h"
 #include "../sdl_wrappers/game_state.h"
 #include "../sdl_wrappers/texture_manager.h"
+
 #include "i_renderer.h"
 
-class CameraRenderer : public IRenderer {
- private:
-  SDL2pp::Renderer& renderer;
-  TextureManager& texture_manager;
-  GameState& game_state;
-  int my_id;
+class CameraRenderer: public IRenderer {
+private:
+    SDL2pp::Renderer& renderer;
+    TextureManager& texture_manager;
+    GameState& game_state;
+    int my_id;
 
-  int render_direction(std::string direction) const;
-  void set_color_by_id(int id, SDL2pp::Texture& texture) const;
-  void render_background(SDL2pp::Renderer& renderer,
-                         TextureManager& texture_manager,
-                         const SDL2pp::Rect& camera) const;
-  void render_pj(EntityRender entity, int id, SDL2pp::Texture& textura,
-                 const SDL2pp::Rect& camera);
+    int render_direction(std::string direction) const;
+    void set_color_by_id(int id, SDL2pp::Texture& texture) const;
+    void render_background(SDL2pp::Renderer& renderer, TextureManager& texture_manager,
+                           const SDL2pp::Rect& camera) const;
+    void render_pj(EntityRender entity, int id, SDL2pp::Texture& textura,
+                   const SDL2pp::Rect& camera);
 
- public:
-  CameraRenderer(SDL2pp::Renderer& renderer, TextureManager& texture_manager,
-                 GameState& game_state, int id);
-  ~CameraRenderer() = default;
+public:
+    CameraRenderer(SDL2pp::Renderer& renderer, TextureManager& texture_manager,
+                   GameState& game_state, int id);
+    ~CameraRenderer() = default;
 
-  void render() override;
+    void render() override;
 };
 
 #endif

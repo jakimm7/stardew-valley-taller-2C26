@@ -2,8 +2,8 @@
 #define CLIENTS_MANAGER_H
 
 #include <cstdint>
-#include <mutex>
 #include <map>
+#include <mutex>
 
 #include "../../common_src/dtos.h"
 #include "../../common_src/queue.h"

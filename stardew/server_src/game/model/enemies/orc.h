@@ -3,8 +3,8 @@
 
 #include "enemy.h"
 
-class Orc : public Enemy {
-  //...
+class Orc: public Enemy {
+    //...
 };
 
 #endif

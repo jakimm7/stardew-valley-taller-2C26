@@ -3,8 +3,8 @@
 
 #include "crop.h"
 
-class Potato : public Crop {
-  //...
+class Potato: public Crop {
+    //...
 };
 
 #endif

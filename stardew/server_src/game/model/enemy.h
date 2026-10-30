@@ -2,7 +2,7 @@
 #define __ENEMY_H__
 
 class Enemy {
-  //...
+    //...
 };
 
 #endif

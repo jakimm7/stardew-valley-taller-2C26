@@ -16,9 +16,8 @@ constexpr uint8_t INTERACT = 3;
 constexpr uint8_t CHAT = 4;
 constexpr uint8_t SETTINGS = 5;
 constexpr uint8_t CUSTOMIZE = 6;
-constexpr uint8_t SERVER_IMPULSE =
-    7;  // Respuestas que da el server sin que haya una operacion x parte del
-        // cliente (ejemplo que se baje la vida)
+constexpr uint8_t SERVER_IMPULSE = 7;  // Respuestas que da el server sin que haya una operacion x
+                                       // parte del cliente (ejemplo que se baje la vida)
 constexpr uint8_t DECREASE_HP = 8;  // PROVISORIA PARA DEMO
 
 // Acciones del dominio de SESSION_ADMIN
@@ -42,8 +41,8 @@ constexpr uint8_t MARKET = 2;
 constexpr uint8_t CAVE = 3;
 constexpr uint8_t HOME = 4;
 
-    // Acciones del dominio SERVER_IMPULSE
-    constexpr uint8_t TIME_UPDATE = 0;
+// Acciones del dominio SERVER_IMPULSE
+constexpr uint8_t TIME_UPDATE = 0;
 
 // Targets (entidades) del dominio de INTERACT
 constexpr uint8_t PLAYER = 0;
