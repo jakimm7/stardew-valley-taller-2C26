@@ -104,7 +104,6 @@ ServerResponseDTO GameWorld::build_time_change() const {
     dto.domain = SERVER_IMPULSE;
     dto.action = TIME_UPDATE;
     dto.day = time.day;
-    dto.day_string = time.day_string;
     dto.hour = time.hour;
     dto.minute = time.minute;
 

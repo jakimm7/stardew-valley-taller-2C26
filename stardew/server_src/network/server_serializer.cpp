@@ -41,7 +41,6 @@ void ServerSerializer::serialize_server_impulse(const ServerResponseDTO& dto) {
 
     protocol.send_uint8(dto.action);
     protocol.send_uint16(dto.day);
-    protocol.send_string(dto.day_string);
     protocol.send_uint8(dto.hour);
     protocol.send_uint8(dto.minute);
 }
