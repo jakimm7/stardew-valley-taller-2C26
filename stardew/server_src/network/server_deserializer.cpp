@@ -1,6 +1,8 @@
 #include "server_deserializer.h"
-#include <utility>
+
 #include <stdexcept>
+#include <utility>
+
 #include "../../common_src/protocol_constants.h"
 
 using namespace Protocol_constants;
@@ -28,22 +30,36 @@ SessionAdmin_SD::SessionAdmin_SD(Protocol& protocol): ServerDeserializer(protoco
         std::string game_name = this->protocol.receive_string();
         std::string player_name = this->protocol.receive_string();
         uint8_t map_id = this->protocol.receive_uint8();
-        uint8_t skin_id = this->protocol.receive_uint8();
+        std::vector<SkinLayerDTO> skin;
+        for (int i = 0; i < SKIN_COUNT; i++) {
+            uint8_t layer_id = this->protocol.receive_uint8();
+            uint16_t custo_id = this->protocol.receive_uint16();
+            skin.push_back(SkinLayerDTO{.layer_id = layer_id, .custo_id = custo_id});
+            i++;
+        }
         return OperationDTO{.domain = SESSION_ADMIN,
                             .action = CREATE_GAME,
                             .map_id = map_id,
-                            .skin_id = skin_id,
+                            .skin = skin,
                             .game_name = std::move(game_name),
-                            .player_name = std::move(player_name)};
+                            .player_name = std::move(player_name)
+        };
     };
 
     actionDispatcher[JOIN_GAME] = [this]() {
         std::string join_code = this->protocol.receive_string();
         std::string player_name = this->protocol.receive_string();
         uint8_t skin_id = this->protocol.receive_uint8();
+        std::vector<SkinLayerDTO> skin;
+        for (int i = 0; i < SKIN_COUNT; i++) {
+            uint8_t layer_id = this->protocol.receive_uint8();
+            uint16_t custo_id = this->protocol.receive_uint16();
+            skin.push_back(SkinLayerDTO{.layer_id = layer_id, .custo_id = custo_id});
+            i++;
+        }
         return OperationDTO{.domain = SESSION_ADMIN,
                             .action = JOIN_GAME,
-                            .skin_id = skin_id,
+                            .skin = skin,
                             .player_name = std::move(player_name),
                             .join_code = std::move(join_code)};
     };
@@ -52,33 +68,14 @@ SessionAdmin_SD::SessionAdmin_SD(Protocol& protocol): ServerDeserializer(protoco
         std::string player_name = this->protocol.receive_string();
         return OperationDTO{.domain = SESSION_ADMIN,
                             .action = LIST_GAMES,
-                            .player_name = std::move(player_name)
-        };
+                            .player_name = std::move(player_name)};
     };
 
-    actionDispatcher[LOAD_GAME] = [this]() {
-        return build_2_bytes_dto(SESSION_ADMIN, LOAD_GAME);
-    };
-
-    actionDispatcher[CUSTOMIZE] = [this]() {
-        int i = 0;
-        std::vector<SkinLayerDTO> skin;
-        while (i < 5) {
-            uint8_t layer_id = this->protocol.receive_uint8();
-            uint16_t custo_id = this->protocol.receive_uint16();
-            skin.push_back(SkinLayerDTO{.layer_id = layer_id, .custo_id = custo_id});
-            i++;
-        }
-
-        return OperationDTO{.domain = SESSION_ADMIN,
-                            .action = CUSTOMIZE,
-                            .skin = std::move(skin)
-        };
-    };
+    actionDispatcher[LOAD_GAME] = [this]() { return build_2_bytes_dto(SESSION_ADMIN, LOAD_GAME); };
 }
 
 Movement_SD::Movement_SD(Protocol& protocol): ServerDeserializer(protocol) {
-    for (uint8_t dir : {UP, DOWN, RIGHT, LEFT}) {
+    for (uint8_t dir: {UP, DOWN, RIGHT, LEFT}) {
         actionDispatcher[dir] = [this, dir]() {
             return OperationDTO{.domain = MOVEMENT, .action = dir};
         };
@@ -86,7 +83,7 @@ Movement_SD::Movement_SD(Protocol& protocol): ServerDeserializer(protocol) {
 }
 
 Map_SD::Map_SD(Protocol& protocol): ServerDeserializer(protocol) {
-    for (uint8_t place : {FARM, COMMUNITY_CENTER, MARKET, CAVE, HOME}) {
+    for (uint8_t place: {FARM, COMMUNITY_CENTER, MARKET, CAVE, HOME}) {
         actionDispatcher[place] = [this, place]() {
             return OperationDTO{.domain = MAP, .action = place};
         };
@@ -107,7 +104,7 @@ Interact_SD::Interact_SD(Protocol& protocol): ServerDeserializer(protocol) {
                             .moved_quantity = moved_quantity};
     };
 
-    for (uint8_t entity : {PLAYER, CROP}) {
+    for (uint8_t entity: {PLAYER, CROP}) {
         actionDispatcher[entity] = [this, entity]() {
             uint8_t sub_action = this->protocol.receive_uint8();
             uint16_t target_id = this->protocol.receive_uint16();
@@ -122,21 +119,21 @@ Interact_SD::Interact_SD(Protocol& protocol): ServerDeserializer(protocol) {
         uint8_t sub_action = this->protocol.receive_uint8();
         uint16_t parcel_id = this->protocol.receive_uint16();
         switch (sub_action) {
-        case CULTIVATE: {
-            uint8_t seed_id = this->protocol.receive_uint8();
-            return OperationDTO{.domain = INTERACT,
-                                .action = PARCEL,
-                                .sub_action = sub_action,
-                                .target_id = parcel_id,
-                                .sub_target_id = seed_id};
-        }
-        case TILL:
-            return OperationDTO{.domain = INTERACT,
-                                .action = PARCEL,
-                                .sub_action = sub_action,
-                                .target_id = parcel_id};
-        default:
-            throw std::runtime_error("Acción para interactuar con parcela invalida");
+            case CULTIVATE: {
+                uint8_t seed_id = this->protocol.receive_uint8();
+                return OperationDTO{.domain = INTERACT,
+                                    .action = PARCEL,
+                                    .sub_action = sub_action,
+                                    .target_id = parcel_id,
+                                    .sub_target_id = seed_id};
+            }
+            case TILL:
+                return OperationDTO{.domain = INTERACT,
+                                    .action = PARCEL,
+                                    .sub_action = sub_action,
+                                    .target_id = parcel_id};
+            default:
+                throw std::runtime_error("Acción para interactuar con parcela invalida");
         }
     };
 
@@ -144,35 +141,31 @@ Interact_SD::Interact_SD(Protocol& protocol): ServerDeserializer(protocol) {
         uint8_t sub_action = this->protocol.receive_uint8();
         uint16_t object_id = this->protocol.receive_uint16();
         switch (sub_action) {
-        case OBJECT:
-            return OperationDTO{.domain = INTERACT,
-                                .action = INVENTORY,
-                                .sub_action = sub_action,
-                                .target_id = object_id};
-        case FURNITURE: {
-            uint16_t pos_x = this->protocol.receive_uint16();
-            uint16_t pos_y = this->protocol.receive_uint16();
-            return OperationDTO{.domain = INTERACT,
-                                .action = INVENTORY,
-                                .sub_action = sub_action,
-                                .target_id = object_id,
-                                .pos_x = pos_x,
-                                .pos_y = pos_y};
-        }
-        default:
-            throw std::runtime_error("Objeto para interactuar invalido");
+            case OBJECT:
+                return OperationDTO{.domain = INTERACT,
+                                    .action = INVENTORY,
+                                    .sub_action = sub_action,
+                                    .target_id = object_id};
+            case FURNITURE: {
+                uint16_t pos_x = this->protocol.receive_uint16();
+                uint16_t pos_y = this->protocol.receive_uint16();
+                return OperationDTO{.domain = INTERACT,
+                                    .action = INVENTORY,
+                                    .sub_action = sub_action,
+                                    .target_id = object_id,
+                                    .pos_x = pos_x,
+                                    .pos_y = pos_y};
+            }
+            default:
+                throw std::runtime_error("Objeto para interactuar invalido");
         }
     };
 
-    for (uint8_t entity : {MERCHANT, MONSTER, COW, MINE}) { // tema bed
-        actionDispatcher[entity] = [this, entity]() {
-            return build_2_bytes_dto(INTERACT, entity);
-        };
+    for (uint8_t entity: {MERCHANT, MONSTER, COW, MINE}) {  // tema bed
+        actionDispatcher[entity] = [this, entity]() { return build_2_bytes_dto(INTERACT, entity); };
     }
 
-    actionDispatcher[BED] = [this]() {
-        return OperationDTO{.domain = INTERACT, .action = BED};
-    };
+    actionDispatcher[BED] = [this]() { return OperationDTO{.domain = INTERACT, .action = BED}; };
 }
 
 Chat_SD::Chat_SD(Protocol& protocol): ServerDeserializer(protocol) {
@@ -189,42 +182,42 @@ Chat_SD::Chat_SD(Protocol& protocol): ServerDeserializer(protocol) {
         uint8_t chat_mode = this->protocol.receive_uint8();
         std::string message = this->protocol.receive_string();
         switch (chat_mode) {
-        case PRIVATE_CHAT: {
-            uint16_t player_id = this->protocol.receive_uint16();
-            return OperationDTO{.domain = CHAT,
-                                .action = PLAYER_CHAT,
-                                .sub_action = PRIVATE_CHAT,
-                                .target_id = player_id,
-                                .message = std::move(message)};
-        }
-        case CHEAT:
-        case PUBLIC_CHAT:
-            return OperationDTO{.domain = CHAT,
-                                .action = PLAYER_CHAT,
-                                .sub_action = chat_mode,
-                                .target_id = NONE_ID,
-                                .message = std::move(message)};
-        default:
-            throw std::runtime_error("Modo de chat invalido");
+            case PRIVATE_CHAT: {
+                uint16_t player_id = this->protocol.receive_uint16();
+                return OperationDTO{.domain = CHAT,
+                                    .action = PLAYER_CHAT,
+                                    .sub_action = PRIVATE_CHAT,
+                                    .target_id = player_id,
+                                    .message = std::move(message)};
+            }
+            case CHEAT:
+            case PUBLIC_CHAT:
+                return OperationDTO{.domain = CHAT,
+                                    .action = PLAYER_CHAT,
+                                    .sub_action = chat_mode,
+                                    .target_id = NONE_ID,
+                                    .message = std::move(message)};
+            default:
+                throw std::runtime_error("Modo de chat invalido");
         }
     };
 }
 
 Settings_SD::Settings_SD(Protocol& protocol): ServerDeserializer(protocol) {
-    for (uint8_t action : {SOUND_CONTROL, MUSIC_CONTROL}) {
+    for (uint8_t action: {SOUND_CONTROL, MUSIC_CONTROL}) {
         actionDispatcher[action] = [this, action]() {
             uint8_t sub_action = this->protocol.receive_uint8();
             return OperationDTO{.domain = SETTINGS, .action = action, .sub_action = sub_action};
         };
     }
-    for (uint8_t action : {MULTIPLAYER, EXIT_GAME}) {
+    for (uint8_t action: {MULTIPLAYER, EXIT_GAME}) {
         actionDispatcher[action] = [this, action]() {
             return OperationDTO{.domain = SETTINGS, .action = action};
         };
     }
 }
 
-DecreaseLife_SD::DecreaseLife_SD(Protocol& protocol) : ServerDeserializer(protocol) {
+DecreaseLife_SD::DecreaseLife_SD(Protocol& protocol): ServerDeserializer(protocol) {
     actionDispatcher[DECREASE_HP_ACT] = [this]() {
         return OperationDTO{.domain = DECREASE_HP, .action = DECREASE_HP_ACT};
     };

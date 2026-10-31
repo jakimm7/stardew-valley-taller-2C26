@@ -3,8 +3,8 @@
 
 #include "vampire.h"
 
-class VampireMale : public Vampire {
-  //...
+class VampireMale: public Vampire {
+    //...
 };
 
 #endif

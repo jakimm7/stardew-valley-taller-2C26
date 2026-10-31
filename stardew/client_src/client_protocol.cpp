@@ -13,13 +13,16 @@ ClientProtocol::ClientProtocol(Socket&& socket): protocol(std::move(socket)) {
     serializers[INTERACT] = std::make_unique<Interact_CS>(protocol);
     serializers[CHAT] = std::make_unique<Chat_CS>(protocol);
     serializers[SETTINGS] = std::make_unique<Settings_CS>(protocol);
+    serializers[DECREASE_HP] = std::make_unique<DecreaseLife_CS>(protocol);
 
-    deserializers[SESSION_ADMIN] = std::make_unique<SesionAdminResponse>(protocol);
-    deserializers[MOVEMENT] = std::make_unique<MovementResponse>(protocol);
-    deserializers[MAP] = std::make_unique<MapResponse>(protocol);
-    deserializers[INTERACT] = std::make_unique<InteractResponse>(protocol);
-    deserializers[CHAT] = std::make_unique<ChatResponse>(protocol);
-    deserializers[SETTINGS] = std::make_unique<SettingsResponse>(protocol);
+    deserializers[SESSION_ADMIN] = std::make_unique<SesionAdmin_CD>(protocol);
+    deserializers[MOVEMENT] = std::make_unique<Movement_CD>(protocol);
+    deserializers[MAP] = std::make_unique<Map_CD>(protocol);
+    deserializers[INTERACT] = std::make_unique<Interact_CD>(protocol);
+    deserializers[CHAT] = std::make_unique<Chat_CD>(protocol);
+    deserializers[SETTINGS] = std::make_unique<Settings_CD>(protocol);
+    deserializers[DECREASE_HP] = std::make_unique<DecreaseLife_CD>(protocol);
+    deserializers[SERVER_IMPULSE] = std::make_unique<ServerImpulse_CD>(protocol);
 }
 
 void ClientProtocol::send_operation(const OperationDTO& operation_dto) {
@@ -32,6 +35,4 @@ ServerResponseDTO ClientProtocol::receive_operation_response() {
     return deserializers.at(domain)->deserialize();
 }
 
-void ClientProtocol::shutdown() {
-    protocol.shutdown();
-}
+void ClientProtocol::shutdown() { protocol.shutdown(); }

@@ -3,8 +3,8 @@
 
 #include "tool.h"
 
-class Pickaxe : public Tool {
-  //...
+class Pickaxe: public Tool {
+    //...
 };
 
 #endif

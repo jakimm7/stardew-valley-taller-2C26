@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+
 #include "../../common_src/dtos.h"
 #include "../client_protocol.h"
 
@@ -25,6 +26,7 @@ private:
     ServerResponseDTO send_request(const OperationDTO& operation);
     static JoinResults to_join_results(const ServerResponseDTO& reply);
     void require_connection() const;
+
 public:
     lobby_backend() = default;
     ~lobby_backend() = default;
@@ -37,8 +39,10 @@ public:
     std::vector<MapInfoDTO> getMapList();
     std::vector<GameInfoDTO> getRoomList(const std::string& char_name);
 
-    JoinResults createRoom(const std::string& char_name, const std::string& game_name, uint8_t map_id, const std::vector<SkinLayerDTO>& skin);
-    JoinResults joinRoom(const std::string &join_code, const std::string &char_name, const std::vector<SkinLayerDTO>& skin);
+    JoinResults createRoom(const std::string& char_name, const std::string& game_name,
+                           uint8_t map_id, uint8_t skin_id);
+    JoinResults joinRoom(const std::string& join_code, const std::string& char_name,
+                         uint8_t map_id);
     JoinResults loadRoom(uint16_t game_id);
 
     bool isConnected() const;

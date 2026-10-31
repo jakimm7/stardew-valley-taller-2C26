@@ -1,25 +1,76 @@
 #ifndef SERVER_SERIALIZER_H
 #define SERVER_SERIALIZER_H
 
-#include "../../common_src/protocol.h"
+#include <cstdint>
+#include <functional>
+#include <unordered_map>
+#include <vector>
+
 #include "../../common_src/dtos.h"
+#include "../../common_src/protocol.h"
 
 class ServerSerializer {
-private:
+protected:
+    using Handler = std::function<void(const ServerResponseDTO&)>;
     Protocol& protocol;
+    std::unordered_map<uint8_t, Handler> actionDispatcher;
 
     void send_entities(const std::vector<EntityDTO>& entities);
     void send_items(const std::vector<InventorySlotDTO>& items);
 
-    void serialize_session(const ServerResponseDTO& dto);
-    void serialize_movement(const ServerResponseDTO& dto);
-    void serialize_map(const ServerResponseDTO& dto);
-    void serialize_settings(const ServerResponseDTO& dto);
-    void serialize_action(const ServerResponseDTO& dto);
-
 public:
     explicit ServerSerializer(Protocol& protocol);
+    ServerSerializer(const ServerSerializer&) = delete;
+    ServerSerializer& operator=(const ServerSerializer&) = delete;
+    ServerSerializer(ServerSerializer&&) = delete;
+    ServerSerializer& operator=(ServerSerializer&&) = delete;
+
     void serialize(const ServerResponseDTO& dto);
+    virtual ~ServerSerializer() = default;
 };
 
-#endif 
+class SessionAdmin_SS: public ServerSerializer {
+public:
+    explicit SessionAdmin_SS(Protocol& protocol);
+
+    ~SessionAdmin_SS() override = default;
+};
+
+class Movement_SS: public ServerSerializer {
+public:
+    explicit Movement_SS(Protocol& protocol);
+
+    ~Movement_SS() override = default;
+};
+
+class Map_SS: public ServerSerializer {
+public:
+    explicit Map_SS(Protocol& protocol);
+
+    ~Map_SS() override = default;
+};
+
+class Settings_SS: public ServerSerializer {
+public:
+    explicit Settings_SS(Protocol& protocol);
+
+    ~Settings_SS() override = default;
+};
+
+class ServerImpulse_SS: public ServerSerializer {
+public:
+    explicit ServerImpulse_SS(Protocol& protocol);
+
+    ~ServerImpulse_SS() override = default;
+};
+
+// PROVISORIO
+
+class DecreaseLife_SS: public ServerSerializer {
+public:
+    explicit DecreaseLife_SS(Protocol& protocol);
+
+    ~DecreaseLife_SS() override = default;
+};
+
+#endif

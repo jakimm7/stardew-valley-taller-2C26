@@ -6,16 +6,17 @@
 #define TPF_LOBBY_WINDOW_H
 
 #include <QComboBox>
+#include <QLabel>
 #include <QLineEdit>
 #include <QMainWindow>
+#include <QPushButton>
 #include <QStackedWidget>
 #include <QTableWidget>
 #include <cstdint>
 #include <exception>
 #include <functional>
-#include <QLabel>
-#include <QPushButton>
 #include <string>
+
 #include <qt6/QtCore/qcompilerdetection.h>
 #include <qt6/QtCore/qtmetamacros.h>
 #include <qt6/QtWidgets/QApplication>
@@ -23,7 +24,7 @@
 #include "lobby_backend.h"
 
 
-class lobby_window : public QMainWindow {
+class lobby_window: public QMainWindow {
     Q_OBJECT
 
 signals:
@@ -86,10 +87,11 @@ private:
     void handleConnectionLost(const std::exception& erro);
 
     std::string playername() const;
+
 public:
     explicit lobby_window(lobby_backend& backend, QWidget* parent = nullptr);
     ~lobby_window() override = default;
 };
 
 
-#endif //TPF_LOBBY_WINDOW_H
+#endif  // TPF_LOBBY_WINDOW_H

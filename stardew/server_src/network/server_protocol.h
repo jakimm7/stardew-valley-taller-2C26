@@ -8,6 +8,7 @@
 #include "../../common_src/dtos.h"
 #include "../../common_src/protocol.h"
 #include "../../common_src/socket.h"
+
 #include "server_deserializer.h"
 #include "server_serializer.h"
 
@@ -16,6 +17,7 @@ private:
     Protocol protocol;
     ServerSerializer serializer;
     std::unordered_map<uint8_t, std::unique_ptr<ServerDeserializer>> deserializers;
+    std::unordered_map<uint8_t, std::unique_ptr<ServerSerializer>> serializers;
 
 public:
     explicit ServerProtocol(Socket&& socket);

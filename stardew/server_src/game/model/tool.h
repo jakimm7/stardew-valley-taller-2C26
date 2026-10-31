@@ -2,7 +2,7 @@
 #define __TOOL_H__
 
 class Tool {
-  //...
+    //...
 };
 
 #endif

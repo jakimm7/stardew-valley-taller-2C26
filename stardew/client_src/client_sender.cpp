@@ -1,10 +1,12 @@
 #include "client_sender.h"
+
 #include <iostream>
 #include <stdexcept>
 
 #include "../common_src/connection_closed.h"
 
-ClientSender::ClientSender(ClientProtocol& protocol_client, Queue<OperationDTO>& exit_queue): protocol_client(protocol_client), exit_queue(exit_queue){}
+ClientSender::ClientSender(ClientProtocol& protocol_client, Queue<OperationDTO>& exit_queue):
+        protocol_client(protocol_client), exit_queue(exit_queue) {}
 
 void ClientSender::run() {
     try {

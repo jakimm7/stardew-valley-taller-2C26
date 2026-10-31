@@ -1,22 +1,23 @@
 #include "game_loop.h"
+
 #include <chrono>
 #include <iostream>
 #include <thread>
+
 #include "../../common_src/protocol_constants.h"
 using namespace Protocol_constants;
 
-GameLoop::GameLoop(Queue<PlayerOperation>& queue, ClientsManager& monitor, const GameConfig& cfg)
-    : command_queue(queue),
-      clients_manager(monitor),
-      world(cfg),
-      ticks_per_second(cfg.server.ticks_per_second) {}
+GameLoop::GameLoop(Queue<PlayerOperation>& queue, ClientsManager& monitor, const GameConfig& cfg):
+        command_queue(queue),
+        clients_manager(monitor),
+        world(cfg),
+        ticks_per_second(cfg.server.ticks_per_second) {}
 
 void GameLoop::run() {
     using namespace std::chrono;
 
-    const auto rate = duration_cast<steady_clock::duration>(
-        duration<double>(1.0 / ticks_per_second)
-    );
+    const auto rate =
+            duration_cast<steady_clock::duration>(duration<double>(1.0 / ticks_per_second));
 
     auto actual_time = steady_clock::now();
     int ticks_to_advance = 1;
@@ -81,6 +82,11 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
         case INTERACT:
             // TODO: interacciones
             break;
+        case DECREASE_HP: {
+            ServerResponseDTO response = world.decrease_player_hp(player_id, HP_QUANTUM);
+            clients_manager.send_to(player_id, response);
+            break;
+        }
         case CHAT:
             // TODO: chat
             break;
@@ -97,6 +103,7 @@ void GameLoop::handle_join(uint16_t player_id, const OperationDTO& dto) {
     if (world.has_player(player_id))
         return;
     world.add_player(player_id, dto.player_name, dto.skin_id);
+    clients_manager.send_to(player_id, world.build_time_change());
     send_zone_snapshots(world.get_player_zone(player_id));
 }
 
@@ -108,16 +115,20 @@ void GameLoop::handle_leave(uint16_t player_id) {
 
 void GameLoop::update_game_state(int ticks_to_advance) {
     world.update(ticks_to_advance);
+    if (world.is_minute_10_multiple()) {
+        clients_manager.broadcast(world.build_time_change());
+    }
 }
 
+
 void GameLoop::send_to_zone(uint8_t zone, const ServerResponseDTO& dto) {
-    for (uint16_t id : world.players_in_zone(zone)) {
+    for (uint16_t id: world.players_in_zone(zone)) {
         clients_manager.send_to(id, dto);
     }
 }
 
 void GameLoop::send_zone_snapshots(uint8_t zone) {
-    for (uint16_t id : world.players_in_zone(zone)) {
+    for (uint16_t id: world.players_in_zone(zone)) {
         clients_manager.send_to(id, world.build_zone_snapshot(id));
     }
 }

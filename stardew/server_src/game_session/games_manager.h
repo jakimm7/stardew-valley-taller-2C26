@@ -10,8 +10,9 @@
 #include <vector>
 
 #include "../../common_src/dtos.h"
-#include "game_session.h"
 #include "../config/game_config.h"
+
+#include "game_session.h"
 
 class GamesManager {
 private:

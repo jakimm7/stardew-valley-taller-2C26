@@ -3,8 +3,8 @@
 
 #include "animal.h"
 
-class Chicken : public Animal {
-  //...
+class Chicken: public Animal {
+    //...
 };
 
 #endif

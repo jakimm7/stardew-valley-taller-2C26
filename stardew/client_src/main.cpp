@@ -1,11 +1,12 @@
+#include <QApplication>
 #include <cstdint>
 #include <exception>
 #include <iostream>
 #include <memory>
-#include <QApplication>
-#include "lobby/lobby_window.h"
-#include "lobby/lobby_backend.h"
+
 #include "../sdl_src/sdl_wrappers/game.h"
+#include "lobby/lobby_backend.h"
+#include "lobby/lobby_window.h"
 
 int main(int argc, char* argv[]) {
     QApplication app(argc, argv);

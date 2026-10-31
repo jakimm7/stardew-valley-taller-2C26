@@ -2,8 +2,9 @@
 #define SERVER_DESERIALIZER_H
 
 #include <cstdint>
-#include <unordered_map>
 #include <functional>
+#include <unordered_map>
+
 #include "../../common_src/dtos.h"
 #include "../../common_src/protocol.h"
 
@@ -17,6 +18,7 @@ protected:
     std::unordered_map<uint8_t, Handler> actionDispatcher;
 
     OperationDTO build_2_bytes_dto(uint8_t domain, uint8_t action);
+
 public:
     explicit ServerDeserializer(Protocol& protocol);
     ServerDeserializer(const ServerDeserializer&) = delete;

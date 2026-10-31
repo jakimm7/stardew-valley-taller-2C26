@@ -1,24 +1,35 @@
 #ifndef SDL_CONSTANTS_H
 #define SDL_CONSTANTS_H
 
+#include <SDL2/SDL.h>  // Si no lo pongo no me corre las flags
+
+struct GameTime {
+    uint16_t day = 1;
+    uint8_t hour = 6;
+    uint8_t minute = 0;
+};
+
 namespace SDL_Constants {
 // Tamaño de pantalla
 constexpr int WINDOW_WIDTH = 1200;
 constexpr int WINDOW_HEIGHT = 720;
 
+constexpr int MAP_WIDTH = 2048;
+constexpr int MAP_HEIGHT = 1664;
+
 // Recorte de la hoja de sprites de Clint: 4 columnas x 4 direcciones.
 constexpr char CLINT_PATH[] = "assets/img/Market/NPCs/NPC_Clint.png";
-constexpr int TILE_SIZE = 32;
+constexpr int TILE_SIZE = 12;
 constexpr int SPRITE_SOURCE_X = 0;
 constexpr int SPRITE_SOURCE_WIDTH = 16;
 constexpr int SPRITE_SOURCE_HEIGHT = 32;
 constexpr int SPRITE_FRAME_HEIGHT = 32;
-constexpr int SPRITE_DRAW_WIDTH = 48;
-constexpr int SPRITE_DRAW_HEIGHT = 96;
+constexpr int SPRITE_DRAW_WIDTH = 36;
+constexpr int SPRITE_DRAW_HEIGHT = 72;
 constexpr int SPRITE_DRAW_OFFSET_Y = 0;
 
 // Fondo
-constexpr char BACKGROUND_PATH[] = "assets/img/background/Stardew-Valley-1.jpg";
+constexpr char BACKGROUND_PATH[] = "assets/img/map/map.jpg";
 
 // Calculo recorte de movimiento de jugador
 constexpr uint16_t WINDOW_WIDTH_PIXELS = 1200;
@@ -27,11 +38,8 @@ constexpr uint16_t TILE_SIZE_PIXELS = 32;
 constexpr uint16_t SPRITE_WIDTH_PIXELS = SPRITE_DRAW_WIDTH;
 constexpr uint16_t SPRITE_HEIGHT_PIXELS = SPRITE_DRAW_HEIGHT;
 constexpr uint16_t SPRITE_OFFSET_Y_PIXELS = SPRITE_DRAW_OFFSET_Y;
-constexpr uint16_t MAX_POS_X =
-    (WINDOW_WIDTH_PIXELS - SPRITE_WIDTH_PIXELS) / TILE_SIZE_PIXELS;
-constexpr uint16_t MAX_POS_Y =
-    (WINDOW_HEIGHT_PIXELS - SPRITE_OFFSET_Y_PIXELS - SPRITE_HEIGHT_PIXELS) /
-    TILE_SIZE_PIXELS;
+constexpr uint16_t MAX_POS_X = MAP_WIDTH - SPRITE_WIDTH_PIXELS;
+constexpr uint16_t MAX_POS_Y = MAP_HEIGHT - SPRITE_HEIGHT_PIXELS;
 
 // Direcciones de movimiento
 constexpr int DOWN_MOVEMENT = 0;
@@ -44,6 +52,60 @@ constexpr char DOWN_MOVEMENT_STR[] = "down";
 constexpr char RIGHT_MOVEMENT_STR[] = "right";
 constexpr char UP_MOVEMENT_STR[] = "up";
 constexpr char LEFT_MOVEMENT_STR[] = "left";
+
+// Calculos para la camara
+constexpr float CAMERA_ZOOM = 1.15f;
+constexpr float CAMERA_ZOOM_BASE = 1.00f;
+constexpr int LOGICAL_WIDTH = WINDOW_WIDTH / CAMERA_ZOOM;
+constexpr int LOGICAL_HEIGHT = WINDOW_HEIGHT / CAMERA_ZOOM;
+
+// Ruta de la barras
+constexpr char EMPTY_BARS[] = "assets/img/Health/empty_bars.png";
+constexpr char BARS[] = "assets/img/Health/bars.png";
+
+// Tamaño de la barra de vida
+constexpr int BAR_WIDTH = 64;
+constexpr int BAR_HEIGHT = 148;
+constexpr int BAR_PADDING = 20;
+constexpr int FRAME_X = WINDOW_WIDTH - BAR_WIDTH - BAR_PADDING;
+constexpr int FRAME_Y = WINDOW_HEIGHT - BAR_HEIGHT - BAR_PADDING;
+
+// Recorte para la barra de energia
+constexpr int MAX_ENERGY = 100;
+constexpr int SOURCE_X_ENERGY = 6;
+constexpr int SOURCE_Y_ENERGY = 49;
+constexpr int SOURCE_WIDTH_ENERGY = 12;
+constexpr int SOURCE_HEIGHT_ENERGY = 67;
+constexpr int FRAME_SOURCE_WIDTH_ENERGY = 43;
+constexpr int FRAME_SOURCE_HEIGHT_ENERGY = 119;
+
+// Recorte para la barra de vida
+constexpr int MAX_HP = 100;
+constexpr int SOURCE_X_HP = 29;
+constexpr int SOURCE_Y_HP = 22;
+constexpr int SOURCE_WIDTH_HP = 11;
+constexpr int SOURCE_HEIGHT_HP = 94;
+constexpr int FRAME_SOURCE_WIDTH_HP = 43;
+constexpr int FRAME_SOURCE_HEIGHT_HP = 119;
+
+// Ruta del reloj
+constexpr char CLOCK[] = "assets/img/Clock/clock_base.png";
+
+// Tamaño del reloj
+constexpr int CLOCK_WIDTH = 212;
+constexpr int CLOCK_HEIGHT = 175;
+constexpr int CLOCK_PADDING = 20;
+constexpr int POS_X_CLOCK = WINDOW_WIDTH - CLOCK_WIDTH - CLOCK_PADDING;
+constexpr int POS_Y_CLOCK = CLOCK_PADDING;
+constexpr char AM_STR[] = "am";
+constexpr char PM_STR[] = "pm";
+constexpr SDL_Color TEXT_COLOR_CLOCK = {67, 34, 25, 255};
+constexpr int CLOCK_FONT_SIZE = 13;
+constexpr int CLOCK_TEXT_OFFSET_X = 82;
+constexpr int CLOCK_TEXT_OFFSET_Y = 85;
+
+// Ruta de la fuente del chat
+constexpr char CHAT_FONT_PATH[] = "assets/fonts/chat_font.ttf";
 
 }  // namespace SDL_Constants
 

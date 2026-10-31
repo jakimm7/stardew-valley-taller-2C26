@@ -3,8 +3,8 @@
 
 #include "crop.h"
 
-class SpringOnion : public Crop {
-  //...
+class SpringOnion: public Crop {
+    //...
 };
 
 #endif

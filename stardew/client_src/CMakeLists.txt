@@ -10,7 +10,10 @@ target_sources(taller_client PRIVATE
         ../sdl_src/sdl_wrappers/game.cpp
         ../sdl_src/sdl_wrappers/game_state.cpp
         ../sdl_src/sdl_wrappers/texture_manager.cpp
-
+        ../sdl_src/renders/ui_renderer.cpp
+        ../sdl_src/renders/camera_renderer.cpp
+        ../sdl_src/sdl_wrappers/input_handler.cpp
+        ../sdl_src/sdl_wrappers/output_handler.cpp
         PUBLIC
         client_deserializer.h
         client_protocol.h
@@ -18,4 +21,13 @@ target_sources(taller_client PRIVATE
         client_sender.h
         client_serializer.h
         lobby/lobby_window.h
-        lobby/lobby_backend.h)
+        lobby/lobby_backend.h
+        ../sdl_src/renders/ui_renderer.h
+        ../sdl_src/sdl_wrappers/game.h
+        ../sdl_src/sdl_wrappers/game_state.h
+        ../sdl_src/sdl_wrappers/texture_manager.h
+        ../sdl_src/renders/camera_renderer.h
+        ../sdl_src/renders/i_renderer.h
+        ../sdl_src/sdl_wrappers/input_handler.h
+        ../sdl_src/sdl_wrappers/output_handler.h
+)

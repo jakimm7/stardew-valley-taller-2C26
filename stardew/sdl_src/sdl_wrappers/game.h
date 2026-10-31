@@ -1,48 +1,55 @@
 #ifndef GAME_H_
 #define GAME_H_
 
-#include <SDL2pp/SDL2pp.hh>
 #include <atomic>
+
+#include <SDL2pp/SDL2pp.hh>
 
 #include "../../client_src/client_protocol.h"
 #include "../../client_src/client_receiver.h"
 #include "../../client_src/client_sender.h"
 #include "../../common_src/dtos.h"
 #include "../../common_src/queue.h"
+#include "../renders/camera_renderer.h"
+#include "../renders/ui_renderer.h"
+
 #include "game_state.h"
+#include "input_handler.h"
+#include "output_handler.h"
 #include "texture_manager.h"
 
 class Game {
- private:
-  int my_id;
-  std::atomic<bool> running;
+private:
+    int my_id;
+    std::atomic<bool> running;
 
-  SDL2pp::SDL sdl;
-  SDL2pp::Window window;
-  SDL2pp::Renderer renderer;
+    SDL2pp::SDL sdl;
+    SDL2pp::SDLTTF ttf;
+    SDL2pp::Window window;
+    SDL2pp::Renderer renderer;
 
-  TextureManager texture_manager;
-  ClientProtocol& protocol;
-  GameState game_state;
-  Queue<OperationDTO> outgoing;
-  Queue<ServerResponseDTO> incoming;
-  ClientSender sender;
-  ClientReceiver receiver;
+    TextureManager texture_manager;
+    GameState game_state;
+    CameraRenderer camera_renderer;
+    std::vector<IRenderer*> renderers;
 
-  void event_handler();
-  void process_server_messages();
-  int render_direction(std::string direction) const;
-  void set_color_by_id(int id, SDL2pp::Texture& texture) const;
-  void render_background(SDL2pp::Renderer& renderer,
-                         TextureManager& texture_manager) const;
-  void render_pj(EntityRender entidad, int id, SDL2pp::Texture& textura);
-  void render();
+    UIRenderer ui_renderer;
+    ClientProtocol& protocol;
+    Queue<OperationDTO> outgoing;
+    Queue<ServerResponseDTO> incoming;
+    ClientSender sender;
+    ClientReceiver receiver;
+    InputHandler input_handler;
+    OutputHandler output_handler;
 
- public:
-  explicit Game(int id_jugador, ClientProtocol& protocol);
-  ~Game() = default;
+    void render_game();
+    void close_everything();
 
-  void execute();
+public:
+    explicit Game(int id_jugador, ClientProtocol& protocol);
+    ~Game() = default;
+
+    void execute();
 };
 
 #endif

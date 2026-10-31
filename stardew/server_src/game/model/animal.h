@@ -2,7 +2,7 @@
 #define __ANIMAL_H__
 
 class Animal {
-  //...
+    //...
 };
 
 #endif
