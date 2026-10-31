@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <stdexcept>
+#include <utility>
 
 #include "../common_src/connection_closed.h"
 
@@ -13,7 +14,7 @@ void ClientReceiver::run() {
     try {
         while (should_keep_running()) {
             ServerResponseDTO server_response_dto = protocol_client.receive_operation_response();
-            entry_queue.push(server_response_dto);
+            entry_queue.push(std::move(server_response_dto));
         }
     } catch (const ConnectionClosed& e) {
     } catch (const std::exception& e) {

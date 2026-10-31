@@ -1,0 +1,130 @@
+#include "dto_codec.h"
+#include "protocol_constants.h"
+
+using namespace Protocol_constants;
+
+DtoCodec::DtoCodec(Protocol& protocol): protocol(protocol) {}
+
+void DtoCodec::send_skin(const std::vector<SkinLayerDTO>& skin) {
+    for (uint8_t i = 0; i < SKIN_LAYER_COUNT; i++) {
+        uint8_t layer_id = (i < skin.size()) ? skin[i].layer_id : i;
+        uint16_t custo_id = (i < skin.size()) ? skin[i].custo_id : 0;
+        protocol.send_uint8(layer_id);
+        protocol.send_uint16(custo_id);
+    }
+}
+
+std::vector<SkinLayerDTO> DtoCodec::receive_skin() {
+    std::vector<SkinLayerDTO> skin;
+    skin.reserve(SKIN_LAYER_COUNT);
+    for (uint8_t j = 0; j < SKIN_LAYER_COUNT; ++j) {
+        uint8_t layer_id = protocol.receive_uint8();
+        uint16_t custo_id = protocol.receive_uint16();
+        skin.push_back(SkinLayerDTO{
+            .layer_id = layer_id,
+            .custo_id = custo_id
+        });
+    }
+    return skin;
+}
+
+void DtoCodec::send_entities(const std::vector<EntityDTO>& entities) {
+    protocol.send_uint16(static_cast<uint16_t>(entities.size()));
+    for (const auto& entity: entities) {
+        protocol.send_uint16(entity.entity_id);
+        protocol.send_uint8(entity.type);
+        protocol.send_uint16(entity.pos_x);
+        protocol.send_uint16(entity.pos_y);
+        protocol.send_uint8(entity.direction);
+        protocol.send_uint8(entity.state);
+        protocol.send_uint8(entity.hp);
+        protocol.send_uint8(entity.energy);
+    }
+}
+
+std::vector<EntityDTO> DtoCodec::receive_entities() {
+    uint16_t count = protocol.receive_uint16();
+    std::vector<EntityDTO> entities(count);
+    for (uint16_t i = 0; i < count; i++) {
+        entities[i].entity_id = protocol.receive_uint16();
+        entities[i].type = protocol.receive_uint8();
+        entities[i].pos_x = protocol.receive_uint16();
+        entities[i].pos_y = protocol.receive_uint16();
+        entities[i].direction = protocol.receive_uint8();
+        entities[i].state = protocol.receive_uint8();
+        entities[i].hp = protocol.receive_uint8();
+        entities[i].energy = protocol.receive_uint8();
+    }
+    return entities;
+}
+
+void DtoCodec::send_items(const std::vector<InventorySlotDTO>& items) {
+    protocol.send_uint16(static_cast<uint16_t>(items.size()));
+    for (const auto& item: items) {
+        protocol.send_uint16(item.item_id);
+        protocol.send_uint8(item.quantity);
+    }
+}
+
+std::vector<InventorySlotDTO> DtoCodec::receive_items() {
+    uint16_t count = protocol.receive_uint16();
+    std::vector<InventorySlotDTO> items(count);
+    for (uint16_t i = 0; i < count; i++) {
+        items[i].item_id = protocol.receive_uint16();
+        items[i].quantity = protocol.receive_uint8();
+    }
+    return items;
+}
+
+void DtoCodec::send_maps(const std::vector<MapInfoDTO>& maps) {
+    protocol.send_uint16(static_cast<uint16_t>(maps.size()));
+    for (const auto& map: maps) {
+        protocol.send_uint8(map.map_id);
+        protocol.send_string(map.name);
+    }
+}
+
+std::vector<MapInfoDTO> DtoCodec::receive_maps() {
+    uint16_t count = protocol.receive_uint16();
+    std::vector<MapInfoDTO> maps;
+    maps.reserve(count);
+    for (uint16_t i = 0; i < count; i++) {
+        uint8_t map_id = protocol.receive_uint8();
+        std::string name = protocol.receive_string();
+        maps.push_back(MapInfoDTO{.map_id = map_id, .name = std::move(name)});
+    }
+    return maps;
+}
+
+void DtoCodec::send_games(const std::vector<GameInfoDTO>& games) {
+    protocol.send_uint16(static_cast<uint16_t>(games.size()));
+    for (const auto& game: games) {
+        protocol.send_uint16(game.game_id);
+        protocol.send_string(game.game_name);
+        protocol.send_uint8(game.players_count);
+        protocol.send_string(game.char_name);
+        send_skin(game.skin);
+        protocol.send_uint8(game.is_multiplayer ? 1 : 0);
+    }
+}
+
+std::vector<GameInfoDTO> DtoCodec::receive_games() {
+    uint16_t count = protocol.receive_uint16();
+    std::vector<GameInfoDTO> games;
+    games.reserve(count);
+    for (uint16_t i = 0; i < count; i++) {
+        uint16_t game_id = protocol.receive_uint16();
+        std::string game_name = protocol.receive_string();
+        uint8_t players_count = protocol.receive_uint8();
+        std::string char_name = protocol.receive_string();
+        std::vector<SkinLayerDTO> skin = receive_skin();
+        bool is_multiplayer = protocol.receive_uint8() != 0;
+        games.push_back(GameInfoDTO{.game_id = game_id,
+                                    .game_name = std::move(game_name),
+                                    .players_count = players_count,
+                                    .char_name = std::move(char_name),
+                                    .skin = std::move(skin),
+                                    .is_multiplayer = is_multiplayer});
+    }
+    return games;
+}
