@@ -10,10 +10,31 @@
 
 Protocol::Protocol(Socket&& socket): socket(std::move(socket)) {}
 
-void Protocol::send_uint8(const uint8_t& value) {
-    if (socket.sendall(&value, sizeof(value)) != sizeof(value))
+void Protocol::send_uint8(const uint8_t& value) { send_buffer.push_back(value); }
+
+void Protocol::send_uint16(const uint16_t& value) {
+    uint16_t bytes_be = htons(value);
+    const uint8_t* bytes = reinterpret_cast<const uint8_t*>(&bytes_be);
+    send_buffer.insert(send_buffer.end(), bytes, bytes + sizeof(bytes_be));
+}
+
+void Protocol::send_string(const std::string& str) {
+    uint16_t length = str.size();
+    send_uint16(length);
+    send_buffer.insert(send_buffer.end(), str.begin(), str.end());
+}
+
+void Protocol::flush() {
+    if (send_buffer.empty())
+        return;
+    int sent_bytes = socket.sendall(send_buffer.data(), send_buffer.size());
+    bool complete = (sent_bytes == static_cast<int>(send_buffer.size()));
+    send_buffer.clear();
+    if (!complete)
         throw ConnectionClosed();
 }
+
+void Protocol::discard_pending() { send_buffer.clear(); }
 
 uint8_t Protocol::receive_uint8() {
     uint8_t value = 0;
@@ -22,25 +43,11 @@ uint8_t Protocol::receive_uint8() {
     return value;
 }
 
-void Protocol::send_uint16(const uint16_t& value) {
-    uint16_t big_endian_value = htons(value);
-    if (socket.sendall(&big_endian_value, sizeof(big_endian_value)) != sizeof(big_endian_value))
-        throw ConnectionClosed();
-}
-
 uint16_t Protocol::receive_uint16() {
     uint16_t big_endian_value = 0;
     if (socket.recvall(&big_endian_value, sizeof(big_endian_value)) != sizeof(big_endian_value))
         throw ConnectionClosed();
     return ntohs(big_endian_value);
-}
-
-void Protocol::send_string(const std::string& str) {
-    uint16_t length = str.size();
-    send_uint16(length);
-
-    if (socket.sendall(str.c_str(), length) != length)
-        throw ConnectionClosed();
 }
 
 std::string Protocol::receive_string() {

@@ -5,14 +5,11 @@
 using namespace Protocol_constants;
 using namespace SDL_Constants;
 
-#define ENTITY_TYPE_PLAYER 0
-#define ENTITY_STATE_IDLE 0
 constexpr int EXHAUSTED_PERCENT = 10;
 constexpr int BADLY_HURT_PERCENT = 20;
 
-
 Player::Player(uint16_t id, const std::string& name, uint8_t initial_zone, uint16_t x, uint16_t y,
-               uint16_t hp, uint16_t energy, uint16_t gold, uint8_t skin_id):
+               uint16_t hp, uint16_t energy, uint16_t gold, std::vector<SkinLayerDTO> skin):
         id(id),
         name(name),
         current_zone(initial_zone),
@@ -22,7 +19,7 @@ Player::Player(uint16_t id, const std::string& name, uint8_t initial_zone, uint1
         hp(hp),
         energy(energy),
         gold(gold),
-        skin_id(skin_id),
+        skin(skin),
         max_hp(hp),
         max_energy(energy),
         is_sleeping(false) {}
@@ -70,6 +67,17 @@ ServerResponseDTO Player::build_movement_dto() const {
     return dto;
 }
 
+ServerResponseDTO Player::build_stats_dto() const {
+    ServerResponseDTO dto{};
+    dto.domain = SERVER_IMPULSE;
+    dto.action = STATS_UPDATE;
+    dto.actor_id = this->id;
+    dto.hp = this->hp;
+    dto.energy = this->energy;
+    dto.unconscious = is_unconscious();
+    return dto;
+}
+
 EntityDTO Player::to_entity_dto() const {
     EntityDTO ent{};
     ent.entity_id = this->id;
@@ -77,7 +85,7 @@ EntityDTO Player::to_entity_dto() const {
     ent.pos_x = this->pos_x;
     ent.pos_y = this->pos_y;
     ent.direction = this->direction;
-    ent.state = ENTITY_STATE_IDLE;
+    ent.state = is_unconscious() ? ENTITY_STATE_UNCONSCIOUS : ENTITY_STATE_IDLE;
     ent.hp = this->hp;
     ent.energy = this->energy;
     return ent;

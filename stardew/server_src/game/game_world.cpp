@@ -10,14 +10,14 @@ GameWorld::GameWorld(const GameConfig& cfg):
         minute_is_10_multiple(false),
         new_day_started(false) {}
 
-void GameWorld::add_player(uint16_t player_id, const std::string& name, uint8_t skin_id) {
+void GameWorld::add_player(uint16_t player_id, const std::string& name, std::vector<SkinLayerDTO> skin) {
     std::uniform_int_distribution<uint16_t> gold_dist(config.player.min_initial_gold,
                                                       config.player.max_initial_gold);
     uint16_t initial_gold = gold_dist(rng);
 
     players.emplace(player_id, Player(player_id, name, FARM, config.player.spawn_x,
                                       config.player.spawn_y, config.player.initial_hp,
-                                      config.player.initial_energy, initial_gold, skin_id));
+                                      config.player.initial_energy, initial_gold, skin));
 }
 
 void GameWorld::remove_player(uint16_t player_id) { players.erase(player_id); }
@@ -112,11 +112,22 @@ ServerResponseDTO GameWorld::build_time_change() const {
     dto.domain = SERVER_IMPULSE;
     dto.action = TIME_UPDATE;
     dto.day = time.day;
-    dto.day_string = time.day_string;
     dto.hour = time.hour;
     dto.minute = time.minute;
 
     return dto;
+}
+
+std::vector<ServerResponseDTO> GameWorld::build_stats_updates() const {
+    std::vector<ServerResponseDTO> updates;
+    for (const auto& [id, player]: players) {
+        updates.push_back(player.build_stats_dto());
+    }
+    return updates;
+}
+
+ServerResponseDTO GameWorld::build_stats_update(uint16_t player_id) const {
+    return players.at(player_id).build_stats_dto();
 }
 
 bool GameWorld::is_player_unconscious(uint16_t player_id) const {

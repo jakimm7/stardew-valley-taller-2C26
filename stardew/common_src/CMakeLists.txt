@@ -8,6 +8,7 @@ target_sources(taller_common
         resolvererror.cpp
         socket.cpp
         protocol.cpp
+        dto_codec.cpp
         # TODO: Aca agregamos los .cpp que vayamos haciendo
     PUBLIC
         liberror.h
@@ -21,6 +22,7 @@ target_sources(taller_common
         protocol_constants.h
         connection_closed.h
         player_operation.h
+        dto_codec.h
         # TODO: Aca agregamos cada .h nuevo
 
 )

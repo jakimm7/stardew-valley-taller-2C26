@@ -17,19 +17,20 @@ private:
     uint16_t hp;
     uint16_t energy;
     uint16_t gold;
-    uint8_t skin_id;
+    std::vector<SkinLayerDTO> skin;
     uint16_t max_hp;
     uint16_t max_energy;
     bool is_sleeping;
 
 public:
     Player(uint16_t id, const std::string& name, uint8_t initial_zone, uint16_t x, uint16_t y,
-           uint16_t hp, uint16_t energy, uint16_t gold, uint8_t skin_id);
+           uint16_t hp, uint16_t energy, uint16_t gold, std::vector<SkinLayerDTO> skin);
 
     void move(uint8_t new_direction, uint16_t step);
     void change_zone(uint8_t new_zone, uint16_t spawn_x, uint16_t spawn_y);
 
     ServerResponseDTO build_movement_dto() const;
+    ServerResponseDTO build_stats_dto() const;
     EntityDTO to_entity_dto() const;
 
     const std::string& get_name() const { return name; }

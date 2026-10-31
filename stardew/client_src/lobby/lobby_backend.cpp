@@ -32,23 +32,23 @@ std::vector<GameInfoDTO> lobby_backend::getRoomList(const std::string& char_name
 }
 
 JoinResults lobby_backend::createRoom(const std::string& char_name, const std::string& game_name,
-                                      uint8_t map_id, uint8_t skin_id) {
+                                      uint8_t map_id, const std::vector<SkinLayerDTO>& skin) {
     OperationDTO operation{.domain = SESSION_ADMIN,
                            .action = CREATE_GAME,
-                           .map_id = map_id,
-                           .skin_id = skin_id,
                            .game_name = game_name,
-                           .player_name = char_name};
+                           .player_name = char_name,
+                           .map_id = map_id};
+    operation.skin = skin;
     return to_join_results(send_request(operation));
 }
 
 JoinResults lobby_backend::joinRoom(const std::string& join_code, const std::string& char_name,
-                                    uint8_t skin_id) {
+                                    const std::vector<SkinLayerDTO>& skin) {
     OperationDTO operation{.domain = SESSION_ADMIN,
                            .action = JOIN_GAME,
-                           .skin_id = skin_id,
-                           .player_name = char_name,
-                           .join_code = join_code};
+                           .join_code = join_code,
+                           .player_name = char_name};
+    operation.skin = skin;
     return to_join_results(send_request(operation));
 }
 

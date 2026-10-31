@@ -16,7 +16,15 @@ void ClientSerializer::send_3_bytes(uint8_t byte, uint16_t id) {
     protocol.send_uint16(id);
 }
 
-ClientSerializer::ClientSerializer(Protocol& protocol): protocol(protocol) {}
+void ClientSerializer::send_skin(const std::vector<SkinLayerDTO>& skin) {
+    for (uint8_t i = 0; i < SKIN_LAYER_COUNT; i++) {
+        uint8_t layer_id = (i < skin.size()) ? skin[i].layer_id : i;
+        uint16_t custo_id = (i < skin.size()) ? skin[i].custo_id : 0;
+        send_3_bytes(layer_id, custo_id);
+    }
+}
+
+ClientSerializer::ClientSerializer(Protocol& protocol): protocol(protocol), dto_codec(protocol) {}
 
 void ClientSerializer::serialize(const OperationDTO& operationDTO) {
     protocol.send_uint8(operationDTO.action);
@@ -27,12 +35,12 @@ SessionAdmin_CS::SessionAdmin_CS(Protocol& protocol): ClientSerializer(protocol)
     actionDispatcher[CREATE_GAME] = [this](const OperationDTO& operationDTO) {
         send_2_strings(operationDTO.game_name, operationDTO.player_name);
         this->protocol.send_uint8(operationDTO.map_id);
-        this->protocol.send_uint8(operationDTO.skin_id);
+        this->dto_codec.send_skin(operationDTO.skin);
     };
 
     actionDispatcher[JOIN_GAME] = [this](const OperationDTO& operationDTO) {
         send_2_strings(operationDTO.join_code, operationDTO.player_name);
-        this->protocol.send_uint8(operationDTO.skin_id);
+        this->dto_codec.send_skin(operationDTO.skin);
     };
 
     actionDispatcher[LOAD_GAME] = [this](const OperationDTO& operationDTO) {
@@ -45,12 +53,6 @@ SessionAdmin_CS::SessionAdmin_CS(Protocol& protocol): ClientSerializer(protocol)
 
     actionDispatcher[LIST_GAMES] = [this](const OperationDTO& operation_dto) {
         this->protocol.send_string(operation_dto.player_name);
-    };
-
-    actionDispatcher[CUSTOMIZE] = [this](const OperationDTO& operation_dto) {
-        for (SkinLayerDTO skin_layer: operation_dto.skin) {
-            send_3_bytes(skin_layer.layer_id, skin_layer.custo_id);
-        }
     };
 }
 

@@ -25,7 +25,7 @@ private:
 public:
     explicit GameWorld(const GameConfig& cfg);
 
-    void add_player(uint16_t player_id, const std::string& name, uint8_t skin_id);
+    void add_player(uint16_t player_id, const std::string& name, std::vector<SkinLayerDTO> skin);
     void remove_player(uint16_t player_id);
     bool has_player(uint16_t player_id) const;
     uint8_t get_player_zone(uint16_t player_id) const;
@@ -38,6 +38,8 @@ public:
     ServerResponseDTO build_zone_snapshot(uint16_t player_id) const;
     ServerResponseDTO build_player_chat(uint16_t sender_id, const OperationDTO& dto) const;
     ServerResponseDTO build_time_change() const;
+    std::vector<ServerResponseDTO> build_stats_updates() const;
+    ServerResponseDTO build_stats_update(uint16_t player_id) const;
 
     void update(int ticks_to_advance);
     bool is_minute_10_multiple() const;

@@ -8,40 +8,14 @@
 
 using namespace Protocol_constants;
 
-ClientDeserializer::ClientDeserializer(Protocol& protocol): protocol(protocol) {}
-
-std::vector<EntityDTO> ClientDeserializer::receive_entities() {
-    uint16_t count = this->protocol.receive_uint16();
-    std::vector<EntityDTO> entities(count);
-    for (uint16_t i = 0; i < count; i++) {
-        entities[i].entity_id = this->protocol.receive_uint16();
-        entities[i].type = this->protocol.receive_uint8();
-        entities[i].pos_x = this->protocol.receive_uint16();
-        entities[i].pos_y = this->protocol.receive_uint16();
-        entities[i].direction = this->protocol.receive_uint8();
-        entities[i].state = this->protocol.receive_uint8();
-        entities[i].hp = this->protocol.receive_uint8();
-        entities[i].energy = this->protocol.receive_uint8();
-    }
-    return entities;
-}
-
-std::vector<InventorySlotDTO> ClientDeserializer::receive_items() {
-    uint16_t count = this->protocol.receive_uint16();
-    std::vector<InventorySlotDTO> items(count);
-    for (uint16_t i = 0; i < count; i++) {
-        items[i].item_id = this->protocol.receive_uint16();
-        items[i].quantity = this->protocol.receive_uint8();
-    }
-    return items;
-}
+ClientDeserializer::ClientDeserializer(Protocol& protocol): protocol(protocol), dto_codec(protocol) {}
 
 ServerResponseDTO ClientDeserializer::deserialize() {
     uint8_t action_id = this->protocol.receive_uint8();
     return this->actionDispatcher.at(action_id)();
 }
 
-SesionAdminResponse::SesionAdminResponse(Protocol& protocol): ClientDeserializer(protocol) {
+SessionAdmin_CD::SessionAdmin_CD(Protocol& protocol): ClientDeserializer(protocol) {
     for (uint8_t action: {CREATE_GAME, JOIN_GAME, LOAD_GAME}) {
         this->actionDispatcher[action] = [this, action]() {
             uint8_t status = this->protocol.receive_uint8();
@@ -52,45 +26,26 @@ SesionAdminResponse::SesionAdminResponse(Protocol& protocol): ClientDeserializer
             return ServerResponseDTO{.domain = SESSION_ADMIN,
                                      .action = action,
                                      .status = status,
-                                     .actor_id = player_id,
                                      .target_id = game_id,
+                                     .actor_id = player_id,
                                      .map_id = map_id,
                                      .message = std::move(message)};
         };
     }
     this->actionDispatcher[LIST_MAPS] = [this]() {
-        uint16_t count = this->protocol.receive_uint16();
-        std::vector<MapInfoDTO> maps(count);
-        for (uint16_t i = 0; i < count; i++) {
-            maps[i].map_id = this->protocol.receive_uint8();
-            maps[i].name = this->protocol.receive_string();
-        }
+        std::vector<MapInfoDTO> maps = this->dto_codec.receive_maps();
         return ServerResponseDTO{
                 .domain = SESSION_ADMIN, .action = LIST_MAPS, .maps = std::move(maps)};
     };
 
     this->actionDispatcher[LIST_GAMES] = [this]() {
-        uint16_t count = this->protocol.receive_uint16();
-        std::vector<GameInfoDTO> games(count);
-        for (uint16_t i = 0; i < count; i++) {
-            games[i].game_id = this->protocol.receive_uint16();
-            games[i].game_name = this->protocol.receive_string();
-            games[i].players_count = this->protocol.receive_uint8();
-            games[i].char_name = this->protocol.receive_string();
-            games[i].skin_id = this->protocol.receive_uint8();
-            games[i].is_multiplayer = this->protocol.receive_uint8();
-        }
+        std::vector<GameInfoDTO> games = this->dto_codec.receive_games();
         return ServerResponseDTO{
                 .domain = SESSION_ADMIN, .action = LIST_GAMES, .games = std::move(games)};
     };
-
-    this->actionDispatcher[CUSTOMIZE] = [this]() {
-        uint8_t status = this->protocol.receive_uint8();
-        return ServerResponseDTO{.domain = SESSION_ADMIN, .action = CUSTOMIZE, .status = status};
-    };
 }
 
-MovementResponse::MovementResponse(Protocol& protocol): ClientDeserializer(protocol) {
+Movement_CD::Movement_CD(Protocol& protocol): ClientDeserializer(protocol) {
     for (uint8_t dir: {UP, DOWN, LEFT, RIGHT}) {
         this->actionDispatcher[dir] = [this, dir]() {
             uint16_t actor_id = this->protocol.receive_uint16();
@@ -107,14 +62,14 @@ MovementResponse::MovementResponse(Protocol& protocol): ClientDeserializer(proto
     }
 }
 
-MapResponse::MapResponse(Protocol& protocol): ClientDeserializer(protocol) {
+Map_CD::Map_CD(Protocol& protocol): ClientDeserializer(protocol) {
     for (uint8_t place: {FARM, COMMUNITY_CENTER, MARKET, CAVE, HOME}) {
         this->actionDispatcher[place] = [this, place]() {
             uint16_t hp = this->protocol.receive_uint16();
             uint16_t energy = this->protocol.receive_uint16();
             uint16_t gold = this->protocol.receive_uint16();
-            auto entities = this->receive_entities();
-            auto items = this->receive_items();
+            auto entities = this->dto_codec.receive_entities();
+            auto items = this->dto_codec.receive_items();
             return ServerResponseDTO{.domain = MAP,
                                      .action = place,
                                      .hp = hp,
@@ -126,13 +81,13 @@ MapResponse::MapResponse(Protocol& protocol): ClientDeserializer(protocol) {
     }
 }
 
-InteractResponse::InteractResponse(Protocol& protocol): ClientDeserializer(protocol) {
+Interact_CD::Interact_CD(Protocol& protocol): ClientDeserializer(protocol) {
     this->actionDispatcher[PLAYER] = [this]() {
         uint8_t status = this->protocol.receive_uint8();
         uint8_t sub_action = this->protocol.receive_uint8();
         uint16_t target_id = this->protocol.receive_uint16();
         std::string msg = this->protocol.receive_string();
-        auto items = this->receive_items();
+        auto items = this->dto_codec.receive_items();
         return ServerResponseDTO{.domain = INTERACT,
                                  .action = PLAYER,
                                  .status = status,
@@ -146,7 +101,7 @@ InteractResponse::InteractResponse(Protocol& protocol): ClientDeserializer(proto
         uint8_t status = this->protocol.receive_uint8();
         uint8_t sub_action = this->protocol.receive_uint8();
         uint16_t chest_id = this->protocol.receive_uint16();
-        auto items = this->receive_items();
+        auto items = this->dto_codec.receive_items();
         return ServerResponseDTO{.domain = INTERACT,
                                  .action = CHEST,
                                  .status = status,
@@ -170,7 +125,7 @@ InteractResponse::InteractResponse(Protocol& protocol): ClientDeserializer(proto
         uint16_t monster_id = this->protocol.receive_uint16();
         uint16_t hp = this->protocol.receive_uint16();
         uint16_t energy = this->protocol.receive_uint16();
-        auto entities = this->receive_entities();
+        auto entities = this->dto_codec.receive_entities();
         return ServerResponseDTO{.domain = INTERACT,
                                  .action = MONSTER,
                                  .target_id = monster_id,
@@ -185,7 +140,7 @@ InteractResponse::InteractResponse(Protocol& protocol): ClientDeserializer(proto
             uint8_t sub_action = this->protocol.receive_uint8();
             uint16_t target_id = this->protocol.receive_uint16();
             uint16_t energy = this->protocol.receive_uint16();
-            auto items = this->receive_items();
+            auto items = this->dto_codec.receive_items();
             return ServerResponseDTO{.domain = INTERACT,
                                      .action = entity,
                                      .status = status,
@@ -206,7 +161,7 @@ InteractResponse::InteractResponse(Protocol& protocol): ClientDeserializer(proto
             pos_x = this->protocol.receive_uint16();
             pos_y = this->protocol.receive_uint16();
         }
-        auto items = this->receive_items();
+        auto items = this->dto_codec.receive_items();
         return ServerResponseDTO{.domain = INTERACT,
                                  .action = INVENTORY,
                                  .status = status,
@@ -231,13 +186,13 @@ InteractResponse::InteractResponse(Protocol& protocol): ClientDeserializer(proto
     };
 }
 
-ChatResponse::ChatResponse(Protocol& protocol): ClientDeserializer(protocol) {
+Chat_CD::Chat_CD(Protocol& protocol): ClientDeserializer(protocol) {
     this->actionDispatcher[MERCHANT_CHAT] = [this]() {
         uint8_t status = this->protocol.receive_uint8();
         uint16_t merchant_id = this->protocol.receive_uint16();
         uint16_t gold = this->protocol.receive_uint16();
         std::string msg = this->protocol.receive_string();
-        auto items = this->receive_items();
+        auto items = this->dto_codec.receive_items();
         return ServerResponseDTO{.domain = CHAT,
                                  .action = MERCHANT_CHAT,
                                  .status = status,
@@ -250,18 +205,18 @@ ChatResponse::ChatResponse(Protocol& protocol): ClientDeserializer(protocol) {
     this->actionDispatcher[PLAYER_CHAT] = [this]() {
         uint8_t mode = this->protocol.receive_uint8();
         uint16_t target_id = this->protocol.receive_uint16();
-        std::string sender = this->protocol.receive_string();
-        std::string msg = this->protocol.receive_string();
-        return ServerResponseDTO{.domain = CHAT,
-                                 .action = PLAYER_CHAT,
-                                 .sub_action = mode,
-                                 .target_id = target_id,
-                                 .sender_name = std::move(sender),
-                                 .message = std::move(msg)};
+        uint8_t status = this->protocol.receive_uint8();
+        return ServerResponseDTO{
+            .domain = CHAT,
+            .action = PLAYER_CHAT,
+            .status = status,
+            .sub_action = mode,
+            .target_id = target_id
+        };
     };
 }
 
-SettingsResponse::SettingsResponse(Protocol& protocol): ClientDeserializer(protocol) {
+Settings_CD::Settings_CD(Protocol& protocol): ClientDeserializer(protocol) {
     for (uint8_t action: {SOUND_CONTROL, MUSIC_CONTROL}) {
         this->actionDispatcher[action] = [this, action]() {
             uint8_t status = this->protocol.receive_uint8();
@@ -286,7 +241,7 @@ SettingsResponse::SettingsResponse(Protocol& protocol): ClientDeserializer(proto
     };
 }
 
-DecreaseLifeResponse::DecreaseLifeResponse(Protocol& protocol): ClientDeserializer(protocol) {
+DecreaseLife_CD::DecreaseLife_CD(Protocol& protocol): ClientDeserializer(protocol) {
     this->actionDispatcher[DECREASE_HP_ACT] = [this]() {
         uint16_t hp = this->protocol.receive_uint16();
         uint8_t status = this->protocol.receive_uint8();
@@ -295,17 +250,38 @@ DecreaseLifeResponse::DecreaseLifeResponse(Protocol& protocol): ClientDeserializ
     };
 }
 
-ServerImpulseResponse::ServerImpulseResponse(Protocol& protocol): ClientDeserializer(protocol) {
+ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol)
+    : ClientDeserializer(protocol) {
     this->actionDispatcher[TIME_UPDATE] = [this]() {
         uint16_t day = this->protocol.receive_uint16();
-        std::string day_string = this->protocol.receive_string();
         uint8_t hour = this->protocol.receive_uint8();
         uint8_t minute = this->protocol.receive_uint8();
         return ServerResponseDTO{.domain = SERVER_IMPULSE,
                                  .action = TIME_UPDATE,
                                  .day = day,
-                                 .day_string = std::move(day_string),
                                  .hour = hour,
                                  .minute = minute};
+    };
+
+    this->actionDispatcher[STATS_UPDATE] = [this]() {
+        uint16_t actor_id = this->protocol.receive_uint16();
+        uint16_t hp = this->protocol.receive_uint16();
+        uint16_t energy = this->protocol.receive_uint16();
+        bool unconscious = this->protocol.receive_uint8();
+        return ServerResponseDTO{.domain = SERVER_IMPULSE,
+                                 .action = STATS_UPDATE,
+                                 .actor_id = actor_id,
+                                 .hp = hp,
+                                 .energy = energy,
+                                 .unconscious = unconscious};
+    };
+
+    this->actionDispatcher[CHAT_UPDATE] = [this]() {
+        std::string sender = this->protocol.receive_string(); // quien envio el mensaje
+        std::string msg = this->protocol.receive_string(); // que mensaje
+        return ServerResponseDTO{.domain = CHAT,
+                                 .action = PLAYER_CHAT,
+                                 .sender_name = std::move(sender),
+                                 .message = std::move(msg)};
     };
 }

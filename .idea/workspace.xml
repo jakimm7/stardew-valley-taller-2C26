@@ -4,7 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="BackendCodeEditorMiscSettings">
-    <option name="/Default/Environment/Hierarchy/GeneratedFilesCacheKey/Timestamp/@EntryValue" value="46" type="long" />
+    <option name="/Default/Environment/Hierarchy/GeneratedFilesCacheKey/Timestamp/@EntryValue" value="5" type="long" />
     <option name="/Default/Housekeeping/FeatureSuggestion/FeatureSuggestionManager/DisabledSuggesters/=SwitchToGoToActionSuggester/@EntryIndexedValue" value="true" type="bool" />
   </component>
   <component name="CMakeProjectFlavorService">
@@ -18,13 +18,6 @@
   <component name="ChangeListManager">
     <list default="true" id="bda6a175-19bc-449b-b6ca-c4c520ecbb2f" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/stardew/client_src/client_deserializer.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/client_src/client_deserializer.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/stardew/client_src/client_deserializer.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/client_src/client_deserializer.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/stardew/client_src/client_serializer.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/client_src/client_serializer.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/stardew/server_src/network/server_deserializer.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/network/server_deserializer.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/stardew/server_src/network/server_deserializer.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/network/server_deserializer.h" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/stardew/server_src/network/server_serializer.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/network/server_serializer.cpp" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/stardew/server_src/network/server_serializer.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/network/server_serializer.h" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -45,61 +38,61 @@
   </component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.0001388063284173" />
-      <entry key="S5" value="1.0785287886444606" />
-      <entry key="S10" value="1.7957795005545454" />
-      <entry key="S30" value="6.3496305733995655" />
-      <entry key="S60" value="14.775511458570112" />
-      <entry key="M2" value="33.263514629066954" />
-      <entry key="M5" value="72.17929008297206" />
-      <entry key="M10" value="107.83493379533088" />
-      <entry key="M15" value="137.23965264461157" />
-      <entry key="M30" value="242.17737413908094" />
-      <entry key="H1" value="479.215172097269" />
-      <entry key="H2" value="842.200666285662" />
-      <entry key="H4" value="1244.5164417483647" />
-      <entry key="D1" value="1908.905224325745" />
-      <entry key="W1" value="2080.953746695091" />
+      <entry key="MS100" value="1.0000000000489466" />
+      <entry key="MS500" value="1.008989503883479" />
+      <entry key="S2" value="1.471144836091035" />
+      <entry key="S5" value="2.449862370669387" />
+      <entry key="S10" value="3.3309188573828794" />
+      <entry key="S30" value="4.443200869007736" />
+      <entry key="S60" value="4.996647313467378" />
+      <entry key="M2" value="5.426242011909403" />
+      <entry key="M5" value="7.970761350431853" />
+      <entry key="M10" value="21.5255227828871" />
+      <entry key="M15" value="42.88094018845704" />
+      <entry key="M30" value="131.48930162892785" />
+      <entry key="H1" value="349.33208184995425" />
+      <entry key="H2" value="740.2723714990207" />
+      <entry key="H4" value="1223.532112940173" />
+      <entry key="D1" value="2083.9035598977853" />
+      <entry key="W1" value="2315.8110778724117" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="2.1736662871964544E-26" />
-      <entry key="MS500" value="7.436305744805152E-6" />
-      <entry key="S2" value="0.07524810896838394" />
-      <entry key="S5" value="0.699297621165961" />
-      <entry key="S10" value="1.621576762179434" />
-      <entry key="S30" value="3.1446765668691095" />
-      <entry key="S60" value="4.4763465928675075" />
-      <entry key="M2" value="7.018742094903144" />
-      <entry key="M5" value="13.002813254906485" />
-      <entry key="M10" value="18.85899826072273" />
-      <entry key="M15" value="22.894651954814638" />
-      <entry key="M30" value="33.13041452631607" />
-      <entry key="H1" value="51.520673051347806" />
-      <entry key="H2" value="78.93339956437156" />
-      <entry key="H4" value="114.51883937321686" />
-      <entry key="D1" value="185.87009317663257" />
-      <entry key="W1" value="206.2556673786754" />
+      <entry key="MS100" value="2.4512143770600925E-7" />
+      <entry key="MS500" value="0.04762952594811779" />
+      <entry key="S2" value="0.46716367344159027" />
+      <entry key="S5" value="0.7375434762177764" />
+      <entry key="S10" value="0.8588035143254692" />
+      <entry key="S30" value="0.9505273210294275" />
+      <entry key="S60" value="0.974951458233335" />
+      <entry key="M2" value="0.9917928308279275" />
+      <entry key="M5" value="1.5770164486547302" />
+      <entry key="M10" value="4.528797626078186" />
+      <entry key="M15" value="8.594097410595152" />
+      <entry key="M30" value="22.59839282659743" />
+      <entry key="H1" value="48.11416482908596" />
+      <entry key="H2" value="85.0499628871635" />
+      <entry key="H4" value="130.59458162885946" />
+      <entry key="D1" value="221.56974097130885" />
+      <entry key="W1" value="248.0968571409833" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="9.256648838665076E-21" />
-      <entry key="MS500" value="9.940905717118715E-5" />
-      <entry key="S2" value="0.14499177828427143" />
-      <entry key="S5" value="1.0221582999388508" />
-      <entry key="S10" value="2.812131128437039" />
-      <entry key="S30" value="9.13578193906118" />
-      <entry key="S60" value="19.002736012492107" />
-      <entry key="M2" value="40.09969044652964" />
-      <entry key="M5" value="85.06090726469176" />
-      <entry key="M10" value="126.61150789212887" />
-      <entry key="M15" value="160.06961557135654" />
-      <entry key="M30" value="275.2629626187307" />
-      <entry key="H1" value="530.7015854154731" />
-      <entry key="H2" value="921.1069346537404" />
-      <entry key="H4" value="1359.0140924047073" />
-      <entry key="D1" value="2094.768901739401" />
-      <entry key="W1" value="2287.2083733901673" />
+      <entry key="MS100" value="0.021792870372092987" />
+      <entry key="MS500" value="0.4816239033786151" />
+      <entry key="S2" value="1.5325571832896567" />
+      <entry key="S5" value="2.9016065231655874" />
+      <entry key="S10" value="4.000268441418783" />
+      <entry key="S30" value="5.305669465431166" />
+      <entry key="S60" value="5.916920728442781" />
+      <entry key="M2" value="6.385671342343482" />
+      <entry key="M5" value="9.528829475901064" />
+      <entry key="M10" value="26.033387365183035" />
+      <entry key="M15" value="51.4508066886073" />
+      <entry key="M30" value="154.0579294092644" />
+      <entry key="H1" value="397.41510446736885" />
+      <entry key="H2" value="825.2941510981271" />
+      <entry key="H4" value="1354.1036579222582" />
+      <entry key="D1" value="2305.4660222134817" />
+      <entry key="W1" value="2563.9067420387496" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -117,31 +110,31 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;CidrDebugProfileConversion&quot;: &quot;true&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.RadMigrateCodeStyle&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.cidr.known.project.marker&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.readMode.enableVisualFormatting&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;cf.first.check.clang-format&quot;: &quot;false&quot;,
-    &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
-    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;feature/server-client-protocol&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;python.packages.toolwindow.project.migrated.to.right.top.v2&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "CidrDebugProfileConversion": "true",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.RadMigrateCodeStyle": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.cidr.known.project.marker": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.readMode.enableVisualFormatting": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "cf.first.check.clang-format": "false",
+    "cidr.known.project.marker": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "git-widget-placeholder": "feature/server-client-protocol",
+    "last_opened_file_path": "/home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.jshint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.jshint": "",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "python.packages.toolwindow.project.migrated.to.right.top.v2": "true"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/stardew/server_src" />
