@@ -23,8 +23,8 @@ constexpr int SPRITE_SOURCE_X = 0;
 constexpr int SPRITE_SOURCE_WIDTH = 16;
 constexpr int SPRITE_SOURCE_HEIGHT = 32;
 constexpr int SPRITE_FRAME_HEIGHT = 32;
-constexpr int SPRITE_DRAW_WIDTH = 36;
-constexpr int SPRITE_DRAW_HEIGHT = 72;
+constexpr int SPRITE_DRAW_WIDTH = 31;
+constexpr int SPRITE_DRAW_HEIGHT = 62;
 constexpr int SPRITE_DRAW_OFFSET_Y = 0;
 
 // Fondo
