@@ -24,11 +24,13 @@ Player::Player(uint16_t id, const std::string& name, uint8_t initial_zone, uint1
         gold(gold),
         skin_id(skin_id),
         max_hp(hp),
-        max_energy(energy) {}
+        max_energy(energy),
+        is_sleeping(false) {}
 
 void Player::move(uint8_t new_direction, uint16_t step) {
     this->direction = new_direction;
-
+    if (is_exhausted())
+        step = step / 2;
     switch (new_direction) {
         case UP:
             if (pos_y >= step)
@@ -57,8 +59,6 @@ void Player::change_zone(uint8_t new_zone, uint16_t spawn_x, uint16_t spawn_y) {
     this->pos_y = spawn_y;
 }
 
-void Player::decrease_hp(uint16_t damage) { hp = damage >= hp ? 0 : hp - damage; }
-
 ServerResponseDTO Player::build_movement_dto() const {
     ServerResponseDTO dto{};
     dto.domain = MOVEMENT;
@@ -83,20 +83,10 @@ EntityDTO Player::to_entity_dto() const {
     return ent;
 }
 
-void Player::spend_energy(uint16_t amount) {
-    if (this->energy >= amount) {
-        this->energy -= amount;
-    } else {
-        this->energy = 0;
-    }
-}
+void Player::decrease_hp(uint16_t damage) { this->hp = damage >= this->hp ? 0 : this->hp - damage; }
 
-void Player::take_damage(uint16_t amount) {
-    if (this->hp >= amount) {
-        this->hp -= amount;
-    } else {
-        this->hp = 0;
-    }
+void Player::spend_energy(uint16_t amount) {
+    this->energy = amount >= this->energy ? 0 : this->energy - amount;
 }
 
 bool Player::is_exhausted() const {
@@ -116,3 +106,9 @@ void Player::restore_half() {
     this->hp = this->max_hp / 2;
     this->energy = this->max_energy / 2;
 }
+
+bool Player::slept_in_bed() const { return this->is_sleeping; }
+
+void Player::go_to_sleep() { is_sleeping = true; }
+
+void Player::wake_up() { is_sleeping = false; }

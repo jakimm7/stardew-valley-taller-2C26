@@ -17,16 +17,16 @@
 #include <QScrollArea>
 #include <QVBoxLayout>
 
-EditorWindow::EditorWindow(QWidget* parent)
-    : QMainWindow(parent),
-      canvas(nullptr),
-      palette_list(nullptr),
-      input_map_name(nullptr),
-      spin_cols(nullptr),
-      spin_rows(nullptr),
-      combo_slice_size(nullptr),
-      combo_layer(nullptr),
-      current_tileset_name("default_palette") {
+EditorWindow::EditorWindow(QWidget* parent):
+        QMainWindow(parent),
+        canvas(nullptr),
+        palette_list(nullptr),
+        input_map_name(nullptr),
+        spin_cols(nullptr),
+        spin_rows(nullptr),
+        combo_slice_size(nullptr),
+        combo_layer(nullptr),
+        current_tileset_name("default_palette") {
     setupUi();
     loadDefaultPlaceholders();
     setWindowTitle("Stardew Valley - Map Editor");
@@ -111,7 +111,7 @@ void EditorWindow::setupUi() {
     palette_list->setMovement(QListView::Static);
     assets_layout->addWidget(palette_list);
 
-    sidebar_layout->addWidget(group_assets, 1); // Se estira verticalmente
+    sidebar_layout->addWidget(group_assets, 1);  // Se estira verticalmente
 
     // 4. Botón Guardar TOML
     auto btn_export = new QPushButton("Guardar Mapa (.toml)", this);
@@ -122,7 +122,8 @@ void EditorWindow::setupUi() {
     // ================= PANEL DERECHO (Lienzo Centrado con Scroll) =================
     auto scroll_area = new QScrollArea(this);
     scroll_area->setAlignment(Qt::AlignCenter);
-    scroll_area->setStyleSheet("QScrollArea { background-color: #1e1e2e; border: 1px solid #444; }");
+    scroll_area->setStyleSheet(
+            "QScrollArea { background-color: #1e1e2e; border: 1px solid #444; }");
 
     canvas = new MapCanvas(20, 15, 32, this);
     scroll_area->setWidget(canvas);
@@ -131,14 +132,16 @@ void EditorWindow::setupUi() {
     main_layout->addWidget(scroll_area, 1);
 
     // ================= CONEXIONES =================
-    connect(btn_resize, &QPushButton::clicked, this, [this]() {
-        canvas->resizeMap(spin_cols->value(), spin_rows->value());
-    });
+    connect(btn_resize, &QPushButton::clicked, this,
+            [this]() { canvas->resizeMap(spin_cols->value(), spin_rows->value()); });
 
     connect(combo_layer, &QComboBox::currentIndexChanged, this, [this](int index) {
-        if (index == 0) canvas->setActiveLayer(MapCanvas::EditLayer::Ground);
-        else if (index == 1) canvas->setActiveLayer(MapCanvas::EditLayer::Objects);
-        else canvas->setActiveLayer(MapCanvas::EditLayer::Eraser);
+        if (index == 0)
+            canvas->setActiveLayer(MapCanvas::EditLayer::Ground);
+        else if (index == 1)
+            canvas->setActiveLayer(MapCanvas::EditLayer::Objects);
+        else
+            canvas->setActiveLayer(MapCanvas::EditLayer::Eraser);
     });
 
     connect(palette_list, &QListWidget::itemClicked, this, [this](QListWidgetItem* item) {
@@ -162,17 +165,12 @@ void EditorWindow::loadDefaultPlaceholders() {
     };
 
     const std::vector<Placeholder> defaults = {
-        {1, "Pasto", QColor(76, 175, 80)},
-        {2, "Tierra", QColor(141, 110, 99)},
-        {3, "Agua", QColor(41, 182, 246)},
-        {4, "Piedra", QColor(158, 158, 158)},
-        {5, "Madera", QColor(161, 136, 127)},
-        {6, "Arbusto", QColor(46, 125, 50)},
-        {7, "Flores", QColor(233, 30, 99)},
-        {8, "Arena", QColor(255, 241, 118)}
-    };
+            {1, "Pasto", QColor(76, 175, 80)},    {2, "Tierra", QColor(141, 110, 99)},
+            {3, "Agua", QColor(41, 182, 246)},    {4, "Piedra", QColor(158, 158, 158)},
+            {5, "Madera", QColor(161, 136, 127)}, {6, "Arbusto", QColor(46, 125, 50)},
+            {7, "Flores", QColor(233, 30, 99)},   {8, "Arena", QColor(255, 241, 118)}};
 
-    for (const auto& item_data : defaults) {
+    for (const auto& item_data: defaults) {
         QPixmap pix(32, 32);
         pix.fill(item_data.color);
 
@@ -186,9 +184,10 @@ void EditorWindow::loadDefaultPlaceholders() {
 }
 
 void EditorWindow::loadTilesetSheet() {
-    QString filepath = QFileDialog::getOpenFileName(
-        this, "Seleccionar Hoja de Tileset", "", "Imagenes PNG (*.png *.bmp *.jpg)");
-    if (filepath.isEmpty()) return;
+    QString filepath = QFileDialog::getOpenFileName(this, "Seleccionar Hoja de Tileset", "",
+                                                    "Imagenes PNG (*.png *.bmp *.jpg)");
+    if (filepath.isEmpty())
+        return;
 
     QPixmap sheet(filepath);
     if (sheet.isNull()) {
@@ -228,7 +227,8 @@ void EditorWindow::loadTilesetSheet() {
 
 void EditorWindow::loadSpritesFolder() {
     QString dirpath = QFileDialog::getExistingDirectory(this, "Seleccionar Carpeta de Sprites");
-    if (dirpath.isEmpty()) return;
+    if (dirpath.isEmpty())
+        return;
 
     QDir dir(dirpath);
     QStringList files = dir.entryList({"*.png", "*.bmp", "*.jpg"}, QDir::Files, QDir::Name);
@@ -242,9 +242,10 @@ void EditorWindow::loadSpritesFolder() {
     current_tileset_name = dir.dirName();
 
     uint16_t next_id = 1;
-    for (const QString& filename : files) {
+    for (const QString& filename: files) {
         QPixmap tile(dir.filePath(filename));
-        if (tile.isNull()) continue;
+        if (tile.isNull())
+            continue;
 
         canvas->registerTilePixmap(next_id, tile);
 
@@ -260,9 +261,10 @@ void EditorWindow::loadSpritesFolder() {
 }
 
 void EditorWindow::exportToml() {
-    QString filepath = QFileDialog::getSaveFileName(
-        this, "Guardar Mapa como TOML", "mapa_granja.toml", "Archivos TOML (*.toml)");
-    if (filepath.isEmpty()) return;
+    QString filepath = QFileDialog::getSaveFileName(this, "Guardar Mapa como TOML",
+                                                    "mapa_granja.toml", "Archivos TOML (*.toml)");
+    if (filepath.isEmpty())
+        return;
 
     if (!filepath.endsWith(".toml")) {
         filepath += ".toml";
@@ -271,7 +273,8 @@ void EditorWindow::exportToml() {
     const std::string map_name = input_map_name->text().trimmed().toStdString();
     const std::string tileset = current_tileset_name.toStdString();
 
-    if (canvas->saveToToml(filepath.toStdString(), map_name.empty() ? "SinNombre" : map_name, tileset)) {
+    if (canvas->saveToToml(filepath.toStdString(), map_name.empty() ? "SinNombre" : map_name,
+                           tileset)) {
         QMessageBox::information(this, "Mapa Guardado",
                                  "El archivo TOML se generó correctamente en:\n" + filepath);
     } else {

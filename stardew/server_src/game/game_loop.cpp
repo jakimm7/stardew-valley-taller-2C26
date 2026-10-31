@@ -66,6 +66,9 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
     if (!world.has_player(player_id))
         return;
 
+    if (world.is_player_unconscious(player_id) && dto.domain != SETTINGS && dto.domain != CHAT)
+        return;
+
     switch (dto.domain) {
         case MOVEMENT: {
             ServerResponseDTO response = world.move_player(player_id, dto.action);
@@ -115,7 +118,7 @@ void GameLoop::handle_leave(uint16_t player_id) {
 
 void GameLoop::update_game_state(int ticks_to_advance) {
     world.update(ticks_to_advance);
-    if (world.is_minute_10_multiple()) {
+    if (world.is_minute_10_multiple() || world.is_new_day()) {
         clients_manager.broadcast(world.build_time_change());
     }
 }

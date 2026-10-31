@@ -1,9 +1,10 @@
 #include "game_clock.h"
+
 #include <array>
 
 constexpr int DAY_GAME_MINUTES = 1200;  // de 6 a 2 son 20 hs = 1200 minutos
 constexpr int START_HOUR = 6;
-constexpr std::array<const char*, 7> WEEK_DAYS = {"Monday",  "Tuesday", "Wednesday", "Thursday",
+constexpr std::array<const char*, 7> WEEK_DAYS = {"Monday", "Tuesday",  "Wednesday", "Thursday",
                                                   "Friday", "Saturday", "Sunday"};
 
 GameClock::GameClock(int ticks_per_second, uint16_t real_minutes_per_day):

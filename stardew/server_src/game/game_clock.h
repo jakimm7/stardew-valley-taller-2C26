@@ -2,7 +2,7 @@
 #define GAME_CLOCK_H
 
 #include <cstdint>
-#include  <string>
+#include <string>
 
 struct DayTime {
     int day;
