@@ -37,6 +37,7 @@ private:
         PAGE_JOIN_BY_CODE = 3,
         PAGE_LOAD_GAME = 4,
     };
+    static constexpr size_t SKIN_LAYERS_COUNT = 6;
 
     static constexpr int MAX_NAME_LEN = 32;
 
@@ -58,8 +59,15 @@ private:
     QPushButton* btn_confirm_setup = nullptr;
 
     bool is_joining_by_code = false;
-    uint8_t current_skin_id = 0;
 
+    std::array<uint16_t, SKIN_LAYERS_COUNT> current_custo_ids = {0, 0 , 0, 0, 0, 0};
+    std::array<QLabel*, SKIN_LAYERS_COUNT> lbl_layer_values = {nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
+
+
+    std::vector<SkinLayerDTO> buildSelectedSkin() const;
+    void resetSkinSelection();
+
+    QPixmap getCustomSkinPixmap() const;
     QPixmap getSkinPixmap(uint8_t skin_id) const;
     void updateSkinPreview();
 

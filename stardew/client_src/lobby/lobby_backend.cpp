@@ -30,18 +30,19 @@ std::vector<GameInfoDTO> lobby_backend::getRoomList(const std::string& char_name
     return std::move(reply.games);
 }
 
-JoinResults lobby_backend::createRoom(const std::string& char_name, const std::string& game_name, uint8_t map_id, uint8_t skin_id) {
+JoinResults lobby_backend::createRoom(const std::string& char_name, const std::string& game_name, uint8_t map_id, const std::vector<SkinLayerDTO>& skin) {
     OperationDTO operation{.domain = SESSION_ADMIN,
         .action = CREATE_GAME,
         .map_id = map_id,
-        .skin_id = skin_id,
         .game_name = game_name,
         .player_name = char_name};
-   return to_join_results(send_request(operation));
+    operation.skin = skin;
+    return to_join_results(send_request(operation));
 }
 
-JoinResults lobby_backend::joinRoom(const std::string& join_code, const std::string& char_name, uint8_t skin_id) {
-    OperationDTO operation{.domain = SESSION_ADMIN, .action = JOIN_GAME, .skin_id = skin_id, .player_name = char_name, .join_code = join_code };
+JoinResults lobby_backend::joinRoom(const std::string& join_code, const std::string& char_name, const std::vector<SkinLayerDTO>& skin) {
+    OperationDTO operation{.domain = SESSION_ADMIN, .action = JOIN_GAME, .player_name = char_name, .join_code = join_code };
+    operation.skin = skin;
     return to_join_results(send_request(operation));
 }
 
