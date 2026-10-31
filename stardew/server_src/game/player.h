@@ -30,6 +30,7 @@ public:
     void change_zone(uint8_t new_zone, uint16_t spawn_x, uint16_t spawn_y);
 
     ServerResponseDTO build_movement_dto() const;
+    ServerResponseDTO build_stats_dto() const;
     EntityDTO to_entity_dto() const;
 
     const std::string& get_name() const { return name; }

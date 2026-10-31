@@ -36,14 +36,24 @@ void ServerSerializer::serialize(const ServerResponseDTO& dto) {
 }
 
 void ServerSerializer::serialize_server_impulse(const ServerResponseDTO& dto) {
-    if (dto.action != TIME_UPDATE)
-        throw std::invalid_argument("Accion de impulso no soportada");
-
-    protocol.send_uint8(dto.action);
-    protocol.send_uint16(dto.day);
-    protocol.send_string(dto.day_string);
-    protocol.send_uint8(dto.hour);
-    protocol.send_uint8(dto.minute);
+    switch (dto.action) {
+        case TIME_UPDATE:
+            protocol.send_uint8(dto.action);
+            protocol.send_uint16(dto.day);
+            protocol.send_string(dto.day_string);
+            protocol.send_uint8(dto.hour);
+            protocol.send_uint8(dto.minute);
+            break;
+        case STATS_UPDATE:
+            protocol.send_uint8(dto.action);
+            protocol.send_uint16(dto.actor_id);
+            protocol.send_uint16(dto.hp);
+            protocol.send_uint16(dto.energy);
+            protocol.send_uint8(dto.unconscious ? 1 : 0);
+            break;
+        default:
+            throw std::invalid_argument("Accion de impulso no soportada");
+    }
 }
 
 void ServerSerializer::send_entities(const std::vector<EntityDTO>& entities) {

@@ -308,4 +308,17 @@ ServerImpulseResponse::ServerImpulseResponse(Protocol& protocol): ClientDeserial
                                  .hour = hour,
                                  .minute = minute};
     };
+
+    this->actionDispatcher[STATS_UPDATE] = [this]() {
+        uint16_t actor_id = this->protocol.receive_uint16();
+        uint16_t hp = this->protocol.receive_uint16();
+        uint16_t energy = this->protocol.receive_uint16();
+        bool unconscious = this->protocol.receive_uint8();
+        return ServerResponseDTO{.domain = SERVER_IMPULSE,
+                                 .action = STATS_UPDATE,
+                                 .actor_id = actor_id,
+                                 .hp = hp,
+                                 .energy = energy,
+                                 .unconscious = unconscious};
+    };
 }

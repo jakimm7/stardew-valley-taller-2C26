@@ -119,6 +119,18 @@ ServerResponseDTO GameWorld::build_time_change() const {
     return dto;
 }
 
+std::vector<ServerResponseDTO> GameWorld::build_stats_updates() const {
+    std::vector<ServerResponseDTO> updates;
+    for (const auto& [id, player]: players) {
+        updates.push_back(player.build_stats_dto());
+    }
+    return updates;
+}
+
+ServerResponseDTO GameWorld::build_stats_update(uint16_t player_id) const {
+    return players.at(player_id).build_stats_dto();
+}
+
 bool GameWorld::is_player_unconscious(uint16_t player_id) const {
     return players.at(player_id).is_unconscious();
 }

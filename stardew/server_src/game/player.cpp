@@ -10,7 +10,6 @@ using namespace SDL_Constants;
 constexpr int EXHAUSTED_PERCENT = 10;
 constexpr int BADLY_HURT_PERCENT = 20;
 
-
 Player::Player(uint16_t id, const std::string& name, uint8_t initial_zone, uint16_t x, uint16_t y,
                uint16_t hp, uint16_t energy, uint16_t gold, uint8_t skin_id):
         id(id),
@@ -67,6 +66,17 @@ ServerResponseDTO Player::build_movement_dto() const {
     dto.pos_x = this->pos_x;
     dto.pos_y = this->pos_y;
     dto.energy = this->energy;
+    return dto;
+}
+
+ServerResponseDTO Player::build_stats_dto() const {
+    ServerResponseDTO dto{};
+    dto.domain = SERVER_IMPULSE;
+    dto.action = STATS_UPDATE;
+    dto.actor_id = this->id;
+    dto.hp = this->hp;
+    dto.energy = this->energy;
+    dto.unconscious = is_unconscious();
     return dto;
 }
 

@@ -43,6 +43,7 @@ constexpr uint8_t HOME = 4;
 
 // Acciones del dominio SERVER_IMPULSE
 constexpr uint8_t TIME_UPDATE = 0;
+constexpr uint8_t STATS_UPDATE = 1;
 
 // Targets (entidades) del dominio de INTERACT
 constexpr uint8_t PLAYER = 0;

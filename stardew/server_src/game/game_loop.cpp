@@ -69,6 +69,8 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
     if (world.is_player_unconscious(player_id) && dto.domain != SETTINGS && dto.domain != CHAT)
         return;
 
+    bool was_unconscious = world.is_player_unconscious(player_id);
+
     switch (dto.domain) {
         case MOVEMENT: {
             ServerResponseDTO response = world.move_player(player_id, dto.action);
@@ -100,6 +102,16 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
         default:
             std::cerr << "GameLoop: dominio desconocido " << int(dto.domain) << "\n";
     }
+
+    if (world.has_player(player_id) && !was_unconscious &&
+        world.is_player_unconscious(player_id)) {
+        clients_manager.send_to(player_id, world.build_stats_update(player_id));
+
+        // PARA DSP: para que esto se vea concurrentemente tengo q usar
+        // el entity dto y poner algo como ENTITY_STATE_UNCONSCIOUS
+        //x ahora el desmayo solo lo ve el propio jugador
+    }
+
 }
 
 void GameLoop::handle_join(uint16_t player_id, const OperationDTO& dto) {
@@ -121,8 +133,12 @@ void GameLoop::update_game_state(int ticks_to_advance) {
     if (world.is_minute_10_multiple() || world.is_new_day()) {
         clients_manager.broadcast(world.build_time_change());
     }
+    if (world.is_new_day()) {
+        for (const ServerResponseDTO& stats: world.build_stats_updates()) {
+            clients_manager.send_to(stats.actor_id, stats);
+        }
+    }
 }
-
 
 void GameLoop::send_to_zone(uint8_t zone, const ServerResponseDTO& dto) {
     for (uint16_t id: world.players_in_zone(zone)) {
