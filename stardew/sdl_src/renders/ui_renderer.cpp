@@ -86,20 +86,30 @@ std::string UIRenderer::calc_time_text() const {
     return time_text;
 }
 
+std::string UIRenderer::calc_day_text() const {
+    GameTime game_time = game_state.get_time();
+    const char* weekday = WEEKDAYS[(game_time.day - 1) % 7];
+    return std::string(weekday) + " " + std::to_string(game_time.day);
+}
+
+void UIRenderer::render_day_and_time(std::string text, int clock_text_offset_x,
+                                     int clock_text_offset_y) const {
+    SDL2pp::Texture dt_texture(renderer, clock_font.RenderText_Blended(text, TEXT_COLOR_CLOCK));
+    SDL2pp::Rect day_rect(POS_X_CLOCK + clock_text_offset_x, POS_Y_CLOCK + clock_text_offset_y,
+                          dt_texture.GetWidth(), dt_texture.GetHeight());
+    renderer.Copy(dt_texture, SDL2pp::NullOpt, day_rect);
+}
+
 void UIRenderer::render_ui_clock() const {
     auto clock = texture_manager.get_texture(CLOCK);
-
     SDL2pp::Rect dst_rect(POS_X_CLOCK, POS_Y_CLOCK, CLOCK_WIDTH, CLOCK_HEIGHT);
-
     renderer.Copy(*clock, SDL2pp::NullOpt, dst_rect);
 
     std::string time_text = calc_time_text();
+    render_day_and_time(time_text, CLOCK_TEXT_OFFSET_X, CLOCK_TIME_TEXT_OFFSET_Y);
 
-    SDL2pp::Texture time_texture(renderer,
-                                 clock_font.RenderText_Blended(time_text, TEXT_COLOR_CLOCK));
-    SDL2pp::Rect text_rect(POS_X_CLOCK + CLOCK_TEXT_OFFSET_X, POS_Y_CLOCK + CLOCK_TEXT_OFFSET_Y,
-                           time_texture.GetWidth(), time_texture.GetHeight());
-    renderer.Copy(time_texture, SDL2pp::NullOpt, text_rect);
+    std::string day_text = calc_day_text();
+    render_day_and_time(day_text, CLOCK_TEXT_OFFSET_X, CLOCK_DAY_TEXT_OFFSET_Y);
 }
 
 // Esto no deberia tener un mensaje como parametro, sino que

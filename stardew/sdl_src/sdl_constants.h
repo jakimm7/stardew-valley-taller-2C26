@@ -102,7 +102,9 @@ constexpr char PM_STR[] = "pm";
 constexpr SDL_Color TEXT_COLOR_CLOCK = {67, 34, 25, 255};
 constexpr int CLOCK_FONT_SIZE = 13;
 constexpr int CLOCK_TEXT_OFFSET_X = 82;
-constexpr int CLOCK_TEXT_OFFSET_Y = 85;
+constexpr int CLOCK_DAY_TEXT_OFFSET_Y = 15;
+constexpr int CLOCK_TIME_TEXT_OFFSET_Y = 85;
+constexpr const char* WEEKDAYS[] = {"Mon.", "Tue.", "Wed.", "Thu.", "Fri.", "Sat.", "Sun."};
 
 // Ruta de la fuente del chat
 constexpr char CHAT_FONT_PATH[] = "assets/fonts/chat_font.ttf";
