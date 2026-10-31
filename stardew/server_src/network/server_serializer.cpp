@@ -6,42 +6,11 @@
 
 using namespace Protocol_constants;
 
-ServerSerializer::ServerSerializer(Protocol& protocol): protocol(protocol) {}
+ServerSerializer::ServerSerializer(Protocol& protocol): protocol(protocol), dto_codec(protocol) {}
 
 void ServerSerializer::serialize(const ServerResponseDTO& dto) {
     protocol.send_uint8(dto.action);
     actionDispatcher.at(dto.action)(dto);
-}
-
-void ServerSerializer::send_entities(const std::vector<EntityDTO>& entities) {
-    protocol.send_uint16(static_cast<uint16_t>(entities.size()));
-    for (const auto& entity: entities) {
-        protocol.send_uint16(entity.entity_id);
-        protocol.send_uint8(entity.type);
-        protocol.send_uint16(entity.pos_x);
-        protocol.send_uint16(entity.pos_y);
-        protocol.send_uint8(entity.direction);
-        protocol.send_uint8(entity.state);
-        protocol.send_uint8(entity.hp);
-        protocol.send_uint8(entity.energy);
-    }
-}
-
-void ServerSerializer::send_items(const std::vector<InventorySlotDTO>& items) {
-    protocol.send_uint16(static_cast<uint16_t>(items.size()));
-    for (const auto& item: items) {
-        protocol.send_uint16(item.item_id);
-        protocol.send_uint8(item.quantity);
-    }
-}
-
-void ServerSerializer::send_skin(const std::vector<SkinLayerDTO>& skin) {
-    for (uint8_t i = 0; i < SKIN_LAYER_COUNT; i++) {
-        uint8_t layer_id = (i < skin.size()) ? skin[i].layer_id : i;
-        uint16_t custo_id = (i < skin.size()) ? skin[i].custo_id : 0;
-        protocol.send_uint8(layer_id);
-        protocol.send_uint16(custo_id);
-    }
 }
 
 SessionAdmin_SS::SessionAdmin_SS(Protocol& protocol): ServerSerializer(protocol) {
@@ -70,7 +39,7 @@ SessionAdmin_SS::SessionAdmin_SS(Protocol& protocol): ServerSerializer(protocol)
             this->protocol.send_string(game.game_name);
             this->protocol.send_uint8(game.players_count);
             this->protocol.send_string(game.char_name);
-            send_skin(game.skin);
+            this->dto_codec.send_skin(game.skin);
             this->protocol.send_uint8(game.is_multiplayer ? 1 : 0);
         }
     };
@@ -93,8 +62,8 @@ Map_SS::Map_SS(Protocol& protocol): ServerSerializer(protocol) {
             this->protocol.send_uint16(dto.hp);
             this->protocol.send_uint16(dto.energy);
             this->protocol.send_uint16(dto.gold);
-            send_entities(dto.entities);
-            send_items(dto.items);
+            this->dto_codec.send_entities(dto.entities);
+            this->dto_codec.send_items(dto.items);
         };
     }
 }

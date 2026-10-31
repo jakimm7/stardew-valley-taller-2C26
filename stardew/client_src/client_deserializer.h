@@ -8,6 +8,7 @@
 
 #include "../common_src/dtos.h"
 #include "../common_src/protocol.h"
+#include "../common_src/dto_codec.h"
 
 // El deserializador no es dueño del protocolo: lo recibe por referencia y quien
 // maneja la conexion (el receiver) es quien tiene el socket y el Protocol.
@@ -15,6 +16,7 @@ class ClientDeserializer {
 protected:
     using Handler = std::function<ServerResponseDTO()>;
     Protocol& protocol;
+    DtoCodec dto_codec;
     std::unordered_map<uint8_t, Handler> actionDispatcher;
 
     std::vector<EntityDTO> receive_entities();
@@ -31,10 +33,10 @@ public:
     virtual ~ClientDeserializer() = default;
 };
 
-class SesionAdmin_CD: public ClientDeserializer {
+class SessionAdmin_CD: public ClientDeserializer {
 public:
-    explicit SesionAdmin_CD(Protocol& protocol);
-    ~SesionAdmin_CD() override = default;
+    explicit SessionAdmin_CD(Protocol& protocol);
+    ~SessionAdmin_CD() override = default;
 };
 
 class Movement_CD: public ClientDeserializer {

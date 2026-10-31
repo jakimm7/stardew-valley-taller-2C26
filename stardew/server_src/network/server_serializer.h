@@ -8,11 +8,13 @@
 
 #include "../../common_src/dtos.h"
 #include "../../common_src/protocol.h"
+#include "../../common_src/dto_codec.h"
 
 class ServerSerializer {
 protected:
     using Handler = std::function<void(const ServerResponseDTO&)>;
     Protocol& protocol;
+    DtoCodec dto_codec;
     std::unordered_map<uint8_t, Handler> actionDispatcher;
 
     void send_entities(const std::vector<EntityDTO>& entities);

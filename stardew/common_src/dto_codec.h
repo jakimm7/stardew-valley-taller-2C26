@@ -1,0 +1,31 @@
+#ifndef DTO_CODEC_H
+#define DTO_CODEC_H
+
+#include <vector>
+#include "dtos.h"
+#include "protocol.h"
+
+class DtoCodec {
+private:
+    Protocol& protocol;
+
+public:
+    explicit DtoCodec(Protocol& protocol);
+
+    void send_skin(const std::vector<SkinLayerDTO>& skin);
+    std::vector<SkinLayerDTO> receive_skin();
+
+    void send_entities(const std::vector<EntityDTO>& entities);
+    std::vector<EntityDTO> receive_entities();
+
+    void send_items(const std::vector<InventorySlotDTO>& items);
+    std::vector<InventorySlotDTO> receive_items();
+
+    void send_maps(const std::vector<MapInfoDTO>& maps);
+    std::vector<MapInfoDTO> receive_maps();
+
+    void send_games(const std::vector<GameInfoDTO>& games);
+    std::vector<GameInfoDTO> receive_games();
+};
+
+#endif

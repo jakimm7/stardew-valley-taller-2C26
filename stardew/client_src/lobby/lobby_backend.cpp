@@ -35,9 +35,9 @@ JoinResults lobby_backend::createRoom(const std::string& char_name, const std::s
                                       uint8_t map_id, const std::vector<SkinLayerDTO>& skin) {
     OperationDTO operation{.domain = SESSION_ADMIN,
                            .action = CREATE_GAME,
-                           .map_id = map_id,
                            .game_name = game_name,
-                           .player_name = char_name};
+                           .player_name = char_name,
+                           .map_id = map_id};
     operation.skin = skin;
     return to_join_results(send_request(operation));
 }
@@ -46,8 +46,8 @@ JoinResults lobby_backend::joinRoom(const std::string& join_code, const std::str
                                     const std::vector<SkinLayerDTO>& skin) {
     OperationDTO operation{.domain = SESSION_ADMIN,
                            .action = JOIN_GAME,
-                           .player_name = char_name,
-                           .join_code = join_code};
+                           .join_code = join_code,
+                           .player_name = char_name};
     operation.skin = skin;
     return to_join_results(send_request(operation));
 }

@@ -54,8 +54,8 @@ JoinResult GameSession::add_player(const std::string& player_name, std::vector<S
     clients.add_client_queue(player_id, client_queue);
     commands.push(PlayerOperation{player_id, OperationDTO{.domain = SESSION_ADMIN,
                                                           .action = action,
-                                                          .skin = skin,
-                                                          .player_name = player_name}});
+                                                          .player_name = player_name,
+                                                          .skin = skin}});
     return JoinResult{true, player_id, ""};
 }
 

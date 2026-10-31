@@ -8,14 +8,15 @@
 
 #include "../../common_src/dtos.h"
 #include "../../common_src/protocol.h"
+#include "../../common_src/dto_codec.h"
 
 // El deserializador no es dueño del protocolo: lo recibe por referencia y quien
 // maneja la conexion (el receiver) es quien tiene el socket y el Protocol.
 class ServerDeserializer {
 protected:
     using Handler = std::function<OperationDTO()>;
-
     Protocol& protocol;
+    DtoCodec dto_codec;
     std::unordered_map<uint8_t, Handler> actionDispatcher;
 
     OperationDTO build_2_bytes_dto(uint8_t domain, uint8_t action);

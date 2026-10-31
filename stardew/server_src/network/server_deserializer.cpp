@@ -14,18 +14,7 @@ OperationDTO ServerDeserializer::build_2_bytes_dto(uint8_t domain, uint8_t actio
     return OperationDTO{.domain = domain, .action = action, .target_id = val16};
 }
 
-std::vector<SkinLayerDTO> ServerDeserializer::receive_skin() {
-    std::vector<SkinLayerDTO> skin;
-    skin.reserve(SKIN_LAYER_COUNT);
-    for (uint8_t i = 0; i < SKIN_LAYER_COUNT; i++) {
-        uint8_t layer_id = protocol.receive_uint8();
-        uint16_t custo_id = protocol.receive_uint16();
-        skin.push_back(SkinLayerDTO{.layer_id = layer_id, .custo_id = custo_id});
-    }
-    return skin;
-}
-
-ServerDeserializer::ServerDeserializer(Protocol& protocol): protocol(protocol) {}
+ServerDeserializer::ServerDeserializer(Protocol& protocol): protocol(protocol), dto_codec(protocol) {}
 
 OperationDTO ServerDeserializer::deserialize() {
     uint8_t accion_id = protocol.receive_uint8();
@@ -43,7 +32,7 @@ SessionAdmin_SD::SessionAdmin_SD(Protocol& protocol): ServerDeserializer(protoco
         std::string game_name = this->protocol.receive_string();
         std::string player_name = this->protocol.receive_string();
         uint8_t map_id = this->protocol.receive_uint8();
-        std::vector<SkinLayerDTO> skin = receive_skin();
+        std::vector<SkinLayerDTO> skin = this->dto_codec.receive_skin();
         return OperationDTO{.domain = SESSION_ADMIN,
                             .action = CREATE_GAME,
                             .game_name = std::move(game_name),
@@ -55,7 +44,7 @@ SessionAdmin_SD::SessionAdmin_SD(Protocol& protocol): ServerDeserializer(protoco
     actionDispatcher[JOIN_GAME] = [this]() {
         std::string join_code = this->protocol.receive_string();
         std::string player_name = this->protocol.receive_string();
-        std::vector<SkinLayerDTO> skin = receive_skin();
+        std::vector<SkinLayerDTO> skin = this->dto_codec.receive_skin();
         return OperationDTO{.domain = SESSION_ADMIN,
                             .action = JOIN_GAME,
                             .join_code = std::move(join_code),
