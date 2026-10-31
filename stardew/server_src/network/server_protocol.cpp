@@ -34,8 +34,15 @@ OperationDTO ServerProtocol::receive_operation() {
 }
 
 void ServerProtocol::send_response(const ServerResponseDTO& response) {
-    protocol.send_uint8(response.domain);
-    serializers.at(response.domain)->serialize(response);
+    try {
+        protocol.send_uint8(response.domain);
+        serializers.at(response.domain)->serialize(response);
+    } catch (...) {
+        protocol.discard_pending();
+        throw;
+    }
+    protocol.flush();
 }
+
 
 void ServerProtocol::shutdown() { protocol.shutdown(); }

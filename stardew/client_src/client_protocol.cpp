@@ -26,8 +26,14 @@ ClientProtocol::ClientProtocol(Socket&& socket): protocol(std::move(socket)) {
 }
 
 void ClientProtocol::send_operation(const OperationDTO& operation_dto) {
-    protocol.send_uint8(operation_dto.domain);
-    serializers.at(operation_dto.domain)->serialize(operation_dto);
+    try {
+        protocol.send_uint8(operation_dto.domain);
+        serializers.at(operation_dto.domain)->serialize(operation_dto);
+    } catch (...) {
+        protocol.discard_pending();
+        throw;
+    }
+    protocol.flush();
 }
 
 ServerResponseDTO ClientProtocol::receive_operation_response() {
