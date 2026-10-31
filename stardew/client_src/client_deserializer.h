@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <functional>
 #include <unordered_map>
+#include <vector>
 
 #include "../common_src/dtos.h"
 #include "../common_src/protocol.h"
@@ -18,7 +19,7 @@ protected:
 
     std::vector<EntityDTO> receive_entities();
     std::vector<InventorySlotDTO> receive_items();
-
+    std::vector<SkinLayerDTO> receive_skin();
 public:
     explicit ClientDeserializer(Protocol& protocol);
     ClientDeserializer(const ClientDeserializer&) = delete;

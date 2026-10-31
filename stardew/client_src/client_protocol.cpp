@@ -15,7 +15,7 @@ ClientProtocol::ClientProtocol(Socket&& socket): protocol(std::move(socket)) {
     serializers[SETTINGS] = std::make_unique<Settings_CS>(protocol);
     serializers[DECREASE_HP] = std::make_unique<DecreaseLife_CS>(protocol);
 
-    deserializers[SESSION_ADMIN] = std::make_unique<SesionAdmin_CD>(protocol);
+    deserializers[SESSION_ADMIN] = std::make_unique<SessionAdmin_CD>(protocol);
     deserializers[MOVEMENT] = std::make_unique<Movement_CD>(protocol);
     deserializers[MAP] = std::make_unique<Map_CD>(protocol);
     deserializers[INTERACT] = std::make_unique<Interact_CD>(protocol);

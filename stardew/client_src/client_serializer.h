@@ -5,6 +5,7 @@
 #include <functional>
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 #include "../common_src/dtos.h"
 #include "../common_src/protocol.h"
@@ -18,6 +19,7 @@ protected:
 
     void send_2_strings(const std::string& string1, const std::string& string2);
     void send_3_bytes(uint8_t byte, uint16_t id);
+    void send_skin(const std::vector<SkinLayerDTO>& skin);
 
 public:
     explicit ClientSerializer(Protocol& protocol);

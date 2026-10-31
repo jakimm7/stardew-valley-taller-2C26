@@ -17,14 +17,14 @@ struct OperationDTO {
     uint16_t target_id = 0;
     uint16_t sub_target_id = 0;  // CHEST: id del cofre. PARCEL/cultivar: id de la semilla
     uint8_t moved_quantity = 0;  // CHEST: unidades a mover
-    uint8_t map_id = 0;
     uint16_t pos_x = 0;  // INVENTORY/mueble
     uint16_t pos_y = 0;  // INVENTORY/mueble
-    std::vector<SkinLayerDTO> skin = {};  // muchas capas (layer) de skin hacen a la skin
     std::string game_name = "";
-    std::string player_name = "";
     std::string join_code = "";
+    std::string player_name = "";
     std::string message = "";
+    uint8_t map_id = 0;
+    std::vector<SkinLayerDTO> skin = {};  // muchas capas (layer) de skin hacen a la skin
 };
 
 struct MapInfoDTO {
@@ -32,8 +32,7 @@ struct MapInfoDTO {
     std::string name;
 };
 
-struct GameInfoDTO {  // Queda para despúes muchachos, es para la petición de
-                      // load_game
+struct GameInfoDTO {
     uint16_t game_id = 0;
     std::string game_name;
     uint8_t players_count = 0;
@@ -63,8 +62,8 @@ struct ServerResponseDTO {
     uint8_t action = 0;
     uint8_t status = 0;
     uint8_t sub_action = 0;
-    uint16_t actor_id = 0;
     uint16_t target_id = 0;
+    uint16_t actor_id = 0;
     uint8_t map_id = 0;
     uint16_t pos_x = 0;
     uint16_t pos_y = 0;

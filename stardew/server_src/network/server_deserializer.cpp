@@ -1,7 +1,9 @@
 #include "server_deserializer.h"
 
 #include <stdexcept>
+#include <string>
 #include <utility>
+#include <vector>
 
 #include "../../common_src/protocol_constants.h"
 
@@ -10,6 +12,17 @@ using namespace Protocol_constants;
 OperationDTO ServerDeserializer::build_2_bytes_dto(uint8_t domain, uint8_t action) {
     uint16_t val16 = protocol.receive_uint16();
     return OperationDTO{.domain = domain, .action = action, .target_id = val16};
+}
+
+std::vector<SkinLayerDTO> ServerDeserializer::receive_skin() {
+    std::vector<SkinLayerDTO> skin;
+    skin.reserve(SKIN_LAYER_COUNT);
+    for (uint8_t i = 0; i < SKIN_LAYER_COUNT; i++) {
+        uint8_t layer_id = protocol.receive_uint8();
+        uint16_t custo_id = protocol.receive_uint16();
+        skin.push_back(SkinLayerDTO{.layer_id = layer_id, .custo_id = custo_id});
+    }
+    return skin;
 }
 
 ServerDeserializer::ServerDeserializer(Protocol& protocol): protocol(protocol) {}
@@ -21,7 +34,7 @@ OperationDTO ServerDeserializer::deserialize() {
 
 SessionAdmin_SD::SessionAdmin_SD(Protocol& protocol): ServerDeserializer(protocol) {
     for (uint8_t action: {EXIT_CLIENT, LIST_MAPS}) {
-        actionDispatcher[action] = [this, action]() {
+        actionDispatcher[action] = [action]() {
             return OperationDTO{.domain = SESSION_ADMIN, .action = action};
         };
     }
@@ -30,37 +43,24 @@ SessionAdmin_SD::SessionAdmin_SD(Protocol& protocol): ServerDeserializer(protoco
         std::string game_name = this->protocol.receive_string();
         std::string player_name = this->protocol.receive_string();
         uint8_t map_id = this->protocol.receive_uint8();
-        std::vector<SkinLayerDTO> skin;
-        skin.reserve(SKIN_LAYER_COUNT);
-        for (uint8_t i = 0; i < SKIN_LAYER_COUNT; i++) {
-            uint8_t layer_id = this->protocol.receive_uint8();
-            uint16_t custo_id = this->protocol.receive_uint16();
-            skin.push_back(SkinLayerDTO{.layer_id = layer_id, .custo_id = custo_id});
-        }
+        std::vector<SkinLayerDTO> skin = receive_skin();
         return OperationDTO{.domain = SESSION_ADMIN,
                             .action = CREATE_GAME,
-                            .map_id = map_id,
-                            .skin = skin,
                             .game_name = std::move(game_name),
-                            .player_name = std::move(player_name)
-        };
+                            .player_name = std::move(player_name),
+                            .map_id = map_id,
+                            .skin = std::move(skin)};
     };
 
     actionDispatcher[JOIN_GAME] = [this]() {
         std::string join_code = this->protocol.receive_string();
         std::string player_name = this->protocol.receive_string();
-        std::vector<SkinLayerDTO> skin;
-        skin.reserve(SKIN_LAYER_COUNT);
-        for (int i = 0; i < SKIN_COUNT; i++) {
-            uint8_t layer_id = this->protocol.receive_uint8();
-            uint16_t custo_id = this->protocol.receive_uint16();
-            skin.push_back(SkinLayerDTO{.layer_id = layer_id, .custo_id = custo_id});
-        }
+        std::vector<SkinLayerDTO> skin = receive_skin();
         return OperationDTO{.domain = SESSION_ADMIN,
                             .action = JOIN_GAME,
-                            .skin = skin,
+                            .join_code = std::move(join_code),
                             .player_name = std::move(player_name),
-                            .join_code = std::move(join_code)};
+                            .skin = std::move(skin)};
     };
 
     actionDispatcher[LIST_GAMES] = [this]() {
@@ -75,7 +75,7 @@ SessionAdmin_SD::SessionAdmin_SD(Protocol& protocol): ServerDeserializer(protoco
 
 Movement_SD::Movement_SD(Protocol& protocol): ServerDeserializer(protocol) {
     for (uint8_t dir: {UP, DOWN, RIGHT, LEFT}) {
-        actionDispatcher[dir] = [this, dir]() {
+        actionDispatcher[dir] = [dir]() {
             return OperationDTO{.domain = MOVEMENT, .action = dir};
         };
     }
@@ -83,7 +83,7 @@ Movement_SD::Movement_SD(Protocol& protocol): ServerDeserializer(protocol) {
 
 Map_SD::Map_SD(Protocol& protocol): ServerDeserializer(protocol) {
     for (uint8_t place: {FARM, COMMUNITY_CENTER, MARKET, CAVE, HOME}) {
-        actionDispatcher[place] = [this, place]() {
+        actionDispatcher[place] = [place]() {
             return OperationDTO{.domain = MAP, .action = place};
         };
     }
@@ -91,10 +91,10 @@ Map_SD::Map_SD(Protocol& protocol): ServerDeserializer(protocol) {
 
 Interact_SD::Interact_SD(Protocol& protocol): ServerDeserializer(protocol) {
     actionDispatcher[CHEST] = [this]() {
-        uint8_t sub_action = this->protocol.receive_uint8();
-        uint16_t object_id = this->protocol.receive_uint16();
-        uint16_t chest_id = this->protocol.receive_uint16();
-        uint8_t moved_quantity = this->protocol.receive_uint8();
+        uint8_t sub_action = this->protocol.receive_uint8();       // Guardar o agarrar objetos del cofre
+        uint16_t object_id = this->protocol.receive_uint16();      // ID del elemento que forma parte de la accion
+        uint16_t chest_id = this->protocol.receive_uint16();       // ID del cofre
+        uint8_t moved_quantity = this->protocol.receive_uint8();   // Cantidad del objeto que se movio
         return OperationDTO{.domain = INTERACT,
                             .action = CHEST,
                             .sub_action = sub_action,
@@ -105,8 +105,8 @@ Interact_SD::Interact_SD(Protocol& protocol): ServerDeserializer(protocol) {
 
     for (uint8_t entity: {PLAYER, CROP}) {
         actionDispatcher[entity] = [this, entity]() {
-            uint8_t sub_action = this->protocol.receive_uint8();
-            uint16_t target_id = this->protocol.receive_uint16();
+            uint8_t sub_action = this->protocol.receive_uint8();   // JUGADOR: Aceptar/rechazar regalo; CULTIVO: Regar/cosechar
+            uint16_t target_id = this->protocol.receive_uint16();  // ID del jugador objetivo o del cultivo
             return OperationDTO{.domain = INTERACT,
                                 .action = entity,
                                 .sub_action = sub_action,
@@ -164,13 +164,13 @@ Interact_SD::Interact_SD(Protocol& protocol): ServerDeserializer(protocol) {
         actionDispatcher[entity] = [this, entity]() { return build_2_bytes_dto(INTERACT, entity); };
     }
 
-    actionDispatcher[BED] = [this]() { return OperationDTO{.domain = INTERACT, .action = BED}; };
+    actionDispatcher[BED] = []() { return OperationDTO{.domain = INTERACT, .action = BED}; };
 }
 
 Chat_SD::Chat_SD(Protocol& protocol): ServerDeserializer(protocol) {
     actionDispatcher[MERCHANT_CHAT] = [this]() {
-        uint16_t merchant_id = this->protocol.receive_uint16();
-        std::string message = this->protocol.receive_string();
+        uint16_t merchant_id = this->protocol.receive_uint16();    // ID del mercader
+        std::string message = this->protocol.receive_string();     // Comando que se le envia
         return OperationDTO{.domain = CHAT,
                             .action = MERCHANT_CHAT,
                             .target_id = merchant_id,
@@ -182,7 +182,7 @@ Chat_SD::Chat_SD(Protocol& protocol): ServerDeserializer(protocol) {
         std::string message = this->protocol.receive_string();
         switch (chat_mode) {
             case PRIVATE_CHAT: {
-                uint16_t player_id = this->protocol.receive_uint16();
+                uint16_t player_id = this->protocol.receive_uint16();  // ID del jugador al que se le envia msj privado
                 return OperationDTO{.domain = CHAT,
                                     .action = PLAYER_CHAT,
                                     .sub_action = PRIVATE_CHAT,
@@ -195,7 +195,7 @@ Chat_SD::Chat_SD(Protocol& protocol): ServerDeserializer(protocol) {
                                     .action = PLAYER_CHAT,
                                     .sub_action = chat_mode,
                                     .target_id = NONE_ID,
-                                    .message = std::move(message)};
+                                    .message = std::move(message)};  // Mensaje público o cheat
             default:
                 throw std::runtime_error("Modo de chat invalido");
         }
@@ -205,19 +205,19 @@ Chat_SD::Chat_SD(Protocol& protocol): ServerDeserializer(protocol) {
 Settings_SD::Settings_SD(Protocol& protocol): ServerDeserializer(protocol) {
     for (uint8_t action: {SOUND_CONTROL, MUSIC_CONTROL}) {
         actionDispatcher[action] = [this, action]() {
-            uint8_t sub_action = this->protocol.receive_uint8();
+            uint8_t sub_action = this->protocol.receive_uint8();  // Subir o bajar musica o sonidos
             return OperationDTO{.domain = SETTINGS, .action = action, .sub_action = sub_action};
         };
     }
     for (uint8_t action: {MULTIPLAYER, EXIT_GAME}) {
-        actionDispatcher[action] = [this, action]() {
+        actionDispatcher[action] = [action]() {
             return OperationDTO{.domain = SETTINGS, .action = action};
         };
     }
 }
 
 DecreaseLife_SD::DecreaseLife_SD(Protocol& protocol): ServerDeserializer(protocol) {
-    actionDispatcher[DECREASE_HP_ACT] = [this]() {
+    actionDispatcher[DECREASE_HP_ACT] = []() {
         return OperationDTO{.domain = DECREASE_HP, .action = DECREASE_HP_ACT};
     };
 }

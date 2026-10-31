@@ -36,6 +36,20 @@ std::vector<InventorySlotDTO> ClientDeserializer::receive_items() {
     return items;
 }
 
+std::vector<SkinLayerDTO> ClientDeserializer::receive_skin() {
+    std::vector<SkinLayerDTO> skin;
+    skin.reserve(SKIN_LAYER_COUNT);
+    for (uint8_t j = 0; j < SKIN_LAYER_COUNT; ++j) {
+        uint8_t layer_id = this->protocol.receive_uint8();
+        uint16_t custo_id = this->protocol.receive_uint16();
+        skin.push_back(SkinLayerDTO{
+            .layer_id = layer_id,
+            .custo_id = custo_id
+        });
+    }
+    return skin;
+}
+
 ServerResponseDTO ClientDeserializer::deserialize() {
     uint8_t action_id = this->protocol.receive_uint8();
     return this->actionDispatcher.at(action_id)();
@@ -52,8 +66,8 @@ SesionAdmin_CD::SesionAdmin_CD(Protocol& protocol): ClientDeserializer(protocol)
             return ServerResponseDTO{.domain = SESSION_ADMIN,
                                      .action = action,
                                      .status = status,
-                                     .actor_id = player_id,
                                      .target_id = game_id,
+                                     .actor_id = player_id,
                                      .map_id = map_id,
                                      .message = std::move(message)};
         };
@@ -77,15 +91,7 @@ SesionAdmin_CD::SesionAdmin_CD(Protocol& protocol): ClientDeserializer(protocol)
             games[i].game_name = this->protocol.receive_string();
             games[i].players_count = this->protocol.receive_uint8();
             games[i].char_name = this->protocol.receive_string();
-            games[i].skin.reserve(SKIN_LAYER_COUNT);
-            for (uint8_t j = 0; j < SKIN_LAYER_COUNT; ++j) {
-                uint8_t layer_id = this->protocol.receive_uint8();
-                uint16_t custo_id = this->protocol.receive_uint16();
-                games[i].skin.push_back(SkinLayerDTO{
-                    .layer_id = layer_id,
-                    .custo_id = custo_id
-                });
-            }
+            games[i].skin = receive_skin();
             games[i].is_multiplayer = this->protocol.receive_uint8();
         }
         return ServerResponseDTO{

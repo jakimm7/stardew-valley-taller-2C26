@@ -17,6 +17,7 @@ protected:
 
     void send_entities(const std::vector<EntityDTO>& entities);
     void send_items(const std::vector<InventorySlotDTO>& items);
+    void send_skin(const std::vector<SkinLayerDTO>& skin);
 
 public:
     explicit ServerSerializer(Protocol& protocol);

@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <functional>
 #include <unordered_map>
+#include <vector>
 
 #include "../../common_src/dtos.h"
 #include "../../common_src/protocol.h"
@@ -18,7 +19,7 @@ protected:
     std::unordered_map<uint8_t, Handler> actionDispatcher;
 
     OperationDTO build_2_bytes_dto(uint8_t domain, uint8_t action);
-
+    std::vector<SkinLayerDTO> receive_skin();
 public:
     explicit ServerDeserializer(Protocol& protocol);
     ServerDeserializer(const ServerDeserializer&) = delete;

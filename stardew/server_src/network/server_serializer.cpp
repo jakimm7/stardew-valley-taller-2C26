@@ -35,6 +35,15 @@ void ServerSerializer::send_items(const std::vector<InventorySlotDTO>& items) {
     }
 }
 
+void ServerSerializer::send_skin(const std::vector<SkinLayerDTO>& skin) {
+    for (uint8_t i = 0; i < SKIN_LAYER_COUNT; i++) {
+        uint8_t layer_id = (i < skin.size()) ? skin[i].layer_id : i;
+        uint16_t custo_id = (i < skin.size()) ? skin[i].custo_id : 0;
+        protocol.send_uint8(layer_id);
+        protocol.send_uint16(custo_id);
+    }
+}
+
 SessionAdmin_SS::SessionAdmin_SS(Protocol& protocol): ServerSerializer(protocol) {
     for (uint8_t action: {CREATE_GAME, JOIN_GAME, LOAD_GAME}) {
         actionDispatcher[action] = [this](const ServerResponseDTO& dto) {
@@ -61,12 +70,7 @@ SessionAdmin_SS::SessionAdmin_SS(Protocol& protocol): ServerSerializer(protocol)
             this->protocol.send_string(game.game_name);
             this->protocol.send_uint8(game.players_count);
             this->protocol.send_string(game.char_name);
-            for (uint8_t i = 0; i < SKIN_LAYER_COUNT; i++) {
-                uint8_t layer_id = (i < game.skin.size()) ? game.skin[i].layer_id : i;
-                uint16_t custo_id = (i < game.skin.size()) ? game.skin[i].custo_id : 0;
-                this->protocol.send_uint8(layer_id);
-                this->protocol.send_uint16(custo_id);
-            }
+            send_skin(game.skin);
             this->protocol.send_uint8(game.is_multiplayer ? 1 : 0);
         }
     };
