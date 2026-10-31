@@ -27,7 +27,6 @@ public:
 
     void move(uint8_t new_direction, uint16_t step);
     void change_zone(uint8_t new_zone, uint16_t spawn_x, uint16_t spawn_y);
-    void decrease_hp(uint16_t damage);
 
     ServerResponseDTO build_movement_dto() const;
     EntityDTO to_entity_dto() const;
@@ -39,7 +38,7 @@ public:
     uint16_t get_gold() const { return gold; }
 
     void spend_energy(uint16_t amount);
-    void take_damage(uint16_t amount);
+    void decrease_hp(uint16_t damage);
     bool is_exhausted() const;
     bool is_badly_hurt() const;
     bool is_unconscious() const;

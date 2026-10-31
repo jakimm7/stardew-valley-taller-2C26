@@ -1,18 +1,18 @@
 [server]
 ticks_per_second = 30
 max_players = 4
-maps = ["Valle Estelar"]
+maps = ["Pelican Town"]
 
 [player]
 initial_hp = 100
 initial_energy = 100
 min_initial_gold = 0
 max_initial_gold = 100
-spawn_x = 10
-spawn_y = 10
-zone_spawn_x = 5
-zone_spawn_y = 5
-player_step = 1
+spawn_x = 120
+spawn_y = 120
+zone_spawn_x = 60
+zone_spawn_y = 60
+player_step = 12
 sword_damage = 15
 
 [day]
