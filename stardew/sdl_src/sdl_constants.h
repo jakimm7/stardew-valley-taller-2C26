@@ -19,7 +19,6 @@ constexpr int MAP_HEIGHT = 1664;
 
 // Recorte de la hoja de sprites de Clint: 4 columnas x 4 direcciones.
 constexpr char CLINT_PATH[] = "assets/img/Market/NPCs/NPC_Clint.png";
-constexpr int TILE_SIZE = 12;
 constexpr int SPRITE_SOURCE_X = 0;
 constexpr int SPRITE_SOURCE_WIDTH = 16;
 constexpr int SPRITE_SOURCE_HEIGHT = 32;

@@ -43,8 +43,7 @@ void CameraRenderer::render_pj(EntityRender entity, int id, SDL2pp::Texture& tex
     SDL2pp::Rect src_rect(SPRITE_SOURCE_X, direction_row * SPRITE_FRAME_HEIGHT, SPRITE_SOURCE_WIDTH,
                           SPRITE_SOURCE_HEIGHT);
 
-    SDL2pp::Rect dst_rect((entity.x * TILE_SIZE) - camera.x,
-                          ((entity.y * TILE_SIZE) + SPRITE_DRAW_OFFSET_Y) - camera.y,
+    SDL2pp::Rect dst_rect((entity.x) - camera.x, ((entity.y) + SPRITE_DRAW_OFFSET_Y) - camera.y,
                           SPRITE_DRAW_WIDTH, SPRITE_DRAW_HEIGHT);
 
     set_color_by_id(id, textura);
@@ -61,8 +60,8 @@ void CameraRenderer::render() {
     if (it != entities.end()) {
         const EntityRender& mi_pj = it->second;
 
-        int pixel_x = mi_pj.x * TILE_SIZE;
-        int pixel_y = mi_pj.y * TILE_SIZE;
+        int pixel_x = mi_pj.x;
+        int pixel_y = mi_pj.y;
 
         camera.x = pixel_x + (SPRITE_DRAW_WIDTH / 2) - (LOGICAL_WIDTH / 2);
         camera.y = pixel_y + (SPRITE_DRAW_HEIGHT / 2) - (LOGICAL_HEIGHT / 2);
