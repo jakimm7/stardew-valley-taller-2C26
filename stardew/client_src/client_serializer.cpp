@@ -34,7 +34,9 @@ SessionAdmin_CS::SessionAdmin_CS(Protocol& protocol): ClientSerializer(protocol)
 
     actionDispatcher[JOIN_GAME] = [this](const OperationDTO& operationDTO) {
         send_2_strings(operationDTO.join_code, operationDTO.player_name);
-        this->protocol.send_uint8(operationDTO.skin_id);
+        for (const SkinLayerDTO& skin_layer : operationDTO.skin) {
+            send_3_bytes(skin_layer.layer_id, skin_layer.custo_id);
+        }
     };
 
     actionDispatcher[LOAD_GAME] = [this](const OperationDTO& operationDTO) {

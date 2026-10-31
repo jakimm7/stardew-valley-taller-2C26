@@ -77,11 +77,14 @@ SesionAdmin_CD::SesionAdmin_CD(Protocol& protocol): ClientDeserializer(protocol)
             games[i].game_name = this->protocol.receive_string();
             games[i].players_count = this->protocol.receive_uint8();
             games[i].char_name = this->protocol.receive_string();
-            for (int j = 0; i < SKIN_COUNT; j++) {
-                games[i].skin[j] = SkinLayerDTO{
-                    .layer_id = this->protocol.receive_uint8(),
-                    .custo_id = this->protocol.receive_uint16()
-                };
+            games[i].skin.reserve(SKIN_LAYER_COUNT);
+            for (uint8_t j = 0; j < SKIN_LAYER_COUNT; ++j) {
+                uint8_t layer_id = this->protocol.receive_uint8();
+                uint16_t custo_id = this->protocol.receive_uint16();
+                games[i].skin.push_back(SkinLayerDTO{
+                    .layer_id = layer_id,
+                    .custo_id = custo_id
+                });
             }
             games[i].is_multiplayer = this->protocol.receive_uint8();
         }

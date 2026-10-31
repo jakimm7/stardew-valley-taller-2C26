@@ -61,9 +61,11 @@ SessionAdmin_SS::SessionAdmin_SS(Protocol& protocol): ServerSerializer(protocol)
             this->protocol.send_string(game.game_name);
             this->protocol.send_uint8(game.players_count);
             this->protocol.send_string(game.char_name);
-            for (int i = 0; i < SKIN_COUNT; ++i) {
-                this->protocol.send_uint8(game.skin[i].layer_id);
-                this->protocol.send_uint16(game.skin[i].custo_id);
+            for (uint8_t i = 0; i < SKIN_LAYER_COUNT; i++) {
+                uint8_t layer_id = (i < game.skin.size()) ? game.skin[i].layer_id : i;
+                uint16_t custo_id = (i < game.skin.size()) ? game.skin[i].custo_id : 0;
+                this->protocol.send_uint8(layer_id);
+                this->protocol.send_uint16(custo_id);
             }
             this->protocol.send_uint8(game.is_multiplayer ? 1 : 0);
         }

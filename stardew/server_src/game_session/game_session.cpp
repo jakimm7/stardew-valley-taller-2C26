@@ -16,7 +16,7 @@ GameSession::GameSession(uint16_t game_id, const std::string& name, uint8_t map_
     loop.start();
 }
 
-JoinResult GameSession::add_player(const std::string& player_name, uint8_t skin_id, uint8_t action,
+JoinResult GameSession::add_player(const std::string& player_name, std::vector<SkinLayerDTO> skin, uint8_t action,
                                    Queue<ServerResponseDTO>& client_queue) {
     std::lock_guard<std::mutex> lock(mutex);
     if (connected_players.size() >= max_players)
@@ -31,12 +31,12 @@ JoinResult GameSession::add_player(const std::string& player_name, uint8_t skin_
         if (it == known_players.end()) {
             return {false, 0, "El jugador no pertenece a esta partida"};
         }
-        skin_id = it->second;
+        skin = it->second;
     } else {
         if (it != known_players.end()) {
             return {false, 0, "Ese nombre ya esta registrado en esta partida"};
         }
-        known_players[player_name] = skin_id;
+        known_players[player_name] = skin;
     }
 
     uint16_t player_id = next_player_id++;
@@ -54,7 +54,7 @@ JoinResult GameSession::add_player(const std::string& player_name, uint8_t skin_
     clients.add_client_queue(player_id, client_queue);
     commands.push(PlayerOperation{player_id, OperationDTO{.domain = SESSION_ADMIN,
                                                           .action = action,
-                                                          .skin_id = skin_id,
+                                                          .skin = skin,
                                                           .player_name = player_name}});
     return JoinResult{true, player_id, ""};
 }
@@ -91,7 +91,7 @@ bool GameSession::has_known_player(const std::string& player_name) {
 
 GameInfoDTO GameSession::get_info(const std::string& player_name) {
     std::lock_guard<std::mutex> lock(mutex);
-    uint8_t player_skin = 0;
+    std::vector<SkinLayerDTO> player_skin;
     auto it = known_players.find(player_name);
     if (it != known_players.end()) {
         player_skin = it->second;
@@ -102,7 +102,7 @@ GameInfoDTO GameSession::get_info(const std::string& player_name) {
             .game_name = name,
             .players_count = static_cast<uint8_t>(connected_players.size()),
             .char_name = player_name,
-            .skin_id = player_skin,
+            .skin = player_skin,
             .is_multiplayer = multiplayer,
     };
 }

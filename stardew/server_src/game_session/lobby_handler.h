@@ -27,7 +27,7 @@ private:
     std::optional<JoinedGame> create_game(const OperationDTO& operation);
     std::optional<JoinedGame> join_game(const OperationDTO& operation);
     std::optional<JoinedGame> load_game(const OperationDTO& operation);
-    std::optional<JoinedGame> enter(GameSession& game, uint8_t action, uint8_t skin_id = 0);
+    std::optional<JoinedGame> enter(GameSession& game, uint8_t action, std::vector<SkinLayerDTO> skin);
     void list_maps();
     void list_games();
     void respond_error(uint8_t domain, uint8_t action, const std::string& message);
