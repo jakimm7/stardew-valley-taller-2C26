@@ -30,22 +30,35 @@ SessionAdmin_SD::SessionAdmin_SD(Protocol& protocol): ServerDeserializer(protoco
         std::string game_name = this->protocol.receive_string();
         std::string player_name = this->protocol.receive_string();
         uint8_t map_id = this->protocol.receive_uint8();
-        uint8_t skin_id = this->protocol.receive_uint8();
+        std::vector<SkinLayerDTO> skin;
+        skin.reserve(SKIN_LAYER_COUNT);
+        for (uint8_t i = 0; i < SKIN_LAYER_COUNT; i++) {
+            uint8_t layer_id = this->protocol.receive_uint8();
+            uint16_t custo_id = this->protocol.receive_uint16();
+            skin.push_back(SkinLayerDTO{.layer_id = layer_id, .custo_id = custo_id});
+        }
         return OperationDTO{.domain = SESSION_ADMIN,
                             .action = CREATE_GAME,
                             .map_id = map_id,
-                            .skin_id = skin_id,
+                            .skin = skin,
                             .game_name = std::move(game_name),
-                            .player_name = std::move(player_name)};
+                            .player_name = std::move(player_name)
+        };
     };
 
     actionDispatcher[JOIN_GAME] = [this]() {
         std::string join_code = this->protocol.receive_string();
         std::string player_name = this->protocol.receive_string();
-        uint8_t skin_id = this->protocol.receive_uint8();
+        std::vector<SkinLayerDTO> skin;
+        skin.reserve(SKIN_LAYER_COUNT);
+        for (uint8_t i = 0; i < SKIN_LAYER_COUNT; i++) {
+            uint8_t layer_id = this->protocol.receive_uint8();
+            uint16_t custo_id = this->protocol.receive_uint16();
+            skin.push_back(SkinLayerDTO{.layer_id = layer_id, .custo_id = custo_id});
+        }
         return OperationDTO{.domain = SESSION_ADMIN,
                             .action = JOIN_GAME,
-                            .skin_id = skin_id,
+                            .skin = skin,
                             .player_name = std::move(player_name),
                             .join_code = std::move(join_code)};
     };
@@ -58,19 +71,6 @@ SessionAdmin_SD::SessionAdmin_SD(Protocol& protocol): ServerDeserializer(protoco
     };
 
     actionDispatcher[LOAD_GAME] = [this]() { return build_2_bytes_dto(SESSION_ADMIN, LOAD_GAME); };
-
-    actionDispatcher[CUSTOMIZE] = [this]() {
-        int i = 0;
-        std::vector<SkinLayerDTO> skin;
-        while (i < 5) {
-            uint8_t layer_id = this->protocol.receive_uint8();
-            uint16_t custo_id = this->protocol.receive_uint16();
-            skin.push_back(SkinLayerDTO{.layer_id = layer_id, .custo_id = custo_id});
-            i++;
-        }
-
-        return OperationDTO{.domain = SESSION_ADMIN, .action = CUSTOMIZE, .skin = std::move(skin)};
-    };
 }
 
 Movement_SD::Movement_SD(Protocol& protocol): ServerDeserializer(protocol) {

@@ -11,7 +11,7 @@ constexpr int EXHAUSTED_PERCENT = 10;
 constexpr int BADLY_HURT_PERCENT = 20;
 
 Player::Player(uint16_t id, const std::string& name, uint8_t initial_zone, uint16_t x, uint16_t y,
-               uint16_t hp, uint16_t energy, uint16_t gold, uint8_t skin_id):
+               uint16_t hp, uint16_t energy, uint16_t gold, std::vector<SkinLayerDTO> skin):
         id(id),
         name(name),
         current_zone(initial_zone),
@@ -21,7 +21,7 @@ Player::Player(uint16_t id, const std::string& name, uint8_t initial_zone, uint1
         hp(hp),
         energy(energy),
         gold(gold),
-        skin_id(skin_id),
+        skin(skin),
         max_hp(hp),
         max_energy(energy),
         is_sleeping(false) {}

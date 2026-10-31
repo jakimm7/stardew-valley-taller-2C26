@@ -21,6 +21,7 @@
 #include <qt6/QtCore/qtmetamacros.h>
 #include <qt6/QtWidgets/QApplication>
 
+#include "../../common_src/protocol_constants.h"
 #include "lobby_backend.h"
 
 
@@ -38,7 +39,6 @@ private:
         PAGE_JOIN_BY_CODE = 3,
         PAGE_LOAD_GAME = 4,
     };
-
     static constexpr int MAX_NAME_LEN = 32;
 
     lobby_backend& backend;
@@ -59,9 +59,17 @@ private:
     QPushButton* btn_confirm_setup = nullptr;
 
     bool is_joining_by_code = false;
-    uint8_t current_skin_id = 0;
 
-    QPixmap getSkinPixmap(uint8_t skin_id) const;
+    std::array<uint16_t, Protocol_constants::SKIN_LAYER_COUNT> current_custo_ids = {0, 0 , 0, 0, 0, 0};
+    std::array<QLabel*, Protocol_constants::SKIN_LAYER_COUNT> lbl_layer_values = {nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
+
+
+    std::vector<SkinLayerDTO> buildSelectedSkin() const;
+    void resetSkinSelection();
+
+    QPixmap getCustomSkinPixmap(
+        const std::array<uint16_t, Protocol_constants::SKIN_LAYER_COUNT>& custo_ids) const;
+    QPixmap getCustomSkinPixmap(const std::vector<SkinLayerDTO>& skin) const;
     void updateSkinPreview();
 
     void setupConnectPage();
@@ -76,7 +84,7 @@ private:
     void enterGame(const JoinResults& result);
 
     void runGuarded(const std::function<void()>& action);
-    void handleConnectionLost(const std::exception& erro);
+    void handleConnectionLost(const std::exception& error);
 
     std::string playername() const;
 
