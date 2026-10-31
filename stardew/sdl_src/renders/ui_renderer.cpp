@@ -100,6 +100,30 @@ void UIRenderer::render_day_and_time(std::string text, int clock_text_offset_x,
     renderer.Copy(dt_texture, SDL2pp::NullOpt, day_rect);
 }
 
+void UIRenderer::render_hand() const {
+    auto hand = texture_manager.get_texture(CLOCK_HAND);
+    GameTime game_time = game_state.get_time();
+
+    int hora_calculo = game_time.hour;
+    if (hora_calculo < 6) {
+        hora_calculo += 24;
+    }
+    int minutos_desde_inicio = ((hora_calculo - 6) * 60) + game_time.minute;
+    double progreso_dia = (double)minutos_desde_inicio / 1200.0;
+    double grados_rotacion = progreso_dia * 180.0;
+
+    // Para que este ordenada xq la foto original esta en diagonal
+    double angulo_final = grados_rotacion + 225.0;
+
+    int pivot_x = HAND_WIDTH - 2;
+    int pivot_y = HAND_HEIGHT - 2;
+    SDL2pp::Point centro_de_rotacion(pivot_x, pivot_y);
+
+    SDL2pp::Rect dst_rect(POS_X_HAND_CLOCK, POS_Y_HAND_CLOCK, HAND_WIDTH, HAND_HEIGHT);
+    renderer.Copy(*hand, SDL2pp::NullOpt, dst_rect, angulo_final, centro_de_rotacion,
+                  SDL_FLIP_NONE);
+}
+
 void UIRenderer::render_ui_clock() const {
     auto clock = texture_manager.get_texture(CLOCK);
     SDL2pp::Rect dst_rect(POS_X_CLOCK, POS_Y_CLOCK, CLOCK_WIDTH, CLOCK_HEIGHT);
@@ -110,6 +134,8 @@ void UIRenderer::render_ui_clock() const {
 
     std::string day_text = calc_day_text();
     render_day_and_time(day_text, CLOCK_TEXT_OFFSET_X, CLOCK_DAY_TEXT_OFFSET_Y);
+
+    render_hand();
 }
 
 // Esto no deberia tener un mensaje como parametro, sino que

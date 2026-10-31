@@ -27,6 +27,7 @@ private:
     std::string calc_time_text() const;
     void render_day_and_time(std::string text, int clock_text_offset_x,
                              int clock_text_offset_y) const;
+    void render_hand() const;
     void render_ui_clock() const;
     // void render_chat_text();
 
