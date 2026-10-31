@@ -5,11 +5,8 @@
 using namespace Protocol_constants;
 using namespace SDL_Constants;
 
-#define ENTITY_TYPE_PLAYER 0
-#define ENTITY_STATE_IDLE 0
 constexpr int EXHAUSTED_PERCENT = 10;
 constexpr int BADLY_HURT_PERCENT = 20;
-
 
 Player::Player(uint16_t id, const std::string& name, uint8_t initial_zone, uint16_t x, uint16_t y,
                uint16_t hp, uint16_t energy, uint16_t gold, std::vector<SkinLayerDTO> skin):
@@ -24,11 +21,13 @@ Player::Player(uint16_t id, const std::string& name, uint8_t initial_zone, uint1
         gold(gold),
         skin(skin),
         max_hp(hp),
-        max_energy(energy) {}
+        max_energy(energy),
+        is_sleeping(false) {}
 
 void Player::move(uint8_t new_direction, uint16_t step) {
     this->direction = new_direction;
-
+    if (is_exhausted())
+        step = step / 2;
     switch (new_direction) {
         case UP:
             if (pos_y >= step)
@@ -57,8 +56,6 @@ void Player::change_zone(uint8_t new_zone, uint16_t spawn_x, uint16_t spawn_y) {
     this->pos_y = spawn_y;
 }
 
-void Player::decrease_hp(uint16_t damage) { hp = damage >= hp ? 0 : hp - damage; }
-
 ServerResponseDTO Player::build_movement_dto() const {
     ServerResponseDTO dto{};
     dto.domain = MOVEMENT;
@@ -70,6 +67,17 @@ ServerResponseDTO Player::build_movement_dto() const {
     return dto;
 }
 
+ServerResponseDTO Player::build_stats_dto() const {
+    ServerResponseDTO dto{};
+    dto.domain = SERVER_IMPULSE;
+    dto.action = STATS_UPDATE;
+    dto.actor_id = this->id;
+    dto.hp = this->hp;
+    dto.energy = this->energy;
+    dto.unconscious = is_unconscious();
+    return dto;
+}
+
 EntityDTO Player::to_entity_dto() const {
     EntityDTO ent{};
     ent.entity_id = this->id;
@@ -77,26 +85,16 @@ EntityDTO Player::to_entity_dto() const {
     ent.pos_x = this->pos_x;
     ent.pos_y = this->pos_y;
     ent.direction = this->direction;
-    ent.state = ENTITY_STATE_IDLE;
+    ent.state = is_unconscious() ? ENTITY_STATE_UNCONSCIOUS : ENTITY_STATE_IDLE;
     ent.hp = this->hp;
     ent.energy = this->energy;
     return ent;
 }
 
-void Player::spend_energy(uint16_t amount) {
-    if (this->energy >= amount) {
-        this->energy -= amount;
-    } else {
-        this->energy = 0;
-    }
-}
+void Player::decrease_hp(uint16_t damage) { this->hp = damage >= this->hp ? 0 : this->hp - damage; }
 
-void Player::take_damage(uint16_t amount) {
-    if (this->hp >= amount) {
-        this->hp -= amount;
-    } else {
-        this->hp = 0;
-    }
+void Player::spend_energy(uint16_t amount) {
+    this->energy = amount >= this->energy ? 0 : this->energy - amount;
 }
 
 bool Player::is_exhausted() const {
@@ -116,3 +114,9 @@ void Player::restore_half() {
     this->hp = this->max_hp / 2;
     this->energy = this->max_energy / 2;
 }
+
+bool Player::slept_in_bed() const { return this->is_sleeping; }
+
+void Player::go_to_sleep() { is_sleeping = true; }
+
+void Player::wake_up() { is_sleeping = false; }

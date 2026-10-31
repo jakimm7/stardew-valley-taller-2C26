@@ -73,6 +73,7 @@ struct ServerResponseDTO {
     uint16_t day = 0;
     uint8_t hour = 0;
     uint8_t minute = 0;
+    bool unconscious = false;
     std::string join_code = "";  // Este solo se usa en SETTINGS -> MULTUPLAYER
     std::string sender_name = "";
     std::string message = "";

@@ -10,13 +10,15 @@
 #include <QMainWindow>
 #include <QSpinBox>
 #include <QString>
+
 #include "map_canvas.h"
 
 
-class EditorWindow : public QMainWindow {
+class EditorWindow: public QMainWindow {
     Q_OBJECT
 public:
-    explicit EditorWindow(QWidget *parent = nullptr);
+    explicit EditorWindow(QWidget* parent = nullptr);
+
 private:
     MapCanvas* canvas;
     QListWidget* palette_list;
@@ -35,4 +37,4 @@ private:
 };
 
 
-#endif //STARDEW_VALLEY_EDITOR_WINDOW_H
+#endif  // STARDEW_VALLEY_EDITOR_WINDOW_H

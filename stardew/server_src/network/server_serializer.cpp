@@ -123,6 +123,13 @@ ServerImpulse_SS::ServerImpulse_SS(Protocol& protocol): ServerSerializer(protoco
         this->protocol.send_uint8(dto.hour);
         this->protocol.send_uint8(dto.minute);
     };
+
+    actionDispatcher[STATS_UPDATE] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_uint16(dto.actor_id);
+        this->protocol.send_uint16(dto.hp);
+        this->protocol.send_uint16(dto.energy);
+        this->protocol.send_uint8(dto.unconscious ? 1 : 0);
+    };
 }
 
 // PROVISORIO

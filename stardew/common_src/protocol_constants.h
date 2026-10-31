@@ -39,8 +39,14 @@ constexpr uint8_t MARKET = 2;
 constexpr uint8_t CAVE = 3;
 constexpr uint8_t HOME = 4;
 
+// Tipos y estados de EntityDTO
+constexpr uint8_t ENTITY_TYPE_PLAYER = 0;
+constexpr uint8_t ENTITY_STATE_IDLE = 0;
+constexpr uint8_t ENTITY_STATE_UNCONSCIOUS = 1;
+
 // Acciones del dominio SERVER_IMPULSE
 constexpr uint8_t TIME_UPDATE = 0;
+constexpr uint8_t STATS_UPDATE = 1;
 
 // Targets (entidades) del dominio de INTERACT
 constexpr uint8_t PLAYER = 0;
