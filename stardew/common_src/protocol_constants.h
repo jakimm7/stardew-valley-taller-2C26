@@ -47,6 +47,7 @@ constexpr uint8_t ENTITY_STATE_UNCONSCIOUS = 1;
 // Acciones del dominio SERVER_IMPULSE
 constexpr uint8_t TIME_UPDATE = 0;
 constexpr uint8_t STATS_UPDATE = 1;
+    constexpr uint8_t CHAT_UPDATE = 2;
 
 // Targets (entidades) del dominio de INTERACT
 constexpr uint8_t PLAYER = 0;

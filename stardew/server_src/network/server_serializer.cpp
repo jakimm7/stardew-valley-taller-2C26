@@ -99,6 +99,11 @@ ServerImpulse_SS::ServerImpulse_SS(Protocol& protocol): ServerSerializer(protoco
         this->protocol.send_uint16(dto.energy);
         this->protocol.send_uint8(dto.unconscious ? 1 : 0);
     };
+
+    actionDispatcher[CHAT_UPDATE] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_string(dto.sender_name);
+        this->protocol.send_string(dto.message);
+    };
 }
 
 // PROVISORIO

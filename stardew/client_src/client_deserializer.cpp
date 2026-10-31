@@ -205,14 +205,14 @@ Chat_CD::Chat_CD(Protocol& protocol): ClientDeserializer(protocol) {
     this->actionDispatcher[PLAYER_CHAT] = [this]() {
         uint8_t mode = this->protocol.receive_uint8();
         uint16_t target_id = this->protocol.receive_uint16();
-        std::string sender = this->protocol.receive_string();
-        std::string msg = this->protocol.receive_string();
-        return ServerResponseDTO{.domain = CHAT,
-                                 .action = PLAYER_CHAT,
-                                 .sub_action = mode,
-                                 .target_id = target_id,
-                                 .sender_name = std::move(sender),
-                                 .message = std::move(msg)};
+        uint8_t status = this->protocol.receive_uint8();
+        return ServerResponseDTO{
+            .domain = CHAT,
+            .action = PLAYER_CHAT,
+            .status = status,
+            .sub_action = mode,
+            .target_id = target_id
+        };
     };
 }
 
@@ -274,5 +274,14 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol)
                                  .hp = hp,
                                  .energy = energy,
                                  .unconscious = unconscious};
+    };
+
+    this->actionDispatcher[CHAT_UPDATE] = [this]() {
+        std::string sender = this->protocol.receive_string(); // quien envio el mensaje
+        std::string msg = this->protocol.receive_string(); // que mensaje
+        return ServerResponseDTO{.domain = CHAT,
+                                 .action = PLAYER_CHAT,
+                                 .sender_name = std::move(sender),
+                                 .message = std::move(msg)};
     };
 }
