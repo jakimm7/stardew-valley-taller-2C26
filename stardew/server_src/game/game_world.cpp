@@ -9,14 +9,14 @@ GameWorld::GameWorld(const GameConfig& cfg):
         clock(cfg.server.ticks_per_second, cfg.day.real_minutes_per_day),
         minute_is_10_multiple(false) {}
 
-void GameWorld::add_player(uint16_t player_id, const std::string& name, uint8_t skin_id) {
+void GameWorld::add_player(uint16_t player_id, const std::string& name, std::vector<SkinLayerDTO> skin) {
     std::uniform_int_distribution<uint16_t> gold_dist(config.player.min_initial_gold,
                                                       config.player.max_initial_gold);
     uint16_t initial_gold = gold_dist(rng);
 
     players.emplace(player_id, Player(player_id, name, FARM, config.player.spawn_x,
                                       config.player.spawn_y, config.player.initial_hp,
-                                      config.player.initial_energy, initial_gold, skin_id));
+                                      config.player.initial_energy, initial_gold, skin));
 }
 
 void GameWorld::remove_player(uint16_t player_id) { players.erase(player_id); }
