@@ -67,5 +67,4 @@ vcpkg_installed/
 Testing/
 .cache/
 .idea/
-.idea
-.vscode
+.vscode/
