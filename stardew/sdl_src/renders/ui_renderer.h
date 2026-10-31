@@ -1,7 +1,7 @@
 #ifndef UI_RENDERER_H
 #define UI_RENDERER_H
 
-#include <SDL2pp/SDL2pp.hh>
+#include <SDL2pp/Font.hh>
 
 #include "../sdl_wrappers/game_state.h"
 #include "../sdl_wrappers/texture_manager.h"
@@ -12,7 +12,7 @@ class UIRenderer: public IRenderer {
 private:
     int my_id;
     SDL2pp::Renderer& renderer;
-    // SDL2pp::Font chat_font;
+    mutable SDL2pp::Font clock_font;
     TextureManager& texture_manager;
     GameState& game_state;
 
@@ -23,6 +23,11 @@ private:
     void render_ui_bar() const;
     void render_ui_energy_bar() const;
     void render_ui_health_bar() const;
+    std::string calc_day_text() const;
+    std::string calc_time_text() const;
+    void render_day_and_time(std::string text, int clock_text_offset_x,
+                             int clock_text_offset_y) const;
+    void render_hand() const;
     void render_ui_clock() const;
     // void render_chat_text();
 

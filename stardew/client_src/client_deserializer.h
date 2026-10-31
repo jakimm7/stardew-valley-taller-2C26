@@ -73,4 +73,10 @@ public:
     explicit DecreaseLifeResponse(Protocol& protocol);
     ~DecreaseLifeResponse() override = default;
 };
+
+class ServerImpulseResponse: public ClientDeserializer {
+public:
+    explicit ServerImpulseResponse(Protocol& protocol);
+    ~ServerImpulseResponse() override = default;
+};
 #endif

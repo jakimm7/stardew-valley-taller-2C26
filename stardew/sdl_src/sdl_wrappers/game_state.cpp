@@ -38,6 +38,16 @@ void GameState::update_entity_energy(int id, uint8_t energy) {
     entities[id].energy = static_cast<int>(energy);
 }
 
+void GameState::update_time(uint16_t day, uint8_t hour, uint8_t minute) {
+    std::lock_guard<std::mutex> lock(m);
+    time = {day, hour, minute};
+}
+
+GameTime GameState::get_time() {
+    std::lock_guard<std::mutex> lock(m);
+    return time;
+}
+
 std::unordered_map<int, EntityRender> GameState::get_copy() {
     std::lock_guard<std::mutex> lock(m);
     return entities;

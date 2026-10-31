@@ -22,6 +22,7 @@ ClientProtocol::ClientProtocol(Socket&& socket): protocol(std::move(socket)) {
     deserializers[CHAT] = std::make_unique<ChatResponse>(protocol);
     deserializers[SETTINGS] = std::make_unique<SettingsResponse>(protocol);
     deserializers[DECREASE_HP] = std::make_unique<DecreaseLifeResponse>(protocol);
+    deserializers[SERVER_IMPULSE] = std::make_unique<ServerImpulseResponse>(protocol);
 }
 
 void ClientProtocol::send_operation(const OperationDTO& operation_dto) {

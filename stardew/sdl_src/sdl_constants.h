@@ -1,6 +1,14 @@
 #ifndef SDL_CONSTANTS_H
 #define SDL_CONSTANTS_H
 
+#include <SDL2/SDL.h>  // Si no lo pongo no me corre las flags
+
+struct GameTime {
+    uint16_t day = 1;
+    uint8_t hour = 6;
+    uint8_t minute = 0;
+};
+
 namespace SDL_Constants {
 // Tamaño de pantalla
 constexpr int WINDOW_WIDTH = 1200;
@@ -82,11 +90,26 @@ constexpr int FRAME_SOURCE_HEIGHT_HP = 119;
 
 // Ruta del reloj
 constexpr char CLOCK[] = "assets/img/Clock/clock_base.png";
+constexpr char CLOCK_HAND[] = "assets/img/Clock/hand.png";
 
 // Tamaño del reloj
 constexpr int CLOCK_WIDTH = 212;
 constexpr int CLOCK_HEIGHT = 175;
 constexpr int CLOCK_PADDING = 20;
+constexpr int POS_X_CLOCK = WINDOW_WIDTH - CLOCK_WIDTH - CLOCK_PADDING;
+constexpr int POS_Y_CLOCK = CLOCK_PADDING;
+constexpr char AM_STR[] = "am";
+constexpr char PM_STR[] = "pm";
+constexpr SDL_Color TEXT_COLOR_CLOCK = {67, 34, 25, 255};
+constexpr int CLOCK_FONT_SIZE = 13;
+constexpr int CLOCK_TEXT_OFFSET_X = 82;
+constexpr int CLOCK_DAY_TEXT_OFFSET_Y = 15;
+constexpr int CLOCK_TIME_TEXT_OFFSET_Y = 85;
+constexpr const char* WEEKDAYS[] = {"Mon.", "Tue.", "Wed.", "Thu.", "Fri.", "Sat.", "Sun."};
+constexpr int HAND_WIDTH = 40;
+constexpr int HAND_HEIGHT = 40;
+constexpr int POS_X_HAND_CLOCK = 998;
+constexpr int POS_Y_HAND_CLOCK = 40;
 
 // Ruta de la fuente del chat
 constexpr char CHAT_FONT_PATH[] = "assets/fonts/chat_font.ttf";

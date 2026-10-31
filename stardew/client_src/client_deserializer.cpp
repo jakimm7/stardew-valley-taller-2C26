@@ -294,3 +294,19 @@ DecreaseLifeResponse::DecreaseLifeResponse(Protocol& protocol): ClientDeserializ
                 .domain = DECREASE_HP, .action = DECREASE_HP_ACT, .status = status, .hp = hp};
     };
 }
+
+ServerImpulseResponse::ServerImpulseResponse(Protocol& protocol)
+    : ClientDeserializer(protocol) {
+    this->actionDispatcher[TIME_UPDATE] = [this]() {
+        uint16_t day = this->protocol.receive_uint16();
+        std::string day_string = this->protocol.receive_string();
+        uint8_t hour = this->protocol.receive_uint8();
+        uint8_t minute = this->protocol.receive_uint8();
+        return ServerResponseDTO{.domain = SERVER_IMPULSE,
+                                 .action = TIME_UPDATE,
+                                 .day = day,
+                                 .day_string = std::move(day_string),
+                                 .hour = hour,
+                                 .minute = minute};
+    };
+}

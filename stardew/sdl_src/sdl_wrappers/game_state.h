@@ -7,10 +7,12 @@
 #include <vector>
 
 #include "../../common_src/dtos.h"
+#include "../../sdl_src/sdl_constants.h"
 
 class GameState {
 private:
     std::unordered_map<int, EntityRender> entities;
+    GameTime time;
     std::mutex m;
     std::string direction_to_state(uint8_t direction);
 
@@ -23,6 +25,12 @@ public:
 
     // Actualiza la salud de una entity específica
     void update_entity_health(int id, uint8_t health);
+
+    // Actualiza el tiempo del juego
+    void update_time(uint16_t day, uint8_t hour, uint8_t minute);
+
+    // Devuelve una copia del tiempo del juego
+    GameTime get_time();
 
     // Devuelve un mapa con las copias actuales de las entidades
     std::unordered_map<int, EntityRender> get_copy();
