@@ -106,12 +106,8 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
     if (world.has_player(player_id) && !was_unconscious &&
         world.is_player_unconscious(player_id)) {
         clients_manager.send_to(player_id, world.build_stats_update(player_id));
-
-        // PARA DSP: para que esto se vea concurrentemente tengo q usar
-        // el entity dto y poner algo como ENTITY_STATE_UNCONSCIOUS
-        //x ahora el desmayo solo lo ve el propio jugador
+        send_zone_snapshots(world.get_player_zone(player_id));
     }
-
 }
 
 void GameLoop::handle_join(uint16_t player_id, const OperationDTO& dto) {
@@ -136,6 +132,9 @@ void GameLoop::update_game_state(int ticks_to_advance) {
     if (world.is_new_day()) {
         for (const ServerResponseDTO& stats: world.build_stats_updates()) {
             clients_manager.send_to(stats.actor_id, stats);
+        }
+        for (uint8_t zone: {FARM, COMMUNITY_CENTER, MARKET, CAVE, HOME}) {
+            send_zone_snapshots(zone);
         }
     }
 }

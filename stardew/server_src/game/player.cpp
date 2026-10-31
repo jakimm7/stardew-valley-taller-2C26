@@ -5,8 +5,6 @@
 using namespace Protocol_constants;
 using namespace SDL_Constants;
 
-#define ENTITY_TYPE_PLAYER 0
-#define ENTITY_STATE_IDLE 0
 constexpr int EXHAUSTED_PERCENT = 10;
 constexpr int BADLY_HURT_PERCENT = 20;
 
@@ -87,7 +85,7 @@ EntityDTO Player::to_entity_dto() const {
     ent.pos_x = this->pos_x;
     ent.pos_y = this->pos_y;
     ent.direction = this->direction;
-    ent.state = ENTITY_STATE_IDLE;
+    ent.state = is_unconscious() ? ENTITY_STATE_UNCONSCIOUS : ENTITY_STATE_IDLE;
     ent.hp = this->hp;
     ent.energy = this->energy;
     return ent;

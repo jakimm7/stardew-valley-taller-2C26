@@ -72,7 +72,6 @@ struct ServerResponseDTO {
     uint16_t energy = 0;
     uint16_t gold = 0;
     uint16_t day = 0;
-    std::string day_string = "";
     uint8_t hour = 0;
     uint8_t minute = 0;
     bool unconscious = false;

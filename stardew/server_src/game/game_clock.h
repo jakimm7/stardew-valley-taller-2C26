@@ -2,11 +2,9 @@
 #define GAME_CLOCK_H
 
 #include <cstdint>
-#include <string>
 
 struct DayTime {
     int day;
-    std::string day_string;
     int hour;
     int minute;
 };
