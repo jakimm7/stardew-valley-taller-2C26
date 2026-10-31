@@ -6,10 +6,10 @@
 
 int main(int argc, char* argv[]) {
 
-   QApplication app(argc, argv);
+    QApplication app(argc, argv);
 
-   EditorWindow window(nullptr);
+    EditorWindow window(nullptr);
 
-   window.show();
-   return app.exec();
+    window.show();
+    return app.exec();
 }

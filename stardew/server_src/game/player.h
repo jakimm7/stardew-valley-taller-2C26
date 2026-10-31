@@ -20,6 +20,7 @@ private:
     uint8_t skin_id;
     uint16_t max_hp;
     uint16_t max_energy;
+    bool is_sleeping;
 
 public:
     Player(uint16_t id, const std::string& name, uint8_t initial_zone, uint16_t x, uint16_t y,
@@ -44,6 +45,9 @@ public:
     bool is_unconscious() const;
     void restore_full();
     void restore_half();
+    bool slept_in_bed() const;
+    void go_to_sleep();
+    void wake_up();
 };
 
 #endif

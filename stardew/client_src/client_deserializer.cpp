@@ -295,8 +295,7 @@ DecreaseLifeResponse::DecreaseLifeResponse(Protocol& protocol): ClientDeserializ
     };
 }
 
-ServerImpulseResponse::ServerImpulseResponse(Protocol& protocol)
-    : ClientDeserializer(protocol) {
+ServerImpulseResponse::ServerImpulseResponse(Protocol& protocol): ClientDeserializer(protocol) {
     this->actionDispatcher[TIME_UPDATE] = [this]() {
         uint16_t day = this->protocol.receive_uint16();
         std::string day_string = this->protocol.receive_string();

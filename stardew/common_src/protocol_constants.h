@@ -18,7 +18,7 @@ constexpr uint8_t SETTINGS = 5;
 constexpr uint8_t CUSTOMIZE = 6;
 constexpr uint8_t SERVER_IMPULSE = 7;  // Respuestas que da el server sin que haya una operacion x
                                        // parte del cliente (ejemplo que se baje la vida)
-constexpr uint8_t DECREASE_HP = 8;  // PROVISORIA PARA DEMO
+constexpr uint8_t DECREASE_HP = 8;     // PROVISORIA PARA DEMO
 
 // Acciones del dominio de SESSION_ADMIN
 constexpr uint8_t CREATE_GAME = 0;

@@ -7,7 +7,8 @@ GameWorld::GameWorld(const GameConfig& cfg):
         config(cfg),
         rng(std::random_device{}()),
         clock(cfg.server.ticks_per_second, cfg.day.real_minutes_per_day),
-        minute_is_10_multiple(false) {}
+        minute_is_10_multiple(false),
+        new_day_started(false) {}
 
 void GameWorld::add_player(uint16_t player_id, const std::string& name, uint8_t skin_id) {
     std::uniform_int_distribution<uint16_t> gold_dist(config.player.min_initial_gold,
@@ -88,10 +89,17 @@ ServerResponseDTO GameWorld::build_player_chat(uint16_t sender_id, const Operati
 }
 
 void GameWorld::update(int ticks_to_advance) {
+    new_day_started = false;
     int previous_ten = clock.get_day_time().minute / 10;
     clock.update_time(ticks_to_advance);
-    if (clock.is_day_over())
-        clock.start_new_day();  // ver todos los detalles q me faltan manejar
+
+    if (clock.is_day_over() || all_players_unconscious()) {
+        restore_players_stats();
+        clock.start_new_day();
+        wake_up_players();
+        new_day_started = true;
+    }
+
     int current_ten = clock.get_day_time().minute / 10;
     minute_is_10_multiple = previous_ten != current_ten;
 }
@@ -110,3 +118,32 @@ ServerResponseDTO GameWorld::build_time_change() const {
 
     return dto;
 }
+
+bool GameWorld::is_player_unconscious(uint16_t player_id) const {
+    return players.at(player_id).is_unconscious();
+}
+
+void GameWorld::restore_players_stats() {
+    for (auto& [id, player]: players) {
+        if (!player.is_unconscious() && player.slept_in_bed())
+            player.restore_full();
+        else
+            player.restore_half();
+    }
+}
+
+void GameWorld::wake_up_players() {
+    for (auto& [id, player]: players) {
+        player.wake_up();
+    }
+}
+
+bool GameWorld::all_players_unconscious() const {
+    for (const auto& [id, player]: players) {
+        if (!player.is_unconscious())
+            return false;
+    }
+    return !players.empty();
+}
+
+bool GameWorld::is_new_day() const { return this->new_day_started; }

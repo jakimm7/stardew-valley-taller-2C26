@@ -20,6 +20,7 @@ private:
     std::map<uint16_t, Player> players;
     GameClock clock;
     bool minute_is_10_multiple;
+    bool new_day_started;
 
 public:
     explicit GameWorld(const GameConfig& cfg);
@@ -40,6 +41,12 @@ public:
 
     void update(int ticks_to_advance);
     bool is_minute_10_multiple() const;
+
+    bool is_player_unconscious(uint16_t player_id) const;
+    bool all_players_unconscious() const;
+    void restore_players_stats();
+    void wake_up_players();
+    bool is_new_day() const;
 };
 
 #endif

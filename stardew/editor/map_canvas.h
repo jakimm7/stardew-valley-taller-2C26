@@ -7,17 +7,13 @@
 #include <QWidget>
 
 
-class MapCanvas : public QWidget{
+class MapCanvas: public QWidget {
     Q_OBJECT
 
 public:
-    enum class EditLayer {
-        Ground,
-        Objects,
-        Eraser
-    };
+    enum class EditLayer { Ground, Objects, Eraser };
 
-    MapCanvas(int initial_cols , int intial_rows, int initial_tile_size, QWidget* parent = nullptr);
+    MapCanvas(int initial_cols, int intial_rows, int initial_tile_size, QWidget* parent = nullptr);
 
     void setCurrentTile(uint16_t tile_id);
     void setActiveLayer(EditLayer layer);
@@ -25,10 +21,10 @@ public:
     void clearTilePixmaps();
     void resizeMap(int new_cols, int new_rows);
 
-    bool saveToToml(const std::string& filepath, const std::string& map_name, const std::string& tileset_name) const;
+    bool saveToToml(const std::string& filepath, const std::string& map_name,
+                    const std::string& tileset_name) const;
 
 protected:
-
     void paintEvent(QPaintEvent* event) override;
     void mousePressEvent(QMouseEvent* event) override;
     void mouseMoveEvent(QMouseEvent* event) override;
@@ -53,4 +49,4 @@ private:
 };
 
 
-#endif //STARDEW_VALLEY_MAP_CANVAS_H
+#endif  // STARDEW_VALLEY_MAP_CANVAS_H
