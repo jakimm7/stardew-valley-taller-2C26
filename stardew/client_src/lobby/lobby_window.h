@@ -6,26 +6,22 @@
 #define TPF_LOBBY_WINDOW_H
 
 #include <QComboBox>
-#include <QLabel>
 #include <QLineEdit>
 #include <QMainWindow>
 #include <QPushButton>
 #include <QStackedWidget>
 #include <QTableWidget>
+#include <QWidget>
 #include <cstdint>
 #include <exception>
 #include <functional>
 #include <string>
 
-#include <qt6/QtCore/qcompilerdetection.h>
-#include <qt6/QtCore/qtmetamacros.h>
-#include <qt6/QtWidgets/QApplication>
-
-#include "../../common_src/protocol_constants.h"
+#include "character_customizer_widget.h"
 #include "lobby_backend.h"
 
 
-class lobby_window: public QMainWindow {
+class lobby_window : public QMainWindow {
     Q_OBJECT
 
 signals:
@@ -39,6 +35,7 @@ private:
         PAGE_JOIN_BY_CODE = 3,
         PAGE_LOAD_GAME = 4,
     };
+
     static constexpr int MAX_NAME_LEN = 32;
 
     lobby_backend& backend;
@@ -55,22 +52,10 @@ private:
     QTableWidget* table_rooms = nullptr;
 
     QWidget* farm_container = nullptr;
-    QLabel* lbl_skin_preview = nullptr;
+    CharacterCustomizerWidget* customizer = nullptr;
     QPushButton* btn_confirm_setup = nullptr;
 
     bool is_joining_by_code = false;
-
-    std::array<uint16_t, Protocol_constants::SKIN_LAYER_COUNT> current_custo_ids = {0, 0 , 0, 0, 0, 0};
-    std::array<QLabel*, Protocol_constants::SKIN_LAYER_COUNT> lbl_layer_values = {nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
-
-
-    std::vector<SkinLayerDTO> buildSelectedSkin() const;
-    void resetSkinSelection();
-
-    QPixmap getCustomSkinPixmap(
-        const std::array<uint16_t, Protocol_constants::SKIN_LAYER_COUNT>& custo_ids) const;
-    QPixmap getCustomSkinPixmap(const std::vector<SkinLayerDTO>& skin) const;
-    void updateSkinPreview();
 
     void setupConnectPage();
     void setupMainMenuPage();
@@ -78,11 +63,11 @@ private:
     void setupJoinByCodePage();
     void setupLoadGamePage();
 
+    void openRoomSetup(bool joining_by_code);
     void refreshMapList();
     void refreshRoomTable();
 
     void enterGame(const JoinResults& result);
-
     void runGuarded(const std::function<void()>& action);
     void handleConnectionLost(const std::exception& error);
 
