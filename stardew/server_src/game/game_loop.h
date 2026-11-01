@@ -24,6 +24,7 @@ private:
     void handle_leave(uint16_t player_id);
     void handle_interact(uint16_t player_id, const OperationDTO& dto);
     void update_game_state(int ticks_to_advance);
+    void handle_new_day();
 
     void send_to_zone(uint8_t zone, const ServerResponseDTO& dto);
     void send_zone_snapshots(uint8_t zone);
