@@ -2,4 +2,4 @@
 build/
 cliente
 .DS_Store
-../.vscode
+../.vscodeeditor/

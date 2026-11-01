@@ -97,8 +97,15 @@ Settings_SS::Settings_SS(Protocol& protocol): ServerSerializer(protocol) {
 
 Chat_SS::Chat_SS(Protocol& protocol): ServerSerializer(protocol) {
     actionDispatcher[CHAT] = [this](const ServerResponseDTO& dto) {
-        this->protocol.send_uint8(dto.action); // chat con personas o con el mercader (que sea privado publcio, no le aporta nada al cliente)
-        this->protocol.send_uint8(dto.status); // salio bien el mensaje a jugadores o mal // nos alcanza la plata para comprar o no (sdl manda un mensaje x pantalla)
+        this->protocol.send_string(dto.message); // mensaje de salida que tiene que imprimir el cliente
+        this->protocol.send_uint8(dto.sub_action);
+        switch (dto.sub_action) {// modo de mensaje (privado o publico)
+        case PRIVATE_CHAT: {
+            this->protocol.send_string(dto.sender_name); // a quien se le mando el mensaje, vacio si es publico
+        }
+        default:
+            break;
+        }
     };
 }
 

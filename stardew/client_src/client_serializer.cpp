@@ -126,11 +126,11 @@ Chat_CS::Chat_CS(Protocol& protocol): ClientSerializer(protocol) {
     };
 
     actionDispatcher[PLAYER_CHAT] = [this](const OperationDTO& operationDTO) {
-        this->protocol.send_uint8(operationDTO.sub_action);
-        this->protocol.send_string(operationDTO.message);
+        this->protocol.send_uint8(operationDTO.sub_action); // modo de mensaje
+        this->protocol.send_string(operationDTO.message); // mensaje
         switch (operationDTO.sub_action) {
             case PRIVATE_CHAT: {
-                this->protocol.send_uint16(operationDTO.target_id);
+                this->protocol.send_string(operationDTO.player_name); // sender name
                 break;
             }
             case CHEAT:
