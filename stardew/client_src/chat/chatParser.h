@@ -1,14 +1,10 @@
-//
-// Created by lorenzopuchetta on 1/11/26.
-//
-
 #ifndef STARDEW_VALLEY_CHATPARSER_H
 #define STARDEW_VALLEY_CHATPARSER_H
 #include <cstdint>
 #include <optional>
 #include <string>
 
-#include "dtos.h"
+#include "../../common_src/dtos.h"
 
 
 class chatParser {

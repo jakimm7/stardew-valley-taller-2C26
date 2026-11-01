@@ -4,7 +4,7 @@
 #include <utility>
 #include <vector>
 
-#include "../common_src/protocol_constants.h"
+#include "../../common_src/protocol_constants.h"
 
 using namespace Protocol_constants;
 
