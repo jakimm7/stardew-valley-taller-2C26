@@ -83,6 +83,36 @@ constexpr uint8_t EXIT_GAME = 3;
 constexpr uint8_t OBJECT = 0;
 constexpr uint8_t FURNITURE = 1;
 
+// Tipos de items
+constexpr uint16_t ITEM_NONE = 0;
+constexpr uint16_t ITEM_PICKAXE = 1;
+constexpr uint16_t ITEM_WATERING_CAN = 2;
+constexpr uint16_t ITEM_SHOVEL = 3;
+constexpr uint16_t ITEM_SWORD = 4;
+constexpr uint16_t ITEM_BED = 5;
+constexpr uint16_t ITEM_CHEST = 6;
+constexpr uint16_t ITEM_STRAWBERRY_SEED = 10;
+constexpr uint16_t ITEM_SPRING_ONION_SEED = 11;
+constexpr uint16_t ITEM_POTATO_SEED = 12;
+constexpr uint16_t ITEM_PUMPKIN_SEED = 13;
+constexpr uint16_t ITEM_STRAWBERRY = 20;
+constexpr uint16_t ITEM_SPRING_ONION = 21;
+constexpr uint16_t ITEM_POTATO = 22;
+constexpr uint16_t ITEM_PUMPKIN = 23;
+constexpr uint16_t ITEM_COAL = 30;
+constexpr uint16_t ITEM_LAPISLAZULI = 31;
+constexpr uint16_t ITEM_SILVER = 32;
+constexpr uint16_t ITEM_GOLD_ORE = 33;
+constexpr uint16_t ITEM_MILK = 40;
+constexpr uint16_t ITEM_EGG = 41;
+
+// Calidades de items
+constexpr uint8_t QUALITY_BASE = 0;
+constexpr uint8_t QUALITY_GOOD = 1;
+constexpr uint8_t QUALITY_EXCELLENT = 2;
+constexpr uint8_t QUALITY_INCREDIBLE = 3;
+constexpr uint8_t QUALITY_PERFECT = 4;
+
 // Modos de interactuar con parcela
 constexpr uint8_t TILL = 0;  // Labrar
 constexpr uint8_t CULTIVATE = 1;

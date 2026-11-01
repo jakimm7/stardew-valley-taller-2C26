@@ -56,6 +56,11 @@ inline constexpr float MULTIPLIER_EXCELLENT = 2.0f;
 inline constexpr float MULTIPLIER_INCREDIBLE = 4.0f;
 inline constexpr float MULTIPLIER_PERFECT = 8.0f;
 
+// Inventory
+inline constexpr int PLAYER_INVENTORY_SLOTS = 9;
+inline constexpr int CHEST_INVENTORY_SLOTS = 30;
+inline constexpr int MAX_STACK = 50;
+
 };  // namespace GameConstants
 
 #endif

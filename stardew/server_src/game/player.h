@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <string>
 #include "model/furniture/bed.h"
+#include "model/inventory.h"
 
 #include "../../common_src/dtos.h"
 
@@ -22,6 +23,9 @@ private:
     uint16_t max_hp;
     uint16_t max_energy;
     bool is_sleeping;
+    Inventory inventory;
+
+    void give_starter_kit();
 
 public:
     Player(uint16_t id, const std::string& name, uint8_t initial_zone, uint16_t x, uint16_t y,
@@ -39,6 +43,11 @@ public:
     uint16_t get_hp() const { return hp; }
     uint16_t get_energy() const { return energy; }
     uint16_t get_gold() const { return gold; }
+    const Inventory& get_inventory() const;
+    Inventory& get_inventory() { return inventory; }
+
+    void add_gold(uint16_t amount);
+    bool spend_gold(uint16_t amount);
 
     void spend_energy(uint16_t amount);
     void decrease_hp(uint16_t damage);

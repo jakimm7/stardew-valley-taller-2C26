@@ -90,6 +90,7 @@ ServerResponseDTO GameWorld::build_zone_snapshot(uint16_t player_id) const {
     dto.hp = player.get_hp();
     dto.energy = player.get_energy();
     dto.gold = player.get_gold();
+    dto.items = player.get_inventory().to_dto();
     for (const auto& [id, other]: players) {
         if (other.get_zone() == player.get_zone())
             dto.entities.push_back(other.to_entity_dto());

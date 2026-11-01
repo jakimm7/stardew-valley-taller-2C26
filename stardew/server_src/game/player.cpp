@@ -3,8 +3,11 @@
 #include "../../common_src/protocol_constants.h"
 #include "../../sdl_src/sdl_constants.h"
 
+#include "model/game_constants.h"
+
 using namespace Protocol_constants;
 using namespace SDL_Constants;
+using namespace GameConstants;
 
 constexpr int EXHAUSTED_PERCENT = 10;
 constexpr int BADLY_HURT_PERCENT = 20;
@@ -23,7 +26,29 @@ Player::Player(uint16_t id, const std::string& name, uint8_t initial_zone, uint1
         skin(skin),
         max_hp(hp),
         max_energy(energy),
-        is_sleeping(false){}
+        is_sleeping(false),
+        inventory(PLAYER_INVENTORY_SLOTS) {
+    give_starter_kit();
+}
+
+void Player::give_starter_kit() {
+    for (uint16_t tool: {ITEM_PICKAXE, ITEM_WATERING_CAN, ITEM_SHOVEL, ITEM_SWORD}) {
+        inventory.add(tool, QUALITY_BASE, 1);
+    }
+}
+
+void Player::add_gold(uint16_t amount) {
+    this->gold = amount > UINT16_MAX - this->gold ? UINT16_MAX : this->gold + amount;
+}
+
+bool Player::spend_gold(uint16_t amount) {
+    if (amount > this->gold)
+        return false;
+    this->gold -= amount;
+    return true;
+}
+
+const Inventory& Player::get_inventory() const { return this->inventory; }
 
 void Player::move(uint8_t new_direction, uint16_t step) {
     wake_up();
