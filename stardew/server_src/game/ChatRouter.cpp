@@ -55,7 +55,6 @@ std::vector<ChatDelivery> ChatRouter::route_message(
     if (op.sub_action == PUBLIC_CHAT) {
         std::vector<ChatDelivery> deliveries;
         deliveries.reserve(connected_players.size());
-        // El remitente recibe su confirmacion; el resto, el mensaje.
         deliveries.push_back(make_confirmation(sender_id, PUBLIC_CHAT, "", op.message));
         for (const auto& [name, id]: connected_players) {
             if (id != sender_id)
