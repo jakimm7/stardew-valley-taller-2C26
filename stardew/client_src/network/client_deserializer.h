@@ -6,9 +6,9 @@
 #include <unordered_map>
 #include <vector>
 
-#include "../common_src/dtos.h"
-#include "../common_src/protocol.h"
-#include "../common_src/dto_codec.h"
+#include "../../common_src/dtos.h"
+#include "../../common_src/protocol.h"
+#include "../../common_src/dto_codec.h"
 
 // El deserializador no es dueño del protocolo: lo recibe por referencia y quien
 // maneja la conexion (el receiver) es quien tiene el socket y el Protocol.
