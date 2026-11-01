@@ -53,6 +53,13 @@ public:
     ~Map_SS() override = default;
 };
 
+class Interact_SS: public ServerSerializer {
+public:
+    explicit Interact_SS(Protocol& protocol);
+
+    ~Interact_SS() override = default;
+};
+
 class Settings_SS: public ServerSerializer {
 public:
     explicit Settings_SS(Protocol& protocol);

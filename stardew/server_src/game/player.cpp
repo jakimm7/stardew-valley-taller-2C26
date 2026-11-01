@@ -2,6 +2,7 @@
 
 #include "../../common_src/protocol_constants.h"
 #include "../../sdl_src/sdl_constants.h"
+
 using namespace Protocol_constants;
 using namespace SDL_Constants;
 
@@ -22,9 +23,10 @@ Player::Player(uint16_t id, const std::string& name, uint8_t initial_zone, uint1
         skin(skin),
         max_hp(hp),
         max_energy(energy),
-        is_sleeping(false) {}
+        is_sleeping(false){}
 
 void Player::move(uint8_t new_direction, uint16_t step) {
+    wake_up();
     this->direction = new_direction;
     if (is_exhausted())
         step = step / 2;
@@ -115,8 +117,13 @@ void Player::restore_half() {
     this->energy = this->max_energy / 2;
 }
 
-bool Player::slept_in_bed() const { return this->is_sleeping; }
+bool Player::sleep(const Bed& bed) {
+    if (!bed.contains(pos_x, pos_y))
+        return false;
+    is_sleeping = true;
+    return true;
+}
 
-void Player::go_to_sleep() { is_sleeping = true; }
+bool Player::is_sleeping_right_now() const { return this->is_sleeping; }
 
-void Player::wake_up() { is_sleeping = false; }
+void Player::wake_up() { is_sleeping = false;  }

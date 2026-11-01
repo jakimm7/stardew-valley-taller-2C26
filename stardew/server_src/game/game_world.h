@@ -9,6 +9,7 @@
 
 #include "../../common_src/dtos.h"
 #include "../config/game_config.h"
+#include "model/furniture/bed.h"
 
 #include "game_clock.h"
 #include "player.h"
@@ -18,9 +19,12 @@ private:
     const GameConfig& config;
     std::mt19937 rng;  // generador random para el oro
     std::map<uint16_t, Player> players;
+    std::map<uint16_t, Bed> beds;
     GameClock clock;
     bool minute_is_10_multiple;
     bool new_day_started;
+
+    void assign_bed(uint16_t player_id);
 
 public:
     explicit GameWorld(const GameConfig& cfg);
@@ -34,6 +38,7 @@ public:
     ServerResponseDTO move_player(uint16_t player_id, uint8_t direction);
     ServerResponseDTO decrease_player_hp(uint16_t player_id, uint16_t damage);
     void change_zone(uint16_t player_id, uint8_t new_zone);
+    ServerResponseDTO player_sleep(uint16_t player_id);
 
     ServerResponseDTO build_zone_snapshot(uint16_t player_id) const;
     ServerResponseDTO build_player_chat(uint16_t sender_id, const OperationDTO& dto) const;
@@ -46,6 +51,7 @@ public:
 
     bool is_player_unconscious(uint16_t player_id) const;
     bool all_players_unconscious() const;
+    bool all_players_sleeping() const;
     void restore_players_stats();
     void wake_up_players();
     bool is_new_day() const;

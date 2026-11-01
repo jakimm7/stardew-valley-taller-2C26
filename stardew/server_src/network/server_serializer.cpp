@@ -68,6 +68,15 @@ Map_SS::Map_SS(Protocol& protocol): ServerSerializer(protocol) {
     }
 }
 
+Interact_SS::Interact_SS(Protocol& protocol): ServerSerializer(protocol) {
+    actionDispatcher[BED] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_uint16(dto.hp);
+        this->protocol.send_uint16(dto.energy);
+        this->protocol.send_uint16(dto.gold);
+        this->protocol.send_string(dto.message);
+    };
+}
+
 Settings_SS::Settings_SS(Protocol& protocol): ServerSerializer(protocol) {
     for (uint8_t action: {SOUND_CONTROL, MUSIC_CONTROL}) {
         actionDispatcher[action] = [this](const ServerResponseDTO& dto) {

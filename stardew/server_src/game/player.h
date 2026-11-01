@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <string>
+#include "model/furniture/bed.h"
 
 #include "../../common_src/dtos.h"
 
@@ -46,8 +47,8 @@ public:
     bool is_unconscious() const;
     void restore_full();
     void restore_half();
-    bool slept_in_bed() const;
-    void go_to_sleep();
+    bool is_sleeping_right_now() const;
+    bool sleep(const Bed& bed);
     void wake_up();
 };
 

@@ -1,5 +1,7 @@
 #include "game_world.h"
 
+#include <algorithm>
+
 #include "../../common_src/protocol_constants.h"
 using namespace Protocol_constants;
 
@@ -18,9 +20,27 @@ void GameWorld::add_player(uint16_t player_id, const std::string& name, std::vec
     players.emplace(player_id, Player(player_id, name, FARM, config.player.spawn_x,
                                       config.player.spawn_y, config.player.initial_hp,
                                       config.player.initial_energy, initial_gold, skin));
+    assign_bed(player_id);
 }
 
-void GameWorld::remove_player(uint16_t player_id) { players.erase(player_id); }
+//temporal hasta q se asignen adentro de la casa
+void GameWorld::assign_bed(uint16_t player_id) {
+    for (const BedPosition& pos: config.player.beds) {
+        bool taken = std::any_of(beds.begin(), beds.end(), [&pos](const auto& entry) {
+            return entry.second.get_x() == pos.x && entry.second.get_y() == pos.y;
+        });
+        if (!taken) {
+            beds.emplace(player_id, Bed(player_id, pos.x, pos.y, config.player.bed_width,
+                                        config.player.bed_height));
+            return;
+        }
+    }
+}
+
+void GameWorld::remove_player(uint16_t player_id) {
+    players.erase(player_id);
+    beds.erase(player_id);
+}
 
 bool GameWorld::has_player(uint16_t player_id) const { return players.contains(player_id); }
 
@@ -59,6 +79,22 @@ void GameWorld::change_zone(uint16_t player_id, uint8_t new_zone) {
     player.change_zone(new_zone, config.player.zone_spawn_x, config.player.zone_spawn_y);
 }
 
+ServerResponseDTO GameWorld::player_sleep(uint16_t player_id) {
+    Player& player = players.at(player_id);
+    bool slept = player.get_zone() == HOME && player.sleep(beds.at(player_id));
+
+    ServerResponseDTO response{};
+    response.domain = INTERACT;
+    response.action = BED;
+    response.status = slept ? STATUS_OK : STATUS_ERROR;
+    response.actor_id = player_id;
+    response.hp = player.get_hp();
+    response.energy = player.get_energy();
+    response.gold = player.get_gold();
+    response.message = slept ? "" : "Tenes que estar en tu cama para dormir";
+    return response;
+}
+
 ServerResponseDTO GameWorld::build_zone_snapshot(uint16_t player_id) const {
     const Player& player = players.at(player_id);
 
@@ -93,7 +129,7 @@ void GameWorld::update(int ticks_to_advance) {
     int previous_ten = clock.get_day_time().minute / 10;
     clock.update_time(ticks_to_advance);
 
-    if (clock.is_day_over() || all_players_unconscious()) {
+    if (clock.is_day_over() || all_players_unconscious() || all_players_sleeping()) {
         restore_players_stats();
         clock.start_new_day();
         wake_up_players();
@@ -136,7 +172,7 @@ bool GameWorld::is_player_unconscious(uint16_t player_id) const {
 
 void GameWorld::restore_players_stats() {
     for (auto& [id, player]: players) {
-        if (!player.is_unconscious() && player.slept_in_bed())
+        if (!player.is_unconscious() && player.is_sleeping_right_now())
             player.restore_full();
         else
             player.restore_half();
@@ -152,6 +188,14 @@ void GameWorld::wake_up_players() {
 bool GameWorld::all_players_unconscious() const {
     for (const auto& [id, player]: players) {
         if (!player.is_unconscious())
+            return false;
+    }
+    return !players.empty();
+}
+
+bool GameWorld::all_players_sleeping() const {
+    for (const auto& [id, player]: players) {
+        if (!player.is_sleeping_right_now())
             return false;
     }
     return !players.empty();

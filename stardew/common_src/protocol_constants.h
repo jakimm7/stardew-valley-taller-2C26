@@ -43,6 +43,7 @@ constexpr uint8_t HOME = 4;
 constexpr uint8_t ENTITY_TYPE_PLAYER = 0;
 constexpr uint8_t ENTITY_STATE_IDLE = 0;
 constexpr uint8_t ENTITY_STATE_UNCONSCIOUS = 1;
+    constexpr uint8_t ENTITY_STATE_SLEEPING = 1;
 
 // Acciones del dominio SERVER_IMPULSE
 constexpr uint8_t TIME_UPDATE = 0;
