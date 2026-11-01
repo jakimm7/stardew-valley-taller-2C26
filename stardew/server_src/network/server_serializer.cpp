@@ -86,6 +86,13 @@ Settings_SS::Settings_SS(Protocol& protocol): ServerSerializer(protocol) {
     };
 }
 
+Chat_SS::Chat_SS(Protocol& protocol): ServerSerializer(protocol) {
+    actionDispatcher[CHAT] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_uint8(dto.action); // chat con personas o con el mercader (que sea privado publcio, no le aporta nada al cliente)
+        this->protocol.send_uint8(dto.status); // salio bien el mensaje a jugadores o mal // nos alcanza la plata para comprar o no (sdl manda un mensaje x pantalla)
+    };
+}
+
 ServerImpulse_SS::ServerImpulse_SS(Protocol& protocol): ServerSerializer(protocol) {
     actionDispatcher[TIME_UPDATE] = [this](const ServerResponseDTO& dto) {
         this->protocol.send_uint16(dto.day);
