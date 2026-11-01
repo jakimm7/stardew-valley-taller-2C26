@@ -86,6 +86,12 @@ Settings_SS::Settings_SS(Protocol& protocol): ServerSerializer(protocol) {
     };
 }
 
+Interct_SS::Interct_SS(Protocol& protocol): ServerSerializer(protocol) {
+    actionDispatcher[BED] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_uint8(dto.status);
+    };
+}
+
 Chat_SS::Chat_SS(Protocol& protocol): ServerSerializer(protocol) {
     actionDispatcher[CHAT] = [this](const ServerResponseDTO& dto) {
         this->protocol.send_string(dto.message); // mensaje de salida que tiene que imprimir el cliente
@@ -125,6 +131,10 @@ ServerImpulse_SS::ServerImpulse_SS(Protocol& protocol): ServerSerializer(protoco
         this->protocol.send_uint16(dto.hp); // la vida de la entidad
         this->protocol.send_uint16(dto.pos_x);
         this->protocol.send_uint16(dto.pos_y);
+    };
+
+    actionDispatcher[DAY_UPDATE] = [this](const ServerResponseDTO& dto) {
+
     };
 }
 

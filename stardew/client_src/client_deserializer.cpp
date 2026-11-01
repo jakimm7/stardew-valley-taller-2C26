@@ -316,4 +316,11 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol)
             .hp = hp
         };
     };
+
+    this->actionDispatcher[DAY_UPDATE] = [this]() {
+        return ServerResponseDTO{
+            .domain = SERVER_IMPULSE,
+            .action = DAY_UPDATE
+        };
+    };
 }

@@ -49,6 +49,7 @@ constexpr uint8_t TIME_UPDATE = 0;
 constexpr uint8_t STATS_UPDATE = 1;
     constexpr uint8_t CHAT_UPDATE = 2;
     constexpr uint8_t ENTITY_UPDATE = 3;
+    constexpr uint8_t DAY_UPDATE = 4;
 
 // Targets (entidades) del dominio de INTERACT
 constexpr uint8_t PLAYER = 0;
