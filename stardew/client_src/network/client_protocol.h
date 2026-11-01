@@ -5,9 +5,9 @@
 #include <memory>
 #include <unordered_map>
 
-#include "../common_src/dtos.h"
-#include "../common_src/protocol.h"
-#include "../common_src/socket.h"
+#include "../../common_src/dtos.h"
+#include "../../common_src/protocol.h"
+#include "../../common_src/socket.h"
 
 #include "client_deserializer.h"
 #include "client_serializer.h"

@@ -17,7 +17,39 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="bda6a175-19bc-449b-b6ca-c4c520ecbb2f" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/stardew/client_src/chat/chatParser.cpp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/stardew/client_src/chat/chatParser.h" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/stardew/server_src/game/ChatRouter.cpp" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/stardew/server_src/game/ChatRouter.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/editor.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/tp-final-taller.iml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.vscode/settings.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/client_src/client_deserializer.cpp" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/client_src/client_deserializer.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/client_src/network/client_deserializer.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/client_src/client_protocol.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/client_src/network/client_protocol.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/client_src/client_protocol.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/client_src/network/client_protocol.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/client_src/client_receiver.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/client_src/network/client_receiver.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/client_src/client_receiver.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/client_src/network/client_receiver.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/client_src/client_sender.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/client_src/network/client_sender.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/client_src/client_sender.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/client_src/network/client_sender.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/client_src/client_serializer.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/client_src/network/client_serializer.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/client_src/client_serializer.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/client_src/network/client_serializer.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/client_src/network/client_deserializer.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/client_src/network/client_deserializer.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/common_src/dto_codec.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/common_src/dto_codec.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/common_src/dto_codec.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/common_src/dto_codec.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/common_src/dtos.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/common_src/dtos.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/game/game_loop.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/game/game_loop.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/game/game_loop.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/game/game_loop.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/game/game_world.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/game/game_world.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/game/game_world.h" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/game/game_world.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/network/server_deserializer.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/network/server_deserializer.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/stardew/server_src/network/server_serializer.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/stardew/server_src/network/server_serializer.cpp" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -124,7 +156,6 @@
     "cf.first.check.clang-format": "false",
     "cidr.known.project.marker": "true",
     "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "dev",
     "last_opened_file_path": "/home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.jshint": "true",
