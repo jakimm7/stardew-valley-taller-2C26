@@ -3,8 +3,8 @@
 
 #include <cstdint>
 
-#include "../common_src/queue.h"
-#include "../common_src/thread.h"
+#include "../../common_src/queue.h"
+#include "../../common_src/thread.h"
 
 #include "client_protocol.h"
 
