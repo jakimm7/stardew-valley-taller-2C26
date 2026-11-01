@@ -85,8 +85,11 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
             break;
         }
         case INTERACT:
-            if (dto.action == BED)
+            if (dto.action == BED) {
                 clients_manager.send_to(player_id, world.player_sleep(player_id));
+                if (world.is_player_sleeping(player_id))
+                    send_zone_snapshots(HOME);
+            }
             break;
         case DECREASE_HP: {
             ServerResponseDTO response = world.decrease_player_hp(player_id, HP_QUANTUM);

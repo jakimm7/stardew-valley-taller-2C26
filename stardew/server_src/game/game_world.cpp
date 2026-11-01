@@ -181,7 +181,8 @@ void GameWorld::restore_players_stats() {
 
 void GameWorld::wake_up_players() {
     for (auto& [id, player]: players) {
-        player.wake_up();
+        const Bed& bed = beds.at(id);
+        player.change_zone(HOME, bed.get_x(), bed.get_y());
     }
 }
 
@@ -199,6 +200,9 @@ bool GameWorld::all_players_sleeping() const {
             return false;
     }
     return !players.empty();
+}
+bool GameWorld::is_player_sleeping(uint16_t player_id) const {
+    return players.at(player_id).is_sleeping_right_now();
 }
 
 bool GameWorld::is_new_day() const { return this->new_day_started; }

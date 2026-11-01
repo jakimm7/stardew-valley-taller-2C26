@@ -55,6 +55,7 @@ public:
     void restore_players_stats();
     void wake_up_players();
     bool is_new_day() const;
+    bool is_player_sleeping(uint16_t player_id) const;
 };
 
 #endif

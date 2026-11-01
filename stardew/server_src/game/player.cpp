@@ -53,6 +53,7 @@ void Player::move(uint8_t new_direction, uint16_t step) {
 }
 
 void Player::change_zone(uint8_t new_zone, uint16_t spawn_x, uint16_t spawn_y) {
+    wake_up();
     this->current_zone = new_zone;
     this->pos_x = spawn_x;
     this->pos_y = spawn_y;
@@ -87,7 +88,14 @@ EntityDTO Player::to_entity_dto() const {
     ent.pos_x = this->pos_x;
     ent.pos_y = this->pos_y;
     ent.direction = this->direction;
-    ent.state = is_unconscious() ? ENTITY_STATE_UNCONSCIOUS : ENTITY_STATE_IDLE;
+
+    if (is_unconscious())
+        ent.state = ENTITY_STATE_UNCONSCIOUS;
+    else if (is_sleeping)
+        ent.state = ENTITY_STATE_SLEEPING;
+    else
+        ent.state = ENTITY_STATE_IDLE;
+
     ent.hp = this->hp;
     ent.energy = this->energy;
     return ent;
