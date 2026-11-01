@@ -158,3 +158,19 @@ bool GameWorld::all_players_unconscious() const {
 }
 
 bool GameWorld::is_new_day() const { return this->new_day_started; }
+
+std::string GameWorld::get_player_name(uint16_t player_id) const {
+    auto it = players.find(player_id);
+    if (it != players.end()) {
+        return it->second.get_name();
+    }
+    return "";
+}
+
+std::unordered_map<std::string, uint16_t> GameWorld::get_active_players() const {
+    std::unordered_map<std::string, uint16_t> active_map;
+    for (const auto& [id, player] : players) {
+        active_map[player.get_name()] = id;
+    }
+    return active_map;
+}
