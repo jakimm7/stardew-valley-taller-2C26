@@ -71,11 +71,6 @@ if(TALLER_SERVER)
     target_link_libraries(taller_server taller_common tomlplusplus::tomlplusplus)
 endif()
 
-if(TALLER_EDITOR)
-    add_subdirectory(editor)
-    set_project_warnings(taller_editor ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
-endif()
-
 if(TALLER_TEST)
     include(FetchContent)
     FetchContent_Declare(googletest URL https://github.com/google/googletest/archive/03597a01ee50ed33e9dfd640b249b4be3799d395.zip)
