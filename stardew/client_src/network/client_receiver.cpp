@@ -4,7 +4,7 @@
 #include <stdexcept>
 #include <utility>
 
-#include "../common_src/connection_closed.h"
+#include "../../common_src/connection_closed.h"
 
 ClientReceiver::ClientReceiver(ClientProtocol& protocol_client,
                                Queue<ServerResponseDTO>& entry_queue):

@@ -9,7 +9,7 @@
 #include <string>
 
 #include "../../common_src/dtos.h"
-#include "../client_protocol.h"
+#include "../network/client_protocol.h"
 
 struct JoinResults {
     bool ok = false;

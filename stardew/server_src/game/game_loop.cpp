@@ -93,7 +93,19 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
             break;
         }
         case CHAT:
-            // TODO: chat
+            if (dto.action == PLAYER_CHAT) {
+                std::string sender_name = world.get_player_name(player_id);
+                if (sender_name.empty()) {
+                    break;
+                }
+                auto connected_players = world.get_active_players();
+
+                auto deliveries = chat_router.route_message(
+                    player_id, sender_name, dto, connected_players);
+                for (const auto& delivery : deliveries) {
+                    clients_manager.send_to(delivery.receive_id, delivery.response);
+                }
+            }
             break;
         case SETTINGS:
             if (dto.action == EXIT_GAME)

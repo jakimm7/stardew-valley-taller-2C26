@@ -77,6 +77,7 @@ struct ServerResponseDTO {
     bool unconscious = false;
     std::string join_code = "";  // Este solo se usa en SETTINGS -> MULTUPLAYER
     std::string sender_name = "";
+    std::string receiver_name = "";  // CHAT/PLAYER_CHAT: destinatario del privado (vacío si es público)
     std::string message = "";
     std::vector<EntityDTO> entities = {};
     std::vector<MapInfoDTO> maps = {};

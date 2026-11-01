@@ -5,6 +5,7 @@
 #include <map>
 #include <random>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include "../../common_src/dtos.h"
@@ -54,6 +55,9 @@ public:
     void wake_up_players();
     bool is_new_day() const;
     bool is_player_sleeping(uint16_t player_id) const;
+
+    std::string get_player_name(uint16_t player_id) const;
+    std::unordered_map<std::string, uint16_t> get_active_players() const;
 };
 
 #endif
