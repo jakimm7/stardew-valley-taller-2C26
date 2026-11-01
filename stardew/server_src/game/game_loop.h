@@ -8,6 +8,7 @@
 #include "../game_session/clients_manager.h"
 #include "ChatRouter.h"
 
+#include "game_saver.h"
 #include "game_world.h"
 
 class GameLoop: public Thread {
@@ -17,6 +18,7 @@ private:
     GameWorld world;
     ChatRouter chat_router;
     int ticks_per_second;
+    GameSaver saver;
 
     void process_pending_commands();
     void handle_operation(const PlayerOperation& operation);
@@ -24,6 +26,7 @@ private:
     void handle_leave(uint16_t player_id);
     void handle_interact(uint16_t player_id, const OperationDTO& dto);
     void update_game_state(int ticks_to_advance);
+    void handle_new_day();
 
     void send_to_zone(uint8_t zone, const ServerResponseDTO& dto);
     void send_zone_snapshots(uint8_t zone);

@@ -115,7 +115,7 @@ void GameWorld::update(int ticks_to_advance) {
     int previous_ten = clock.get_day_time().minute / 10;
     clock.update_time(ticks_to_advance);
 
-    if (clock.is_day_over() || all_players_unconscious() || all_players_sleeping()) {
+    if (clock.is_day_over() || all_players_ready()) {
         restore_players_stats();
         clock.start_new_day();
         wake_up_players();
@@ -124,6 +124,14 @@ void GameWorld::update(int ticks_to_advance) {
 
     int current_ten = clock.get_day_time().minute / 10;
     minute_is_10_multiple = previous_ten != current_ten;
+}
+
+bool GameWorld::all_players_ready() const {
+    for (const auto& [id, player]: players) {
+        if (!player.is_sleeping_right_now() && !player.is_unconscious())
+            return false;
+    }
+    return !players.empty();
 }
 
 bool GameWorld::is_minute_10_multiple() const { return minute_is_10_multiple; }
@@ -172,21 +180,6 @@ void GameWorld::wake_up_players() {
     }
 }
 
-bool GameWorld::all_players_unconscious() const {
-    for (const auto& [id, player]: players) {
-        if (!player.is_unconscious())
-            return false;
-    }
-    return !players.empty();
-}
-
-bool GameWorld::all_players_sleeping() const {
-    for (const auto& [id, player]: players) {
-        if (!player.is_sleeping_right_now())
-            return false;
-    }
-    return !players.empty();
-}
 bool GameWorld::is_player_sleeping(uint16_t player_id) const {
     return players.at(player_id).is_sleeping_right_now();
 }
@@ -207,4 +200,32 @@ std::unordered_map<std::string, uint16_t> GameWorld::get_active_players() const 
         active_map[player.get_name()] = id;
     }
     return active_map;
+}
+
+ServerResponseDTO GameWorld::build_rest_notice(uint16_t player_id) const {
+    size_t ready = 0;
+    for (const auto& [id, player]: players) {
+        if (player.is_sleeping_right_now() || player.is_unconscious())
+            ready++;
+    }
+
+    const Player& player = players.at(player_id);
+    std::string action = player.is_unconscious() ? " se desmayo (" : " se fue a dormir (";
+
+    ServerResponseDTO notice{};
+    notice.domain = SERVER_IMPULSE;
+    notice.action = CHAT_UPDATE;
+    notice.sender_name = player.get_name();
+    notice.message = notice.sender_name + action + std::to_string(ready) + "/" +
+                     std::to_string(players.size()) + ")";
+    return notice;
+}
+
+WorldSave GameWorld::build_save() const {
+    WorldSave save{};
+    save.day = clock.get_day_time().day;
+    for (const auto& [id, player]: players) {
+        save.players.push_back(player.to_save());
+    }
+    return save;
 }

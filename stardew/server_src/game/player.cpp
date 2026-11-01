@@ -160,3 +160,12 @@ bool Player::sleep(const Bed& bed) {
 bool Player::is_sleeping_right_now() const { return this->is_sleeping; }
 
 void Player::wake_up() { is_sleeping = false;  }
+
+PlayerSave Player::to_save() const {
+    return PlayerSave{.name = name,
+                      .skin = skin,
+                      .hp = hp,
+                      .energy = energy,
+                      .gold = gold,
+                      .inventory = inventory.to_dto()};
+}

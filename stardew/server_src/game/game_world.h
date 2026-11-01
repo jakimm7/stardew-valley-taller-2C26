@@ -44,13 +44,13 @@ public:
     ServerResponseDTO build_time_change() const;
     std::vector<ServerResponseDTO> build_stats_updates() const;
     ServerResponseDTO build_stats_update(uint16_t player_id) const;
+    ServerResponseDTO build_rest_notice(uint16_t player_id) const;
 
     void update(int ticks_to_advance);
     bool is_minute_10_multiple() const;
 
     bool is_player_unconscious(uint16_t player_id) const;
-    bool all_players_unconscious() const;
-    bool all_players_sleeping() const;
+    bool all_players_ready() const;
     void restore_players_stats();
     void wake_up_players();
     bool is_new_day() const;
@@ -58,6 +58,8 @@ public:
 
     std::string get_player_name(uint16_t player_id) const;
     std::unordered_map<std::string, uint16_t> get_active_players() const;
+
+    WorldSave build_save() const;
 };
 
 #endif
