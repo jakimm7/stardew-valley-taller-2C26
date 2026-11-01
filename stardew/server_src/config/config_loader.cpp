@@ -22,7 +22,7 @@ GameConfig ConfigLoader::load() const {
                    .player = load_player(),
                    .day = load_day(),
                    .house = load_house(),
-                   .prices = {},
+                   .prices = load_prices(),
                    .enemies = {}};
 
     if (cfg.house.beds.size() < cfg.server.max_players)

@@ -62,6 +62,7 @@ void DtoCodec::send_items(const std::vector<InventorySlotDTO>& items) {
     protocol.send_uint16(static_cast<uint16_t>(items.size()));
     for (const auto& item: items) {
         protocol.send_uint16(item.item_id);
+        protocol.send_uint8(item.quality);
         protocol.send_uint8(item.quantity);
     }
 }
@@ -71,6 +72,7 @@ std::vector<InventorySlotDTO> DtoCodec::receive_items() {
     std::vector<InventorySlotDTO> items(count);
     for (uint16_t i = 0; i < count; i++) {
         items[i].item_id = protocol.receive_uint16();
+        items[i].quality = protocol.receive_uint8();
         items[i].quantity = protocol.receive_uint8();
     }
     return items;

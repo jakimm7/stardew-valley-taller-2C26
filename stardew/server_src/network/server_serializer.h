@@ -17,10 +17,6 @@ protected:
     DtoCodec dto_codec;
     std::unordered_map<uint8_t, Handler> actionDispatcher;
 
-    void send_entities(const std::vector<EntityDTO>& entities);
-    void send_items(const std::vector<InventorySlotDTO>& items);
-    void send_skin(const std::vector<SkinLayerDTO>& skin);
-
 public:
     explicit ServerSerializer(Protocol& protocol);
     ServerSerializer(const ServerSerializer&) = delete;

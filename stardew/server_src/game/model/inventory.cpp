@@ -57,9 +57,9 @@ std::vector<InventorySlotDTO> Inventory::to_dto() const {
     std::vector<InventorySlotDTO> dto;
     for (const auto& slot: slots) {
         if (slot)
-            dto.push_back({.item_id = slot->type, .quantity = slot->quantity});
+            dto.push_back({.item_id = slot->type, .quality = slot->quality, .quantity = slot->quantity});
         else
-            dto.push_back({.item_id = ITEM_NONE, .quantity = 0});
+            dto.push_back({.item_id = ITEM_NONE, .quality = QUALITY_BASE, .quantity = 0});
     }
     return dto;
 }
