@@ -10,7 +10,7 @@
 #include "../../common_src/socket.h"
 
 #include "client_deserializer.h"
-#include "../client_serializer.h"
+#include "client_serializer.h"
 
 class ClientProtocol {
 private:
