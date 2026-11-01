@@ -204,3 +204,12 @@ ServerResponseDTO GameWorld::build_rest_notice(uint16_t player_id) const {
                      std::to_string(players.size()) + ")";
     return notice;
 }
+
+WorldSave GameWorld::build_save() const {
+    WorldSave save{};
+    save.day = clock.get_day_time().day;
+    for (const auto& [id, player]: players) {
+        save.players.push_back(player.to_save());
+    }
+    return save;
+}

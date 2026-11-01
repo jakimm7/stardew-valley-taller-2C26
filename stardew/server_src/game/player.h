@@ -3,6 +3,8 @@
 
 #include <cstdint>
 #include <string>
+
+#include "game_saver.h"
 #include "model/furniture/bed.h"
 #include "model/inventory.h"
 
@@ -59,6 +61,8 @@ public:
     bool is_sleeping_right_now() const;
     bool sleep(const Bed& bed);
     void wake_up();
+
+    PlayerSave to_save() const;
 };
 
 #endif
