@@ -6,6 +6,10 @@ target_sources(taller_server PRIVATE
         game/game_world.cpp
         game/game_clock.cpp
         game/player.cpp
+        game/model/house.cpp
+        game/model/inventory.cpp
+        game/model/item.cpp
+        game/model/furniture/bed.cpp
         game_session/clients_manager.cpp
         game_session/game_session.cpp
         game_session/games_manager.cpp

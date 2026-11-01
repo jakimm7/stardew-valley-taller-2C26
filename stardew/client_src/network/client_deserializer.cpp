@@ -199,6 +199,34 @@ Chat_CD::Chat_CD(Protocol& protocol): ClientDeserializer(protocol) {
     // Respuesta sobre el mensaje que mando este cliente: se entrego (OK) o fue rechazado (ERROR).
     this->actionDispatcher[PLAYER_CHAT] = [this]() {
         uint8_t status = this->protocol.receive_uint8();
+<<<<<<< HEAD:stardew/client_src/client_deserializer.cpp
+        std::string message = this->protocol.receive_string();
+        uint8_t chat_mode = this->protocol.receive_uint8();
+        switch (chat_mode)
+        {
+        case PRIVATE_CHAT: {
+        std::string sender_name = this->protocol.receive_string();
+            return ServerResponseDTO{
+                .domain = CHAT,
+                .action = PLAYER_CHAT,
+                .status = status,
+                .sub_action = chat_mode,
+                .sender_name = sender_name,
+                .message = message
+            };
+        }case PUBLIC_CHAT:
+            break;
+        default:
+            throw std::runtime_error("Mode de chat invalido");
+        };
+        return ServerResponseDTO{
+            .domain = CHAT,
+            .action = PLAYER_CHAT,
+            .status = status,
+            .sub_action = chat_mode,
+            .message = message,
+        };
+=======
         uint8_t chat_mode = this->protocol.receive_uint8();
         std::string receiver_name = this->protocol.receive_string();  // vacio si es publico
         std::string message = this->protocol.receive_string();        // su mensaje o el error
@@ -208,6 +236,7 @@ Chat_CD::Chat_CD(Protocol& protocol): ClientDeserializer(protocol) {
                                  .sub_action = chat_mode,
                                  .receiver_name = std::move(receiver_name),
                                  .message = std::move(message)};
+>>>>>>> feature/chat:stardew/client_src/network/client_deserializer.cpp
     };
 }
 

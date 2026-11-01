@@ -2,8 +2,12 @@
 
 #include "../../common_src/protocol_constants.h"
 #include "../../sdl_src/sdl_constants.h"
+
+#include "model/game_constants.h"
+
 using namespace Protocol_constants;
 using namespace SDL_Constants;
+using namespace GameConstants;
 
 constexpr int EXHAUSTED_PERCENT = 10;
 constexpr int BADLY_HURT_PERCENT = 20;
@@ -22,9 +26,32 @@ Player::Player(uint16_t id, const std::string& name, uint8_t initial_zone, uint1
         skin(skin),
         max_hp(hp),
         max_energy(energy),
-        is_sleeping(false) {}
+        is_sleeping(false),
+        inventory(PLAYER_INVENTORY_SLOTS) {
+    give_starter_kit();
+}
+
+void Player::give_starter_kit() {
+    for (uint16_t tool: {ITEM_PICKAXE, ITEM_WATERING_CAN, ITEM_SHOVEL, ITEM_SWORD}) {
+        inventory.add(tool, QUALITY_BASE, 1);
+    }
+}
+
+void Player::add_gold(uint16_t amount) {
+    this->gold = amount > UINT16_MAX - this->gold ? UINT16_MAX : this->gold + amount;
+}
+
+bool Player::spend_gold(uint16_t amount) {
+    if (amount > this->gold)
+        return false;
+    this->gold -= amount;
+    return true;
+}
+
+const Inventory& Player::get_inventory() const { return this->inventory; }
 
 void Player::move(uint8_t new_direction, uint16_t step) {
+    wake_up();
     this->direction = new_direction;
     if (is_exhausted())
         step = step / 2;
@@ -51,6 +78,7 @@ void Player::move(uint8_t new_direction, uint16_t step) {
 }
 
 void Player::change_zone(uint8_t new_zone, uint16_t spawn_x, uint16_t spawn_y) {
+    wake_up();
     this->current_zone = new_zone;
     this->pos_x = spawn_x;
     this->pos_y = spawn_y;
@@ -85,7 +113,14 @@ EntityDTO Player::to_entity_dto() const {
     ent.pos_x = this->pos_x;
     ent.pos_y = this->pos_y;
     ent.direction = this->direction;
-    ent.state = is_unconscious() ? ENTITY_STATE_UNCONSCIOUS : ENTITY_STATE_IDLE;
+
+    if (is_unconscious())
+        ent.state = ENTITY_STATE_UNCONSCIOUS;
+    else if (is_sleeping)
+        ent.state = ENTITY_STATE_SLEEPING;
+    else
+        ent.state = ENTITY_STATE_IDLE;
+
     ent.hp = this->hp;
     ent.energy = this->energy;
     return ent;
@@ -115,8 +150,13 @@ void Player::restore_half() {
     this->energy = this->max_energy / 2;
 }
 
-bool Player::slept_in_bed() const { return this->is_sleeping; }
+bool Player::sleep(const Bed& bed) {
+    if (!bed.contains(pos_x, pos_y))
+        return false;
+    is_sleeping = true;
+    return true;
+}
 
-void Player::go_to_sleep() { is_sleeping = true; }
+bool Player::is_sleeping_right_now() const { return this->is_sleeping; }
 
-void Player::wake_up() { is_sleeping = false; }
+void Player::wake_up() { is_sleeping = false;  }

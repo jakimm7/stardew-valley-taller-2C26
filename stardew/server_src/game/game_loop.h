@@ -6,6 +6,7 @@
 #include "../../common_src/thread.h"
 #include "../config/game_config.h"
 #include "../game_session/clients_manager.h"
+#include "ChatRouter.h"
 
 #include "game_world.h"
 
@@ -14,12 +15,14 @@ private:
     Queue<PlayerOperation>& command_queue;
     ClientsManager& clients_manager;
     GameWorld world;
+    ChatRouter chat_router;
     int ticks_per_second;
 
     void process_pending_commands();
     void handle_operation(const PlayerOperation& operation);
     void handle_join(uint16_t player_id, const OperationDTO& dto);
     void handle_leave(uint16_t player_id);
+    void handle_interact(uint16_t player_id, const OperationDTO& dto);
     void update_game_state(int ticks_to_advance);
 
     void send_to_zone(uint8_t zone, const ServerResponseDTO& dto);

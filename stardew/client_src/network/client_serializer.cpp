@@ -146,7 +146,7 @@ Settings_CS::Settings_CS(Protocol& protocol): ClientSerializer(protocol) {
         actionDispatcher[action] = [](const OperationDTO&) {};
     }
 }
-
-DecreaseLife_CS::DecreaseLife_CS(Protocol& protocol): ClientSerializer(protocol) {
-    actionDispatcher[DECREASE_HP_ACT] = [](const OperationDTO&) {};
-}
+//
+// DecreaseLife_CS::DecreaseLife_CS(Protocol& protocol): ClientSerializer(protocol) {
+//     actionDispatcher[DECREASE_HP_ACT] = [](const OperationDTO&) {};
+// }

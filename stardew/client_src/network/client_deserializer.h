@@ -19,9 +19,6 @@ protected:
     DtoCodec dto_codec;
     std::unordered_map<uint8_t, Handler> actionDispatcher;
 
-    std::vector<EntityDTO> receive_entities();
-    std::vector<InventorySlotDTO> receive_items();
-    std::vector<SkinLayerDTO> receive_skin();
 public:
     explicit ClientDeserializer(Protocol& protocol);
     ClientDeserializer(const ClientDeserializer&) = delete;

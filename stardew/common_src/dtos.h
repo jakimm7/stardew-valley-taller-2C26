@@ -54,6 +54,7 @@ struct EntityDTO {
 
 struct InventorySlotDTO {
     uint16_t item_id = 0;
+    uint8_t quality = 0;
     uint8_t quantity = 0;
 };
 
