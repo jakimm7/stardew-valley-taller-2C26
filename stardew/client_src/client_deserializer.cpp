@@ -204,6 +204,7 @@ Chat_CD::Chat_CD(Protocol& protocol): ClientDeserializer(protocol) {
     };
 
     this->actionDispatcher[PLAYER_CHAT] = [this]() {
+        uint8_t status = this->protocol.receive_uint8();
         std::string message = this->protocol.receive_string();
         uint8_t chat_mode = this->protocol.receive_uint8();
         switch (chat_mode)
@@ -213,6 +214,7 @@ Chat_CD::Chat_CD(Protocol& protocol): ClientDeserializer(protocol) {
             return ServerResponseDTO{
                 .domain = CHAT,
                 .action = PLAYER_CHAT,
+                .status = status,
                 .sub_action = chat_mode,
                 .sender_name = sender_name,
                 .message = message
@@ -225,6 +227,7 @@ Chat_CD::Chat_CD(Protocol& protocol): ClientDeserializer(protocol) {
         return ServerResponseDTO{
             .domain = CHAT,
             .action = PLAYER_CHAT,
+            .status = status,
             .sub_action = chat_mode,
             .message = message,
         };

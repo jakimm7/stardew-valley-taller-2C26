@@ -97,6 +97,7 @@ Settings_SS::Settings_SS(Protocol& protocol): ServerSerializer(protocol) {
 
 Chat_SS::Chat_SS(Protocol& protocol): ServerSerializer(protocol) {
     actionDispatcher[CHAT] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_uint8(dto.status);
         this->protocol.send_string(dto.message); // mensaje de salida que tiene que imprimir el cliente
         this->protocol.send_uint8(dto.sub_action);
         switch (dto.sub_action) {// modo de mensaje (privado o publico)
