@@ -76,7 +76,7 @@ Settings_SS::Settings_SS(Protocol& protocol): ServerSerializer(protocol) {
 
 Interct_SS::Interct_SS(Protocol& protocol): ServerSerializer(protocol) {
     actionDispatcher[BED] = [this](const ServerResponseDTO& dto) {
-        this->protocol.send_uint8(dto.status);
+        this->protocol.send_string(dto.message);
     };
 }
 

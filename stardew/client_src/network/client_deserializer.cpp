@@ -173,15 +173,9 @@ Interact_CD::Interact_CD(Protocol& protocol): ClientDeserializer(protocol) {
     };
 
     this->actionDispatcher[BED] = [this]() {
-        uint16_t hp = this->protocol.receive_uint16();
-        uint16_t energy = this->protocol.receive_uint16();
-        uint16_t gold = this->protocol.receive_uint16();
         std::string msg = this->protocol.receive_string();
         return ServerResponseDTO{.domain = INTERACT,
                                  .action = BED,
-                                 .hp = hp,
-                                 .energy = energy,
-                                 .gold = gold,
                                  .message = std::move(msg)};
     };
 }
