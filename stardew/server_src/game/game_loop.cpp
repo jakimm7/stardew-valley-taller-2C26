@@ -85,7 +85,7 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
             break;
         }
         case INTERACT:
-            // TODO: interacciones
+            handle_interact(player_id, dto);
             break;
         case DECREASE_HP: {
             ServerResponseDTO response = world.decrease_player_hp(player_id, HP_QUANTUM);
@@ -116,6 +116,18 @@ void GameLoop::handle_join(uint16_t player_id, const OperationDTO& dto) {
     world.add_player(player_id, dto.player_name, dto.skin);
     clients_manager.send_to(player_id, world.build_time_change());
     send_zone_snapshots(world.get_player_zone(player_id));
+}
+
+void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
+    switch (dto.action) {
+        case BED:
+            clients_manager.send_to(player_id, world.player_sleep(player_id));
+            if (world.is_player_sleeping(player_id))
+                send_zone_snapshots(HOME);
+            break;
+        default:
+            break;
+    }
 }
 
 void GameLoop::handle_leave(uint16_t player_id) {

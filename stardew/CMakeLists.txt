@@ -44,7 +44,11 @@ if(TALLER_CLIENT)
 endif()
 
 if(TALLER_CLIENT)
-    add_executable(taller_client)
+    add_executable(taller_client
+            client_src/lobby/SkinRender.cpp
+            client_src/lobby/SkinRender.h
+            client_src/lobby/character_customizer_widget.cpp
+            client_src/lobby/character_customizer_widget.h)
     add_dependencies(taller_client taller_common SDL2pp::SDL2pp)
     add_subdirectory(client_src)
     set_project_warnings(taller_client ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
@@ -65,11 +69,6 @@ if(TALLER_SERVER)
     add_subdirectory(server_src)
     set_project_warnings(taller_server ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
     target_link_libraries(taller_server taller_common tomlplusplus::tomlplusplus)
-endif()
-
-if(TALLER_EDITOR)
-    add_subdirectory(editor)
-    set_project_warnings(taller_editor ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
 endif()
 
 if(TALLER_TEST)

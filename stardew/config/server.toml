@@ -15,8 +15,32 @@ zone_spawn_y = 60
 player_step = 12
 sword_damage = 15
 
+[house]
+bed_width = 32
+bed_height = 64
+beds = [
+    { x = 40, y = 100 },
+    { x = 100, y = 100 },
+    { x = 160, y = 100 },
+    { x = 220, y = 100 },
+]
+
 [day]
 speed = "medium"
 slow_minutes = 20
 medium_minutes = 14
 fast_minutes = 7
+
+[prices]
+coal = 10
+lapislazuli = 40
+silver = 50
+gold = 80
+strawberry = 25
+spring_onion = 12
+potato = 18
+pumpkin = 50
+milk = 30
+egg = 3
+cow = 80
+chicken = 20

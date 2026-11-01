@@ -6,6 +6,8 @@ target_sources(taller_client PRIVATE
         client_serializer.cpp
         lobby/lobby_backend.cpp
         lobby/lobby_window.cpp
+        lobby/SkinRender.cpp
+        lobby/character_customizer_widget.cpp
         main.cpp
         ../sdl_src/sdl_wrappers/game.cpp
         ../sdl_src/sdl_wrappers/game_state.cpp
@@ -22,6 +24,8 @@ target_sources(taller_client PRIVATE
         client_serializer.h
         lobby/lobby_window.h
         lobby/lobby_backend.h
+        lobby/SkinRender.h
+        lobby/character_customizer_widget.h
         ../sdl_src/renders/ui_renderer.h
         ../sdl_src/sdl_wrappers/game.h
         ../sdl_src/sdl_wrappers/game_state.h

@@ -1,4 +1,5 @@
 #include "client_deserializer.h"
+#include <stdexcept>
 
 #include <string>
 #include <utility>
@@ -203,15 +204,32 @@ Chat_CD::Chat_CD(Protocol& protocol): ClientDeserializer(protocol) {
     };
 
     this->actionDispatcher[PLAYER_CHAT] = [this]() {
-        uint8_t mode = this->protocol.receive_uint8();
-        uint16_t target_id = this->protocol.receive_uint16();
         uint8_t status = this->protocol.receive_uint8();
+        std::string message = this->protocol.receive_string();
+        uint8_t chat_mode = this->protocol.receive_uint8();
+        switch (chat_mode)
+        {
+        case PRIVATE_CHAT: {
+        std::string sender_name = this->protocol.receive_string();
+            return ServerResponseDTO{
+                .domain = CHAT,
+                .action = PLAYER_CHAT,
+                .status = status,
+                .sub_action = chat_mode,
+                .sender_name = sender_name,
+                .message = message
+            };
+        }case PUBLIC_CHAT:
+            break;
+        default:
+            throw std::runtime_error("Mode de chat invalido");
+        };
         return ServerResponseDTO{
             .domain = CHAT,
             .action = PLAYER_CHAT,
             .status = status,
-            .sub_action = mode,
-            .target_id = target_id
+            .sub_action = chat_mode,
+            .message = message,
         };
     };
 }
@@ -279,9 +297,26 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol)
     this->actionDispatcher[CHAT_UPDATE] = [this]() {
         std::string sender = this->protocol.receive_string(); // quien envio el mensaje
         std::string msg = this->protocol.receive_string(); // que mensaje
-        return ServerResponseDTO{.domain = CHAT,
-                                 .action = PLAYER_CHAT,
+        return ServerResponseDTO{.domain = SERVER_IMPULSE,
+                                 .action = CHAT_UPDATE,
                                  .sender_name = std::move(sender),
                                  .message = std::move(msg)};
+    };
+
+    this->actionDispatcher[ENTITY_UPDATE] = [this]() {
+        uint8_t entity_id = this->protocol.receive_uint8();
+        uint16_t target_id = this->protocol.receive_uint16(); // id de la entidad en particular
+        uint16_t hp = this->protocol.receive_uint16();
+        uint16_t pos_x = this->protocol.receive_uint16();
+        uint16_t pos_y = this->protocol.receive_uint16();
+        return ServerResponseDTO{
+            .domain = SERVER_IMPULSE,
+            .action = ENTITY_UPDATE,
+            .sub_action = entity_id,
+            .target_id = target_id,
+            .pos_x = pos_x,
+            .pos_y = pos_y,
+            .hp = hp
+        };
     };
 }

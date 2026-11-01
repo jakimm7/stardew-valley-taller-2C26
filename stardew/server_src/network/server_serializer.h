@@ -17,10 +17,6 @@ protected:
     DtoCodec dto_codec;
     std::unordered_map<uint8_t, Handler> actionDispatcher;
 
-    void send_entities(const std::vector<EntityDTO>& entities);
-    void send_items(const std::vector<InventorySlotDTO>& items);
-    void send_skin(const std::vector<SkinLayerDTO>& skin);
-
 public:
     explicit ServerSerializer(Protocol& protocol);
     ServerSerializer(const ServerSerializer&) = delete;
@@ -53,11 +49,25 @@ public:
     ~Map_SS() override = default;
 };
 
+class Interact_SS: public ServerSerializer {
+public:
+    explicit Interact_SS(Protocol& protocol);
+
+    ~Interact_SS() override = default;
+};
+
 class Settings_SS: public ServerSerializer {
 public:
     explicit Settings_SS(Protocol& protocol);
 
     ~Settings_SS() override = default;
+};
+
+class Chat_SS: public ServerSerializer {
+public:
+    explicit Chat_SS(Protocol& protocol);
+
+    ~Chat_SS() override = default;
 };
 
 class ServerImpulse_SS: public ServerSerializer {

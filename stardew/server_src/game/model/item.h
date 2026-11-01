@@ -1,0 +1,19 @@
+#ifndef ITEM_H
+#define ITEM_H
+
+#include <cstdint>
+#include <optional>
+
+#include "../../config/prices_config.h"
+
+struct Item {
+    uint16_t type;
+    uint8_t quality;
+    uint8_t quantity;
+};
+
+bool is_starter_item(uint16_t type);
+float quality_multiplier(uint8_t quality);
+std::optional<uint16_t> unit_sell_price(const Item& item, const PricesConfig& prices);
+
+#endif

@@ -68,6 +68,15 @@ Map_SS::Map_SS(Protocol& protocol): ServerSerializer(protocol) {
     }
 }
 
+Interact_SS::Interact_SS(Protocol& protocol): ServerSerializer(protocol) {
+    actionDispatcher[BED] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_uint16(dto.hp);
+        this->protocol.send_uint16(dto.energy);
+        this->protocol.send_uint16(dto.gold);
+        this->protocol.send_string(dto.message);
+    };
+}
+
 Settings_SS::Settings_SS(Protocol& protocol): ServerSerializer(protocol) {
     for (uint8_t action: {SOUND_CONTROL, MUSIC_CONTROL}) {
         actionDispatcher[action] = [this](const ServerResponseDTO& dto) {
@@ -83,6 +92,21 @@ Settings_SS::Settings_SS(Protocol& protocol): ServerSerializer(protocol) {
 
     actionDispatcher[EXIT_GAME] = [this](const ServerResponseDTO& dto) {
         this->protocol.send_uint8(dto.status);
+    };
+}
+
+Chat_SS::Chat_SS(Protocol& protocol): ServerSerializer(protocol) {
+    actionDispatcher[CHAT] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_uint8(dto.status);
+        this->protocol.send_string(dto.message); // mensaje de salida que tiene que imprimir el cliente
+        this->protocol.send_uint8(dto.sub_action);
+        switch (dto.sub_action) {// modo de mensaje (privado o publico)
+        case PRIVATE_CHAT: {
+            this->protocol.send_string(dto.sender_name); // a quien se le mando el mensaje, vacio si es publico
+        }
+        default:
+            break;
+        }
     };
 }
 
@@ -103,6 +127,14 @@ ServerImpulse_SS::ServerImpulse_SS(Protocol& protocol): ServerSerializer(protoco
     actionDispatcher[CHAT_UPDATE] = [this](const ServerResponseDTO& dto) {
         this->protocol.send_string(dto.sender_name);
         this->protocol.send_string(dto.message);
+    };
+
+    actionDispatcher[ENTITY_UPDATE] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_uint8(dto.sub_action); // con sub_action me refiero al tipo de entidad de la cual actualizamos su estado
+        this->protocol.send_uint16(dto.target_id); // el id de esa entidad en particular
+        this->protocol.send_uint16(dto.hp); // la vida de la entidad
+        this->protocol.send_uint16(dto.pos_x);
+        this->protocol.send_uint16(dto.pos_y);
     };
 }
 
