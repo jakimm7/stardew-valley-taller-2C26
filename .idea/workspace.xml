@@ -32,6 +32,7 @@
   </component>
   <component name="HighlightingSettingsPerFile">
     <setting file="file://$PROJECT_DIR$/stardew/server_src/network/server_receiver.cpp" root0="FORCE_HIGHLIGHTING" />
+    <setting file="mock:///home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller/stardew/server_src/network/server_deserializer.cpp" root0="SKIP_HIGHLIGHTING" />
   </component>
   <component name="MacroExpansionManager">
     <option name="directoryName" value="fd0mmJ8r" />
@@ -39,60 +40,60 @@
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
       <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.0001671771359666" />
-      <entry key="S5" value="1.1125709331204612" />
-      <entry key="S10" value="2.195496550094651" />
-      <entry key="S30" value="7.887804825415095" />
-      <entry key="S60" value="15.83782539114692" />
-      <entry key="M2" value="36.580183377835674" />
-      <entry key="M5" value="105.76113523981967" />
-      <entry key="M10" value="190.07781345720582" />
-      <entry key="M15" value="245.9708357657643" />
-      <entry key="M30" value="367.1627749543446" />
-      <entry key="H1" value="590.997443430591" />
-      <entry key="H2" value="990.6388438160162" />
-      <entry key="H4" value="1502.7634865272166" />
-      <entry key="D1" value="2445.1020970997492" />
-      <entry key="W1" value="2703.7686261043423" />
+      <entry key="MS500" value="1.000000000001472" />
+      <entry key="S2" value="1.0021269558507104" />
+      <entry key="S5" value="1.188925160691269" />
+      <entry key="S10" value="1.881441244169161" />
+      <entry key="S30" value="3.6588751903016163" />
+      <entry key="S60" value="4.607929269090812" />
+      <entry key="M2" value="5.234526038227157" />
+      <entry key="M5" value="5.925891474050883" />
+      <entry key="M10" value="13.718864612402065" />
+      <entry key="M15" value="32.16177999326422" />
+      <entry key="M30" value="104.76872333312453" />
+      <entry key="H1" value="268.6851685309104" />
+      <entry key="H2" value="633.9294606414096" />
+      <entry key="H4" value="1228.2449014103279" />
+      <entry key="D1" value="2580.0388858233964" />
+      <entry key="W1" value="2995.4035666058576" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.2374350932394255E-9" />
-      <entry key="MS500" value="0.016538818898514544" />
-      <entry key="S2" value="0.3648666569194152" />
-      <entry key="S5" value="0.9327184636934956" />
-      <entry key="S10" value="1.9073112268999632" />
-      <entry key="S30" value="4.6468686205796965" />
-      <entry key="S60" value="7.054196179110279" />
-      <entry key="M2" value="10.4881801715552" />
-      <entry key="M5" value="18.51117237844908" />
-      <entry key="M10" value="27.955273941085082" />
-      <entry key="M15" value="34.95307372311062" />
-      <entry key="M30" value="51.914360315656815" />
-      <entry key="H1" value="79.84022427848072" />
-      <entry key="H2" value="120.33885093202476" />
-      <entry key="H4" value="170.1704302347213" />
-      <entry key="D1" value="270.1388549366641" />
-      <entry key="W1" value="299.5497770598537" />
+      <entry key="MS100" value="5.5228952282093235E-8" />
+      <entry key="MS500" value="0.03536099195759042" />
+      <entry key="S2" value="0.5167883961076082" />
+      <entry key="S5" value="1.4492246804251003" />
+      <entry key="S10" value="2.648347750053268" />
+      <entry key="S30" value="5.447465530309275" />
+      <entry key="S60" value="7.1852205152708395" />
+      <entry key="M2" value="8.417818409649751" />
+      <entry key="M5" value="9.347055876903994" />
+      <entry key="M10" value="10.455439941594454" />
+      <entry key="M15" value="12.304516787696578" />
+      <entry key="M30" value="19.24373386658522" />
+      <entry key="H1" value="37.23961831793219" />
+      <entry key="H2" value="77.69318821087427" />
+      <entry key="H4" value="140.31446577784868" />
+      <entry key="D1" value="285.7540680273701" />
+      <entry key="W1" value="332.22689792752584" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="2.534267183855889E-6" />
-      <entry key="MS500" value="0.07856604888488027" />
-      <entry key="S2" value="0.7540567051378639" />
-      <entry key="S5" value="1.6480911137253733" />
-      <entry key="S10" value="3.765639512300505" />
-      <entry key="S30" value="12.263332918217552" />
-      <entry key="S60" value="22.68629705404676" />
-      <entry key="M2" value="46.912510417306336" />
-      <entry key="M5" value="124.1482956357795" />
-      <entry key="M10" value="217.92931208292222" />
-      <entry key="M15" value="280.8339009709527" />
-      <entry key="M30" value="419.0082461607645" />
-      <entry key="H1" value="670.784619911765" />
-      <entry key="H2" value="1110.9373175003498" />
-      <entry key="H4" value="1672.9041421100794" />
-      <entry key="D1" value="2715.232292703755" />
-      <entry key="W1" value="3003.3169994940695" />
+      <entry key="MS100" value="5.5390609275669227E-5" />
+      <entry key="MS500" value="0.14897439649576955" />
+      <entry key="S2" value="0.9761565350439605" />
+      <entry key="S5" value="2.2331588235054034" />
+      <entry key="S10" value="4.160898872340252" />
+      <entry key="S30" value="8.831172060004091" />
+      <entry key="S60" value="11.608252849915146" />
+      <entry key="M2" value="13.54329485628279" />
+      <entry key="M5" value="15.224191064204152" />
+      <entry key="M10" value="24.144496885584864" />
+      <entry key="M15" value="44.43922196528492" />
+      <entry key="M30" value="123.98550603158952" />
+      <entry key="H1" value="305.8967114339175" />
+      <entry key="H2" value="711.5939460047438" />
+      <entry key="H4" value="1368.5333979194254" />
+      <entry key="D1" value="2865.7836093628803" />
+      <entry key="W1" value="3327.6288840820685" />
     </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
@@ -123,7 +124,7 @@
     "cf.first.check.clang-format": "false",
     "cidr.known.project.marker": "true",
     "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "feature/server-client-protocol",
+    "git-widget-placeholder": "dev",
     "last_opened_file_path": "/home/jakim7/Documentos/Archivos Santi/Facu/Segundo Año/Taller de Programacion/tps/tp-final-taller",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.jshint": "true",
