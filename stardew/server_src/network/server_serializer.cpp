@@ -116,6 +116,8 @@ ServerImpulse_SS::ServerImpulse_SS(Protocol& protocol): ServerSerializer(protoco
         this->protocol.send_uint8(dto.sub_action); // con sub_action me refiero al tipo de entidad de la cual actualizamos su estado
         this->protocol.send_uint16(dto.target_id); // el id de esa entidad en particular
         this->protocol.send_uint16(dto.hp); // la vida de la entidad
+        this->protocol.send_uint16(dto.pos_x);
+        this->protocol.send_uint16(dto.pos_y);
     };
 }
 

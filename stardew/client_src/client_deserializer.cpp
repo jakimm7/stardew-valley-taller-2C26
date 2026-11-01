@@ -289,11 +289,15 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol)
         uint8_t entity_id = this->protocol.receive_uint8();
         uint16_t target_id = this->protocol.receive_uint16(); // id de la entidad en particular
         uint16_t hp = this->protocol.receive_uint16();
+        uint16_t pos_x = this->protocol.receive_uint16();
+        uint16_t pos_y = this->protocol.receive_uint16();
         return ServerResponseDTO{
             .domain = SERVER_IMPULSE,
             .action = ENTITY_UPDATE,
             .sub_action = entity_id,
             .target_id = target_id,
+            .pos_x = pos_x,
+            .pos_y = pos_y,
             .hp = hp
         };
     };
