@@ -92,6 +92,7 @@ struct EntityRender {
     int hp;
     int energy;
     std::string state;
+    uint8_t entity_state;
 };
 
 #endif

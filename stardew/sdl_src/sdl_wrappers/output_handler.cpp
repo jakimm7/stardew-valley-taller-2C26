@@ -32,9 +32,42 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
         game_state.update_entity_health(my_id, static_cast<uint8_t>(response.hp));
     };
 
+    domain_handlers[INTERACT] = [this](const ServerResponseDTO& response) {
+        if (response.action != BED)
+            return;
+
+        game_state.update_entity_health(my_id, static_cast<uint8_t>(response.hp));
+        game_state.update_entity_energy(my_id, static_cast<uint8_t>(response.energy));
+        game_state.set_waiting_for_day(response.message.empty());
+        game_state.add_chat_message(response.message.empty()
+                                             ? "Esperando a los demas... (moverte cancela)"
+                                             : response.message);
+    };
+
     domain_handlers[SERVER_IMPULSE] = [this](const ServerResponseDTO& response) {
         if (response.action == TIME_UPDATE) {
             game_state.update_time(response.day, response.hour, response.minute);
+        } else if (response.action == STATS_UPDATE) {
+            game_state.update_entity_stats(response.actor_id, response.hp, response.energy,
+                                           response.unconscious);
+            if (response.unconscious) {
+                game_state.add_chat_message("Te desmayaste");
+            }
+        } else if (response.action == CHAT_UPDATE) {
+            game_state.add_chat_message(response.sender_name + ": " + response.message);
+        }
+    };
+
+    domain_handlers[CHAT] = [this](const ServerResponseDTO& response) {
+        if (response.action != PLAYER_CHAT)
+            return;
+        if (response.status != STATUS_OK) {
+            game_state.add_chat_message(response.message);
+        } else if (response.sub_action == PRIVATE_CHAT) {
+            game_state.add_chat_message("[privado] Vos -> " + response.receiver_name + ": " +
+                                        response.message);
+        } else {
+            game_state.add_chat_message("Vos: " + response.message);
         }
     };
 }

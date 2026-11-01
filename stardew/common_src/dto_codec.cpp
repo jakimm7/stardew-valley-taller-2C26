@@ -78,8 +78,10 @@ std::vector<InventorySlotDTO> DtoCodec::receive_items() {
     items.reserve(count);
     for (uint16_t i = 0; i < count; i++) {
         uint16_t item_id = protocol.receive_uint16();
+        uint8_t quality = protocol.receive_uint8();
         uint8_t quantity = protocol.receive_uint8();
-        items.push_back(InventorySlotDTO{.item_id = item_id, .quantity = quantity});
+        items.push_back(
+                InventorySlotDTO{.item_id = item_id, .quality = quality, .quantity = quantity});
     }
     return items;
 }

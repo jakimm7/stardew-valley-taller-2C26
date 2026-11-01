@@ -41,11 +41,44 @@ void GameState::update_entity_energy(int id, uint8_t energy) {
 void GameState::update_time(uint16_t day, uint8_t hour, uint8_t minute) {
     std::lock_guard<std::mutex> lock(m);
     time = {day, hour, minute};
+    waiting_for_day = false;
+}
+
+void GameState::set_waiting_for_day(bool waiting) {
+    std::lock_guard<std::mutex> lock(m);
+    waiting_for_day = waiting;
+}
+
+bool GameState::is_waiting_for_day() {
+    std::lock_guard<std::mutex> lock(m);
+    return waiting_for_day;
 }
 
 GameTime GameState::get_time() {
     std::lock_guard<std::mutex> lock(m);
     return time;
+}
+
+void GameState::pass_out_entity(int id) {
+    std::lock_guard<std::mutex> lock(m);
+    entities[id].entity_state = ENTITY_STATE_UNCONSCIOUS;
+}
+
+void GameState::update_entity_stats(int id, uint16_t hp, uint16_t energy, bool unconscious) {
+    std::lock_guard<std::mutex> lock(m);
+    entities[id].hp = static_cast<int>(hp);
+    entities[id].energy = static_cast<int>(energy);
+    entities[id].entity_state = unconscious ? ENTITY_STATE_UNCONSCIOUS : ENTITY_STATE_IDLE;
+}
+
+void GameState::add_chat_message(const std::string& message) {
+    std::lock_guard<std::mutex> lock(m);
+    chat_message = message;
+}
+
+std::string GameState::get_chat_message() {
+    std::lock_guard<std::mutex> lock(m);
+    return chat_message;
 }
 
 std::unordered_map<int, EntityRender> GameState::get_copy() {
@@ -60,6 +93,7 @@ void GameState::update_world(const std::vector<EntityDTO>& world) {
         entities[static_cast<int>(entity.entity_id)] = {
                 static_cast<int>(entity.entity_id), static_cast<int>(entity.pos_x),
                 static_cast<int>(entity.pos_y),     static_cast<int>(entity.hp),
-                static_cast<int>(entity.energy),    direction_to_state(entity.direction)};
+                static_cast<int>(entity.energy),    direction_to_state(entity.direction),
+                entity.state};
     }
 }

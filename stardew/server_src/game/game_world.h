@@ -10,6 +10,7 @@
 
 #include "../../common_src/dtos.h"
 #include "../config/game_config.h"
+#include "model/house.h"
 
 #include "game_clock.h"
 #include "player.h"
@@ -19,6 +20,7 @@ private:
     const GameConfig& config;
     std::mt19937 rng;  // generador random para el oro
     std::map<uint16_t, Player> players;
+    House house;
     GameClock clock;
     bool minute_is_10_multiple;
     bool new_day_started;
@@ -35,24 +37,29 @@ public:
     ServerResponseDTO move_player(uint16_t player_id, uint8_t direction);
     ServerResponseDTO decrease_player_hp(uint16_t player_id, uint16_t damage);
     void change_zone(uint16_t player_id, uint8_t new_zone);
+    ServerResponseDTO player_sleep(uint16_t player_id);
 
     ServerResponseDTO build_zone_snapshot(uint16_t player_id) const;
     ServerResponseDTO build_player_chat(uint16_t sender_id, const OperationDTO& dto) const;
     ServerResponseDTO build_time_change() const;
     std::vector<ServerResponseDTO> build_stats_updates() const;
     ServerResponseDTO build_stats_update(uint16_t player_id) const;
+    ServerResponseDTO build_rest_notice(uint16_t player_id) const;
 
     void update(int ticks_to_advance);
     bool is_minute_10_multiple() const;
 
     bool is_player_unconscious(uint16_t player_id) const;
-    bool all_players_unconscious() const;
+    bool all_players_ready() const;
     void restore_players_stats();
     void wake_up_players();
     bool is_new_day() const;
+    bool is_player_sleeping(uint16_t player_id) const;
 
     std::string get_player_name(uint16_t player_id) const;
     std::unordered_map<std::string, uint16_t> get_active_players() const;
+
+    WorldSave build_save() const;
 };
 
 #endif

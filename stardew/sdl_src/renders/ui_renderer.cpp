@@ -138,32 +138,21 @@ void UIRenderer::render_ui_clock() const {
     render_hand();
 }
 
-// Esto no deberia tener un mensaje como parametro, sino que
-// deberia tomarlo de un buffer de mensajes que se va llenando a
-// medida que llegan mensajes del servidor.
-// El mensaje deberia llegar por un metodo de GameState
-/*
-void UIRenderer::render_chat_text() {
-  SDL_Color color_blanco = {255, 255, 255, 255};
+void UIRenderer::render_chat_text() const {
+        const std::string text = game_state.get_chat_message();
+        if (text.empty())
+                return;
 
-  // aca iria un game_state.get_chat_message() o algo asi
-
-  SDL2pp::Texture text_texture(renderer,
-                               chat_font.RenderText_Solid(texto, color_blanco));
-
-  int pos_x = 20;
-  int pos_y = WINDOW_HEIGHT - 60;
-
-  SDL2pp::Rect dst_rect(pos_x, pos_y, text_texture.GetWidth(),
-                        text_texture.GetHeight());
-
-  renderer.Copy(text_texture, SDL2pp::NullOpt, dst_rect);
+        SDL_Color color_blanco = {255, 255, 255, 255};
+        SDL2pp::Texture text_texture(renderer, clock_font.RenderText_Solid(text, color_blanco));
+        SDL2pp::Rect dst_rect(20, WINDOW_HEIGHT - 60, text_texture.GetWidth(),
+                                                    text_texture.GetHeight());
+        renderer.Copy(text_texture, SDL2pp::NullOpt, dst_rect);
 }
-*/
 void UIRenderer::render() {
     render_ui_bar();
     render_ui_clock();
     render_ui_energy_bar();
     render_ui_health_bar();
-    // render_chat_text();
+    render_chat_text();
 }

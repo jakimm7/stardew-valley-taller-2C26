@@ -1,6 +1,8 @@
 #include "camera_renderer.h"
 
+#include "../../common_src/protocol_constants.h"
 #include "../sdl_constants.h"
+using namespace Protocol_constants;
 using namespace SDL_Constants;
 
 CameraRenderer::CameraRenderer(SDL2pp::Renderer& renderer, TextureManager& texture_manager,
@@ -47,6 +49,9 @@ void CameraRenderer::render_pj(EntityRender entity, int id, SDL2pp::Texture& tex
                           SPRITE_DRAW_WIDTH, SPRITE_DRAW_HEIGHT);
 
     set_color_by_id(id, textura);
+    if (entity.entity_state == ENTITY_STATE_UNCONSCIOUS) {
+        textura.SetColorMod(150, 150, 150);
+    }
     renderer.Copy(textura, src_rect, dst_rect);
 }
 

@@ -13,6 +13,8 @@ class GameState {
 private:
     std::unordered_map<int, EntityRender> entities;
     GameTime time;
+    std::string chat_message;
+    bool waiting_for_day = false;
     std::mutex m;
     std::string direction_to_state(uint8_t direction);
 
@@ -28,9 +30,16 @@ public:
 
     // Actualiza el tiempo del juego
     void update_time(uint16_t day, uint8_t hour, uint8_t minute);
+    void set_waiting_for_day(bool waiting);
+    bool is_waiting_for_day();
 
     // Devuelve una copia del tiempo del juego
     GameTime get_time();
+
+    void pass_out_entity(int id);
+    void update_entity_stats(int id, uint16_t hp, uint16_t energy, bool unconscious);
+    void add_chat_message(const std::string& message);
+    std::string get_chat_message();
 
     // Devuelve un mapa con las copias actuales de las entidades
     std::unordered_map<int, EntityRender> get_copy();
