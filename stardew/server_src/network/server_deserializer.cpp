@@ -171,11 +171,11 @@ Chat_SD::Chat_SD(Protocol& protocol): ServerDeserializer(protocol) {
         std::string message = this->protocol.receive_string();
         switch (chat_mode) {
             case PRIVATE_CHAT: {
-                uint16_t player_id = this->protocol.receive_uint16();  // ID del jugador al que se le envia msj privado
+                std::string sender_name = this->protocol.receive_string();  // nombre del personaje al cual estoy mandando el mensaje
                 return OperationDTO{.domain = CHAT,
                                     .action = PLAYER_CHAT,
                                     .sub_action = PRIVATE_CHAT,
-                                    .target_id = player_id,
+                                    .player_name = sender_name,
                                     .message = std::move(message)};
             }
             case CHEAT:

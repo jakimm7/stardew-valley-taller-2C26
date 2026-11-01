@@ -1,4 +1,5 @@
 #include "client_deserializer.h"
+#include <stdexcept>
 
 #include <string>
 #include <utility>
@@ -203,15 +204,29 @@ Chat_CD::Chat_CD(Protocol& protocol): ClientDeserializer(protocol) {
     };
 
     this->actionDispatcher[PLAYER_CHAT] = [this]() {
-        uint8_t mode = this->protocol.receive_uint8();
-        uint16_t target_id = this->protocol.receive_uint16();
-        uint8_t status = this->protocol.receive_uint8();
+        std::string message = this->protocol.receive_string();
+        uint8_t chat_mode = this->protocol.receive_uint8();
+        switch (chat_mode)
+        {
+        case PRIVATE_CHAT: {
+        std::string sender_name = this->protocol.receive_string();
+            return ServerResponseDTO{
+                .domain = CHAT,
+                .action = PLAYER_CHAT,
+                .sub_action = chat_mode,
+                .sender_name = sender_name,
+                .message = message
+            };
+        }case PUBLIC_CHAT:
+            break;
+        default:
+            throw std::runtime_error("Mode de chat invalido");
+        };
         return ServerResponseDTO{
             .domain = CHAT,
             .action = PLAYER_CHAT,
-            .status = status,
-            .sub_action = mode,
-            .target_id = target_id
+            .sub_action = chat_mode,
+            .message = message,
         };
     };
 }
