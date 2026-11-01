@@ -67,6 +67,13 @@ public:
     ~Settings_SS() override = default;
 };
 
+class Chat_SS: public ServerSerializer {
+public:
+    explicit Chat_SS(Protocol& protocol);
+
+    ~Chat_SS() override = default;
+};
+
 class ServerImpulse_SS: public ServerSerializer {
 public:
     explicit ServerImpulse_SS(Protocol& protocol);
