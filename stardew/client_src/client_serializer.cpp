@@ -16,14 +16,6 @@ void ClientSerializer::send_3_bytes(uint8_t byte, uint16_t id) {
     protocol.send_uint16(id);
 }
 
-void ClientSerializer::send_skin(const std::vector<SkinLayerDTO>& skin) {
-    for (uint8_t i = 0; i < SKIN_LAYER_COUNT; i++) {
-        uint8_t layer_id = (i < skin.size()) ? skin[i].layer_id : i;
-        uint16_t custo_id = (i < skin.size()) ? skin[i].custo_id : 0;
-        send_3_bytes(layer_id, custo_id);
-    }
-}
-
 ClientSerializer::ClientSerializer(Protocol& protocol): protocol(protocol), dto_codec(protocol) {}
 
 void ClientSerializer::serialize(const OperationDTO& operationDTO) {
@@ -130,7 +122,7 @@ Chat_CS::Chat_CS(Protocol& protocol): ClientSerializer(protocol) {
         this->protocol.send_string(operationDTO.message); // mensaje
         switch (operationDTO.sub_action) {
             case PRIVATE_CHAT: {
-                this->protocol.send_string(operationDTO.player_name); // sender name
+                this->protocol.send_string(operationDTO.player_name);  // nombre del destinatario
                 break;
             }
             case CHEAT:

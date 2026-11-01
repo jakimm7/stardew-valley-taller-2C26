@@ -1,5 +1,4 @@
 #include "client_deserializer.h"
-#include <stdexcept>
 
 #include <string>
 #include <utility>
@@ -203,31 +202,18 @@ Chat_CD::Chat_CD(Protocol& protocol): ClientDeserializer(protocol) {
                                  .items = std::move(items)};
     };
 
+    // Respuesta sobre el mensaje que mando este cliente: se entrego (OK) o fue rechazado (ERROR).
     this->actionDispatcher[PLAYER_CHAT] = [this]() {
-        std::string message = this->protocol.receive_string();
+        uint8_t status = this->protocol.receive_uint8();
         uint8_t chat_mode = this->protocol.receive_uint8();
-        switch (chat_mode)
-        {
-        case PRIVATE_CHAT: {
-        std::string sender_name = this->protocol.receive_string();
-            return ServerResponseDTO{
-                .domain = CHAT,
-                .action = PLAYER_CHAT,
-                .sub_action = chat_mode,
-                .sender_name = sender_name,
-                .message = message
-            };
-        }case PUBLIC_CHAT:
-            break;
-        default:
-            throw std::runtime_error("Mode de chat invalido");
-        };
-        return ServerResponseDTO{
-            .domain = CHAT,
-            .action = PLAYER_CHAT,
-            .sub_action = chat_mode,
-            .message = message,
-        };
+        std::string receiver_name = this->protocol.receive_string();  // vacio si es publico
+        std::string message = this->protocol.receive_string();        // su mensaje o el error
+        return ServerResponseDTO{.domain = CHAT,
+                                 .action = PLAYER_CHAT,
+                                 .status = status,
+                                 .sub_action = chat_mode,
+                                 .receiver_name = std::move(receiver_name),
+                                 .message = std::move(message)};
     };
 }
 
@@ -282,7 +268,7 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol)
         uint16_t actor_id = this->protocol.receive_uint16();
         uint16_t hp = this->protocol.receive_uint16();
         uint16_t energy = this->protocol.receive_uint16();
-        bool unconscious = this->protocol.receive_uint8();
+        bool unconscious = this->protocol.receive_uint8() != 0;
         return ServerResponseDTO{.domain = SERVER_IMPULSE,
                                  .action = STATS_UPDATE,
                                  .actor_id = actor_id,
@@ -291,17 +277,20 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol)
                                  .unconscious = unconscious};
     };
 
+    // Mensaje que le escribieron a este cliente (publico o privado).
     this->actionDispatcher[CHAT_UPDATE] = [this]() {
-        std::string sender = this->protocol.receive_string(); // quien envio el mensaje
-        std::string msg = this->protocol.receive_string(); // que mensaje
+        uint8_t chat_mode = this->protocol.receive_uint8();         // PUBLIC_CHAT o PRIVATE_CHAT
+        std::string sender = this->protocol.receive_string();       // quien envio el mensaje
+        std::string msg = this->protocol.receive_string();          // que mensaje
         return ServerResponseDTO{.domain = SERVER_IMPULSE,
                                  .action = CHAT_UPDATE,
+                                 .sub_action = chat_mode,
                                  .sender_name = std::move(sender),
                                  .message = std::move(msg)};
     };
 
     this->actionDispatcher[ENTITY_UPDATE] = [this]() {
-        uint8_t entity_id = this->protocol.receive_uint8();
+        uint8_t entity_type = this->protocol.receive_uint8();  // tipo de entidad
         uint16_t target_id = this->protocol.receive_uint16(); // id de la entidad en particular
         uint16_t hp = this->protocol.receive_uint16();
         uint16_t pos_x = this->protocol.receive_uint16();
@@ -309,7 +298,7 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol)
         return ServerResponseDTO{
             .domain = SERVER_IMPULSE,
             .action = ENTITY_UPDATE,
-            .sub_action = entity_id,
+            .sub_action = entity_type,
             .target_id = target_id,
             .pos_x = pos_x,
             .pos_y = pos_y,

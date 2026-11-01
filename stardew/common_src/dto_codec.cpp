@@ -1,10 +1,15 @@
 #include "dto_codec.h"
+
+#include <string>
+#include <utility>
+
 #include "protocol_constants.h"
 
 using namespace Protocol_constants;
 
 DtoCodec::DtoCodec(Protocol& protocol): protocol(protocol) {}
 
+// Siempre SKIN_LAYER_COUNT capas; si faltan, se completa con layer_id = indice y custo_id = 0.
 void DtoCodec::send_skin(const std::vector<SkinLayerDTO>& skin) {
     for (uint8_t i = 0; i < SKIN_LAYER_COUNT; i++) {
         uint8_t layer_id = (i < skin.size()) ? skin[i].layer_id : i;
@@ -17,13 +22,10 @@ void DtoCodec::send_skin(const std::vector<SkinLayerDTO>& skin) {
 std::vector<SkinLayerDTO> DtoCodec::receive_skin() {
     std::vector<SkinLayerDTO> skin;
     skin.reserve(SKIN_LAYER_COUNT);
-    for (uint8_t j = 0; j < SKIN_LAYER_COUNT; ++j) {
+    for (uint8_t i = 0; i < SKIN_LAYER_COUNT; i++) {
         uint8_t layer_id = protocol.receive_uint8();
         uint16_t custo_id = protocol.receive_uint16();
-        skin.push_back(SkinLayerDTO{
-            .layer_id = layer_id,
-            .custo_id = custo_id
-        });
+        skin.push_back(SkinLayerDTO{.layer_id = layer_id, .custo_id = custo_id});
     }
     return skin;
 }
@@ -44,16 +46,19 @@ void DtoCodec::send_entities(const std::vector<EntityDTO>& entities) {
 
 std::vector<EntityDTO> DtoCodec::receive_entities() {
     uint16_t count = protocol.receive_uint16();
-    std::vector<EntityDTO> entities(count);
+    std::vector<EntityDTO> entities;
+    entities.reserve(count);
     for (uint16_t i = 0; i < count; i++) {
-        entities[i].entity_id = protocol.receive_uint16();
-        entities[i].type = protocol.receive_uint8();
-        entities[i].pos_x = protocol.receive_uint16();
-        entities[i].pos_y = protocol.receive_uint16();
-        entities[i].direction = protocol.receive_uint8();
-        entities[i].state = protocol.receive_uint8();
-        entities[i].hp = protocol.receive_uint8();
-        entities[i].energy = protocol.receive_uint8();
+        EntityDTO entity;
+        entity.entity_id = protocol.receive_uint16();
+        entity.type = protocol.receive_uint8();
+        entity.pos_x = protocol.receive_uint16();
+        entity.pos_y = protocol.receive_uint16();
+        entity.direction = protocol.receive_uint8();
+        entity.state = protocol.receive_uint8();
+        entity.hp = protocol.receive_uint8();
+        entity.energy = protocol.receive_uint8();
+        entities.push_back(entity);
     }
     return entities;
 }
@@ -68,10 +73,12 @@ void DtoCodec::send_items(const std::vector<InventorySlotDTO>& items) {
 
 std::vector<InventorySlotDTO> DtoCodec::receive_items() {
     uint16_t count = protocol.receive_uint16();
-    std::vector<InventorySlotDTO> items(count);
+    std::vector<InventorySlotDTO> items;
+    items.reserve(count);
     for (uint16_t i = 0; i < count; i++) {
-        items[i].item_id = protocol.receive_uint16();
-        items[i].quantity = protocol.receive_uint8();
+        uint16_t item_id = protocol.receive_uint16();
+        uint8_t quantity = protocol.receive_uint8();
+        items.push_back(InventorySlotDTO{.item_id = item_id, .quantity = quantity});
     }
     return items;
 }
