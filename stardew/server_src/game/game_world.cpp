@@ -1,13 +1,12 @@
 #include "game_world.h"
 
-#include <algorithm>
-
 #include "../../common_src/protocol_constants.h"
 using namespace Protocol_constants;
 
 GameWorld::GameWorld(const GameConfig& cfg):
         config(cfg),
         rng(std::random_device{}()),
+        house(HOME, cfg.house.beds, cfg.house.bed_width, cfg.house.bed_height),
         clock(cfg.server.ticks_per_second, cfg.day.real_minutes_per_day),
         minute_is_10_multiple(false),
         new_day_started(false) {}
@@ -20,26 +19,12 @@ void GameWorld::add_player(uint16_t player_id, const std::string& name, std::vec
     players.emplace(player_id, Player(player_id, name, FARM, config.player.spawn_x,
                                       config.player.spawn_y, config.player.initial_hp,
                                       config.player.initial_energy, initial_gold, skin));
-    assign_bed(player_id);
-}
-
-//temporal hasta q se asignen adentro de la casa
-void GameWorld::assign_bed(uint16_t player_id) {
-    for (const BedPosition& pos: config.player.beds) {
-        bool taken = std::any_of(beds.begin(), beds.end(), [&pos](const auto& entry) {
-            return entry.second.get_x() == pos.x && entry.second.get_y() == pos.y;
-        });
-        if (!taken) {
-            beds.emplace(player_id, Bed(player_id, pos.x, pos.y, config.player.bed_width,
-                                        config.player.bed_height));
-            return;
-        }
-    }
+    house.assign_bed(player_id);
 }
 
 void GameWorld::remove_player(uint16_t player_id) {
     players.erase(player_id);
-    beds.erase(player_id);
+    house.free_bed(player_id);
 }
 
 bool GameWorld::has_player(uint16_t player_id) const { return players.contains(player_id); }
@@ -81,7 +66,7 @@ void GameWorld::change_zone(uint16_t player_id, uint8_t new_zone) {
 
 ServerResponseDTO GameWorld::player_sleep(uint16_t player_id) {
     Player& player = players.at(player_id);
-    bool slept = player.get_zone() == HOME && player.sleep(beds.at(player_id));
+    bool slept = player.get_zone() == house.get_zone() && player.sleep(house.get_bed(player_id));
 
     ServerResponseDTO response{};
     response.domain = INTERACT;
@@ -181,8 +166,8 @@ void GameWorld::restore_players_stats() {
 
 void GameWorld::wake_up_players() {
     for (auto& [id, player]: players) {
-        const Bed& bed = beds.at(id);
-        player.change_zone(HOME, bed.get_x(), bed.get_y());
+        const Bed& bed = house.get_bed(id);
+        player.change_zone(house.get_zone(), bed.get_x(), bed.get_y());
     }
 }
 

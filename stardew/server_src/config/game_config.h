@@ -3,6 +3,7 @@
 
 #include "day_config.h"
 #include "enemies_config.h"
+#include "house_config.h"
 #include "player_config.h"
 #include "prices_config.h"
 #include "server_config.h"
@@ -11,6 +12,7 @@ struct GameConfig {
     ServerConfig server;
     PlayerConfig player;
     DayConfig day;
+    HouseConfig house;
     PricesConfig prices;
     EnemiesConfig enemies;
 };

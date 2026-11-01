@@ -14,6 +14,7 @@ private:
     ServerConfig load_server() const;
     PlayerConfig load_player() const;
     DayConfig load_day() const;
+    HouseConfig load_house() const;
     PricesConfig load_prices() const;
     EnemiesConfig load_enemies() const;
 

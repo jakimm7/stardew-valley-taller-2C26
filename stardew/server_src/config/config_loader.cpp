@@ -21,11 +21,12 @@ GameConfig ConfigLoader::load() const {
     GameConfig cfg{.server = load_server(),
                    .player = load_player(),
                    .day = load_day(),
+                   .house = load_house(),
                    .prices = {},
                    .enemies = {}};
 
-    if (cfg.player.beds.size() < cfg.server.max_players)
-        throw std::runtime_error("config: player.beds debe tener al menos max_players camas");
+    if (cfg.house.beds.size() < cfg.server.max_players)
+        throw std::runtime_error("config: house.beds debe tener al menos max_players camas");
     return cfg;
 }
 
@@ -64,15 +65,6 @@ PlayerConfig ConfigLoader::load_player() const {
     cfg.zone_spawn_y = require<uint16_t>(section, "zone_spawn_y");
     cfg.player_step = require<uint16_t>(section, "player_step");
     cfg.sword_damage = require<uint16_t>(section, "sword_damage");
-    cfg.bed_width = require<uint16_t>(section, "bed_width");
-    cfg.bed_height = require<uint16_t>(section, "bed_height");
-
-    if (const toml::array* beds = section["beds"].as_array()) {
-        for (size_t i = 0; i < beds->size(); ++i) {
-            auto bed = section["beds"][i];
-            cfg.beds.push_back({.x = require<uint16_t>(bed, "x"), .y = require<uint16_t>(bed, "y")});
-        }
-    }
 
     if (cfg.initial_hp == 0 || cfg.initial_energy == 0)
         throw std::runtime_error(
@@ -80,8 +72,6 @@ PlayerConfig ConfigLoader::load_player() const {
     if (cfg.min_initial_gold > cfg.max_initial_gold)
         throw std::runtime_error(
                 "config: player.min_initial_gold no puede superar a max_initial_gold");
-    if (cfg.bed_width == 0 || cfg.bed_height == 0)
-        throw std::runtime_error("config: player.bed_width y bed_height deben ser mayores a 0");
     return cfg;
 }
 
@@ -101,6 +91,24 @@ DayConfig ConfigLoader::load_day() const {
 
     if (cfg.real_minutes_per_day == 0)
         throw std::runtime_error("config: la duracion del dia debe ser mayor a 0");
+    return cfg;
+}
+
+HouseConfig ConfigLoader::load_house() const {
+    auto section = data["house"];
+    HouseConfig cfg{};
+    cfg.bed_width = require<uint16_t>(section, "bed_width");
+    cfg.bed_height = require<uint16_t>(section, "bed_height");
+
+    if (const toml::array* beds = section["beds"].as_array()) {
+        for (size_t i = 0; i < beds->size(); ++i) {
+            auto bed = section["beds"][i];
+            cfg.beds.push_back({.x = require<uint16_t>(bed, "x"), .y = require<uint16_t>(bed, "y")});
+        }
+    }
+
+    if (cfg.bed_width == 0 || cfg.bed_height == 0)
+        throw std::runtime_error("config: house.bed_width y bed_height deben ser mayores a 0");
     return cfg;
 }
 

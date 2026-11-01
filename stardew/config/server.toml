@@ -14,6 +14,8 @@ zone_spawn_x = 60
 zone_spawn_y = 60
 player_step = 12
 sword_damage = 15
+
+[house]
 bed_width = 32
 bed_height = 64
 beds = [

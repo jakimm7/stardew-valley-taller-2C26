@@ -9,9 +9,9 @@
 
 #include "../../common_src/dtos.h"
 #include "../config/game_config.h"
-#include "model/furniture/bed.h"
 
 #include "game_clock.h"
+#include "model/house.h"
 #include "player.h"
 
 class GameWorld {
@@ -19,12 +19,10 @@ private:
     const GameConfig& config;
     std::mt19937 rng;  // generador random para el oro
     std::map<uint16_t, Player> players;
-    std::map<uint16_t, Bed> beds;
+    House house;
     GameClock clock;
     bool minute_is_10_multiple;
     bool new_day_started;
-
-    void assign_bed(uint16_t player_id);
 
 public:
     explicit GameWorld(const GameConfig& cfg);
