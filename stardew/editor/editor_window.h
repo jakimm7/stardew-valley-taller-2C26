@@ -23,15 +23,13 @@ private:
     QLineEdit* input_map_name;
     QSpinBox* spin_cols;
     QSpinBox* spin_rows;
-    QComboBox* combo_slice_size;
     QComboBox* combo_layer;
-    QString current_tileset_name;
+
 
     void setupUi();
-    void loadDefaultPlaceholders();
-    void loadTilesetSheet();
-    void loadSpritesFolder();
+    void loadPaletteItems();
     void exportToml();
+    void importToml();
 };
 
 
