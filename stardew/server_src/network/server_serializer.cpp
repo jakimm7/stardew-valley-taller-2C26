@@ -145,9 +145,7 @@ ServerImpulse_SS::ServerImpulse_SS(Protocol& protocol): ServerSerializer(protoco
         this->protocol.send_uint16(dto.pos_y);
     };
 
-    actionDispatcher[DAY_UPDATE] = [this](const ServerResponseDTO& dto) {
-
-    };
+    // actionDispatcher[DAY_UPDATE] = [this](const ServerResponseDTO& dto) {};
 }
 
 // PROVISORIO
