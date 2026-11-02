@@ -10,9 +10,9 @@
 
 #include "../../common_src/dtos.h"
 #include "../config/game_config.h"
+#include "model/house.h"
 
 #include "game_clock.h"
-#include "model/house.h"
 #include "player.h"
 
 class GameWorld {

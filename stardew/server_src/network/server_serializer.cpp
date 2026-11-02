@@ -56,15 +56,6 @@ Map_SS::Map_SS(Protocol& protocol): ServerSerializer(protocol) {
     }
 }
 
-Interact_SS::Interact_SS(Protocol& protocol): ServerSerializer(protocol) {
-    actionDispatcher[BED] = [this](const ServerResponseDTO& dto) {
-        this->protocol.send_uint16(dto.hp);
-        this->protocol.send_uint16(dto.energy);
-        this->protocol.send_uint16(dto.gold);
-        this->protocol.send_string(dto.message);
-    };
-}
-
 Settings_SS::Settings_SS(Protocol& protocol): ServerSerializer(protocol) {
     for (uint8_t action: {SOUND_CONTROL, MUSIC_CONTROL}) {
         actionDispatcher[action] = [this](const ServerResponseDTO& dto) {
@@ -86,10 +77,11 @@ Settings_SS::Settings_SS(Protocol& protocol): ServerSerializer(protocol) {
 Chat_SS::Chat_SS(Protocol& protocol): ServerSerializer(protocol) {
     // Respuesta al remitente sobre su propio mensaje: se entrego (OK) o fue rechazado (ERROR).
     actionDispatcher[PLAYER_CHAT] = [this](const ServerResponseDTO& dto) {
-        this->protocol.send_uint8(dto.status);          // OK o ERROR
-        this->protocol.send_uint8(dto.sub_action);      // modo: PUBLIC_CHAT o PRIVATE_CHAT
-        this->protocol.send_string(dto.receiver_name);  // destinatario del privado; vacio si es publico
-        this->protocol.send_string(dto.message);        // su mensaje (OK) o el texto del error (ERROR)
+        this->protocol.send_uint8(dto.status);      // OK o ERROR
+        this->protocol.send_uint8(dto.sub_action);  // modo: PUBLIC_CHAT o PRIVATE_CHAT
+        this->protocol.send_string(
+                dto.receiver_name);               // destinatario del privado; vacio si es publico
+        this->protocol.send_string(dto.message);  // su mensaje (OK) o el texto del error (ERROR)
     };
 }
 
@@ -115,9 +107,10 @@ ServerImpulse_SS::ServerImpulse_SS(Protocol& protocol): ServerSerializer(protoco
     };
 
     actionDispatcher[ENTITY_UPDATE] = [this](const ServerResponseDTO& dto) {
-        this->protocol.send_uint8(dto.sub_action); // con sub_action me refiero al tipo de entidad de la cual actualizamos su estado
-        this->protocol.send_uint16(dto.target_id); // el id de esa entidad en particular
-        this->protocol.send_uint16(dto.hp); // la vida de la entidad
+        this->protocol.send_uint8(dto.sub_action);  // con sub_action me refiero al tipo de entidad
+                                                    // de la cual actualizamos su estado
+        this->protocol.send_uint16(dto.target_id);  // el id de esa entidad en particular
+        this->protocol.send_uint16(dto.hp);         // la vida de la entidad
         this->protocol.send_uint16(dto.pos_x);
         this->protocol.send_uint16(dto.pos_y);
     };

@@ -29,7 +29,8 @@ private:
                              int clock_text_offset_y) const;
     void render_hand() const;
     void render_ui_clock() const;
-    // void render_chat_text();
+    void render_chat_text() const;
+    void render_entity_gold() const;
 
 public:
     UIRenderer(int id, SDL2pp::Renderer& renderer, TextureManager& texture_manager,

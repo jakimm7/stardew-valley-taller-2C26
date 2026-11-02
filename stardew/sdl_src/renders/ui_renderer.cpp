@@ -138,32 +138,56 @@ void UIRenderer::render_ui_clock() const {
     render_hand();
 }
 
-// Esto no deberia tener un mensaje como parametro, sino que
-// deberia tomarlo de un buffer de mensajes que se va llenando a
-// medida que llegan mensajes del servidor.
-// El mensaje deberia llegar por un metodo de GameState
-/*
-void UIRenderer::render_chat_text() {
-  SDL_Color color_blanco = {255, 255, 255, 255};
+void UIRenderer::render_chat_text() const {
+    const std::string text = game_state.get_chat_message();
+    if (text.empty())
+        return;
 
-  // aca iria un game_state.get_chat_message() o algo asi
+    SDL2pp::Texture text_texture(renderer, clock_font.RenderText_Solid(text, CHAT_COLOUR));
+    SDL2pp::Rect dst_rect(POS_X_CHAT, POS_Y_CHAT, text_texture.GetWidth(),
+                          text_texture.GetHeight());
 
-  SDL2pp::Texture text_texture(renderer,
-                               chat_font.RenderText_Solid(texto, color_blanco));
+    renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
+    renderer.SetDrawColor(0, 0, 0, 150);
 
-  int pos_x = 20;
-  int pos_y = WINDOW_HEIGHT - 60;
+    // margen
+    int padding = 6;
+    SDL2pp::Rect bg_rect(dst_rect.x - padding, dst_rect.y - padding, dst_rect.w + (padding * 2),
+                         dst_rect.h + (padding * 2));
 
-  SDL2pp::Rect dst_rect(pos_x, pos_y, text_texture.GetWidth(),
-                        text_texture.GetHeight());
-
-  renderer.Copy(text_texture, SDL2pp::NullOpt, dst_rect);
+    renderer.FillRect(bg_rect);
+    renderer.Copy(text_texture, SDL2pp::NullOpt, dst_rect);
 }
-*/
+
+void UIRenderer::render_entity_gold() const {
+    auto entities = game_state.get_copy();
+    auto player = entities.find(my_id);
+    if (player == entities.end())
+        return;
+
+    std::string gold_text = std::to_string(player->second.gold);
+    if (gold_text.size() > CLOCK_GOLD_SLOTS)
+        gold_text = gold_text.substr(gold_text.size() - CLOCK_GOLD_SLOTS);
+
+    for (size_t digit_index = 0; digit_index < gold_text.size(); ++digit_index) {
+        const char digit = gold_text[gold_text.size() - 1 - digit_index];
+        SDL2pp::Texture digit_texture(
+                renderer, clock_font.RenderText_Solid(std::string(1, digit), TEXT_COLOR_CLOCK));
+        const int slot_index = CLOCK_GOLD_SLOTS - 1 - static_cast<int>(digit_index);
+        const int slot_x =
+                POS_X_CLOCK + CLOCK_GOLD_FIRST_SLOT_X + slot_index * CLOCK_GOLD_SLOT_WIDTH;
+        const int digit_x = slot_x + (CLOCK_GOLD_SLOT_WIDTH - digit_texture.GetWidth()) / 2;
+        SDL2pp::Rect dst_rect(digit_x, POS_Y_CLOCK + CLOCK_GOLD_TEXT_OFFSET_Y,
+                              digit_texture.GetWidth(), digit_texture.GetHeight());
+        renderer.Copy(digit_texture, SDL2pp::NullOpt, dst_rect);
+    }
+}
+
 void UIRenderer::render() {
     render_ui_bar();
     render_ui_clock();
     render_ui_energy_bar();
     render_ui_health_bar();
-    // render_chat_text();
+    render_entity_gold();
+    render_chat_text();
 }

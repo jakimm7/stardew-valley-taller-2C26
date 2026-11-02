@@ -11,7 +11,8 @@ GameWorld::GameWorld(const GameConfig& cfg):
         minute_is_10_multiple(false),
         new_day_started(false) {}
 
-void GameWorld::add_player(uint16_t player_id, const std::string& name, std::vector<SkinLayerDTO> skin) {
+void GameWorld::add_player(uint16_t player_id, const std::string& name,
+                           std::vector<SkinLayerDTO> skin) {
     auto saved = offline_players.find(name);
     if (saved != offline_players.end()) {
         players.emplace(player_id, Player(player_id, saved->second, FARM, config.player.spawn_x,
@@ -205,7 +206,7 @@ std::string GameWorld::get_player_name(uint16_t player_id) const {
 
 std::unordered_map<std::string, uint16_t> GameWorld::get_active_players() const {
     std::unordered_map<std::string, uint16_t> active_map;
-    for (const auto& [id, player] : players) {
+    for (const auto& [id, player]: players) {
         active_map[player.get_name()] = id;
     }
     return active_map;

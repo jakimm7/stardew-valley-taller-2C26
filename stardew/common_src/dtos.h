@@ -17,8 +17,8 @@ struct OperationDTO {
     uint16_t target_id = 0;
     uint16_t sub_target_id = 0;  // CHEST: id del cofre. PARCEL/cultivar: id de la semilla
     uint8_t moved_quantity = 0;  // CHEST: unidades a mover
-    uint16_t pos_x = 0;  // INVENTORY/mueble
-    uint16_t pos_y = 0;  // INVENTORY/mueble
+    uint16_t pos_x = 0;          // INVENTORY/mueble
+    uint16_t pos_y = 0;          // INVENTORY/mueble
     std::string game_name = "";
     std::string join_code = "";
     std::string player_name = "";
@@ -50,6 +50,7 @@ struct EntityDTO {
     uint8_t hp = 0;
     uint8_t energy = 0;
     uint8_t state = 0;
+    uint16_t gold = 0;
 };
 
 struct InventorySlotDTO {
@@ -77,7 +78,8 @@ struct ServerResponseDTO {
     bool unconscious = false;
     std::string join_code = "";  // Este solo se usa en SETTINGS -> MULTUPLAYER
     std::string sender_name = "";
-    std::string receiver_name = "";  // CHAT/PLAYER_CHAT: destinatario del privado (vacío si es público)
+    std::string receiver_name =
+            "";  // CHAT/PLAYER_CHAT: destinatario del privado (vacío si es público)
     std::string message = "";
     std::vector<EntityDTO> entities = {};
     std::vector<MapInfoDTO> maps = {};
@@ -91,7 +93,9 @@ struct EntityRender {
     int y;
     int hp;
     int energy;
-    std::string state;
+    int gold;
+    std::string direction;
+    uint8_t state;
 };
 
 #endif

@@ -19,16 +19,18 @@ constexpr int MAP_HEIGHT = 1664;
 
 // Recorte de la hoja de sprites de Clint: 4 columnas x 4 direcciones.
 constexpr char CLINT_PATH[] = "assets/img/Market/NPCs/NPC_Clint.png";
-constexpr int TILE_SIZE = 12;
 constexpr int SPRITE_SOURCE_X = 0;
 constexpr int SPRITE_SOURCE_WIDTH = 16;
 constexpr int SPRITE_SOURCE_HEIGHT = 32;
 constexpr int SPRITE_FRAME_HEIGHT = 32;
-constexpr int SPRITE_DRAW_WIDTH = 36;
-constexpr int SPRITE_DRAW_HEIGHT = 72;
+constexpr int SPRITE_DRAW_WIDTH = 31;
+constexpr int SPRITE_DRAW_HEIGHT = 62;
 constexpr int SPRITE_DRAW_OFFSET_Y = 0;
 
-// Fondo
+// Ruta de la fuente
+constexpr char CHAT_FONT_PATH[] = "assets/fonts/chat_font.ttf";
+
+// Ruta del fondo
 constexpr char BACKGROUND_PATH[] = "assets/img/map/map.jpg";
 
 // Calculo recorte de movimiento de jugador
@@ -89,15 +91,17 @@ constexpr int FRAME_SOURCE_WIDTH_HP = 43;
 constexpr int FRAME_SOURCE_HEIGHT_HP = 119;
 
 // Ruta del reloj
-constexpr char CLOCK[] = "assets/img/Clock/clock_base.png";
 constexpr char CLOCK_HAND[] = "assets/img/Clock/hand.png";
+constexpr char CLOCK[] = "assets/img/Clock/clock_base.png";
 
-// Tamaño del reloj
+// Recorte para el reloj
 constexpr int CLOCK_WIDTH = 212;
 constexpr int CLOCK_HEIGHT = 175;
 constexpr int CLOCK_PADDING = 20;
 constexpr int POS_X_CLOCK = WINDOW_WIDTH - CLOCK_WIDTH - CLOCK_PADDING;
 constexpr int POS_Y_CLOCK = CLOCK_PADDING;
+
+// Recorte para el texto del reloj
 constexpr char AM_STR[] = "am";
 constexpr char PM_STR[] = "pm";
 constexpr SDL_Color TEXT_COLOR_CLOCK = {67, 34, 25, 255};
@@ -106,14 +110,23 @@ constexpr int CLOCK_TEXT_OFFSET_X = 82;
 constexpr int CLOCK_DAY_TEXT_OFFSET_Y = 15;
 constexpr int CLOCK_TIME_TEXT_OFFSET_Y = 85;
 constexpr const char* WEEKDAYS[] = {"Mon.", "Tue.", "Wed.", "Thu.", "Fri.", "Sat.", "Sun."};
+
+// Recorte para el oro del jugador
+constexpr int CLOCK_GOLD_SLOTS = 9;
+constexpr int CLOCK_GOLD_FIRST_SLOT_X = 31;
+constexpr int CLOCK_GOLD_SLOT_WIDTH = 18;
+constexpr int CLOCK_GOLD_TEXT_OFFSET_Y = 142;
+
+// Recorte para la aguja del reloj
 constexpr int HAND_WIDTH = 40;
 constexpr int HAND_HEIGHT = 40;
 constexpr int POS_X_HAND_CLOCK = 998;
 constexpr int POS_Y_HAND_CLOCK = 40;
 
-// Ruta de la fuente del chat
-constexpr char CHAT_FONT_PATH[] = "assets/fonts/chat_font.ttf";
-
+// Recorta para el chat
+constexpr int POS_X_CHAT = 20;
+constexpr int POS_Y_CHAT = WINDOW_HEIGHT - 60;
+constexpr SDL_Color CHAT_COLOUR = {255, 255, 255, 255};
 }  // namespace SDL_Constants
 
 #endif  // SDL_CONSTANTS_H

@@ -8,7 +8,8 @@
 
 using namespace Protocol_constants;
 
-ClientDeserializer::ClientDeserializer(Protocol& protocol): protocol(protocol), dto_codec(protocol) {}
+ClientDeserializer::ClientDeserializer(Protocol& protocol):
+        protocol(protocol), dto_codec(protocol) {}
 
 ServerResponseDTO ClientDeserializer::deserialize() {
     uint8_t action_id = this->protocol.receive_uint8();
@@ -251,8 +252,7 @@ DecreaseLife_CD::DecreaseLife_CD(Protocol& protocol): ClientDeserializer(protoco
     };
 }
 
-ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol)
-    : ClientDeserializer(protocol) {
+ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol): ClientDeserializer(protocol) {
     this->actionDispatcher[TIME_UPDATE] = [this]() {
         uint16_t day = this->protocol.receive_uint16();
         uint8_t hour = this->protocol.receive_uint8();
@@ -279,9 +279,9 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol)
 
     // Mensaje que le escribieron a este cliente (publico o privado).
     this->actionDispatcher[CHAT_UPDATE] = [this]() {
-        uint8_t chat_mode = this->protocol.receive_uint8();         // PUBLIC_CHAT o PRIVATE_CHAT
-        std::string sender = this->protocol.receive_string();       // quien envio el mensaje
-        std::string msg = this->protocol.receive_string();          // que mensaje
+        uint8_t chat_mode = this->protocol.receive_uint8();    // PUBLIC_CHAT o PRIVATE_CHAT
+        std::string sender = this->protocol.receive_string();  // quien envio el mensaje
+        std::string msg = this->protocol.receive_string();     // que mensaje
         return ServerResponseDTO{.domain = SERVER_IMPULSE,
                                  .action = CHAT_UPDATE,
                                  .sub_action = chat_mode,
@@ -291,18 +291,16 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol)
 
     this->actionDispatcher[ENTITY_UPDATE] = [this]() {
         uint8_t entity_type = this->protocol.receive_uint8();  // tipo de entidad
-        uint16_t target_id = this->protocol.receive_uint16(); // id de la entidad en particular
+        uint16_t target_id = this->protocol.receive_uint16();  // id de la entidad en particular
         uint16_t hp = this->protocol.receive_uint16();
         uint16_t pos_x = this->protocol.receive_uint16();
         uint16_t pos_y = this->protocol.receive_uint16();
-        return ServerResponseDTO{
-            .domain = SERVER_IMPULSE,
-            .action = ENTITY_UPDATE,
-            .sub_action = entity_type,
-            .target_id = target_id,
-            .pos_x = pos_x,
-            .pos_y = pos_y,
-            .hp = hp
-        };
+        return ServerResponseDTO{.domain = SERVER_IMPULSE,
+                                 .action = ENTITY_UPDATE,
+                                 .sub_action = entity_type,
+                                 .target_id = target_id,
+                                 .pos_x = pos_x,
+                                 .pos_y = pos_y,
+                                 .hp = hp};
     };
 }
