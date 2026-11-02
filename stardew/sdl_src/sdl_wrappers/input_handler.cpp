@@ -25,13 +25,19 @@ void InputHandler::send_chat_message() {
 
     OperationDTO chat_operation{
             .domain = CHAT, .action = PLAYER_CHAT, .sub_action = PUBLIC_CHAT, .message = chat_text};
-    if (chat_text.rfind("/w ", 0) == 0) {
-        const size_t recipient_end = chat_text.find(' ', 3);
-        if (recipient_end != std::string::npos && recipient_end + 1 < chat_text.size()) {
-            chat_operation.sub_action = PRIVATE_CHAT;
-            chat_operation.player_name = chat_text.substr(3, recipient_end - 3);
-            chat_operation.message = chat_text.substr(recipient_end + 1);
-        }
+    size_t recipient_start = std::string::npos;
+    size_t message_start = std::string::npos;
+    if (chat_text.rfind("@", 0) == 0) {
+        recipient_start = 1;
+        message_start = chat_text.find(' ', recipient_start);
+    }
+
+    if (recipient_start != std::string::npos && message_start != std::string::npos &&
+        message_start + 1 < chat_text.size()) {
+        chat_operation.sub_action = PRIVATE_CHAT;
+        chat_operation.player_name =
+                chat_text.substr(recipient_start, message_start - recipient_start);
+        chat_operation.message = chat_text.substr(message_start + 1);
     }
     outgoing_queue.push(chat_operation);
     close_chat();
@@ -43,10 +49,14 @@ void InputHandler::handle_chat_typing(const SDL_Event& event) {
         return;
     }
 
-    if (event.key.keysym.sym == SDLK_RETURN) {
-        send_chat_message();
-    } else if (event.key.keysym.sym == SDLK_ESCAPE) {
-        close_chat();
+    if (event.type == SDL_KEYDOWN) {
+        if (event.key.keysym.sym == SDLK_RETURN) {
+            send_chat_message();
+        } else if (event.key.keysym.sym == SDLK_ESCAPE) {
+            close_chat();
+        } else if (event.key.keysym.sym == SDLK_BACKSPACE && !chat_text.empty()) {
+            chat_text.pop_back();
+        }
     }
 }
 
@@ -71,7 +81,7 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
         return;
     }
 
-    if (event.key.keysym.sym == SDLK_t) {
+    if (event.key.keysym.sym == SDLK_RETURN) {
         writing_chat = true;
         SDL_StartTextInput();
         return;

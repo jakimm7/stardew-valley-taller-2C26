@@ -143,10 +143,19 @@ void UIRenderer::render_chat_text() const {
     if (text.empty())
         return;
 
-    SDL_Color color_blanco = {255, 255, 255, 255};
-    SDL2pp::Texture text_texture(renderer, clock_font.RenderText_Solid(text, color_blanco));
-    SDL2pp::Rect dst_rect(20, WINDOW_HEIGHT - 60, text_texture.GetWidth(),
+    SDL2pp::Texture text_texture(renderer, clock_font.RenderText_Solid(text, CHAT_COLOUR));
+    SDL2pp::Rect dst_rect(POS_X_CHAT, POS_Y_CHAT, text_texture.GetWidth(),
                           text_texture.GetHeight());
+
+    renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
+    renderer.SetDrawColor(0, 0, 0, 150);
+
+    // margen
+    int padding = 6;
+    SDL2pp::Rect bg_rect(dst_rect.x - padding, dst_rect.y - padding, dst_rect.w + (padding * 2),
+                         dst_rect.h + (padding * 2));
+
+    renderer.FillRect(bg_rect);
     renderer.Copy(text_texture, SDL2pp::NullOpt, dst_rect);
 }
 
@@ -162,11 +171,11 @@ void UIRenderer::render_entity_gold() const {
 
     for (size_t digit_index = 0; digit_index < gold_text.size(); ++digit_index) {
         const char digit = gold_text[gold_text.size() - 1 - digit_index];
-        SDL2pp::Texture digit_texture(renderer, clock_font.RenderText_Solid(
-                                                      std::string(1, digit), TEXT_COLOR_CLOCK));
+        SDL2pp::Texture digit_texture(
+                renderer, clock_font.RenderText_Solid(std::string(1, digit), TEXT_COLOR_CLOCK));
         const int slot_index = CLOCK_GOLD_SLOTS - 1 - static_cast<int>(digit_index);
-        const int slot_x = POS_X_CLOCK + CLOCK_GOLD_FIRST_SLOT_X +
-                           slot_index * CLOCK_GOLD_SLOT_WIDTH;
+        const int slot_x =
+                POS_X_CLOCK + CLOCK_GOLD_FIRST_SLOT_X + slot_index * CLOCK_GOLD_SLOT_WIDTH;
         const int digit_x = slot_x + (CLOCK_GOLD_SLOT_WIDTH - digit_texture.GetWidth()) / 2;
         SDL2pp::Rect dst_rect(digit_x, POS_Y_CLOCK + CLOCK_GOLD_TEXT_OFFSET_Y,
                               digit_texture.GetWidth(), digit_texture.GetHeight());
