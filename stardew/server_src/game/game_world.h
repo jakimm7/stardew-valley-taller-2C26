@@ -7,6 +7,7 @@
 #include <random>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #include "../../common_src/dtos.h"
@@ -61,7 +62,9 @@ public:
     bool is_player_unconscious(uint16_t player_id) const;
     bool all_players_ready() const;
     void restore_players_stats();
-    void wake_up_players();
+    std::unordered_set<uint16_t> unconscious_players() const;
+    // Lleva a cada jugador a su cama, salvo a los desmayados (quedan en la granja).
+    void wake_up_players(const std::unordered_set<uint16_t>& fainted);
     bool is_new_day() const;
     bool is_player_sleeping(uint16_t player_id) const;
 
