@@ -1,6 +1,11 @@
 #include "game_world.h"
 
 #include "../../common_src/protocol_constants.h"
+
+#include "model/npcs/clint.h"
+#include "model/npcs/marnie.h"
+#include "model/npcs/pierre.h"
+#include "model/npcs/robin.h"
 using namespace Protocol_constants;
 
 GameWorld::GameWorld(const GameConfig& cfg):
@@ -9,7 +14,12 @@ GameWorld::GameWorld(const GameConfig& cfg):
         house(HOME, cfg.house.beds, cfg.house.bed_width, cfg.house.bed_height),
         clock(cfg.server.ticks_per_second, cfg.day.real_minutes_per_day),
         minute_is_10_multiple(false),
-        new_day_started(false) {}
+        new_day_started(false) {
+    npcs.push_back(std::make_unique<Marnie>(npcs.size(), cfg.npcs.marnie.x, cfg.npcs.marnie.y));
+    npcs.push_back(std::make_unique<Clint>(npcs.size(), cfg.npcs.clint.x, cfg.npcs.clint.y));
+    npcs.push_back(std::make_unique<Pierre>(npcs.size(), cfg.npcs.pierre.x, cfg.npcs.pierre.y));
+    npcs.push_back(std::make_unique<Robin>(npcs.size(), cfg.npcs.robin.x, cfg.npcs.robin.y));
+}
 
 void GameWorld::add_player(uint16_t player_id, const std::string& name,
                            std::vector<SkinLayerDTO> skin) {
@@ -87,6 +97,37 @@ ServerResponseDTO GameWorld::player_sleep(uint16_t player_id) {
     response.energy = player.get_energy();
     response.gold = player.get_gold();
     response.message = slept ? "" : "Tenes que estar en tu cama para dormir";
+    return response;
+}
+
+ServerResponseDTO GameWorld::talk_to_npc(uint16_t player_id, uint16_t npc_id) const {
+    const Player& player = players.at(player_id);
+    if (npc_id < npcs.size() && player.get_zone() == MARKET &&
+        npcs[npc_id]->is_near(player.get_x(), player.get_y(), config.npcs.interact_range))
+        return npcs[npc_id]->build_greeting_dto();
+
+    ServerResponseDTO response{};
+    response.domain = INTERACT;
+    response.action = MERCHANT;
+    response.target_id = npc_id;
+    response.message = "Tenes que acercarte al comerciante para hablarle";
+    return response;
+}
+
+ServerResponseDTO GameWorld::send_npc_command(uint16_t player_id, const OperationDTO& dto) {
+    Player& player = players.at(player_id);
+    if (dto.target_id < npcs.size() && player.get_zone() == MARKET &&
+        npcs[dto.target_id]->is_near(player.get_x(), player.get_y(), config.npcs.interact_range))
+        return npcs[dto.target_id]->handle_command(player, dto.message);
+
+    ServerResponseDTO response{};
+    response.domain = CHAT;
+    response.action = MERCHANT_CHAT;
+    response.status = STATUS_ERROR;
+    response.target_id = dto.target_id;
+    response.gold = player.get_gold();
+    response.items = player.get_inventory().to_dto();
+    response.message = "Tenes que acercarte al comerciante para hablarle";
     return response;
 }
 

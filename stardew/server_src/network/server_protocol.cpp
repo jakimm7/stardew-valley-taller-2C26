@@ -20,7 +20,7 @@ ServerProtocol::ServerProtocol(Socket&& socket): protocol(std::move(socket)), se
     serializers[SESSION_ADMIN] = std::make_unique<SessionAdmin_SS>(protocol);
     serializers[MOVEMENT] = std::make_unique<Movement_SS>(protocol);
     serializers[MAP] = std::make_unique<Map_SS>(protocol);
-    // serializers[INTERACT] = std::make_unique<Interact_SS>(protocol); NO IMPLEMENTADO
+    serializers[INTERACT] = std::make_unique<Interact_SS>(protocol);
     serializers[CHAT] = std::make_unique<Chat_SS>(protocol);
     serializers[SETTINGS] = std::make_unique<Settings_SS>(protocol);
     serializers[SERVER_IMPULSE] = std::make_unique<ServerImpulse_SS>(protocol);

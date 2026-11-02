@@ -109,6 +109,8 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
                 for (const auto& delivery : deliveries) {
                     clients_manager.send_to(delivery.receive_id, delivery.response);
                 }
+            } else if (dto.action == MERCHANT_CHAT) {
+                clients_manager.send_to(player_id, world.send_npc_command(player_id, dto));
             }
             break;
         case SETTINGS:
@@ -146,6 +148,9 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
             }
             break;
         }
+        case MERCHANT:
+            clients_manager.send_to(player_id, world.talk_to_npc(player_id, dto.target_id));
+            break;
         default:
             break;
     }
