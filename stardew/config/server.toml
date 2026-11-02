@@ -25,6 +25,13 @@ beds = [
     { x = 220, y = 100 },
 ]
 
+[npcs]
+interact_range = 48
+marnie = { x = 60, y = 80 }
+clint = { x = 140, y = 80 }
+pierre = { x = 220, y = 80 }
+robin = { x = 300, y = 80 }
+
 [day]
 speed = "medium"
 slow_minutes = 20

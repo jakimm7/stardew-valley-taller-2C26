@@ -11,6 +11,11 @@ target_sources(taller_server PRIVATE
         game/model/house.cpp
         game/model/inventory.cpp
         game/model/item.cpp
+        game/model/npc.cpp
+        game/model/npcs/clint.cpp
+        game/model/npcs/marnie.cpp
+        game/model/npcs/pierre.cpp
+        game/model/npcs/robin.cpp
         game/model/furniture/bed.cpp
         game_session/clients_manager.cpp
         game_session/game_session.cpp

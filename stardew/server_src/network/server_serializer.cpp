@@ -56,6 +56,21 @@ Map_SS::Map_SS(Protocol& protocol): ServerSerializer(protocol) {
     }
 }
 
+Interact_SS::Interact_SS(Protocol& protocol): ServerSerializer(protocol) {
+    actionDispatcher[MERCHANT] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_uint16(dto.target_id);
+        this->protocol.send_string(dto.sender_name);
+        this->protocol.send_string(dto.message);
+    };
+
+    actionDispatcher[BED] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_uint16(dto.hp);
+        this->protocol.send_uint16(dto.energy);
+        this->protocol.send_uint16(dto.gold);
+        this->protocol.send_string(dto.message);
+    };
+}
+
 Settings_SS::Settings_SS(Protocol& protocol): ServerSerializer(protocol) {
     for (uint8_t action: {SOUND_CONTROL, MUSIC_CONTROL}) {
         actionDispatcher[action] = [this](const ServerResponseDTO& dto) {
@@ -82,6 +97,14 @@ Chat_SS::Chat_SS(Protocol& protocol): ServerSerializer(protocol) {
         this->protocol.send_string(
                 dto.receiver_name);               // destinatario del privado; vacio si es publico
         this->protocol.send_string(dto.message);  // su mensaje (OK) o el texto del error (ERROR)
+    };
+
+    actionDispatcher[MERCHANT_CHAT] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_uint8(dto.status);
+        this->protocol.send_uint16(dto.target_id);
+        this->protocol.send_uint16(dto.gold);
+        this->protocol.send_string(dto.message);
+        this->dto_codec.send_items(dto.items);
     };
 }
 

@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <map>
+#include <memory>
 #include <random>
 #include <string>
 #include <unordered_map>
@@ -11,6 +12,7 @@
 #include "../../common_src/dtos.h"
 #include "../config/game_config.h"
 #include "model/house.h"
+#include "model/npc.h"
 
 #include "game_clock.h"
 #include "player.h"
@@ -22,6 +24,7 @@ private:
     std::map<uint16_t, Player> players;
     std::map<std::string, PlayerSave> offline_players;
     House house;
+    std::vector<std::unique_ptr<NPC>> npcs;
     GameClock clock;
     bool minute_is_10_multiple;
     bool new_day_started;
@@ -39,6 +42,8 @@ public:
     ServerResponseDTO decrease_player_hp(uint16_t player_id, uint16_t damage);
     void change_zone(uint16_t player_id, uint8_t new_zone);
     ServerResponseDTO player_sleep(uint16_t player_id);
+    ServerResponseDTO talk_to_npc(uint16_t player_id, uint16_t npc_id) const;
+    ServerResponseDTO send_npc_command(uint16_t player_id, const OperationDTO& dto);
 
     ServerResponseDTO build_zone_snapshot(uint16_t player_id) const;
     ServerResponseDTO build_player_chat(uint16_t sender_id, const OperationDTO& dto) const;
