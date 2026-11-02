@@ -1,6 +1,5 @@
 add_executable(taller_editor)
 
-# Prendemos AUTOMOC para que Qt procese los Q_OBJECT
 set_target_properties(taller_editor PROPERTIES
         OUTPUT_NAME taller_editor
         AUTOMOC ON
