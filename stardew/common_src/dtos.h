@@ -89,6 +89,7 @@ struct ServerResponseDTO {
 
 struct EntityRender {
     int id;
+    uint8_t type;
     int x;
     int y;
     int hp;

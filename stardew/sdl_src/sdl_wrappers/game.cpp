@@ -32,6 +32,14 @@ Game::Game(int id_jugador, ClientProtocol& protocol):
         output_handler(id_jugador, window, running, incoming, game_state) {
     renderers.push_back(&camera_renderer);
     renderers.push_back(&ui_renderer);
+    SDL_Surface* cursor_surface = IMG_Load(NORMAL_CURSOR_PATH);
+    if (cursor_surface != nullptr) {
+        my_cursor = SDL_CreateColorCursor(cursor_surface, 0, 0);
+        if (my_cursor != nullptr) {
+            SDL_SetCursor(my_cursor);
+        }
+        SDL_FreeSurface(cursor_surface);
+    }
 }
 
 void Game::close_everything() {
@@ -61,4 +69,10 @@ void Game::execute() {
     }
 
     close_everything();
+}
+
+Game::~Game() {
+    if (my_cursor != nullptr) {
+        SDL_FreeCursor(my_cursor);
+    }
 }

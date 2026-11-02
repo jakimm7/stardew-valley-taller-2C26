@@ -268,12 +268,14 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol): ClientDeserializer(proto
         uint16_t actor_id = this->protocol.receive_uint16();
         uint16_t hp = this->protocol.receive_uint16();
         uint16_t energy = this->protocol.receive_uint16();
+        uint16_t gold = this->protocol.receive_uint16();
         bool unconscious = this->protocol.receive_uint8() != 0;
         return ServerResponseDTO{.domain = SERVER_IMPULSE,
                                  .action = STATS_UPDATE,
                                  .actor_id = actor_id,
                                  .hp = hp,
                                  .energy = energy,
+                                 .gold = gold,
                                  .unconscious = unconscious};
     };
 

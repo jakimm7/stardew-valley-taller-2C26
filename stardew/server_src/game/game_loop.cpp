@@ -104,9 +104,9 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
                 }
                 auto connected_players = world.get_active_players();
 
-                auto deliveries = chat_router.route_message(
-                    player_id, sender_name, dto, connected_players);
-                for (const auto& delivery : deliveries) {
+                auto deliveries =
+                        chat_router.route_message(player_id, sender_name, dto, connected_players);
+                for (const auto& delivery: deliveries) {
                     clients_manager.send_to(delivery.receive_id, delivery.response);
                 }
             } else if (dto.action == MERCHANT_CHAT) {
@@ -122,9 +122,12 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
     }
 
     if (world.has_player(player_id) && !was_unconscious &&
-        world.is_player_unconscious(player_id)) { // le mando a todos q un jugador esta inconsciente
+        world.is_player_unconscious(
+                player_id)) {  // le mando a todos q un jugador esta inconsciente
+        const uint8_t previous_zone = world.return_player_to_farm(player_id);
         clients_manager.send_to(player_id, world.build_stats_update(player_id));
-        send_zone_snapshots(world.get_player_zone(player_id));
+        send_zone_snapshots(previous_zone);
+        send_zone_snapshots(FARM);
         clients_manager.broadcast(world.build_rest_notice(player_id));
     }
 }

@@ -64,10 +64,12 @@ void GameState::pass_out_entity(int id) {
     entities[id].state = ENTITY_STATE_UNCONSCIOUS;
 }
 
-void GameState::update_entity_stats(int id, uint16_t hp, uint16_t energy, bool unconscious) {
+void GameState::update_entity_stats(int id, uint16_t hp, uint16_t energy, uint16_t gold,
+                                    bool unconscious) {
     std::lock_guard<std::mutex> lock(m);
     entities[id].hp = static_cast<int>(hp);
     entities[id].energy = static_cast<int>(energy);
+    entities[id].gold = static_cast<int>(gold);
     entities[id].state = unconscious ? ENTITY_STATE_UNCONSCIOUS : ENTITY_STATE_IDLE;
 }
 
@@ -90,15 +92,17 @@ void GameState::update_world(const std::vector<EntityDTO>& world) {
     std::lock_guard<std::mutex> lock(m);
     entities.clear();
     for (const auto& entity: world) {
-        if (entity.type != ENTITY_TYPE_PLAYER)
-            continue; //hay q reemplazar esto x el manejo de camas
-        entities[static_cast<int>(entity.entity_id)] = {static_cast<int>(entity.entity_id),
-                                                        static_cast<int>(entity.pos_x),
-                                                        static_cast<int>(entity.pos_y),
-                                                        static_cast<int>(entity.hp),
-                                                        static_cast<int>(entity.energy),
-                                                        static_cast<int>(entity.gold),
-                                                        direction_to_state(entity.direction),
-                                                        entity.state};
+        const int render_id = entity.type == ENTITY_TYPE_NPC
+                                      ? NPC_RENDER_ID_OFFSET + entity.entity_id
+                                      : static_cast<int>(entity.entity_id);
+        entities[render_id] = {static_cast<int>(entity.entity_id),
+                               entity.type,
+                               static_cast<int>(entity.pos_x),
+                               static_cast<int>(entity.pos_y),
+                               static_cast<int>(entity.hp),
+                               static_cast<int>(entity.energy),
+                               static_cast<int>(entity.gold),
+                               direction_to_state(entity.direction),
+                               entity.state};
     }
 }

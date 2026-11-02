@@ -17,8 +17,11 @@ constexpr int WINDOW_HEIGHT = 720;
 constexpr int MAP_WIDTH = 2048;
 constexpr int MAP_HEIGHT = 1664;
 
-// Recorte de la hoja de sprites de Clint: 4 columnas x 4 direcciones.
+// Hojas de sprites de los NPC: 4 columnas x 6 filas.
 constexpr char CLINT_PATH[] = "assets/img/Market/NPCs/NPC_Clint.png";
+constexpr char MARNIE_PATH[] = "assets/img/Market/NPCs/NPC_Marnie.png";
+constexpr char PIERRE_PATH[] = "assets/img/Market/NPCs/NPC_Pierre.png";
+constexpr char ROBIN_PATH[] = "assets/img/Market/NPCs/NPC_Robin.png";
 constexpr int SPRITE_SOURCE_X = 0;
 constexpr int SPRITE_SOURCE_WIDTH = 16;
 constexpr int SPRITE_SOURCE_HEIGHT = 32;
@@ -26,6 +29,7 @@ constexpr int SPRITE_FRAME_HEIGHT = 32;
 constexpr int SPRITE_DRAW_WIDTH = 31;
 constexpr int SPRITE_DRAW_HEIGHT = 62;
 constexpr int SPRITE_DRAW_OFFSET_Y = 0;
+constexpr int NPC_RENDER_ID_OFFSET = 1000;
 
 // Ruta de la fuente
 constexpr char CHAT_FONT_PATH[] = "assets/fonts/chat_font.ttf";
@@ -127,6 +131,9 @@ constexpr int POS_Y_HAND_CLOCK = 40;
 constexpr int POS_X_CHAT = 20;
 constexpr int POS_Y_CHAT = WINDOW_HEIGHT - 60;
 constexpr SDL_Color CHAT_COLOUR = {255, 255, 255, 255};
+
+// Ruta del cursor
+constexpr char NORMAL_CURSOR_PATH[] = "assets/img/Cursor/normal.png";
 }  // namespace SDL_Constants
 
 #endif  // SDL_CONSTANTS_H

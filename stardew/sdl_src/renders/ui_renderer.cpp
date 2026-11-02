@@ -95,9 +95,9 @@ std::string UIRenderer::calc_day_text() const {
 void UIRenderer::render_day_and_time(std::string text, int clock_text_offset_x,
                                      int clock_text_offset_y) const {
     SDL2pp::Texture dt_texture(renderer, clock_font.RenderText_Blended(text, TEXT_COLOR_CLOCK));
-    SDL2pp::Rect day_rect(POS_X_CLOCK + clock_text_offset_x, POS_Y_CLOCK + clock_text_offset_y,
-                          dt_texture.GetWidth(), dt_texture.GetHeight());
-    renderer.Copy(dt_texture, SDL2pp::NullOpt, day_rect);
+    SDL2pp::Rect dt_rect(POS_X_CLOCK + clock_text_offset_x, POS_Y_CLOCK + clock_text_offset_y,
+                         dt_texture.GetWidth(), dt_texture.GetHeight());
+    renderer.Copy(dt_texture, SDL2pp::NullOpt, dt_rect);
 }
 
 void UIRenderer::render_hand() const {

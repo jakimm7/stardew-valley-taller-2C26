@@ -50,8 +50,9 @@ Player::Player(uint16_t id, const PlayerSave& save, uint8_t initial_zone, uint16
     for (size_t i = 0; i < save.inventory.size() && i < inventory.capacity(); i++) {
         const InventorySlotDTO& slot = save.inventory[i];
         if (slot.item_id != ITEM_NONE)
-            inventory.set(i, Item{.type = slot.item_id, .quality = slot.quality,
-                                  .quantity = slot.quantity});
+            inventory.set(
+                    i,
+                    Item{.type = slot.item_id, .quality = slot.quality, .quantity = slot.quantity});
     }
 }
 
@@ -126,6 +127,7 @@ ServerResponseDTO Player::build_stats_dto() const {
     dto.actor_id = this->id;
     dto.hp = this->hp;
     dto.energy = this->energy;
+    dto.gold = this->gold;
     dto.unconscious = is_unconscious();
     return dto;
 }
