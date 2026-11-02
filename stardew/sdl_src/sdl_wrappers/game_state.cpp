@@ -25,7 +25,7 @@ void GameState::update_entity(int id, int x, int y, uint8_t direction) {
     std::lock_guard<std::mutex> lock(m);
     entities[id].x = x;
     entities[id].y = y;
-    entities[id].state = direction_to_state(direction);
+    entities[id].direction = direction_to_state(direction);
 }
 
 void GameState::update_entity_health(int id, uint8_t health) {
@@ -61,14 +61,14 @@ GameTime GameState::get_time() {
 
 void GameState::pass_out_entity(int id) {
     std::lock_guard<std::mutex> lock(m);
-    entities[id].entity_state = ENTITY_STATE_UNCONSCIOUS;
+    entities[id].state = ENTITY_STATE_UNCONSCIOUS;
 }
 
 void GameState::update_entity_stats(int id, uint16_t hp, uint16_t energy, bool unconscious) {
     std::lock_guard<std::mutex> lock(m);
     entities[id].hp = static_cast<int>(hp);
     entities[id].energy = static_cast<int>(energy);
-    entities[id].entity_state = unconscious ? ENTITY_STATE_UNCONSCIOUS : ENTITY_STATE_IDLE;
+    entities[id].state = unconscious ? ENTITY_STATE_UNCONSCIOUS : ENTITY_STATE_IDLE;
 }
 
 void GameState::add_chat_message(const std::string& message) {
@@ -90,10 +90,13 @@ void GameState::update_world(const std::vector<EntityDTO>& world) {
     std::lock_guard<std::mutex> lock(m);
     entities.clear();
     for (const auto& entity: world) {
-        entities[static_cast<int>(entity.entity_id)] = {
-                static_cast<int>(entity.entity_id), static_cast<int>(entity.pos_x),
-                static_cast<int>(entity.pos_y),     static_cast<int>(entity.hp),
-                static_cast<int>(entity.energy),    direction_to_state(entity.direction),
-                entity.state};
+        entities[static_cast<int>(entity.entity_id)] = {static_cast<int>(entity.entity_id),
+                                                        static_cast<int>(entity.pos_x),
+                                                        static_cast<int>(entity.pos_y),
+                                                        static_cast<int>(entity.hp),
+                                                        static_cast<int>(entity.energy),
+                                                        static_cast<int>(entity.gold),
+                                                        direction_to_state(entity.direction),
+                                                        entity.state};
     }
 }

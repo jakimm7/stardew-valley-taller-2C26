@@ -40,7 +40,7 @@ void CameraRenderer::render_background(SDL2pp::Renderer& renderer, TextureManage
 
 void CameraRenderer::render_pj(EntityRender entity, int id, SDL2pp::Texture& textura,
                                const SDL2pp::Rect& camera) {
-    int direction_row = render_direction(entity.state);
+    int direction_row = render_direction(entity.direction);
 
     SDL2pp::Rect src_rect(SPRITE_SOURCE_X, direction_row * SPRITE_FRAME_HEIGHT, SPRITE_SOURCE_WIDTH,
                           SPRITE_SOURCE_HEIGHT);
@@ -49,7 +49,7 @@ void CameraRenderer::render_pj(EntityRender entity, int id, SDL2pp::Texture& tex
                           SPRITE_DRAW_WIDTH, SPRITE_DRAW_HEIGHT);
 
     set_color_by_id(id, textura);
-    if (entity.entity_state == ENTITY_STATE_UNCONSCIOUS) {
+    if (entity.state == ENTITY_STATE_UNCONSCIOUS) {
         textura.SetColorMod(150, 150, 150);
     }
     renderer.Copy(textura, src_rect, dst_rect);

@@ -41,6 +41,7 @@ void DtoCodec::send_entities(const std::vector<EntityDTO>& entities) {
         protocol.send_uint8(entity.state);
         protocol.send_uint8(entity.hp);
         protocol.send_uint8(entity.energy);
+        protocol.send_uint16(entity.gold);
     }
 }
 
@@ -58,6 +59,7 @@ std::vector<EntityDTO> DtoCodec::receive_entities() {
         entity.state = protocol.receive_uint8();
         entity.hp = protocol.receive_uint8();
         entity.energy = protocol.receive_uint8();
+        entity.gold = protocol.receive_uint16();
         entities.push_back(entity);
     }
     return entities;

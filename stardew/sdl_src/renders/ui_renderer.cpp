@@ -139,20 +139,46 @@ void UIRenderer::render_ui_clock() const {
 }
 
 void UIRenderer::render_chat_text() const {
-        const std::string text = game_state.get_chat_message();
-        if (text.empty())
-                return;
+    const std::string text = game_state.get_chat_message();
+    if (text.empty())
+        return;
 
-        SDL_Color color_blanco = {255, 255, 255, 255};
-        SDL2pp::Texture text_texture(renderer, clock_font.RenderText_Solid(text, color_blanco));
-        SDL2pp::Rect dst_rect(20, WINDOW_HEIGHT - 60, text_texture.GetWidth(),
-                                                    text_texture.GetHeight());
-        renderer.Copy(text_texture, SDL2pp::NullOpt, dst_rect);
+    SDL_Color color_blanco = {255, 255, 255, 255};
+    SDL2pp::Texture text_texture(renderer, clock_font.RenderText_Solid(text, color_blanco));
+    SDL2pp::Rect dst_rect(20, WINDOW_HEIGHT - 60, text_texture.GetWidth(),
+                          text_texture.GetHeight());
+    renderer.Copy(text_texture, SDL2pp::NullOpt, dst_rect);
 }
+
+void UIRenderer::render_entity_gold() const {
+    auto entities = game_state.get_copy();
+    auto player = entities.find(my_id);
+    if (player == entities.end())
+        return;
+
+    std::string gold_text = std::to_string(player->second.gold);
+    if (gold_text.size() > CLOCK_GOLD_SLOTS)
+        gold_text = gold_text.substr(gold_text.size() - CLOCK_GOLD_SLOTS);
+
+    for (size_t digit_index = 0; digit_index < gold_text.size(); ++digit_index) {
+        const char digit = gold_text[gold_text.size() - 1 - digit_index];
+        SDL2pp::Texture digit_texture(renderer, clock_font.RenderText_Solid(
+                                                      std::string(1, digit), TEXT_COLOR_CLOCK));
+        const int slot_index = CLOCK_GOLD_SLOTS - 1 - static_cast<int>(digit_index);
+        const int slot_x = POS_X_CLOCK + CLOCK_GOLD_FIRST_SLOT_X +
+                           slot_index * CLOCK_GOLD_SLOT_WIDTH;
+        const int digit_x = slot_x + (CLOCK_GOLD_SLOT_WIDTH - digit_texture.GetWidth()) / 2;
+        SDL2pp::Rect dst_rect(digit_x, POS_Y_CLOCK + CLOCK_GOLD_TEXT_OFFSET_Y,
+                              digit_texture.GetWidth(), digit_texture.GetHeight());
+        renderer.Copy(digit_texture, SDL2pp::NullOpt, dst_rect);
+    }
+}
+
 void UIRenderer::render() {
     render_ui_bar();
     render_ui_clock();
     render_ui_energy_bar();
     render_ui_health_bar();
+    render_entity_gold();
     render_chat_text();
 }

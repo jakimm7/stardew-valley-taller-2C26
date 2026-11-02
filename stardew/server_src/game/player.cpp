@@ -2,7 +2,6 @@
 
 #include "../../common_src/protocol_constants.h"
 #include "../../sdl_src/sdl_constants.h"
-
 #include "model/game_constants.h"
 
 using namespace Protocol_constants;
@@ -123,6 +122,7 @@ EntityDTO Player::to_entity_dto() const {
 
     ent.hp = this->hp;
     ent.energy = this->energy;
+    ent.gold = this->gold;
     return ent;
 }
 
@@ -159,7 +159,7 @@ bool Player::sleep(const Bed& bed) {
 
 bool Player::is_sleeping_right_now() const { return this->is_sleeping; }
 
-void Player::wake_up() { is_sleeping = false;  }
+void Player::wake_up() { is_sleeping = false; }
 
 PlayerSave Player::to_save() const {
     return PlayerSave{.name = name,
