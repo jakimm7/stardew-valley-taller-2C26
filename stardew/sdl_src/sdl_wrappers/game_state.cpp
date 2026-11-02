@@ -90,6 +90,8 @@ void GameState::update_world(const std::vector<EntityDTO>& world) {
     std::lock_guard<std::mutex> lock(m);
     entities.clear();
     for (const auto& entity: world) {
+        if (entity.type != ENTITY_TYPE_PLAYER)
+            continue; //hay q reemplazar esto x el manejo de camas
         entities[static_cast<int>(entity.entity_id)] = {static_cast<int>(entity.entity_id),
                                                         static_cast<int>(entity.pos_x),
                                                         static_cast<int>(entity.pos_y),

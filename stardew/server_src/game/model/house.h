@@ -25,6 +25,7 @@ public:
     void assign_bed(uint16_t player_id);
     void free_bed(uint16_t player_id);
     const Bed& get_bed(uint16_t player_id) const;
+    const std::map<uint16_t, Bed>& get_beds() const;
     uint8_t get_zone() const;
 };
 

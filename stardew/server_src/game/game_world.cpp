@@ -105,6 +105,10 @@ ServerResponseDTO GameWorld::build_zone_snapshot(uint16_t player_id) const {
         if (other.get_zone() == player.get_zone())
             dto.entities.push_back(other.to_entity_dto());
     }
+    if (player.get_zone() == house.get_zone()) {
+        for (const auto& [owner_id, bed]: house.get_beds())
+            dto.entities.push_back(bed.to_entity_dto());
+    }
     return dto;
 }
 

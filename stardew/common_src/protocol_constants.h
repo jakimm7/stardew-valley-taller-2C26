@@ -41,6 +41,7 @@ constexpr uint8_t HOME = 4;
 
 // Tipos y estados de EntityDTO
 constexpr uint8_t ENTITY_TYPE_PLAYER = 0;
+constexpr uint8_t ENTITY_TYPE_BED = 1;
 constexpr uint8_t ENTITY_STATE_IDLE = 0;
 constexpr uint8_t ENTITY_STATE_UNCONSCIOUS = 1;
 constexpr uint8_t ENTITY_STATE_SLEEPING = 2;
