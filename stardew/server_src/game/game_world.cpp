@@ -15,10 +15,10 @@ GameWorld::GameWorld(const GameConfig& cfg):
         clock(cfg.server.ticks_per_second, cfg.day.real_minutes_per_day),
         minute_is_10_multiple(false),
         new_day_started(false) {
-    npcs.push_back(std::make_unique<Marnie>(npcs.size(), cfg.npcs.marnie.x, cfg.npcs.marnie.y));
-    npcs.push_back(std::make_unique<Clint>(npcs.size(), cfg.npcs.clint.x, cfg.npcs.clint.y));
-    npcs.push_back(std::make_unique<Pierre>(npcs.size(), cfg.npcs.pierre.x, cfg.npcs.pierre.y));
-    npcs.push_back(std::make_unique<Robin>(npcs.size(), cfg.npcs.robin.x, cfg.npcs.robin.y));
+    npcs.push_back(std::make_unique<Marnie>(NPC_MARNIE, cfg.npcs.marnie.x, cfg.npcs.marnie.y));
+    npcs.push_back(std::make_unique<Clint>(NPC_CLINT, cfg.npcs.clint.x, cfg.npcs.clint.y));
+    npcs.push_back(std::make_unique<Pierre>(NPC_PIERRE, cfg.npcs.pierre.x, cfg.npcs.pierre.y));
+    npcs.push_back(std::make_unique<Robin>(NPC_ROBIN, cfg.npcs.robin.x, cfg.npcs.robin.y));
 }
 
 void GameWorld::add_player(uint16_t player_id, const std::string& name,
@@ -145,6 +145,10 @@ ServerResponseDTO GameWorld::build_zone_snapshot(uint16_t player_id) const {
     for (const auto& [id, other]: players) {
         if (other.get_zone() == player.get_zone())
             dto.entities.push_back(other.to_entity_dto());
+    }
+    if (player.get_zone() == MARKET) {
+        for (const auto& npc: npcs)
+            dto.entities.push_back(npc->to_entity_dto());
     }
     return dto;
 }

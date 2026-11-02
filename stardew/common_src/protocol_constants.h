@@ -41,6 +41,11 @@ constexpr uint8_t HOME = 4;
 
 // Tipos y estados de EntityDTO
 constexpr uint8_t ENTITY_TYPE_PLAYER = 0;
+constexpr uint8_t ENTITY_TYPE_NPC = 2;
+constexpr uint16_t NPC_MARNIE = 0;
+constexpr uint16_t NPC_CLINT = 1;
+constexpr uint16_t NPC_PIERRE = 2;
+constexpr uint16_t NPC_ROBIN = 3;
 constexpr uint8_t ENTITY_STATE_IDLE = 0;
 constexpr uint8_t ENTITY_STATE_UNCONSCIOUS = 1;
 constexpr uint8_t ENTITY_STATE_SLEEPING = 2;

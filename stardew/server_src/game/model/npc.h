@@ -25,6 +25,7 @@ public:
     uint16_t get_id() const { return id; }
     bool is_near(uint16_t px, uint16_t py, uint16_t range) const;
 
+    EntityDTO to_entity_dto() const;
     ServerResponseDTO build_greeting_dto() const;
     virtual ServerResponseDTO handle_command(Player& player, const std::string& command);
 };

@@ -15,6 +15,17 @@ bool NPC::is_near(uint16_t px, uint16_t py, uint16_t range) const {
     return std::abs(px - pos_x) <= range && std::abs(py - pos_y) <= range;
 }
 
+EntityDTO NPC::to_entity_dto() const {
+    EntityDTO ent{};
+    ent.entity_id = this->id;
+    ent.type = ENTITY_TYPE_NPC;
+    ent.pos_x = this->pos_x;
+    ent.pos_y = this->pos_y;
+    ent.direction = DOWN;
+    ent.state = ENTITY_STATE_IDLE;
+    return ent;
+}
+
 ServerResponseDTO NPC::build_greeting_dto() const {
     std::string message = greeting + " Comandos:";
     for (const std::string& command: commands) {
