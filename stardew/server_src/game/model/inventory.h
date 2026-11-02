@@ -19,6 +19,7 @@ public:
 
     uint8_t add(uint16_t type, uint8_t quality, uint8_t quantity);
     bool remove(size_t slot, uint8_t quantity);
+    void set(size_t slot, const Item& item);
     const std::optional<Item>& get(size_t slot) const;
     size_t capacity() const;
 

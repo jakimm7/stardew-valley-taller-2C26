@@ -7,11 +7,15 @@
 #include "../../common_src/protocol_constants.h"
 using namespace Protocol_constants;
 
-GameLoop::GameLoop(Queue<PlayerOperation>& queue, ClientsManager& monitor, const GameConfig& cfg):
+GameLoop::GameLoop(Queue<PlayerOperation>& queue, ClientsManager& monitor, const GameConfig& cfg,
+                   GameSaver& saver):
         command_queue(queue),
         clients_manager(monitor),
         world(cfg),
-        ticks_per_second(cfg.server.ticks_per_second) {}
+        ticks_per_second(cfg.server.ticks_per_second),
+        saver(saver) {}
+
+void GameLoop::load_save(const WorldSave& save) { world.load_save(save); }
 
 void GameLoop::run() {
     using namespace std::chrono;

@@ -22,6 +22,7 @@ public:
     DayTime get_day_time() const;
     bool is_day_over() const;
     void start_new_day();
+    void set_day(int day);
 };
 
 #endif

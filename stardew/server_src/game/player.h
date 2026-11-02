@@ -30,8 +30,12 @@ private:
     void give_starter_kit();
 
 public:
+    //constructor para jugador q nunca entró
     Player(uint16_t id, const std::string& name, uint8_t initial_zone, uint16_t x, uint16_t y,
            uint16_t hp, uint16_t energy, uint16_t gold, std::vector<SkinLayerDTO> skin);
+    //constructor para jugador q ya se había unido
+    Player(uint16_t id, const PlayerSave& save, uint8_t initial_zone, uint16_t x, uint16_t y,
+           uint16_t max_hp, uint16_t max_energy);
 
     void move(uint8_t new_direction, uint16_t step);
     void change_zone(uint8_t new_zone, uint16_t spawn_x, uint16_t spawn_y);

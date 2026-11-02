@@ -18,7 +18,7 @@ private:
     GameWorld world;
     ChatRouter chat_router;
     int ticks_per_second;
-    GameSaver saver;
+    GameSaver& saver;
 
     void process_pending_commands();
     void handle_operation(const PlayerOperation& operation);
@@ -32,7 +32,9 @@ private:
     void send_zone_snapshots(uint8_t zone);
 
 public:
-    GameLoop(Queue<PlayerOperation>& queue, ClientsManager& monitor, const GameConfig& cfg);
+    GameLoop(Queue<PlayerOperation>& queue, ClientsManager& monitor, const GameConfig& cfg,
+             GameSaver& saver);
+    void load_save(const WorldSave& save);
     void run() override;
 };
 

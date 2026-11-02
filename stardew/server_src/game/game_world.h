@@ -20,6 +20,7 @@ private:
     const GameConfig& config;
     std::mt19937 rng;  // generador random para el oro
     std::map<uint16_t, Player> players;
+    std::map<std::string, PlayerSave> offline_players;
     House house;
     GameClock clock;
     bool minute_is_10_multiple;
@@ -60,6 +61,7 @@ public:
     std::unordered_map<std::string, uint16_t> get_active_players() const;
 
     WorldSave build_save() const;
+    void load_save(const WorldSave& save);
 };
 
 #endif

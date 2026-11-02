@@ -12,17 +12,26 @@ GameWorld::GameWorld(const GameConfig& cfg):
         new_day_started(false) {}
 
 void GameWorld::add_player(uint16_t player_id, const std::string& name, std::vector<SkinLayerDTO> skin) {
-    std::uniform_int_distribution<uint16_t> gold_dist(config.player.min_initial_gold,
-                                                      config.player.max_initial_gold);
-    uint16_t initial_gold = gold_dist(rng);
-
-    players.emplace(player_id, Player(player_id, name, FARM, config.player.spawn_x,
-                                      config.player.spawn_y, config.player.initial_hp,
-                                      config.player.initial_energy, initial_gold, skin));
+    auto saved = offline_players.find(name);
+    if (saved != offline_players.end()) {
+        players.emplace(player_id, Player(player_id, saved->second, FARM, config.player.spawn_x,
+                                          config.player.spawn_y, config.player.initial_hp,
+                                          config.player.initial_energy));
+        offline_players.erase(saved);
+    } else {
+        std::uniform_int_distribution<uint16_t> gold_dist(config.player.min_initial_gold,
+                                                          config.player.max_initial_gold);
+        uint16_t initial_gold = gold_dist(rng);
+        players.emplace(player_id, Player(player_id, name, FARM, config.player.spawn_x,
+                                          config.player.spawn_y, config.player.initial_hp,
+                                          config.player.initial_energy, initial_gold, skin));
+    }
     house.assign_bed(player_id);
 }
 
 void GameWorld::remove_player(uint16_t player_id) {
+    const Player& player = players.at(player_id);
+    offline_players[player.get_name()] = player.to_save();
     players.erase(player_id);
     house.free_bed(player_id);
 }
@@ -227,5 +236,16 @@ WorldSave GameWorld::build_save() const {
     for (const auto& [id, player]: players) {
         save.players.push_back(player.to_save());
     }
+    for (const auto& [name, player]: offline_players) {
+        save.players.push_back(player);
+    }
     return save;
+}
+
+void GameWorld::load_save(const WorldSave& save) {
+    clock.set_day(save.day);
+    offline_players.clear();
+    for (const PlayerSave& player: save.players) {
+        offline_players[player.name] = player;
+    }
 }
