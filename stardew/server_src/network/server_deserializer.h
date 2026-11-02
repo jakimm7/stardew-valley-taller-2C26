@@ -3,8 +3,8 @@
 
 #include <cstdint>
 #include <functional>
+#include <string>
 #include <unordered_map>
-#include <vector>
 
 #include "../../common_src/dtos.h"
 #include "../../common_src/protocol.h"
@@ -15,12 +15,15 @@
 class ServerDeserializer {
 protected:
     using Handler = std::function<OperationDTO()>;
+    using SubHandler = std::function<void(OperationDTO&)>;  // completa el DTO segun la sub-accion
+    using SubDispatcher = std::unordered_map<uint8_t, SubHandler>;
     Protocol& protocol;
     DtoCodec dto_codec;
     std::unordered_map<uint8_t, Handler> actionDispatcher;
 
-    OperationDTO build_2_bytes_dto(uint8_t domain, uint8_t action);
-    std::vector<SkinLayerDTO> receive_skin();
+    // Busca la sub-accion del dto y deja que su handler lea los campos que faltan.
+    static void dispatch_sub_action(const SubDispatcher& dispatcher, OperationDTO& dto,
+                                    const std::string& error);
 public:
     explicit ServerDeserializer(Protocol& protocol);
     ServerDeserializer(const ServerDeserializer&) = delete;
