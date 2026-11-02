@@ -8,6 +8,8 @@
 #include <QPainter>
 #include <algorithm>
 #include <fstream>
+#include <toml++/toml.hpp>
+
 
 MapCanvas::MapCanvas(int initial_cols, int initial_rows, int initial_tile_size, QWidget* parent) :
 QWidget(parent), cols(initial_cols), rows(initial_rows), tile_size(initial_tile_size), current_selected_tile(1),
@@ -28,11 +30,6 @@ void MapCanvas::setActiveLayer(EditLayer layer) {
 
 void MapCanvas::registerTilePixmap(uint16_t tile_id, const QPixmap& pixmap) {
     tile_pixmaps[tile_id] = pixmap;
-    update();
-}
-
-void MapCanvas::clearTilePixmaps() {
-    tile_pixmaps.clear();
     update();
 }
 
@@ -103,9 +100,13 @@ void MapCanvas::applyToolAt(int x_pixels, int y_pixels) {
         if (activeLayer == EditLayer::Ground) {
             layer_ground[idx] = current_selected_tile;
         } else if (activeLayer == EditLayer::Objects) {
+            if (current_selected_tile == CABIN) {
+                std::replace(layer_objects.begin(), layer_objects.end(),
+                    static_cast<uint16_t>(CABIN), static_cast<uint16_t>(EMPTY));
+            }
             layer_objects[idx] = current_selected_tile;
         } else if (activeLayer == EditLayer::Eraser) {
-            layer_objects[idx] = 0;
+            layer_objects[idx] = EMPTY;
         }
         update();
     }
@@ -125,8 +126,8 @@ void MapCanvas::mousePressEvent(QMouseEvent* event) {
 }
 
 void MapCanvas::mouseMoveEvent(QMouseEvent* event) {
-    hover_x = event->pos().x();
-    hover_y = event->pos().y();
+    hover_x = event->pos().x() / tile_size;
+    hover_y = event->pos().y() / tile_size;
 
     if (event->buttons() & Qt::LeftButton) {
         applyToolAt(event->pos().x(), event->pos().y());
@@ -141,6 +142,99 @@ void MapCanvas::leaveEvent(QEvent* /*event*/) {
     update();
 }
 
-bool MapCanvas::saveToToml(const std::string& filepath, const std::string& map_name, const std::string& tileset_name)
+bool MapCanvas::hasCabin() const {
+    return std::find(layer_objects.begin(), layer_objects.end(), CABIN) != layer_objects.end();
+}
 
+bool MapCanvas::saveToml(const std::string& filepath, const std::string& map_name) const {
+    if (!hasCabin()) {
+        return false;
+    }
+    int cabin_x = -1;
+    int cabin_y = -1;
+
+    for (int r = 0; r < rows; r++) {
+        for (int c = 0; c < cols; c++) {
+            if (layer_objects[static_cast<size_t>(r * cols + c)] == CABIN) {
+                cabin_x = c;
+                cabin_y = r;
+                break;
+            }
+        }
+    }
+
+    toml::array ground_arr;
+    for (uint16_t val : layer_ground) {
+        ground_arr.push_back(static_cast<int64_t>(val));
+    }
+
+    toml::array objects_arr;
+    for (uint16_t val : layer_objects) {
+        objects_arr.push_back(static_cast<int64_t>(val));
+    }
+
+    toml::table root;
+    root.insert("name", map_name);
+    root.insert("cols", cols);
+    root.insert("rows", rows);
+
+    toml::table cabin_tbl;
+    cabin_tbl.insert("x", cabin_x);
+    cabin_tbl.insert("y", cabin_y);
+    root.insert("cabin", cabin_tbl);
+
+    toml::table layers_tbl;
+    layers_tbl.insert("ground", ground_arr);
+    layers_tbl.insert("objects", objects_arr);
+    root.insert("layers", layers_tbl);
+
+    std::ofstream file(filepath);
+    if (!file.is_open()) {
+        return false;
+    }
+
+    file << root << "\n";
+    return file.good();
+}
+
+bool MapCanvas::loadFromToml(const std::string& filepath, std::string& out_map_name) {
+    try {
+        toml::table data = toml::parse_file(filepath);
+
+        out_map_name = data["name"].value_or(std::string(""));
+        int new_cols = data["cols"].value_or(0);
+        int new_rows = data["rows"].value_or(0);
+        if (new_cols <= 0 || new_rows <= 0) return false;
+
+        const toml::array* ground_arr = data["layers"]["ground"].as_array();
+        const toml::array* objects_arr = data["layers"]["objects"].as_array();
+        size_t total_cells = static_cast<size_t>(new_cols * new_rows);
+
+        if (!ground_arr || !objects_arr || ground_arr->size() != total_cells || objects_arr->size() != total_cells ) {
+            return false;
+        }
+
+        std::vector<uint16_t> new_ground;
+        new_ground.reserve(total_cells);
+        for (const auto& elem : *ground_arr) {
+            new_ground.push_back(static_cast<uint16_t>(elem.value_or(0)));
+        }
+
+        std::vector<uint16_t> new_objects;
+        new_objects.reserve(total_cells);
+        for (const auto& elem : *objects_arr) {
+            new_objects.push_back(static_cast<uint16_t>(elem.value_or(0)));
+        }
+
+        cols = new_cols;
+        rows = new_rows;
+        layer_ground = std::move(new_ground);
+        layer_objects = std::move(new_objects);
+
+        setFixedSize(cols * tile_size, rows * tile_size);
+        update();
+        return true;
+    } catch (std::exception&) {
+        return false;
+    }
 }
