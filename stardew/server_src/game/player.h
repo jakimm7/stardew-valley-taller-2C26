@@ -46,6 +46,8 @@ public:
 
     const std::string& get_name() const { return name; }
     uint8_t get_zone() const { return current_zone; }
+    uint16_t get_x() const { return pos_x; }
+    uint16_t get_y() const { return pos_y; }
     uint16_t get_hp() const { return hp; }
     uint16_t get_energy() const { return energy; }
     uint16_t get_gold() const { return gold; }
