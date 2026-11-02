@@ -5,9 +5,9 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
-#include "../../client_src/client_protocol.h"
-#include "../../client_src/client_receiver.h"
-#include "../../client_src/client_sender.h"
+#include "../../client_src/network/client_protocol.h"
+#include "../../client_src/network/client_receiver.h"
+#include "../../client_src/network/client_sender.h"
 #include "../../common_src/dtos.h"
 #include "../../common_src/queue.h"
 #include "../renders/camera_renderer.h"

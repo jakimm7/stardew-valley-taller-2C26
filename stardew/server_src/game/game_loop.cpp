@@ -7,11 +7,15 @@
 #include "../../common_src/protocol_constants.h"
 using namespace Protocol_constants;
 
-GameLoop::GameLoop(Queue<PlayerOperation>& queue, ClientsManager& monitor, const GameConfig& cfg):
+GameLoop::GameLoop(Queue<PlayerOperation>& queue, ClientsManager& monitor, const GameConfig& cfg,
+                   GameSaver& saver):
         command_queue(queue),
         clients_manager(monitor),
         world(cfg),
-        ticks_per_second(cfg.server.ticks_per_second) {}
+        ticks_per_second(cfg.server.ticks_per_second),
+        saver(saver) {}
+
+void GameLoop::load_save(const WorldSave& save) { world.load_save(save); }
 
 void GameLoop::run() {
     using namespace std::chrono;
@@ -105,6 +109,8 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
                 for (const auto& delivery : deliveries) {
                     clients_manager.send_to(delivery.receive_id, delivery.response);
                 }
+            } else if (dto.action == MERCHANT_CHAT) {
+                clients_manager.send_to(player_id, world.send_npc_command(player_id, dto));
             }
             break;
         case SETTINGS:
@@ -116,9 +122,10 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
     }
 
     if (world.has_player(player_id) && !was_unconscious &&
-        world.is_player_unconscious(player_id)) {
+        world.is_player_unconscious(player_id)) { // le mando a todos q un jugador esta inconsciente
         clients_manager.send_to(player_id, world.build_stats_update(player_id));
         send_zone_snapshots(world.get_player_zone(player_id));
+        clients_manager.broadcast(world.build_rest_notice(player_id));
     }
 }
 
@@ -132,10 +139,17 @@ void GameLoop::handle_join(uint16_t player_id, const OperationDTO& dto) {
 
 void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
     switch (dto.action) {
-        case BED:
+        case BED: {
+            bool was_sleeping = world.is_player_sleeping(player_id);
             clients_manager.send_to(player_id, world.player_sleep(player_id));
-            if (world.is_player_sleeping(player_id))
+            if (!was_sleeping && world.is_player_sleeping(player_id)) {
                 send_zone_snapshots(HOME);
+                clients_manager.broadcast(world.build_rest_notice(player_id));
+            }
+            break;
+        }
+        case MERCHANT:
+            clients_manager.send_to(player_id, world.talk_to_npc(player_id, dto.target_id));
             break;
         default:
             break;
@@ -150,16 +164,24 @@ void GameLoop::handle_leave(uint16_t player_id) {
 
 void GameLoop::update_game_state(int ticks_to_advance) {
     world.update(ticks_to_advance);
-    if (world.is_minute_10_multiple() || world.is_new_day()) {
+    if (world.is_minute_10_multiple() || world.is_new_day())
         clients_manager.broadcast(world.build_time_change());
+
+    if (world.is_new_day())
+        handle_new_day();
+}
+
+void GameLoop::handle_new_day() {
+    saver.save(world.build_save());
+    for (const ServerResponseDTO& notice: world.build_night_faint_notices()) {
+        clients_manager.broadcast(notice);
     }
-    if (world.is_new_day()) {
-        for (const ServerResponseDTO& stats: world.build_stats_updates()) {
-            clients_manager.send_to(stats.actor_id, stats);
-        }
-        for (uint8_t zone: {FARM, COMMUNITY_CENTER, MARKET, CAVE, HOME}) {
-            send_zone_snapshots(zone);
-        }
+    for (const ServerResponseDTO& stats: world.build_stats_updates()) {
+        clients_manager.send_to(stats.actor_id, stats);
+    }
+
+    for (uint8_t zone: {FARM, COMMUNITY_CENTER, MARKET, CAVE, HOME}) {
+        send_zone_snapshots(zone);
     }
 }
 

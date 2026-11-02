@@ -1,6 +1,11 @@
 #include "game_world.h"
 
 #include "../../common_src/protocol_constants.h"
+
+#include "model/npcs/clint.h"
+#include "model/npcs/marnie.h"
+#include "model/npcs/pierre.h"
+#include "model/npcs/robin.h"
 using namespace Protocol_constants;
 
 GameWorld::GameWorld(const GameConfig& cfg):
@@ -9,20 +14,35 @@ GameWorld::GameWorld(const GameConfig& cfg):
         house(HOME, cfg.house.beds, cfg.house.bed_width, cfg.house.bed_height),
         clock(cfg.server.ticks_per_second, cfg.day.real_minutes_per_day),
         minute_is_10_multiple(false),
-        new_day_started(false) {}
+        new_day_started(false) {
+    npcs.push_back(std::make_unique<Marnie>(NPC_MARNIE, cfg.npcs.marnie.x, cfg.npcs.marnie.y));
+    npcs.push_back(std::make_unique<Clint>(NPC_CLINT, cfg.npcs.clint.x, cfg.npcs.clint.y));
+    npcs.push_back(std::make_unique<Pierre>(NPC_PIERRE, cfg.npcs.pierre.x, cfg.npcs.pierre.y));
+    npcs.push_back(std::make_unique<Robin>(NPC_ROBIN, cfg.npcs.robin.x, cfg.npcs.robin.y));
+}
 
-void GameWorld::add_player(uint16_t player_id, const std::string& name, std::vector<SkinLayerDTO> skin) {
-    std::uniform_int_distribution<uint16_t> gold_dist(config.player.min_initial_gold,
-                                                      config.player.max_initial_gold);
-    uint16_t initial_gold = gold_dist(rng);
-
-    players.emplace(player_id, Player(player_id, name, FARM, config.player.spawn_x,
-                                      config.player.spawn_y, config.player.initial_hp,
-                                      config.player.initial_energy, initial_gold, skin));
+void GameWorld::add_player(uint16_t player_id, const std::string& name,
+                           std::vector<SkinLayerDTO> skin) {
+    auto saved = offline_players.find(name);
+    if (saved != offline_players.end()) {
+        players.emplace(player_id, Player(player_id, saved->second, FARM, config.player.spawn_x,
+                                          config.player.spawn_y, config.player.initial_hp,
+                                          config.player.initial_energy));
+        offline_players.erase(saved);
+    } else {
+        std::uniform_int_distribution<uint16_t> gold_dist(config.player.min_initial_gold,
+                                                          config.player.max_initial_gold);
+        uint16_t initial_gold = gold_dist(rng);
+        players.emplace(player_id, Player(player_id, name, FARM, config.player.spawn_x,
+                                          config.player.spawn_y, config.player.initial_hp,
+                                          config.player.initial_energy, initial_gold, skin));
+    }
     house.assign_bed(player_id);
 }
 
 void GameWorld::remove_player(uint16_t player_id) {
+    const Player& player = players.at(player_id);
+    offline_players[player.get_name()] = player.to_save();
     players.erase(player_id);
     house.free_bed(player_id);
 }
@@ -80,6 +100,37 @@ ServerResponseDTO GameWorld::player_sleep(uint16_t player_id) {
     return response;
 }
 
+ServerResponseDTO GameWorld::talk_to_npc(uint16_t player_id, uint16_t npc_id) const {
+    const Player& player = players.at(player_id);
+    if (npc_id < npcs.size() && player.get_zone() == MARKET &&
+        npcs[npc_id]->is_near(player.get_x(), player.get_y(), config.npcs.interact_range))
+        return npcs[npc_id]->build_greeting_dto();
+
+    ServerResponseDTO response{};
+    response.domain = INTERACT;
+    response.action = MERCHANT;
+    response.target_id = npc_id;
+    response.message = "Tenes que acercarte al comerciante para hablarle";
+    return response;
+}
+
+ServerResponseDTO GameWorld::send_npc_command(uint16_t player_id, const OperationDTO& dto) {
+    Player& player = players.at(player_id);
+    if (dto.target_id < npcs.size() && player.get_zone() == MARKET &&
+        npcs[dto.target_id]->is_near(player.get_x(), player.get_y(), config.npcs.interact_range))
+        return npcs[dto.target_id]->handle_command(player, dto.message);
+
+    ServerResponseDTO response{};
+    response.domain = CHAT;
+    response.action = MERCHANT_CHAT;
+    response.status = STATUS_ERROR;
+    response.target_id = dto.target_id;
+    response.gold = player.get_gold();
+    response.items = player.get_inventory().to_dto();
+    response.message = "Tenes que acercarte al comerciante para hablarle";
+    return response;
+}
+
 ServerResponseDTO GameWorld::build_zone_snapshot(uint16_t player_id) const {
     const Player& player = players.at(player_id);
 
@@ -94,6 +145,14 @@ ServerResponseDTO GameWorld::build_zone_snapshot(uint16_t player_id) const {
     for (const auto& [id, other]: players) {
         if (other.get_zone() == player.get_zone())
             dto.entities.push_back(other.to_entity_dto());
+    }
+    if (player.get_zone() == MARKET) {
+        for (const auto& npc: npcs)
+            dto.entities.push_back(npc->to_entity_dto());
+    }
+    if (player.get_zone() == house.get_zone()) {
+        for (const auto& [owner_id, bed]: house.get_beds())
+            dto.entities.push_back(bed.to_entity_dto());
     }
     return dto;
 }
@@ -112,10 +171,18 @@ ServerResponseDTO GameWorld::build_player_chat(uint16_t sender_id, const Operati
 
 void GameWorld::update(int ticks_to_advance) {
     new_day_started = false;
+    fainted_at_night.clear();
     int previous_ten = clock.get_day_time().minute / 10;
     clock.update_time(ticks_to_advance);
 
-    if (clock.is_day_over() || all_players_unconscious() || all_players_sleeping()) {
+    if (clock.is_day_over()) {
+        for (const auto& [id, player]: players) {
+            if (!player.is_sleeping_right_now() && !player.is_unconscious())
+                fainted_at_night.push_back(player.get_name());
+        }
+    }
+
+    if (clock.is_day_over() || all_players_ready()) {
         restore_players_stats();
         clock.start_new_day();
         wake_up_players();
@@ -124,6 +191,14 @@ void GameWorld::update(int ticks_to_advance) {
 
     int current_ten = clock.get_day_time().minute / 10;
     minute_is_10_multiple = previous_ten != current_ten;
+}
+
+bool GameWorld::all_players_ready() const {
+    for (const auto& [id, player]: players) {
+        if (!player.is_sleeping_right_now() && !player.is_unconscious())
+            return false;
+    }
+    return !players.empty();
 }
 
 bool GameWorld::is_minute_10_multiple() const { return minute_is_10_multiple; }
@@ -172,28 +247,10 @@ void GameWorld::wake_up_players() {
     }
 }
 
-bool GameWorld::all_players_unconscious() const {
-    for (const auto& [id, player]: players) {
-        if (!player.is_unconscious())
-            return false;
-    }
-    return !players.empty();
-}
-
-<<<<<<< HEAD
-bool GameWorld::all_players_sleeping() const {
-    for (const auto& [id, player]: players) {
-        if (!player.is_sleeping_right_now())
-            return false;
-    }
-    return !players.empty();
-}
 bool GameWorld::is_player_sleeping(uint16_t player_id) const {
     return players.at(player_id).is_sleeping_right_now();
 }
 
-bool GameWorld::is_new_day() const { return this->new_day_started; }
-=======
 bool GameWorld::is_new_day() const { return this->new_day_started; }
 
 std::string GameWorld::get_player_name(uint16_t player_id) const {
@@ -206,9 +263,60 @@ std::string GameWorld::get_player_name(uint16_t player_id) const {
 
 std::unordered_map<std::string, uint16_t> GameWorld::get_active_players() const {
     std::unordered_map<std::string, uint16_t> active_map;
-    for (const auto& [id, player] : players) {
+    for (const auto& [id, player]: players) {
         active_map[player.get_name()] = id;
     }
     return active_map;
 }
->>>>>>> feature/chat
+
+ServerResponseDTO GameWorld::build_rest_notice(uint16_t player_id) const {
+    size_t ready = 0;
+    for (const auto& [id, player]: players) {
+        if (player.is_sleeping_right_now() || player.is_unconscious())
+            ready++;
+    }
+
+    const Player& player = players.at(player_id);
+    std::string action = player.is_unconscious() ? " se desmayo (" : " se fue a dormir (";
+
+    ServerResponseDTO notice{};
+    notice.domain = SERVER_IMPULSE;
+    notice.action = CHAT_UPDATE;
+    notice.sender_name = player.get_name();
+    notice.message = notice.sender_name + action + std::to_string(ready) + "/" +
+                     std::to_string(players.size()) + ")";
+    return notice;
+}
+
+std::vector<ServerResponseDTO> GameWorld::build_night_faint_notices() const {
+    std::vector<ServerResponseDTO> notices;
+    for (const std::string& name: fainted_at_night) {
+        ServerResponseDTO notice{};
+        notice.domain = SERVER_IMPULSE;
+        notice.action = CHAT_UPDATE;
+        notice.sender_name = name;
+        notice.message = name + " se desmayo por no llegar a su cama a las 2:00";
+        notices.push_back(notice);
+    }
+    return notices;
+}
+
+WorldSave GameWorld::build_save() const {
+    WorldSave save{};
+    save.day = clock.get_day_time().day;
+    for (const auto& [id, player]: players) {
+        save.players.push_back(player.to_save());
+    }
+    for (const auto& [name, player]: offline_players) {
+        save.players.push_back(player);
+    }
+    return save;
+}
+
+void GameWorld::load_save(const WorldSave& save) {
+    clock.set_day(save.day);
+    offline_players.clear();
+    for (const PlayerSave& player: save.players) {
+        offline_players[player.name] = player;
+    }
+}

@@ -1,9 +1,10 @@
 target_sources(taller_client PRIVATE
-        client_deserializer.cpp
-        client_protocol.cpp
-        client_receiver.cpp
-        client_sender.cpp
-        client_serializer.cpp
+        network/client_deserializer.cpp
+        network/client_protocol.cpp
+        network/client_receiver.cpp
+        network/client_sender.cpp
+        network/client_serializer.cpp
+        chat/chatParser.cpp
         lobby/lobby_backend.cpp
         lobby/lobby_window.cpp
         lobby/SkinRender.cpp
@@ -17,11 +18,12 @@ target_sources(taller_client PRIVATE
         ../sdl_src/sdl_wrappers/input_handler.cpp
         ../sdl_src/sdl_wrappers/output_handler.cpp
         PUBLIC
-        client_deserializer.h
-        client_protocol.h
-        client_receiver.h
-        client_sender.h
-        client_serializer.h
+        network/client_deserializer.h
+        network/client_protocol.h
+        network/client_receiver.h
+        network/client_sender.h
+        network/client_serializer.h
+        chat/chatParser.h
         lobby/lobby_window.h
         lobby/lobby_backend.h
         lobby/SkinRender.h

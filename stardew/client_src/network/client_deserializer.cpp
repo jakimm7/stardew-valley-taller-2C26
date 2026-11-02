@@ -8,7 +8,8 @@
 
 using namespace Protocol_constants;
 
-ClientDeserializer::ClientDeserializer(Protocol& protocol): protocol(protocol), dto_codec(protocol) {}
+ClientDeserializer::ClientDeserializer(Protocol& protocol):
+        protocol(protocol), dto_codec(protocol) {}
 
 ServerResponseDTO ClientDeserializer::deserialize() {
     uint8_t action_id = this->protocol.receive_uint8();
@@ -23,13 +24,15 @@ SessionAdmin_CD::SessionAdmin_CD(Protocol& protocol): ClientDeserializer(protoco
             uint16_t player_id = this->protocol.receive_uint16();
             uint8_t map_id = this->protocol.receive_uint8();
             std::string message = this->protocol.receive_string();
+            std::vector<SkinLayerDTO> skin = this->dto_codec.receive_skin();
             return ServerResponseDTO{.domain = SESSION_ADMIN,
                                      .action = action,
                                      .status = status,
                                      .target_id = game_id,
                                      .actor_id = player_id,
                                      .map_id = map_id,
-                                     .message = std::move(message)};
+                                     .message = std::move(message),
+                                     .skin = skin};
         };
     }
     this->actionDispatcher[LIST_MAPS] = [this]() {
@@ -199,34 +202,6 @@ Chat_CD::Chat_CD(Protocol& protocol): ClientDeserializer(protocol) {
     // Respuesta sobre el mensaje que mando este cliente: se entrego (OK) o fue rechazado (ERROR).
     this->actionDispatcher[PLAYER_CHAT] = [this]() {
         uint8_t status = this->protocol.receive_uint8();
-<<<<<<< HEAD:stardew/client_src/client_deserializer.cpp
-        std::string message = this->protocol.receive_string();
-        uint8_t chat_mode = this->protocol.receive_uint8();
-        switch (chat_mode)
-        {
-        case PRIVATE_CHAT: {
-        std::string sender_name = this->protocol.receive_string();
-            return ServerResponseDTO{
-                .domain = CHAT,
-                .action = PLAYER_CHAT,
-                .status = status,
-                .sub_action = chat_mode,
-                .sender_name = sender_name,
-                .message = message
-            };
-        }case PUBLIC_CHAT:
-            break;
-        default:
-            throw std::runtime_error("Mode de chat invalido");
-        };
-        return ServerResponseDTO{
-            .domain = CHAT,
-            .action = PLAYER_CHAT,
-            .status = status,
-            .sub_action = chat_mode,
-            .message = message,
-        };
-=======
         uint8_t chat_mode = this->protocol.receive_uint8();
         std::string receiver_name = this->protocol.receive_string();  // vacio si es publico
         std::string message = this->protocol.receive_string();        // su mensaje o el error
@@ -236,7 +211,6 @@ Chat_CD::Chat_CD(Protocol& protocol): ClientDeserializer(protocol) {
                                  .sub_action = chat_mode,
                                  .receiver_name = std::move(receiver_name),
                                  .message = std::move(message)};
->>>>>>> feature/chat:stardew/client_src/network/client_deserializer.cpp
     };
 }
 
@@ -274,8 +248,7 @@ DecreaseLife_CD::DecreaseLife_CD(Protocol& protocol): ClientDeserializer(protoco
     };
 }
 
-ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol)
-    : ClientDeserializer(protocol) {
+ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol): ClientDeserializer(protocol) {
     this->actionDispatcher[TIME_UPDATE] = [this]() {
         uint16_t day = this->protocol.receive_uint16();
         uint8_t hour = this->protocol.receive_uint8();
@@ -302,9 +275,9 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol)
 
     // Mensaje que le escribieron a este cliente (publico o privado).
     this->actionDispatcher[CHAT_UPDATE] = [this]() {
-        uint8_t chat_mode = this->protocol.receive_uint8();         // PUBLIC_CHAT o PRIVATE_CHAT
-        std::string sender = this->protocol.receive_string();       // quien envio el mensaje
-        std::string msg = this->protocol.receive_string();          // que mensaje
+        uint8_t chat_mode = this->protocol.receive_uint8();    // PUBLIC_CHAT o PRIVATE_CHAT
+        std::string sender = this->protocol.receive_string();  // quien envio el mensaje
+        std::string msg = this->protocol.receive_string();     // que mensaje
         return ServerResponseDTO{.domain = SERVER_IMPULSE,
                                  .action = CHAT_UPDATE,
                                  .sub_action = chat_mode,
@@ -314,19 +287,17 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol)
 
     this->actionDispatcher[ENTITY_UPDATE] = [this]() {
         uint8_t entity_type = this->protocol.receive_uint8();  // tipo de entidad
-        uint16_t target_id = this->protocol.receive_uint16(); // id de la entidad en particular
+        uint16_t target_id = this->protocol.receive_uint16();  // id de la entidad en particular
         uint16_t hp = this->protocol.receive_uint16();
         uint16_t pos_x = this->protocol.receive_uint16();
         uint16_t pos_y = this->protocol.receive_uint16();
-        return ServerResponseDTO{
-            .domain = SERVER_IMPULSE,
-            .action = ENTITY_UPDATE,
-            .sub_action = entity_type,
-            .target_id = target_id,
-            .pos_x = pos_x,
-            .pos_y = pos_y,
-            .hp = hp
-        };
+        return ServerResponseDTO{.domain = SERVER_IMPULSE,
+                                 .action = ENTITY_UPDATE,
+                                 .sub_action = entity_type,
+                                 .target_id = target_id,
+                                 .pos_x = pos_x,
+                                 .pos_y = pos_y,
+                                 .hp = hp};
     };
 
     this->actionDispatcher[DAY_UPDATE] = [this]() {

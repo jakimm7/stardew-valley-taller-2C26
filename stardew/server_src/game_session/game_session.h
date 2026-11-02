@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <map>
 #include <mutex>
+#include <optional>
 #include <set>
 #include <string>
 
@@ -14,6 +15,11 @@
 #include "../game/game_loop.h"
 
 #include "clients_manager.h"
+
+struct Member {
+    std::vector<SkinLayerDTO> skin;
+    std::optional<uint16_t> connection_id;
+};
 
 struct JoinResult {
     bool accepted;
@@ -32,12 +38,14 @@ private:
     std::mutex mutex;
     bool multiplayer;
     uint16_t next_player_id;
-    std::map<uint16_t, std::string> connected_players;
-    std::map<std::string, std::vector<SkinLayerDTO>> known_players;
+    std::map<std::string, Member> members;
 
     Queue<PlayerOperation> commands;
     ClientsManager clients;
+    GameSaver saver;
     GameLoop loop;
+
+    size_t connected_count() const;
 
 public:
     GameSession(uint16_t game_id, const std::string& name, uint8_t map_id,

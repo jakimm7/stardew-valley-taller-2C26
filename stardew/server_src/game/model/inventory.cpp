@@ -51,6 +51,8 @@ bool Inventory::remove(size_t slot, uint8_t quantity) {
 
 const std::optional<Item>& Inventory::get(size_t slot) const { return slots.at(slot); }
 
+void Inventory::set(size_t slot, const Item& item) { slots.at(slot) = item; }
+
 size_t Inventory::capacity() const { return slots.size(); }
 
 std::vector<InventorySlotDTO> Inventory::to_dto() const {

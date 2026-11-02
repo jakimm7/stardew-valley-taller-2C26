@@ -3,6 +3,8 @@
 
 #include <cstdint>
 #include <string>
+
+#include "game_saver.h"
 #include "model/furniture/bed.h"
 #include "model/inventory.h"
 
@@ -28,8 +30,12 @@ private:
     void give_starter_kit();
 
 public:
+    //constructor para jugador q nunca entró
     Player(uint16_t id, const std::string& name, uint8_t initial_zone, uint16_t x, uint16_t y,
            uint16_t hp, uint16_t energy, uint16_t gold, std::vector<SkinLayerDTO> skin);
+    //constructor para jugador q ya se había unido
+    Player(uint16_t id, const PlayerSave& save, uint8_t initial_zone, uint16_t x, uint16_t y,
+           uint16_t max_hp, uint16_t max_energy);
 
     void move(uint8_t new_direction, uint16_t step);
     void change_zone(uint8_t new_zone, uint16_t spawn_x, uint16_t spawn_y);
@@ -40,6 +46,8 @@ public:
 
     const std::string& get_name() const { return name; }
     uint8_t get_zone() const { return current_zone; }
+    uint16_t get_x() const { return pos_x; }
+    uint16_t get_y() const { return pos_y; }
     uint16_t get_hp() const { return hp; }
     uint16_t get_energy() const { return energy; }
     uint16_t get_gold() const { return gold; }
@@ -59,6 +67,8 @@ public:
     bool is_sleeping_right_now() const;
     bool sleep(const Bed& bed);
     void wake_up();
+
+    PlayerSave to_save() const;
 };
 
 #endif

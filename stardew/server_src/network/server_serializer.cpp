@@ -21,6 +21,7 @@ SessionAdmin_SS::SessionAdmin_SS(Protocol& protocol): ServerSerializer(protocol)
             this->protocol.send_uint16(dto.actor_id);
             this->protocol.send_uint8(dto.map_id);
             this->protocol.send_string(dto.message);
+            this->dto_codec.send_skin(dto.skin);
         };
     }
 
@@ -57,6 +58,12 @@ Map_SS::Map_SS(Protocol& protocol): ServerSerializer(protocol) {
 }
 
 Interact_SS::Interact_SS(Protocol& protocol): ServerSerializer(protocol) {
+    actionDispatcher[MERCHANT] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_uint16(dto.target_id);
+        this->protocol.send_string(dto.sender_name);
+        this->protocol.send_string(dto.message);
+    };
+
     actionDispatcher[BED] = [this](const ServerResponseDTO& dto) {
         this->protocol.send_uint16(dto.hp);
         this->protocol.send_uint16(dto.energy);
@@ -90,26 +97,21 @@ Interct_SS::Interct_SS(Protocol& protocol): ServerSerializer(protocol) {
 }
 
 Chat_SS::Chat_SS(Protocol& protocol): ServerSerializer(protocol) {
-<<<<<<< HEAD
-    actionDispatcher[CHAT] = [this](const ServerResponseDTO& dto) {
-        this->protocol.send_uint8(dto.status);
-        this->protocol.send_string(dto.message); // mensaje de salida que tiene que imprimir el cliente
-        this->protocol.send_uint8(dto.sub_action);
-        switch (dto.sub_action) {// modo de mensaje (privado o publico)
-        case PRIVATE_CHAT: {
-            this->protocol.send_string(dto.sender_name); // a quien se le mando el mensaje, vacio si es publico
-        }
-        default:
-            break;
-        }
-=======
     // Respuesta al remitente sobre su propio mensaje: se entrego (OK) o fue rechazado (ERROR).
     actionDispatcher[PLAYER_CHAT] = [this](const ServerResponseDTO& dto) {
-        this->protocol.send_uint8(dto.status);          // OK o ERROR
-        this->protocol.send_uint8(dto.sub_action);      // modo: PUBLIC_CHAT o PRIVATE_CHAT
-        this->protocol.send_string(dto.receiver_name);  // destinatario del privado; vacio si es publico
-        this->protocol.send_string(dto.message);        // su mensaje (OK) o el texto del error (ERROR)
->>>>>>> feature/chat
+        this->protocol.send_uint8(dto.status);      // OK o ERROR
+        this->protocol.send_uint8(dto.sub_action);  // modo: PUBLIC_CHAT o PRIVATE_CHAT
+        this->protocol.send_string(
+                dto.receiver_name);               // destinatario del privado; vacio si es publico
+        this->protocol.send_string(dto.message);  // su mensaje (OK) o el texto del error (ERROR)
+    };
+
+    actionDispatcher[MERCHANT_CHAT] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_uint8(dto.status);
+        this->protocol.send_uint16(dto.target_id);
+        this->protocol.send_uint16(dto.gold);
+        this->protocol.send_string(dto.message);
+        this->dto_codec.send_items(dto.items);
     };
 }
 
@@ -135,9 +137,10 @@ ServerImpulse_SS::ServerImpulse_SS(Protocol& protocol): ServerSerializer(protoco
     };
 
     actionDispatcher[ENTITY_UPDATE] = [this](const ServerResponseDTO& dto) {
-        this->protocol.send_uint8(dto.sub_action); // con sub_action me refiero al tipo de entidad de la cual actualizamos su estado
-        this->protocol.send_uint16(dto.target_id); // el id de esa entidad en particular
-        this->protocol.send_uint16(dto.hp); // la vida de la entidad
+        this->protocol.send_uint8(dto.sub_action);  // con sub_action me refiero al tipo de entidad
+                                                    // de la cual actualizamos su estado
+        this->protocol.send_uint16(dto.target_id);  // el id de esa entidad en particular
+        this->protocol.send_uint16(dto.hp);         // la vida de la entidad
         this->protocol.send_uint16(dto.pos_x);
         this->protocol.send_uint16(dto.pos_y);
     };

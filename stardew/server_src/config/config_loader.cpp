@@ -22,6 +22,7 @@ GameConfig ConfigLoader::load() const {
                    .player = load_player(),
                    .day = load_day(),
                    .house = load_house(),
+                   .npcs = load_npcs(),
                    .prices = load_prices(),
                    .enemies = {}};
 
@@ -110,6 +111,19 @@ HouseConfig ConfigLoader::load_house() const {
     if (cfg.bed_width == 0 || cfg.bed_height == 0)
         throw std::runtime_error("config: house.bed_width y bed_height deben ser mayores a 0");
     return cfg;
+}
+
+NpcsConfig ConfigLoader::load_npcs() const {
+    auto section = data["npcs"];
+    auto position = [&section](const char* name) {
+        return NpcPosition{.x = require<uint16_t>(section[name], "x"),
+                           .y = require<uint16_t>(section[name], "y")};
+    };
+    return NpcsConfig{.interact_range = require<uint16_t>(section, "interact_range"),
+                      .marnie = position("marnie"),
+                      .clint = position("clint"),
+                      .pierre = position("pierre"),
+                      .robin = position("robin")};
 }
 
 PricesConfig ConfigLoader::load_prices() const {

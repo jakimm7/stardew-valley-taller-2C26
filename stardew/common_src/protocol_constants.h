@@ -16,7 +16,7 @@ constexpr uint8_t CHAT = 4;
 constexpr uint8_t SETTINGS = 5;
 constexpr uint8_t SERVER_IMPULSE = 6;  // Respuestas que da el server sin que haya una operacion x
                                        // parte del cliente (ejemplo que se baje la vida)
-constexpr uint8_t DECREASE_HP = 7;  // PROVISORIA PARA DEMO
+constexpr uint8_t DECREASE_HP = 7;     // PROVISORIA PARA DEMO
 
 // Acciones del dominio de SESSION_ADMIN
 constexpr uint8_t CREATE_GAME = 0;
@@ -41,6 +41,12 @@ constexpr uint8_t HOME = 4;
 
 // Tipos y estados de EntityDTO
 constexpr uint8_t ENTITY_TYPE_PLAYER = 0;
+constexpr uint8_t ENTITY_TYPE_BED = 1;
+constexpr uint8_t ENTITY_TYPE_NPC = 2;
+constexpr uint16_t NPC_MARNIE = 0;
+constexpr uint16_t NPC_CLINT = 1;
+constexpr uint16_t NPC_PIERRE = 2;
+constexpr uint16_t NPC_ROBIN = 3;
 constexpr uint8_t ENTITY_STATE_IDLE = 0;
 constexpr uint8_t ENTITY_STATE_UNCONSCIOUS = 1;
 constexpr uint8_t ENTITY_STATE_SLEEPING = 2;
@@ -48,9 +54,9 @@ constexpr uint8_t ENTITY_STATE_SLEEPING = 2;
 // Acciones del dominio SERVER_IMPULSE
 constexpr uint8_t TIME_UPDATE = 0;
 constexpr uint8_t STATS_UPDATE = 1;
-    constexpr uint8_t CHAT_UPDATE = 2;
-    constexpr uint8_t ENTITY_UPDATE = 3;
-    constexpr uint8_t DAY_UPDATE = 4;
+constexpr uint8_t CHAT_UPDATE = 2;
+constexpr uint8_t ENTITY_UPDATE = 3;
+constexpr uint8_t DAY_UPDATE = 4;
 
 // Targets (entidades) del dominio de INTERACT
 constexpr uint8_t PLAYER = 0;
@@ -67,6 +73,7 @@ constexpr uint8_t BED = 9;
 // Targets del dominio de CHAT
 constexpr uint8_t MERCHANT_CHAT = 0;
 constexpr uint8_t PLAYER_CHAT = 1;
+constexpr uint8_t OPEN_CHAT = 2;
 
 // Modos de chat para jugadores
 constexpr uint8_t PRIVATE_CHAT = 0;
@@ -122,14 +129,14 @@ constexpr uint8_t CULTIVATE = 1;
 constexpr uint8_t DECREASE_HP_ACT = 0;
 constexpr int HP_QUANTUM = 25;  // Cantidad de vida que se quita al jugador
                                 // cuando se presiona la tecla J
-    // skin Layers
-    constexpr uint8_t LAYER_BODY = 0;
-    constexpr uint8_t LAYER_PANTS = 1;
-    constexpr uint8_t LAYER_SHIRT = 2;
-    constexpr uint8_t LAYER_ACCESSORY = 3;
-    constexpr uint8_t LAYER_HAIR = 4;
-    constexpr uint8_t LAYER_HAT = 5;
-    constexpr uint8_t SKIN_LAYER_COUNT = 6;
+// skin Layers
+constexpr uint8_t LAYER_BODY = 0;
+constexpr uint8_t LAYER_PANTS = 1;
+constexpr uint8_t LAYER_SHIRT = 2;
+constexpr uint8_t LAYER_ACCESSORY = 3;
+constexpr uint8_t LAYER_HAIR = 4;
+constexpr uint8_t LAYER_HAT = 5;
+constexpr uint8_t SKIN_LAYER_COUNT = 6;
 
 }  // namespace Protocol_constants
 

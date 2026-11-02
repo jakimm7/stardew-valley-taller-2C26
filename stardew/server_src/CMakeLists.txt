@@ -4,11 +4,18 @@ target_sources(taller_server PRIVATE
         config/config_loader.cpp
         game/game_loop.cpp
         game/game_world.cpp
+        game/ChatRouter.cpp
         game/game_clock.cpp
+        game/game_saver.cpp
         game/player.cpp
         game/model/house.cpp
         game/model/inventory.cpp
         game/model/item.cpp
+        game/model/npc.cpp
+        game/model/npcs/clint.cpp
+        game/model/npcs/marnie.cpp
+        game/model/npcs/pierre.cpp
+        game/model/npcs/robin.cpp
         game/model/furniture/bed.cpp
         game_session/clients_manager.cpp
         game_session/game_session.cpp

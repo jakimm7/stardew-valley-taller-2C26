@@ -97,6 +97,7 @@ JoinResults lobby_backend::to_join_results(const ServerResponseDTO& reply) {
         result.game_id = reply.target_id;
         result.player_id = reply.actor_id;
         result.map_id = reply.map_id;
+        result.skin = reply.skin;
     }
     return result;
 }

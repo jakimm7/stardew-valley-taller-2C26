@@ -9,7 +9,7 @@
 #include <string>
 
 #include "../../common_src/dtos.h"
-#include "../client_protocol.h"
+#include "../network/client_protocol.h"
 
 struct JoinResults {
     bool ok = false;
@@ -17,6 +17,7 @@ struct JoinResults {
     uint16_t game_id;
     uint16_t player_id;
     uint8_t map_id;
+    std::vector<SkinLayerDTO> skin;
 };
 
 class lobby_backend {

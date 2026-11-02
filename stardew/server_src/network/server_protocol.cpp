@@ -23,7 +23,6 @@ ServerProtocol::ServerProtocol(Socket&& socket): protocol(std::move(socket)), se
     serializers[INTERACT] = std::make_unique<Interact_SS>(protocol);
     serializers[CHAT] = std::make_unique<Chat_SS>(protocol);
     serializers[SETTINGS] = std::make_unique<Settings_SS>(protocol);
-    // serializers[CUSTOMIZE] = std::make_unique<Custom_SS>(protocol); NO IMPLEMENTADO
     serializers[SERVER_IMPULSE] = std::make_unique<ServerImpulse_SS>(protocol);
     serializers[DECREASE_HP] = std::make_unique<DecreaseLife_SS>(protocol);
 }

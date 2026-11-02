@@ -32,3 +32,8 @@ void GameClock::start_new_day() {
     this->current_day++;
     this->ticks_today = 0;
 }
+
+void GameClock::set_day(int day) {
+    this->current_day = day;
+    this->ticks_today = 0;
+}

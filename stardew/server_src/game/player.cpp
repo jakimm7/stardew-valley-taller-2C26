@@ -2,7 +2,6 @@
 
 #include "../../common_src/protocol_constants.h"
 #include "../../sdl_src/sdl_constants.h"
-
 #include "model/game_constants.h"
 
 using namespace Protocol_constants;
@@ -29,6 +28,31 @@ Player::Player(uint16_t id, const std::string& name, uint8_t initial_zone, uint1
         is_sleeping(false),
         inventory(PLAYER_INVENTORY_SLOTS) {
     give_starter_kit();
+}
+
+
+Player::Player(uint16_t id, const PlayerSave& save, uint8_t initial_zone, uint16_t x, uint16_t y,
+               uint16_t max_hp, uint16_t max_energy):
+        id(id),
+        name(save.name),
+        current_zone(initial_zone),
+        pos_x(x),
+        pos_y(y),
+        direction(DOWN),
+        hp(save.hp),
+        energy(save.energy),
+        gold(save.gold),
+        skin(save.skin),
+        max_hp(max_hp),
+        max_energy(max_energy),
+        is_sleeping(false),
+        inventory(PLAYER_INVENTORY_SLOTS) {
+    for (size_t i = 0; i < save.inventory.size() && i < inventory.capacity(); i++) {
+        const InventorySlotDTO& slot = save.inventory[i];
+        if (slot.item_id != ITEM_NONE)
+            inventory.set(i, Item{.type = slot.item_id, .quality = slot.quality,
+                                  .quantity = slot.quantity});
+    }
 }
 
 void Player::give_starter_kit() {
@@ -123,6 +147,8 @@ EntityDTO Player::to_entity_dto() const {
 
     ent.hp = this->hp;
     ent.energy = this->energy;
+    ent.gold = this->gold;
+    ent.skin = this->skin;
     return ent;
 }
 
@@ -159,4 +185,13 @@ bool Player::sleep(const Bed& bed) {
 
 bool Player::is_sleeping_right_now() const { return this->is_sleeping; }
 
-void Player::wake_up() { is_sleeping = false;  }
+void Player::wake_up() { is_sleeping = false; }
+
+PlayerSave Player::to_save() const {
+    return PlayerSave{.name = name,
+                      .skin = skin,
+                      .hp = hp,
+                      .energy = energy,
+                      .gold = gold,
+                      .inventory = inventory.to_dto()};
+}

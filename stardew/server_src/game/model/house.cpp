@@ -25,4 +25,6 @@ void House::free_bed(uint16_t player_id) { beds.erase(player_id); }
 
 const Bed& House::get_bed(uint16_t player_id) const { return beds.at(player_id); }
 
+const std::map<uint16_t, Bed>& House::get_beds() const { return beds; }
+
 uint8_t House::get_zone() const { return zone; }

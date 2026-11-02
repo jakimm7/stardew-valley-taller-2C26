@@ -41,6 +41,9 @@ void DtoCodec::send_entities(const std::vector<EntityDTO>& entities) {
         protocol.send_uint8(entity.state);
         protocol.send_uint8(entity.hp);
         protocol.send_uint8(entity.energy);
+        protocol.send_uint16(entity.gold);
+        if (entity.type == ENTITY_TYPE_PLAYER)
+            send_skin(entity.skin);
     }
 }
 
@@ -58,6 +61,9 @@ std::vector<EntityDTO> DtoCodec::receive_entities() {
         entity.state = protocol.receive_uint8();
         entity.hp = protocol.receive_uint8();
         entity.energy = protocol.receive_uint8();
+        entity.gold = protocol.receive_uint16();
+        if (entity.type == ENTITY_TYPE_PLAYER)
+            entity.skin = receive_skin();
         entities.push_back(entity);
     }
     return entities;
@@ -77,15 +83,11 @@ std::vector<InventorySlotDTO> DtoCodec::receive_items() {
     std::vector<InventorySlotDTO> items;
     items.reserve(count);
     for (uint16_t i = 0; i < count; i++) {
-<<<<<<< HEAD
-        items[i].item_id = protocol.receive_uint16();
-        items[i].quality = protocol.receive_uint8();
-        items[i].quantity = protocol.receive_uint8();
-=======
         uint16_t item_id = protocol.receive_uint16();
+        uint8_t quality = protocol.receive_uint8();
         uint8_t quantity = protocol.receive_uint8();
-        items.push_back(InventorySlotDTO{.item_id = item_id, .quantity = quantity});
->>>>>>> feature/chat
+        items.push_back(
+                InventorySlotDTO{.item_id = item_id, .quality = quality, .quantity = quantity});
     }
     return items;
 }

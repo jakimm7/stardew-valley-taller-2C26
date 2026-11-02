@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <map>
+#include <memory>
 #include <random>
 #include <string>
 #include <unordered_map>
@@ -10,9 +11,10 @@
 
 #include "../../common_src/dtos.h"
 #include "../config/game_config.h"
+#include "model/house.h"
+#include "model/npc.h"
 
 #include "game_clock.h"
-#include "model/house.h"
 #include "player.h"
 
 class GameWorld {
@@ -20,10 +22,13 @@ private:
     const GameConfig& config;
     std::mt19937 rng;  // generador random para el oro
     std::map<uint16_t, Player> players;
+    std::map<std::string, PlayerSave> offline_players;
     House house;
+    std::vector<std::unique_ptr<NPC>> npcs;
     GameClock clock;
     bool minute_is_10_multiple;
     bool new_day_started;
+    std::vector<std::string> fainted_at_night;
 
 public:
     explicit GameWorld(const GameConfig& cfg);
@@ -38,29 +43,32 @@ public:
     ServerResponseDTO decrease_player_hp(uint16_t player_id, uint16_t damage);
     void change_zone(uint16_t player_id, uint8_t new_zone);
     ServerResponseDTO player_sleep(uint16_t player_id);
+    ServerResponseDTO talk_to_npc(uint16_t player_id, uint16_t npc_id) const;
+    ServerResponseDTO send_npc_command(uint16_t player_id, const OperationDTO& dto);
 
     ServerResponseDTO build_zone_snapshot(uint16_t player_id) const;
     ServerResponseDTO build_player_chat(uint16_t sender_id, const OperationDTO& dto) const;
     ServerResponseDTO build_time_change() const;
     std::vector<ServerResponseDTO> build_stats_updates() const;
     ServerResponseDTO build_stats_update(uint16_t player_id) const;
+    ServerResponseDTO build_rest_notice(uint16_t player_id) const;
+    std::vector<ServerResponseDTO> build_night_faint_notices() const;
 
     void update(int ticks_to_advance);
     bool is_minute_10_multiple() const;
 
     bool is_player_unconscious(uint16_t player_id) const;
-    bool all_players_unconscious() const;
-    bool all_players_sleeping() const;
+    bool all_players_ready() const;
     void restore_players_stats();
     void wake_up_players();
     bool is_new_day() const;
-<<<<<<< HEAD
     bool is_player_sleeping(uint16_t player_id) const;
-=======
 
     std::string get_player_name(uint16_t player_id) const;
     std::unordered_map<std::string, uint16_t> get_active_players() const;
->>>>>>> feature/chat
+
+    WorldSave build_save() const;
+    void load_save(const WorldSave& save);
 };
 
 #endif
