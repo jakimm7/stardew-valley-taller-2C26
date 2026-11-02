@@ -171,8 +171,16 @@ ServerResponseDTO GameWorld::build_player_chat(uint16_t sender_id, const Operati
 
 void GameWorld::update(int ticks_to_advance) {
     new_day_started = false;
+    fainted_at_night.clear();
     int previous_ten = clock.get_day_time().minute / 10;
     clock.update_time(ticks_to_advance);
+
+    if (clock.is_day_over()) {
+        for (const auto& [id, player]: players) {
+            if (!player.is_sleeping_right_now() && !player.is_unconscious())
+                fainted_at_night.push_back(player.get_name());
+        }
+    }
 
     if (clock.is_day_over() || all_players_ready()) {
         restore_players_stats();
@@ -278,6 +286,19 @@ ServerResponseDTO GameWorld::build_rest_notice(uint16_t player_id) const {
     notice.message = notice.sender_name + action + std::to_string(ready) + "/" +
                      std::to_string(players.size()) + ")";
     return notice;
+}
+
+std::vector<ServerResponseDTO> GameWorld::build_night_faint_notices() const {
+    std::vector<ServerResponseDTO> notices;
+    for (const std::string& name: fainted_at_night) {
+        ServerResponseDTO notice{};
+        notice.domain = SERVER_IMPULSE;
+        notice.action = CHAT_UPDATE;
+        notice.sender_name = name;
+        notice.message = name + " se desmayo por no llegar a su cama a las 2:00";
+        notices.push_back(notice);
+    }
+    return notices;
 }
 
 WorldSave GameWorld::build_save() const {

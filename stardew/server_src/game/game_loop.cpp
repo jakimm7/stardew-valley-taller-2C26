@@ -173,6 +173,9 @@ void GameLoop::update_game_state(int ticks_to_advance) {
 
 void GameLoop::handle_new_day() {
     saver.save(world.build_save());
+    for (const ServerResponseDTO& notice: world.build_night_faint_notices()) {
+        clients_manager.broadcast(notice);
+    }
     for (const ServerResponseDTO& stats: world.build_stats_updates()) {
         clients_manager.send_to(stats.actor_id, stats);
     }

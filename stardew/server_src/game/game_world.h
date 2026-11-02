@@ -28,6 +28,7 @@ private:
     GameClock clock;
     bool minute_is_10_multiple;
     bool new_day_started;
+    std::vector<std::string> fainted_at_night;
 
 public:
     explicit GameWorld(const GameConfig& cfg);
@@ -51,6 +52,7 @@ public:
     std::vector<ServerResponseDTO> build_stats_updates() const;
     ServerResponseDTO build_stats_update(uint16_t player_id) const;
     ServerResponseDTO build_rest_notice(uint16_t player_id) const;
+    std::vector<ServerResponseDTO> build_night_faint_notices() const;
 
     void update(int ticks_to_advance);
     bool is_minute_10_multiple() const;
