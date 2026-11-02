@@ -227,6 +227,14 @@ ServerResponseDTO GameWorld::build_stats_update(uint16_t player_id) const {
     return players.at(player_id).build_stats_dto();
 }
 
+uint8_t GameWorld::return_player_to_farm(uint16_t player_id) {
+    Player& player = players.at(player_id);
+    const uint8_t previous_zone = player.get_zone();
+    player.restore_half();
+    player.change_zone(FARM, config.player.zone_spawn_x, config.player.zone_spawn_y);
+    return previous_zone;
+}
+
 bool GameWorld::is_player_unconscious(uint16_t player_id) const {
     return players.at(player_id).is_unconscious();
 }

@@ -49,7 +49,7 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
             game_state.update_time(response.day, response.hour, response.minute);
         } else if (response.action == STATS_UPDATE) {
             game_state.update_entity_stats(response.actor_id, response.hp, response.energy,
-                                           response.unconscious);
+                                           response.gold, response.unconscious);
             if (response.unconscious) {
                 game_state.add_chat_message("Te desmayaste");
             }

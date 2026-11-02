@@ -12,6 +12,23 @@ CameraRenderer::CameraRenderer(SDL2pp::Renderer& renderer, TextureManager& textu
     texture_manager.get_texture(CLINT_PATH);
 }
 
+const char* CameraRenderer::texture_path_for_entity(const EntityRender& entity) const {
+    if (entity.type != ENTITY_TYPE_NPC)  // Esto despues se cambia por el sprite og del pj
+        return CLINT_PATH;
+
+    switch (entity.id) {
+        case NPC_MARNIE:
+            return MARNIE_PATH;
+        case NPC_PIERRE:
+            return PIERRE_PATH;
+        case NPC_ROBIN:
+            return ROBIN_PATH;
+        case NPC_CLINT:
+        default:
+            return CLINT_PATH;
+    }
+}
+
 int CameraRenderer::render_direction(std::string direction) const {
     if (direction == RIGHT_MOVEMENT_STR) {
         return RIGHT_MOVEMENT;
@@ -48,7 +65,11 @@ void CameraRenderer::render_pj(EntityRender entity, int id, SDL2pp::Texture& tex
     SDL2pp::Rect dst_rect((entity.x) - camera.x, ((entity.y) + SPRITE_DRAW_OFFSET_Y) - camera.y,
                           SPRITE_DRAW_WIDTH, SPRITE_DRAW_HEIGHT);
 
-    set_color_by_id(id, textura);
+    if (entity.type == ENTITY_TYPE_NPC) {
+        textura.SetColorMod(255, 255, 255);
+    } else {
+        set_color_by_id(id, textura);
+    }
     if (entity.state == ENTITY_STATE_UNCONSCIOUS) {
         textura.SetColorMod(150, 150, 150);
     }
@@ -84,7 +105,7 @@ void CameraRenderer::render() {
     render_background(renderer, texture_manager, camera);
 
     for (const auto& [id, entity]: entities) {
-        auto textura = texture_manager.get_texture(CLINT_PATH);
+        auto textura = texture_manager.get_texture(texture_path_for_entity(entity));
         render_pj(entity, id, *textura, camera);
     }
 

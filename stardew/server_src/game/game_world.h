@@ -53,6 +53,7 @@ public:
     ServerResponseDTO build_stats_update(uint16_t player_id) const;
     ServerResponseDTO build_rest_notice(uint16_t player_id) const;
     std::vector<ServerResponseDTO> build_night_faint_notices() const;
+    uint8_t return_player_to_farm(uint16_t player_id);
 
     void update(int ticks_to_advance);
     bool is_minute_10_multiple() const;

@@ -41,13 +41,14 @@ private:
     ClientReceiver receiver;
     InputHandler input_handler;
     OutputHandler output_handler;
+    SDL_Cursor* my_cursor = nullptr;
 
     void render_game();
     void close_everything();
 
 public:
     explicit Game(int id_jugador, ClientProtocol& protocol);
-    ~Game() = default;
+    ~Game();
 
     void execute();
 };

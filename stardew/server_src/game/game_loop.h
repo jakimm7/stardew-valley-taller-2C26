@@ -6,8 +6,8 @@
 #include "../../common_src/thread.h"
 #include "../config/game_config.h"
 #include "../game_session/clients_manager.h"
-#include "ChatRouter.h"
 
+#include "ChatRouter.h"
 #include "game_saver.h"
 #include "game_world.h"
 
