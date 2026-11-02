@@ -61,61 +61,60 @@ Map_CS::Map_CS(Protocol& protocol): ClientSerializer(protocol) {
 }
 
 Interact_CS::Interact_CS(Protocol& protocol): ClientSerializer(protocol) {
-    for (uint8_t action: {MERCHANT, MONSTER, COW, MINE}) {
-        actionDispatcher[action] = [this](const OperationDTO& operationDTO) {
-            this->protocol.send_uint16(operationDTO.target_id);
-        };
-    }
+    // for (uint8_t action: {MERCHANT, MONSTER, COW, MINE}) {
+    //     actionDispatcher[action] = [this](const OperationDTO& operationDTO) {
+    //         this->protocol.send_uint16(operationDTO.target_id);
+    //     };
+    // }
 
-    for (uint8_t action: {PLAYER, CROP}) {
-        actionDispatcher[action] = [this](const OperationDTO& operationDTO) {
-            send_3_bytes(operationDTO.sub_action, operationDTO.target_id);
-        };
-    }
+    // for (uint8_t action: {PLAYER, CROP}) {
+    //     actionDispatcher[action] = [this](const OperationDTO& operationDTO) {
+    //         send_3_bytes(operationDTO.sub_action, operationDTO.target_id);
+    //     };
+    // }
 
-    actionDispatcher[CHEST] = [this](const OperationDTO& operationDTO) {
-        send_3_bytes(operationDTO.sub_action, operationDTO.target_id);
-        this->protocol.send_uint16(operationDTO.sub_target_id);
-        this->protocol.send_uint8(operationDTO.moved_quantity);
-    };
+    // actionDispatcher[CHEST] = [this](const OperationDTO& operationDTO) {
+    //     send_3_bytes(operationDTO.sub_action, operationDTO.target_id);
+    //     this->protocol.send_uint16(operationDTO.sub_target_id);
+    //     this->protocol.send_uint8(operationDTO.moved_quantity);
+    // };
 
-    actionDispatcher[PARCEL] = [this](const OperationDTO& operationDTO) {
-        send_3_bytes(operationDTO.sub_action, operationDTO.target_id);
-        switch (operationDTO.sub_action) {
-            case CULTIVATE: {
-                this->protocol.send_uint8(operationDTO.sub_target_id);
-                break;
-            }
-            case TILL:
-                break;
-            default:
-                throw std::runtime_error("Acción para interactuar con parcela invalida");
-        }
-    };
+    // actionDispatcher[PARCEL] = [this](const OperationDTO& operationDTO) {
+    //     send_3_bytes(operationDTO.sub_action, operationDTO.target_id);
+    //     switch (operationDTO.sub_action) {
+    //         case CULTIVATE: {
+    //             this->protocol.send_uint8(operationDTO.sub_target_id);
+    //             break;
+    //         }
+    //         case TILL:
+    //             break;
+    //         default:
+    //             throw std::runtime_error("Acción para interactuar con parcela invalida");
+    //     }
+    // };
 
     actionDispatcher[INVENTORY] = [this](const OperationDTO& operationDTO) {
         send_3_bytes(operationDTO.sub_action, operationDTO.target_id);
-        switch (operationDTO.sub_action) {
-            case FURNITURE: {
-                this->protocol.send_uint16(operationDTO.pos_x);
-                this->protocol.send_uint16(operationDTO.pos_y);
-                break;
-            }
-            case OBJECT:
-                break;
-            default:
-                throw std::runtime_error("Acción para interactuar con inventario invalida");
-        }
+        subActionDispatcher[operationDTO.sub_action];
     };
 
     actionDispatcher[BED] = [](const OperationDTO&) {};
+
+    // SUBACTIONDISPATCHER
+
+    subActionDispatcher[FURNITURE] = [this](const OperationDTO& operationDTO) {
+        this->protocol.send_uint16(operationDTO.pos_x);
+        this->protocol.send_uint16(operationDTO.pos_y);
+    };
+
+    subActionDispatcher[OBJECT] = [](const OperationDTO&) {};
 }
 
 Chat_CS::Chat_CS(Protocol& protocol): ClientSerializer(protocol) {
-    actionDispatcher[MERCHANT_CHAT] = [this](const OperationDTO& operationDTO) {
-        this->protocol.send_uint16(operationDTO.target_id);
-        this->protocol.send_string(operationDTO.message);
-    };
+    // actionDispatcher[MERCHANT_CHAT] = [this](const OperationDTO& operationDTO) {
+    //     this->protocol.send_uint16(operationDTO.target_id);
+    //     this->protocol.send_string(operationDTO.message);
+    // };
 
     actionDispatcher[PLAYER_CHAT] = [this](const OperationDTO& operationDTO) {
         this->protocol.send_uint8(operationDTO.sub_action); // modo de mensaje
