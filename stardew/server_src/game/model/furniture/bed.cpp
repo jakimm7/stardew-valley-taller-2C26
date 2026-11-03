@@ -22,5 +22,7 @@ EntityDTO Bed::to_entity_dto() const {
     ent.type = ENTITY_TYPE_BED;
     ent.pos_x = this->pos_x;
     ent.pos_y = this->pos_y;
+    ent.width = this->width;
+    ent.height = this->height;
     return ent;
 }

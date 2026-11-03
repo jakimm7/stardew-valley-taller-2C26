@@ -46,6 +46,8 @@ struct EntityDTO {
     uint8_t type = 0;
     uint16_t pos_x = 0;
     uint16_t pos_y = 0;
+    uint16_t width = 0;
+    uint16_t height = 0;
     uint8_t direction = 0;
     uint8_t hp = 0;
     uint8_t energy = 0;
