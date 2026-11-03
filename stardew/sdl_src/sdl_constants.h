@@ -131,9 +131,19 @@ constexpr int POS_Y_HAND_CLOCK = 40;
 constexpr int POS_X_CHAT = 20;
 constexpr int POS_Y_CHAT = WINDOW_HEIGHT - 60;
 constexpr SDL_Color CHAT_COLOUR = {255, 255, 255, 255};
+constexpr int CHAT_BACKGROUND_PADDING = 6;
 
 // Ruta del cursor
 constexpr char NORMAL_CURSOR_PATH[] = "assets/img/Cursor/normal.png";
+
+// Recorte para la barra de inventario
+constexpr char INVENTORY_BAR[] = "assets/img/Inventory/inventory_bar.png";
+constexpr int INVENTORY_BAR_WIDTH = 400;
+constexpr int INVENTORY_BAR_HEIGHT = 50;
+constexpr int INVENTORY_BAR_PADDING = 20;
+constexpr int POS_X_INVENTORY_BAR = (WINDOW_WIDTH - INVENTORY_BAR_WIDTH) / 2;
+constexpr int POS_Y_INVENTORY_BAR = WINDOW_HEIGHT - INVENTORY_BAR_HEIGHT - INVENTORY_BAR_PADDING;
+
 }  // namespace SDL_Constants
 
 #endif  // SDL_CONSTANTS_H
