@@ -125,10 +125,17 @@ constexpr uint8_t QUALITY_PERFECT = 4;
 constexpr uint8_t TILL = 0;  // Labrar
 constexpr uint8_t CULTIVATE = 1;
 
-// Provisoria (solo para DEMO)
+// Provisoria (solo para DEMO o PARA LOS CHEATS)
 constexpr uint8_t DECREASE_HP_ACT = 0;
 constexpr int HP_QUANTUM = 25;  // Cantidad de vida que se quita al jugador
                                 // cuando se presiona la tecla J
+constexpr uint8_t DECREASE_ENERGY_ACT = 0;
+constexpr int ENERGY_QUANTUM = 10;  // Cantidad de energía que se quita al jugador
+                                    // cuando se presiona la tecla K
+constexpr uint8_t INCREASE_GOLD_ACT = 0;
+constexpr int GOLD_QUANTUM = 50;  // Cantidad de oro que se agrega al jugador
+                                  // cuando se presiona la tecla L
+
 // skin Layers
 constexpr uint8_t LAYER_BODY = 0;
 constexpr uint8_t LAYER_PANTS = 1;

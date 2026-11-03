@@ -77,7 +77,19 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
             {SDLK_m, OperationDTO{.domain = SETTINGS, .action = MULTIPLAYER}},
             {SDLK_j, OperationDTO{.domain = DECREASE_HP,
                                   .action = DECREASE_HP_ACT,
-                                  .target_id = static_cast<uint16_t>(my_id)}}};
+                                  .target_id = static_cast<uint16_t>(my_id)}},
+            /*
+{SDLK_k, OperationDTO{.domain = DECREASE_ENERGY,
+            .action = DECREASE_ENERGY_ACT,
+            .target_id = static_cast<uint16_t>(my_id)}},
+{SDLK_l, OperationDTO{.domain = INCREASE_GOLD,
+            .action = INCREASE_GOLD_ACT,
+            .target_id = static_cast<uint16_t>(my_id)}},
+            */
+            {SDLK_e, OperationDTO{.domain = INTERACT,
+                                  .action = INVENTORY,
+                                  .target_id = static_cast<uint16_t>(my_id)}},
+    };
 
     if (writing_chat) {
         handle_chat_typing(event);
