@@ -15,15 +15,20 @@ class ClientSerializer {
 protected:
     // Handler que se guarda dentro del actionDispatcher que representa la funcion serializadora según el byte que llega
     using Handler = std::function<void(const OperationDTO&)>;
+    // Map de sub-accion -> handler que manda los campos extra de esa sub-accion
+    using SubDispatcher = std::unordered_map<uint8_t, Handler>;
 
     Protocol& protocol;
-    
+
     // Clase que resuelve funciones comunes de envio o recepción de entidades u objetos del juego
     DtoCodec dto_codec;
 
     // Map de funciones que guarda los handlers del serializador
     std::unordered_map<uint8_t, Handler> actionDispatcher;
-    std::unordered_map<uint8_t, Handler> subActionDispatcher;
+
+    // Busca la sub-accion del dto y deja que su handler mande los campos que faltan.
+    static void dispatch_sub_action(const SubDispatcher& dispatcher, const OperationDTO& operationDTO,
+                                    const std::string& error);
 
     // Funciones que mandan 2 strings y 1 byte y luego 2 bytes llamando a su metodo correspondiente en el protocolo
     void send_2_strings(const std::string& string1, const std::string& string2);

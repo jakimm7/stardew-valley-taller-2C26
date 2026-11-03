@@ -56,25 +56,18 @@ public:
     ~Interact_SS() override = default;
 };
 
-class Settings_SS: public ServerSerializer {
-public:
-    explicit Settings_SS(Protocol& protocol);
-
-    ~Settings_SS() override = default;
-};
-
-class Interct_SS: public ServerSerializer {
-public:
-    explicit Interct_SS(Protocol& protocol);
-
-    ~Interct_SS() override = default;
-};
-
 class Chat_SS: public ServerSerializer {
 public:
     explicit Chat_SS(Protocol& protocol);
 
     ~Chat_SS() override = default;
+};
+
+class Settings_SS: public ServerSerializer {
+public:
+    explicit Settings_SS(Protocol& protocol);
+
+    ~Settings_SS() override = default;
 };
 
 class ServerImpulse_SS: public ServerSerializer {

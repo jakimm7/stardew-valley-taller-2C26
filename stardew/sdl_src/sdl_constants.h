@@ -17,6 +17,10 @@ constexpr int WINDOW_HEIGHT = 720;
 constexpr int MAP_WIDTH = 2048;
 constexpr int MAP_HEIGHT = 1664;
 
+// para que la cama no pise al jugador en el mapa de entidades
+constexpr int NPC_RENDER_ID_OFFSET = 1000;
+constexpr int BED_RENDER_ID_OFFSET = 2000;
+
 // Hojas de sprites de los NPC: 4 columnas x 6 filas.
 constexpr char CLINT_PATH[] = "assets/img/Market/NPCs/NPC_Clint.png";
 constexpr char MARNIE_PATH[] = "assets/img/Market/NPCs/NPC_Marnie.png";
@@ -29,7 +33,6 @@ constexpr int SPRITE_FRAME_HEIGHT = 32;
 constexpr int SPRITE_DRAW_WIDTH = 31;
 constexpr int SPRITE_DRAW_HEIGHT = 62;
 constexpr int SPRITE_DRAW_OFFSET_Y = 0;
-constexpr int NPC_RENDER_ID_OFFSET = 1000;
 
 // Ruta de la fuente
 constexpr char CHAT_FONT_PATH[] = "assets/fonts/chat_font.ttf";
@@ -93,6 +96,12 @@ constexpr int SOURCE_WIDTH_HP = 11;
 constexpr int SOURCE_HEIGHT_HP = 94;
 constexpr int FRAME_SOURCE_WIDTH_HP = 43;
 constexpr int FRAME_SOURCE_HEIGHT_HP = 119;
+
+constexpr char FURNITURE_PATH[] = "assets/img/Farm/Environment/Tilesets_Furniture.png";
+constexpr int BED_SRC_X = 0;
+constexpr int BED_SRC_Y = 1024;
+constexpr int BED_SRC_W = 32;
+constexpr int BED_SRC_H = 64;
 
 // Ruta del reloj
 constexpr char CLOCK_HAND[] = "assets/img/Clock/hand.png";

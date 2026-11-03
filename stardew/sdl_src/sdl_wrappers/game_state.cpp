@@ -40,8 +40,9 @@ void GameState::update_entity_energy(int id, uint8_t energy) {
 
 void GameState::update_time(uint16_t day, uint8_t hour, uint8_t minute) {
     std::lock_guard<std::mutex> lock(m);
+    if (day != time.day)
+        waiting_for_day = false;
     time = {day, hour, minute};
-    waiting_for_day = false;
 }
 
 void GameState::set_waiting_for_day(bool waiting) {
@@ -70,7 +71,10 @@ void GameState::update_entity_stats(int id, uint16_t hp, uint16_t energy, uint16
     entities[id].hp = static_cast<int>(hp);
     entities[id].energy = static_cast<int>(energy);
     entities[id].gold = static_cast<int>(gold);
-    entities[id].state = unconscious ? ENTITY_STATE_UNCONSCIOUS : ENTITY_STATE_IDLE;
+    if (unconscious)
+        entities[id].state = ENTITY_STATE_UNCONSCIOUS;
+    else if (entities[id].state == ENTITY_STATE_UNCONSCIOUS)
+        entities[id].state = ENTITY_STATE_IDLE;
 }
 
 void GameState::add_chat_message(const std::string& message) {
@@ -88,21 +92,37 @@ std::unordered_map<int, EntityRender> GameState::get_copy() {
     return entities;
 }
 
+// Clave en `entities` para cada tipo. Los jugadores usan su id real, para que
+// find(my_id) y los update_*(actor_id) funcionen; el resto lleva un offset para no
+// chocar con ellos (la cama viaja con entity_id = id de su dueño).
+static int render_id_for(const EntityDTO& entity) {
+    switch (entity.type) {
+        case ENTITY_TYPE_NPC:
+            return NPC_RENDER_ID_OFFSET + entity.entity_id;
+        case ENTITY_TYPE_BED:
+            return BED_RENDER_ID_OFFSET + entity.entity_id;
+        default:
+            return static_cast<int>(entity.entity_id);
+    }
+}
+
 void GameState::update_world(const std::vector<EntityDTO>& world) {
     std::lock_guard<std::mutex> lock(m);
     entities.clear();
     for (const auto& entity: world) {
-        const int render_id = entity.type == ENTITY_TYPE_NPC
-                                      ? NPC_RENDER_ID_OFFSET + entity.entity_id
-                                      : static_cast<int>(entity.entity_id);
-        entities[render_id] = {static_cast<int>(entity.entity_id),
-                               entity.type,
-                               static_cast<int>(entity.pos_x),
-                               static_cast<int>(entity.pos_y),
-                               static_cast<int>(entity.hp),
-                               static_cast<int>(entity.energy),
-                               static_cast<int>(entity.gold),
-                               direction_to_state(entity.direction),
-                               entity.state};
+        EntityRender render;
+        render.id = static_cast<int>(entity.entity_id);
+        render.type = entity.type;
+        render.x = static_cast<int>(entity.pos_x);
+        render.y = static_cast<int>(entity.pos_y);
+        render.width = entity.width;
+        render.height = entity.height;
+        render.hp = static_cast<int>(entity.hp);
+        render.energy = static_cast<int>(entity.energy);
+        render.gold = static_cast<int>(entity.gold);
+        render.direction = direction_to_state(entity.direction);
+        render.state = entity.state;
+        entities[render_id_for(entity)] = render;
     }
 }
+

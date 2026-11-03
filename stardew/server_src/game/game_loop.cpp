@@ -77,8 +77,11 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
 
     switch (dto.domain) {
         case MOVEMENT: {
+            bool was_sleeping = world.is_player_sleeping(player_id);
             ServerResponseDTO response = world.move_player(player_id, dto.action);
             send_to_zone(world.get_player_zone(player_id), response);
+            if (was_sleeping)
+                send_zone_snapshots(world.get_player_zone(player_id));
             break;
         }
         case MAP: {

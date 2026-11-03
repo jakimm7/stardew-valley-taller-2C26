@@ -65,33 +65,7 @@ Interact_SS::Interact_SS(Protocol& protocol): ServerSerializer(protocol) {
     };
 
     actionDispatcher[BED] = [this](const ServerResponseDTO& dto) {
-        this->protocol.send_uint16(dto.hp);
-        this->protocol.send_uint16(dto.energy);
-        this->protocol.send_uint16(dto.gold);
-        this->protocol.send_string(dto.message);
-    };
-}
-
-Settings_SS::Settings_SS(Protocol& protocol): ServerSerializer(protocol) {
-    for (uint8_t action: {SOUND_CONTROL, MUSIC_CONTROL}) {
-        actionDispatcher[action] = [this](const ServerResponseDTO& dto) {
-            this->protocol.send_uint8(dto.status);
-            this->protocol.send_uint8(dto.sub_action);
-        };
-    }
-
-    actionDispatcher[MULTIPLAYER] = [this](const ServerResponseDTO& dto) {
         this->protocol.send_uint8(dto.status);
-        this->protocol.send_string(dto.join_code);
-    };
-
-    actionDispatcher[EXIT_GAME] = [this](const ServerResponseDTO& dto) {
-        this->protocol.send_uint8(dto.status);
-    };
-}
-
-Interct_SS::Interct_SS(Protocol& protocol): ServerSerializer(protocol) {
-    actionDispatcher[BED] = [this](const ServerResponseDTO& dto) {
         this->protocol.send_string(dto.message);
     };
 }
@@ -112,6 +86,24 @@ Chat_SS::Chat_SS(Protocol& protocol): ServerSerializer(protocol) {
         this->protocol.send_uint16(dto.gold);
         this->protocol.send_string(dto.message);
         this->dto_codec.send_items(dto.items);
+    };
+}
+
+Settings_SS::Settings_SS(Protocol& protocol): ServerSerializer(protocol) {
+    for (uint8_t action: {SOUND_CONTROL, MUSIC_CONTROL}) {
+        actionDispatcher[action] = [this](const ServerResponseDTO& dto) {
+            this->protocol.send_uint8(dto.status);
+            this->protocol.send_uint8(dto.sub_action);
+        };
+    }
+
+    actionDispatcher[MULTIPLAYER] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_uint8(dto.status);
+        this->protocol.send_string(dto.join_code);
+    };
+
+    actionDispatcher[EXIT_GAME] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_uint8(dto.status);
     };
 }
 

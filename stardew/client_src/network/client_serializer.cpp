@@ -1,6 +1,8 @@
 #include "client_serializer.h"
 
 #include <stdexcept>
+#include <string>
+#include <utility>
 
 #include "../../common_src/protocol_constants.h"
 
@@ -14,6 +16,15 @@ void ClientSerializer::send_2_strings(const std::string& string1, const std::str
 void ClientSerializer::send_3_bytes(uint8_t byte, uint16_t id) {
     protocol.send_uint8(byte);
     protocol.send_uint16(id);
+}
+
+void ClientSerializer::dispatch_sub_action(const SubDispatcher& dispatcher,
+                                           const OperationDTO& operationDTO,
+                                           const std::string& error) {
+    auto it = dispatcher.find(operationDTO.sub_action);
+    if (it == dispatcher.end())
+        throw std::runtime_error(error);
+    it->second(operationDTO);
 }
 
 ClientSerializer::ClientSerializer(Protocol& protocol): protocol(protocol), dto_codec(protocol) {}
@@ -79,35 +90,33 @@ Interact_CS::Interact_CS(Protocol& protocol): ClientSerializer(protocol) {
     //     this->protocol.send_uint8(operationDTO.moved_quantity);
     // };
 
-    // actionDispatcher[PARCEL] = [this](const OperationDTO& operationDTO) {
-    //     send_3_bytes(operationDTO.sub_action, operationDTO.target_id);
-    //     switch (operationDTO.sub_action) {
-    //         case CULTIVATE: {
-    //             this->protocol.send_uint8(operationDTO.sub_target_id);
-    //             break;
-    //         }
-    //         case TILL:
-    //             break;
-    //         default:
-    //             throw std::runtime_error("Acción para interactuar con parcela invalida");
-    //     }
+    // SubDispatcher parcel_actions;
+    // parcel_actions[CULTIVATE] = [this](const OperationDTO& operationDTO) {
+    //     this->protocol.send_uint8(operationDTO.sub_target_id);  // SEED_ID
+    // };
+    // parcel_actions[TILL] = [](const OperationDTO&) {};
+    //
+    // actionDispatcher[PARCEL] = [this, parcel_actions = std::move(parcel_actions)](
+    //                                    const OperationDTO& operationDTO) {
+    //     send_3_bytes(operationDTO.sub_action, operationDTO.target_id);  // CULTIVATE/TILL, PARCEL_ID
+    //     dispatch_sub_action(parcel_actions, operationDTO,
+    //                         "Acción para interactuar con parcela invalida");
     // };
 
-    actionDispatcher[INVENTORY] = [this](const OperationDTO& operationDTO) {
-        send_3_bytes(operationDTO.sub_action, operationDTO.target_id);
-        subActionDispatcher[operationDTO.sub_action];
-    };
-
-    actionDispatcher[BED] = [](const OperationDTO&) {};
-
-    // SUBACTIONDISPATCHER
-
-    subActionDispatcher[FURNITURE] = [this](const OperationDTO& operationDTO) {
+    SubDispatcher inventory_actions;
+    inventory_actions[OBJECT] = [](const OperationDTO&) {};
+    inventory_actions[FURNITURE] = [this](const OperationDTO& operationDTO) {
         this->protocol.send_uint16(operationDTO.pos_x);
         this->protocol.send_uint16(operationDTO.pos_y);
     };
 
-    subActionDispatcher[OBJECT] = [](const OperationDTO&) {};
+    actionDispatcher[INVENTORY] = [this, inventory_actions = std::move(inventory_actions)](
+                                          const OperationDTO& operationDTO) {
+        send_3_bytes(operationDTO.sub_action, operationDTO.target_id);  // OBJECT/FURNITURE, OBJECT_ID
+        dispatch_sub_action(inventory_actions, operationDTO, "Objeto para interactuar invalido");
+    };
+
+    actionDispatcher[BED] = [](const OperationDTO&) {};
 }
 
 Chat_CS::Chat_CS(Protocol& protocol): ClientSerializer(protocol) {
@@ -116,21 +125,19 @@ Chat_CS::Chat_CS(Protocol& protocol): ClientSerializer(protocol) {
     //     this->protocol.send_string(operationDTO.message);
     // };
 
-    actionDispatcher[PLAYER_CHAT] = [this](const OperationDTO& operationDTO) {
-        this->protocol.send_uint8(operationDTO.sub_action); // modo de mensaje
-        this->protocol.send_string(operationDTO.message); // mensaje
-        switch (operationDTO.sub_action) {
-            case PRIVATE_CHAT: {
-                this->protocol.send_string(operationDTO.player_name);  // nombre del destinatario
-                break;
-            }
-            case CHEAT:
-            case PUBLIC_CHAT: {
-                break;
-            }
-            default:
-                throw std::runtime_error("Mode de chat invalido");
-        }
+    SubDispatcher chat_modes;
+    chat_modes[PRIVATE_CHAT] = [this](const OperationDTO& operationDTO) {
+        this->protocol.send_string(operationDTO.player_name);  // nombre del destinatario
+    };
+    for (uint8_t mode: {PUBLIC_CHAT, CHEAT}) {  // mensaje publico o cheat: no mandan nada extra
+        chat_modes[mode] = [](const OperationDTO&) {};
+    }
+
+    actionDispatcher[PLAYER_CHAT] = [this, chat_modes = std::move(chat_modes)](
+                                            const OperationDTO& operationDTO) {
+        this->protocol.send_uint8(operationDTO.sub_action);  // CHAT_MODE
+        this->protocol.send_string(operationDTO.message);    // mensaje
+        dispatch_sub_action(chat_modes, operationDTO, "Modo de chat invalido");
     };
 }
 

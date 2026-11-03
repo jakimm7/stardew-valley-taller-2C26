@@ -46,6 +46,8 @@ struct EntityDTO {
     uint8_t type = 0;
     uint16_t pos_x = 0;
     uint16_t pos_y = 0;
+    uint16_t width = 0; // SOLO PARA ENTITY_TYPE = BED
+    uint16_t height = 0; // SOLO PARA ENTITY_TYPE = BED
     uint8_t direction = 0;
     uint8_t hp = 0;
     uint8_t energy = 0;
@@ -94,6 +96,8 @@ struct EntityRender {
     uint8_t type;
     int x;
     int y;
+    int width;
+    int height;
     int hp;
     int energy;
     int gold;
