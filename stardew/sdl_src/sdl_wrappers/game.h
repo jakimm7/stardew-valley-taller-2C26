@@ -11,6 +11,7 @@
 #include "../../common_src/dtos.h"
 #include "../../common_src/queue.h"
 #include "../renders/camera_renderer.h"
+#include "../renders/inventory_render.h"
 #include "../renders/ui_renderer.h"
 
 #include "game_state.h"
@@ -31,6 +32,7 @@ private:
     TextureManager texture_manager;
     GameState game_state;
     CameraRenderer camera_renderer;
+    InventoryRender inventory_render;
     std::vector<IRenderer*> renderers;
 
     UIRenderer ui_renderer;

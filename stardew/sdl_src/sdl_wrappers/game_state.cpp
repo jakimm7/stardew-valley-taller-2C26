@@ -106,6 +106,24 @@ static int render_id_for(const EntityDTO& entity) {
     }
 }
 
+std::vector<InventorySlotDTO> GameState::get_player_inventory(int player_id) {
+    std::lock_guard<std::mutex> lock(m);
+
+    auto it = players_inventories.find(player_id);
+    if (it != players_inventories.end()) {
+        return it->second;
+    }
+
+    return std::vector<InventorySlotDTO>();
+}
+
+void GameState::update_inventory(int player_id,
+                                 const std::vector<InventorySlotDTO>& new_inventory) {
+    std::lock_guard<std::mutex> lock(m);
+
+    players_inventories[player_id] = new_inventory;
+}
+
 void GameState::update_world(const std::vector<EntityDTO>& world) {
     std::lock_guard<std::mutex> lock(m);
     entities.clear();
@@ -125,4 +143,3 @@ void GameState::update_world(const std::vector<EntityDTO>& world) {
         entities[render_id_for(entity)] = render;
     }
 }
-

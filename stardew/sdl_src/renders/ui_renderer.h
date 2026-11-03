@@ -31,7 +31,6 @@ private:
     void render_ui_clock() const;
     void render_chat_text() const;
     void render_entity_gold() const;
-    void render_inventory_bar() const;
 
 public:
     UIRenderer(int id, SDL2pp::Renderer& renderer, TextureManager& texture_manager,

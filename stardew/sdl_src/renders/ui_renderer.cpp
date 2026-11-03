@@ -182,13 +182,6 @@ void UIRenderer::render_entity_gold() const {
     }
 }
 
-void UIRenderer::render_inventory_bar() const {
-    auto inventory_bar = texture_manager.get_texture(INVENTORY_BAR);
-    SDL2pp::Rect dst_rect(POS_X_INVENTORY_BAR, POS_Y_INVENTORY_BAR, INVENTORY_BAR_WIDTH,
-                          INVENTORY_BAR_HEIGHT);
-    renderer.Copy(*inventory_bar, SDL2pp::NullOpt, dst_rect);
-}
-
 void UIRenderer::render() {
     render_ui_bar();
     render_ui_clock();
@@ -196,5 +189,4 @@ void UIRenderer::render() {
     render_ui_health_bar();
     render_entity_gold();
     render_chat_text();
-    render_inventory_bar();
 }

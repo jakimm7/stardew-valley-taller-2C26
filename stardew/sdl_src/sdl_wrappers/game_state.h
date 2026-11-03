@@ -15,7 +15,9 @@ private:
     GameTime time;
     std::string chat_message;
     bool waiting_for_day = false;
+    std::unordered_map<int, std::vector<InventorySlotDTO>> players_inventories;
     std::mutex m;
+
     std::string direction_to_state(uint8_t direction);
 
 public:
@@ -56,6 +58,12 @@ public:
 
     // Devuelve un mapa con las copias actuales de las entidades
     std::unordered_map<int, EntityRender> get_copy();
+
+    // Devuelve el inventario de un jugador específico
+    std::vector<InventorySlotDTO> get_player_inventory(int player_id);
+
+    // Actualiza el inventario con los datos que llegan del servidor
+    void update_inventory(int player_id, const std::vector<InventorySlotDTO>& new_inventory);
 
     // Actualiza el estado del mundo con la lista de entidades
     void update_world(const std::vector<EntityDTO>& world);
