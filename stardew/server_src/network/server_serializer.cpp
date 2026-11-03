@@ -65,23 +65,6 @@ Interact_SS::Interact_SS(Protocol& protocol): ServerSerializer(protocol) {
     };
 
     actionDispatcher[BED] = [this](const ServerResponseDTO& dto) {
-<<<<<<< HEAD
-        this->protocol.send_uint8(dto.status);
-        this->protocol.send_string(dto.message);
-    };
-}
-
-Settings_SS::Settings_SS(Protocol& protocol): ServerSerializer(protocol) {
-    for (uint8_t action: {SOUND_CONTROL, MUSIC_CONTROL}) {
-        actionDispatcher[action] = [this](const ServerResponseDTO& dto) {
-            this->protocol.send_uint8(dto.status);
-            this->protocol.send_uint8(dto.sub_action);
-        };
-    }
-
-    actionDispatcher[MULTIPLAYER] = [this](const ServerResponseDTO& dto) {
-=======
->>>>>>> feature/server-client-protocol
         this->protocol.send_uint8(dto.status);
         this->protocol.send_string(dto.message);
     };

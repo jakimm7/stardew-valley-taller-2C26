@@ -36,17 +36,10 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
         if (response.action != BED)
             return;
 
-<<<<<<< HEAD
-        game_state.set_waiting_for_day(response.message.empty());
-        game_state.add_chat_message(response.message.empty()
-                                             ? "Esperando a los demas... (moverte cancela)"
-                                             : response.message);
-=======
         const bool slept = response.status == STATUS_OK;
         game_state.set_waiting_for_day(slept);
         game_state.add_chat_message(slept ? "Durmiendo... esperando a los demas"
                                           : response.message);
->>>>>>> feature/server-client-protocol
     };
 
 
