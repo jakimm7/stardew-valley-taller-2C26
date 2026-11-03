@@ -30,16 +30,28 @@ public:
 
     // Actualiza el tiempo del juego
     void update_time(uint16_t day, uint8_t hour, uint8_t minute);
+
+    // Establece si el juego está esperando a que todos los jugadores esten listos para pasar al
+    // siguiente dia
     void set_waiting_for_day(bool waiting);
+
+    // Pregunta si el juego está esperando a que todos los jugadores esten listos para pasar al
+    // siguiente dia
     bool is_waiting_for_day();
 
     // Devuelve una copia del tiempo del juego
     GameTime get_time();
 
+    // Manda una entidad a desmayarse
     void pass_out_entity(int id);
-    void update_entity_stats(int id, uint16_t hp, uint16_t energy, uint16_t gold,
-                             bool unconscious);
+
+    // Actualiza las stats de una entidad
+    void update_entity_stats(int id, uint16_t hp, uint16_t energy, uint16_t gold, bool unconscious);
+
+    // Agrega un mensaje de chat
     void add_chat_message(const std::string& message);
+
+    // Devuelve el mensaje de chat actual
     std::string get_chat_message();
 
     // Devuelve un mapa con las copias actuales de las entidades
