@@ -13,9 +13,6 @@ CameraRenderer::CameraRenderer(SDL2pp::Renderer& renderer, TextureManager& textu
 }
 
 const char* CameraRenderer::texture_path_for_entity(const EntityRender& entity) const {
-    if (entity.type != ENTITY_TYPE_NPC)  // Esto despues se cambia por el sprite og del pj
-        return CLINT_PATH;
-
     switch (entity.id) {
         case NPC_MARNIE:
             return MARNIE_PATH;
