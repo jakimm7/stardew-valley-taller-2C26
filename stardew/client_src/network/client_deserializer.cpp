@@ -159,10 +159,12 @@ Interact_CD::Interact_CD(Protocol& protocol): ClientDeserializer(protocol) {
     };
 
     this->actionDispatcher[BED] = [this]() {
-        std::string msg = this->protocol.receive_string();
-        return ServerResponseDTO{.domain = INTERACT,
-                                 .action = BED,
-                                 .message = std::move(msg)};
+        ServerResponseDTO responseDTO;
+        responseDTO.domain = INTERACT;
+        responseDTO.action = BED;
+        responseDTO.status = this->protocol.receive_uint8();
+        responseDTO.message = this->protocol.receive_string();
+        return responseDTO;
     };
 }
 

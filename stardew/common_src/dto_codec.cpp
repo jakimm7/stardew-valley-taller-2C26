@@ -37,6 +37,10 @@ void DtoCodec::send_entities(const std::vector<EntityDTO>& entities) {
         protocol.send_uint8(entity.type);
         protocol.send_uint16(entity.pos_x);
         protocol.send_uint16(entity.pos_y);
+        if (entity.type == ENTITY_TYPE_BED) {
+            protocol.send_uint16(entity.width);
+            protocol.send_uint16(entity.height);
+        }
         protocol.send_uint8(entity.direction);
         protocol.send_uint8(entity.state);
         protocol.send_uint8(entity.hp);
@@ -57,6 +61,10 @@ std::vector<EntityDTO> DtoCodec::receive_entities() {
         entity.type = protocol.receive_uint8();
         entity.pos_x = protocol.receive_uint16();
         entity.pos_y = protocol.receive_uint16();
+        if (entity.type == ENTITY_TYPE_BED) {
+            entity.width = protocol.receive_uint16();
+            entity.height = protocol.receive_uint16();
+        }
         entity.direction = protocol.receive_uint8();
         entity.state = protocol.receive_uint8();
         entity.hp = protocol.receive_uint8();

@@ -92,10 +92,6 @@ ServerResponseDTO GameWorld::player_sleep(uint16_t player_id) {
     response.domain = INTERACT;
     response.action = BED;
     response.status = slept ? STATUS_OK : STATUS_ERROR;
-    response.actor_id = player_id;
-    response.hp = player.get_hp();
-    response.energy = player.get_energy();
-    response.gold = player.get_gold();
     response.message = slept ? "" : "Tenes que estar en tu cama para dormir";
     return response;
 }

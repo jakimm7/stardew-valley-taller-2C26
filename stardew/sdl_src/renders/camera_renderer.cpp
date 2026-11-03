@@ -40,6 +40,14 @@ int CameraRenderer::render_direction(std::string direction) const {
     return DOWN_MOVEMENT;
 }
 
+void CameraRenderer::render_bed(const EntityRender& bed, const SDL2pp::Rect& camera) {
+    auto textura = texture_manager.get_texture(FURNITURE_PATH);
+    textura->SetColorMod(255, 255, 255);
+    SDL2pp::Rect src_rect(BED_SRC_X, BED_SRC_Y, BED_SRC_W, BED_SRC_H);
+    SDL2pp::Rect dst_rect(bed.x - camera.x, bed.y - camera.y, bed.width, bed.height);
+    renderer.Copy(*textura, src_rect, dst_rect);
+}
+
 void CameraRenderer::set_color_by_id(int id, SDL2pp::Texture& texture) const {
     if (id != my_id) {
         texture.SetColorMod(255, 100, 100);
@@ -104,10 +112,17 @@ void CameraRenderer::render() {
 
     render_background(renderer, texture_manager, camera);
 
+    for (const auto& [id, entity]: entities)
+        if (entity.type == ENTITY_TYPE_BED)
+            render_bed(entity, camera);
+
     for (const auto& [id, entity]: entities) {
+        if (entity.type == ENTITY_TYPE_BED)
+            continue;
         auto textura = texture_manager.get_texture(texture_path_for_entity(entity));
         render_pj(entity, id, *textura, camera);
     }
+
 
     renderer.SetScale(CAMERA_ZOOM_BASE, CAMERA_ZOOM_BASE);
 }
