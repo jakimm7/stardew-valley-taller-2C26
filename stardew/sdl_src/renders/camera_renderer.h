@@ -21,6 +21,7 @@ private:
     void set_color_by_id(int id, SDL2pp::Texture& texture) const;
     void render_background(SDL2pp::Renderer& renderer, TextureManager& texture_manager,
                            const SDL2pp::Rect& camera) const;
+    void render_bed(const EntityRender& bed, const SDL2pp::Rect& camera);
     void render_pj(EntityRender entity, int id, SDL2pp::Texture& textura,
                    const SDL2pp::Rect& camera);
 

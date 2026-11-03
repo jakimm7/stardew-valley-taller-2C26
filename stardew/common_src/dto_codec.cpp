@@ -61,7 +61,11 @@ std::vector<EntityDTO> DtoCodec::receive_entities() {
         entity.type = protocol.receive_uint8();
         entity.pos_x = protocol.receive_uint16();
         entity.pos_y = protocol.receive_uint16();
+<<<<<<< HEAD
         if (entity.type == ENTITY_TYPE_BED){
+=======
+        if (entity.type == ENTITY_TYPE_BED) {
+>>>>>>> feature/server-client-protocol
             entity.width = protocol.receive_uint16();
             entity.height = protocol.receive_uint16();
         }
