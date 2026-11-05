@@ -24,6 +24,7 @@ target_sources(taller_server PRIVATE
         network/acceptor.cpp
         network/client_handler.cpp
         network/server_deserializer.cpp
+        network/receiver_handler.cpp
         network/server_protocol.cpp
         network/server_receiver.cpp
         network/server_sender.cpp
