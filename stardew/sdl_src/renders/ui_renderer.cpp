@@ -150,10 +150,9 @@ void UIRenderer::render_chat_text() const {
     renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
     renderer.SetDrawColor(0, 0, 0, 150);
 
-    // margen
-    int padding = 6;
-    SDL2pp::Rect bg_rect(dst_rect.x - padding, dst_rect.y - padding, dst_rect.w + (padding * 2),
-                         dst_rect.h + (padding * 2));
+    SDL2pp::Rect bg_rect(dst_rect.x - CHAT_BACKGROUND_PADDING, dst_rect.y - CHAT_BACKGROUND_PADDING,
+                         dst_rect.w + (CHAT_BACKGROUND_PADDING * 2),
+                         dst_rect.h + (CHAT_BACKGROUND_PADDING * 2));
 
     renderer.FillRect(bg_rect);
     renderer.Copy(text_texture, SDL2pp::NullOpt, dst_rect);
