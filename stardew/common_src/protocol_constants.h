@@ -16,7 +16,10 @@ constexpr uint8_t CHAT = 4;
 constexpr uint8_t SETTINGS = 5;
 constexpr uint8_t SERVER_IMPULSE = 6;  // Respuestas que da el server sin que haya una operacion x
                                        // parte del cliente (ejemplo que se baje la vida)
-constexpr uint8_t DECREASE_HP = 7;     // PROVISORIA PARA DEMO
+constexpr uint8_t DECREASE_HP = 7;
+constexpr uint8_t DECREASE_ENERGY = 8;
+constexpr uint8_t INCREASE_GOLD = 9;
+
 
 // Acciones del dominio de SESSION_ADMIN
 constexpr uint8_t CREATE_GAME = 0;
@@ -125,14 +128,14 @@ constexpr uint8_t QUALITY_PERFECT = 4;
 constexpr uint8_t TILL = 0;  // Labrar
 constexpr uint8_t CULTIVATE = 1;
 
-// Provisoria (solo para DEMO o PARA LOS CHEATS)
+// Provisoria (PARA LOS CHEATS)
 constexpr uint8_t DECREASE_HP_ACT = 0;
 constexpr int HP_QUANTUM = 25;  // Cantidad de vida que se quita al jugador
                                 // cuando se presiona la tecla J
-constexpr uint8_t DECREASE_ENERGY_ACT = 0;
+constexpr uint8_t DECREASE_ENERGY_ACT = 1;
 constexpr int ENERGY_QUANTUM = 10;  // Cantidad de energía que se quita al jugador
                                     // cuando se presiona la tecla K
-constexpr uint8_t INCREASE_GOLD_ACT = 0;
+constexpr uint8_t INCREASE_GOLD_ACT = 2;
 constexpr int GOLD_QUANTUM = 50;  // Cantidad de oro que se agrega al jugador
                                   // cuando se presiona la tecla L
 

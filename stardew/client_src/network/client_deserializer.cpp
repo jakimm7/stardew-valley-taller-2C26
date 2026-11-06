@@ -9,7 +9,7 @@
 using namespace Protocol_constants;
 
 ClientDeserializer::ClientDeserializer(Protocol& protocol):
-    protocol(protocol), dto_codec(protocol) {}
+        protocol(protocol), dto_codec(protocol) {}
 
 ServerResponseDTO ClientDeserializer::deserialize() {
     uint8_t action_id = this->protocol.receive_uint8();
@@ -23,8 +23,8 @@ SessionAdmin_CD::SessionAdmin_CD(Protocol& protocol): ClientDeserializer(protoco
             responseDTO.domain = SESSION_ADMIN;
             responseDTO.action = action;
             responseDTO.status = this->protocol.receive_uint8();
-            responseDTO.target_id = this->protocol.receive_uint16(); // game_id
-            responseDTO.actor_id = this->protocol.receive_uint16(); // player_id
+            responseDTO.target_id = this->protocol.receive_uint16();  // game_id
+            responseDTO.actor_id = this->protocol.receive_uint16();   // player_id
             responseDTO.map_id = this->protocol.receive_uint8();
             responseDTO.message = this->protocol.receive_string();
             responseDTO.skin = this->dto_codec.receive_skin();
@@ -32,13 +32,15 @@ SessionAdmin_CD::SessionAdmin_CD(Protocol& protocol): ClientDeserializer(protoco
         };
     }
     this->actionDispatcher[LIST_MAPS] = [this]() {
-        return ServerResponseDTO{
-                .domain = SESSION_ADMIN, .action = LIST_MAPS, .maps = this->dto_codec.receive_maps()};
+        return ServerResponseDTO{.domain = SESSION_ADMIN,
+                                 .action = LIST_MAPS,
+                                 .maps = this->dto_codec.receive_maps()};
     };
 
     this->actionDispatcher[LIST_GAMES] = [this]() {
-        return ServerResponseDTO{
-                .domain = SESSION_ADMIN, .action = LIST_GAMES, .games = this->dto_codec.receive_games()};
+        return ServerResponseDTO{.domain = SESSION_ADMIN,
+                                 .action = LIST_GAMES,
+                                 .games = this->dto_codec.receive_games()};
     };
 }
 
@@ -149,7 +151,7 @@ Interact_CD::Interact_CD(Protocol& protocol): ClientDeserializer(protocol) {
         responseDTO.action = INVENTORY;
         responseDTO.status = this->protocol.receive_uint8();
         responseDTO.sub_action = this->protocol.receive_uint8();
-        responseDTO.target_id = this->protocol.receive_uint16(); // OBJECT ID
+        responseDTO.target_id = this->protocol.receive_uint16();  // OBJECT ID
         if (responseDTO.sub_action == FURNITURE) {
             responseDTO.pos_x = this->protocol.receive_uint16();
             responseDTO.pos_y = this->protocol.receive_uint16();
@@ -174,7 +176,7 @@ Chat_CD::Chat_CD(Protocol& protocol): ClientDeserializer(protocol) {
         responseDTO.domain = CHAT;
         responseDTO.action = MERCHANT_CHAT;
         responseDTO.status = this->protocol.receive_uint8();
-        responseDTO.target_id = this->protocol.receive_uint16(); // MERCHANT_ID
+        responseDTO.target_id = this->protocol.receive_uint16();  // MERCHANT_ID
         responseDTO.gold = this->protocol.receive_uint16();
         responseDTO.message = this->protocol.receive_string();
         responseDTO.items = this->dto_codec.receive_items();
@@ -187,7 +189,7 @@ Chat_CD::Chat_CD(Protocol& protocol): ClientDeserializer(protocol) {
         responseDTO.domain = CHAT;
         responseDTO.action = PLAYER_CHAT;
         responseDTO.status = this->protocol.receive_uint8();
-        responseDTO.sub_action = this->protocol.receive_uint8(); // CHAT_MODE
+        responseDTO.sub_action = this->protocol.receive_uint8();      // CHAT_MODE
         responseDTO.receiver_name = this->protocol.receive_string();  // vacio si es publico
         responseDTO.message = this->protocol.receive_string();        // su mensaje o el error
         return responseDTO;
@@ -249,16 +251,17 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol): ClientDeserializer(proto
         ServerResponseDTO responseDTO;
         responseDTO.domain = SERVER_IMPULSE;
         responseDTO.action = CHAT_UPDATE;
-        responseDTO.sub_action = this->protocol.receive_uint8();    // PUBLIC_CHAT o PRIVATE_CHAT (modo)
+        responseDTO.sub_action =
+                this->protocol.receive_uint8();  // PUBLIC_CHAT o PRIVATE_CHAT (modo)
         responseDTO.sender_name = this->protocol.receive_string();  // quien envio el mensaje
-        responseDTO.message = this->protocol.receive_string();     // que mensaje
+        responseDTO.message = this->protocol.receive_string();      // que mensaje
         return responseDTO;
     };
 
     this->actionDispatcher[ENTITY_UPDATE] = [this]() {
         ServerResponseDTO responseDTO;
         responseDTO.domain = SERVER_IMPULSE;
-        responseDTO.action= ENTITY_UPDATE;
+        responseDTO.action = ENTITY_UPDATE;
         responseDTO.sub_action = this->protocol.receive_uint8();  // tipo de entidad
         responseDTO.target_id = this->protocol.receive_uint16();  // id de la entidad en particular
         responseDTO.hp = this->protocol.receive_uint16();
@@ -268,10 +271,7 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol): ClientDeserializer(proto
     };
 
     this->actionDispatcher[DAY_UPDATE] = [this]() {
-        return ServerResponseDTO{
-            .domain = SERVER_IMPULSE,
-            .action = DAY_UPDATE
-        };
+        return ServerResponseDTO{.domain = SERVER_IMPULSE, .action = DAY_UPDATE};
     };
 }
 
@@ -281,6 +281,28 @@ DecreaseLife_CD::DecreaseLife_CD(Protocol& protocol): ClientDeserializer(protoco
         responseDTO.domain = DECREASE_HP;
         responseDTO.action = DECREASE_HP_ACT;
         responseDTO.hp = this->protocol.receive_uint16();
+        responseDTO.status = this->protocol.receive_uint8();
+        return responseDTO;
+    };
+}
+
+DecreaseEnergy_CD::DecreaseEnergy_CD(Protocol& protocol): ClientDeserializer(protocol) {
+    this->actionDispatcher[DECREASE_ENERGY_ACT] = [this]() {
+        ServerResponseDTO responseDTO;
+        responseDTO.domain = DECREASE_ENERGY;
+        responseDTO.action = DECREASE_ENERGY_ACT;
+        responseDTO.energy = this->protocol.receive_uint16();
+        responseDTO.status = this->protocol.receive_uint8();
+        return responseDTO;
+    };
+}
+
+IncreaseGold_CD::IncreaseGold_CD(Protocol& protocol): ClientDeserializer(protocol) {
+    this->actionDispatcher[INCREASE_GOLD_ACT] = [this]() {
+        ServerResponseDTO responseDTO;
+        responseDTO.domain = INCREASE_GOLD;
+        responseDTO.action = INCREASE_GOLD_ACT;
+        responseDTO.gold = this->protocol.receive_uint16();
         responseDTO.status = this->protocol.receive_uint8();
         return responseDTO;
     };

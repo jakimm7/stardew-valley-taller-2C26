@@ -7,13 +7,14 @@
 #include <unordered_map>
 #include <vector>
 
+#include "../../common_src/dto_codec.h"
 #include "../../common_src/dtos.h"
 #include "../../common_src/protocol.h"
-#include "../../common_src/dto_codec.h"
 
 class ClientSerializer {
 protected:
-    // Handler que se guarda dentro del actionDispatcher que representa la funcion serializadora según el byte que llega
+    // Handler que se guarda dentro del actionDispatcher que representa la funcion serializadora
+    // según el byte que llega
     using Handler = std::function<void(const OperationDTO&)>;
     // Map de sub-accion -> handler que manda los campos extra de esa sub-accion
     using SubDispatcher = std::unordered_map<uint8_t, Handler>;
@@ -27,10 +28,11 @@ protected:
     std::unordered_map<uint8_t, Handler> actionDispatcher;
 
     // Busca la sub-accion del dto y deja que su handler mande los campos que faltan.
-    static void dispatch_sub_action(const SubDispatcher& dispatcher, const OperationDTO& operationDTO,
-                                    const std::string& error);
+    static void dispatch_sub_action(const SubDispatcher& dispatcher,
+                                    const OperationDTO& operationDTO, const std::string& error);
 
-    // Funciones que mandan 2 strings y 1 byte y luego 2 bytes llamando a su metodo correspondiente en el protocolo
+    // Funciones que mandan 2 strings y 1 byte y luego 2 bytes llamando a su metodo correspondiente
+    // en el protocolo
     void send_2_strings(const std::string& string1, const std::string& string2);
     void send_3_bytes(uint8_t byte, uint16_t id);
 
@@ -91,6 +93,20 @@ public:
     explicit DecreaseLife_CS(Protocol& protocol);
 
     ~DecreaseLife_CS() override = default;
+};
+
+class DecreaseEnergy_CS: public ClientSerializer {
+public:
+    explicit DecreaseEnergy_CS(Protocol& protocol);
+
+    ~DecreaseEnergy_CS() override = default;
+};
+
+class IncreaseGold_CS: public ClientSerializer {
+public:
+    explicit IncreaseGold_CS(Protocol& protocol);
+
+    ~IncreaseGold_CS() override = default;
 };
 
 #endif

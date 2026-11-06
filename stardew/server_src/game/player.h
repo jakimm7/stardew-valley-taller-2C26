@@ -4,11 +4,11 @@
 #include <cstdint>
 #include <string>
 
-#include "game_saver.h"
+#include "../../common_src/dtos.h"
 #include "model/furniture/bed.h"
 #include "model/inventory.h"
 
-#include "../../common_src/dtos.h"
+#include "game_saver.h"
 
 class Player {
 private:
@@ -30,10 +30,10 @@ private:
     void give_starter_kit();
 
 public:
-    //constructor para jugador q nunca entró
+    // constructor para jugador q nunca entró
     Player(uint16_t id, const std::string& name, uint8_t initial_zone, uint16_t x, uint16_t y,
            uint16_t hp, uint16_t energy, uint16_t gold, std::vector<SkinLayerDTO> skin);
-    //constructor para jugador q ya se había unido
+    // constructor para jugador q ya se había unido
     Player(uint16_t id, const PlayerSave& save, uint8_t initial_zone, uint16_t x, uint16_t y,
            uint16_t max_hp, uint16_t max_energy);
 

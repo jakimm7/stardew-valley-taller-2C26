@@ -6,9 +6,9 @@
 #include <unordered_map>
 #include <vector>
 
+#include "../../common_src/dto_codec.h"
 #include "../../common_src/dtos.h"
 #include "../../common_src/protocol.h"
-#include "../../common_src/dto_codec.h"
 
 // El deserializador no es dueño del protocolo: lo recibe por referencia y quien
 // maneja la conexion (el receiver) es quien tiene el socket y el Protocol.
@@ -72,6 +72,18 @@ class DecreaseLife_CD: public ClientDeserializer {
 public:
     explicit DecreaseLife_CD(Protocol& protocol);
     ~DecreaseLife_CD() override = default;
+};
+
+class DecreaseEnergy_CD: public ClientDeserializer {
+public:
+    explicit DecreaseEnergy_CD(Protocol& protocol);
+    ~DecreaseEnergy_CD() override = default;
+};
+
+class IncreaseGold_CD: public ClientDeserializer {
+public:
+    explicit IncreaseGold_CD(Protocol& protocol);
+    ~IncreaseGold_CD() override = default;
 };
 
 class ServerImpulse_CD: public ClientDeserializer {

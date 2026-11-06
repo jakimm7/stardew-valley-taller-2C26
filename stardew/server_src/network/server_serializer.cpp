@@ -149,3 +149,17 @@ DecreaseLife_SS::DecreaseLife_SS(Protocol& protocol): ServerSerializer(protocol)
         this->protocol.send_uint8(dto.status);
     };
 }
+
+DecreaseEnergy_SS::DecreaseEnergy_SS(Protocol& protocol): ServerSerializer(protocol) {
+    actionDispatcher[DECREASE_ENERGY_ACT] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_uint16(dto.energy);
+        this->protocol.send_uint8(dto.status);
+    };
+}
+
+IncreaseGold_SS::IncreaseGold_SS(Protocol& protocol): ServerSerializer(protocol) {
+    actionDispatcher[INCREASE_GOLD_ACT] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_uint16(dto.gold);
+        this->protocol.send_uint8(dto.status);
+    };
+}

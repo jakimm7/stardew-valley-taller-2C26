@@ -42,6 +42,8 @@ public:
 
     ServerResponseDTO move_player(uint16_t player_id, uint8_t direction);
     ServerResponseDTO decrease_player_hp(uint16_t player_id, uint16_t damage);
+    ServerResponseDTO decrease_player_energy(uint16_t player_id, uint16_t reason);
+    ServerResponseDTO increase_player_gold(uint16_t player_id, uint16_t amount);
     void change_zone(uint16_t player_id, uint8_t new_zone);
     ServerResponseDTO player_sleep(uint16_t player_id);
     ServerResponseDTO talk_to_npc(uint16_t player_id, uint16_t npc_id) const;

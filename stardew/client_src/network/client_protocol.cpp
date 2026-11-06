@@ -14,6 +14,8 @@ ClientProtocol::ClientProtocol(Socket&& socket): protocol(std::move(socket)) {
     serializers[CHAT] = std::make_unique<Chat_CS>(protocol);
     serializers[SETTINGS] = std::make_unique<Settings_CS>(protocol);
     serializers[DECREASE_HP] = std::make_unique<DecreaseLife_CS>(protocol);
+    serializers[DECREASE_ENERGY] = std::make_unique<DecreaseEnergy_CS>(protocol);
+    serializers[INCREASE_GOLD] = std::make_unique<IncreaseGold_CS>(protocol);
 
     deserializers[SESSION_ADMIN] = std::make_unique<SessionAdmin_CD>(protocol);
     deserializers[MOVEMENT] = std::make_unique<Movement_CD>(protocol);
@@ -22,6 +24,8 @@ ClientProtocol::ClientProtocol(Socket&& socket): protocol(std::move(socket)) {
     deserializers[CHAT] = std::make_unique<Chat_CD>(protocol);
     deserializers[SETTINGS] = std::make_unique<Settings_CD>(protocol);
     deserializers[DECREASE_HP] = std::make_unique<DecreaseLife_CD>(protocol);
+    deserializers[DECREASE_ENERGY] = std::make_unique<DecreaseEnergy_CD>(protocol);
+    deserializers[INCREASE_GOLD] = std::make_unique<IncreaseGold_CD>(protocol);
     deserializers[SERVER_IMPULSE] = std::make_unique<ServerImpulse_CD>(protocol);
 }
 
