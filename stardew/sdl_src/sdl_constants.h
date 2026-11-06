@@ -153,7 +153,14 @@ constexpr int INVENTORY_BAR_HEIGHT = 50;
 constexpr int INVENTORY_BAR_PADDING = 20;
 constexpr int POS_X_INVENTORY_BAR = (WINDOW_WIDTH - INVENTORY_BAR_WIDTH) / 2;
 constexpr int POS_Y_INVENTORY_BAR = WINDOW_HEIGHT - INVENTORY_BAR_HEIGHT - INVENTORY_BAR_PADDING;
-
+constexpr size_t INVENTORY_SLOT_COUNT = 9;
+constexpr int INVENTORY_SLOT_SIZE = 40;
+constexpr int INVENTORY_ITEM_SIZE = 25;
+constexpr int INVENTORY_PADDING_X = 21;
+constexpr int INVENTORY_PADDING_Y = 13;
+constexpr int SLOT_Y = POS_Y_INVENTORY_BAR + INVENTORY_PADDING_Y - 7;
+constexpr int SLOT_SIZE = INVENTORY_SLOT_SIZE + 3;
+constexpr int BORDER_WIDTH = 3;
 }  // namespace SDL_Constants
 
 #endif  // SDL_CONSTANTS_H
