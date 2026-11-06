@@ -24,6 +24,9 @@ private:
 
     std::string generate_join_code();
     GameSession* find_by_join_code_locked(const std::string& join_code);
+    GameSession& create_game_locked(const std::string& name, uint8_t map_id,
+                                    const std::string& join_code, bool multiplayer);
+    void load_saved_games();
 
 public:
     explicit GamesManager(const GameConfig& cfg);

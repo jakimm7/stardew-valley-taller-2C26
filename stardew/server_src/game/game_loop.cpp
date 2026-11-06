@@ -67,6 +67,12 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
         return;
     }
 
+    if (dto.domain == SETTINGS && dto.action == MULTIPLAYER) {
+        saver.set_multiplayer(true);
+        saver.save(world.build_save());
+        return;
+    }
+
     if (!world.has_player(player_id))
         return;
 
@@ -150,6 +156,7 @@ void GameLoop::handle_join(uint16_t player_id, const OperationDTO& dto) {
     if (world.has_player(player_id))
         return;
     world.add_player(player_id, dto.player_name, dto.skin);
+    saver.save(world.build_save());
     clients_manager.send_to(player_id, world.build_time_change());
     send_zone_snapshots(world.get_player_zone(player_id));
 }

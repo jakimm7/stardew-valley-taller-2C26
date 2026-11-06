@@ -2,6 +2,7 @@
 #define GAME_SAVER_H
 
 #include <cstdint>
+#include <fstream>
 #include <optional>
 #include <string>
 #include <vector>
@@ -22,11 +23,45 @@ struct WorldSave {
     std::vector<PlayerSave> players;
 };
 
+struct SaveHeader {
+    std::string join_code;
+    std::string name;
+    uint8_t map_id;
+    bool multiplayer;
+};
+
+constexpr char SAVES_DIR[] = "saves";
+constexpr char SAVE_EXTENSION[] = ".sav";
+
 class GameSaver {
 private:
-    std::optional<WorldSave> last_save;
+    SaveHeader header;
+    const std::string path;
+
+    template <typename T>
+    static void write_value(std::ofstream& out, T value) {
+        out.write(reinterpret_cast<const char*>(&value), sizeof(T));
+    }
+
+    template <typename T>
+    static T read_value(std::ifstream& in) {
+        T value{};
+        in.read(reinterpret_cast<char*>(&value), sizeof(T));
+        return value;
+    }
+
+    static void write_string(std::ofstream& out, const std::string& str);
+    static std::string read_string(std::ifstream& in);
+    static SaveHeader read_header_from(std::ifstream& in);
 
 public:
+    explicit GameSaver(const SaveHeader& header);
+
+    static std::string path_for(const std::string& join_code);
+    static std::optional<SaveHeader> read_header(const std::string& path);
+
+    void set_multiplayer(bool multiplayer);
+
     void save(const WorldSave& state);
     std::optional<WorldSave> load() const;
 };

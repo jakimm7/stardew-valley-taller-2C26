@@ -1,5 +1,8 @@
 #include "games_manager.h"
 
+#include <filesystem>
+#include <iostream>
+#include <optional>
 #include <utility>
 
 constexpr char JOIN_CODE_ALPHABET[] = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -7,7 +10,35 @@ constexpr size_t JOIN_CODE_ALPHABET_SIZE = sizeof(JOIN_CODE_ALPHABET) - 1;
 constexpr size_t JOIN_CODE_LENGTH = 6;
 
 GamesManager::GamesManager(const GameConfig& cfg):
-        config(cfg), rng(std::random_device{}()), next_game_id(0) {}
+        config(cfg), rng(std::random_device{}()), next_game_id(0) {
+    load_saved_games();
+}
+
+void GamesManager::load_saved_games() {
+    std::error_code ec;
+    for (const auto& entry: std::filesystem::directory_iterator(SAVES_DIR, ec)) {
+        if (entry.path().extension() != SAVE_EXTENSION)
+            continue;
+
+        std::optional<SaveHeader> header = GameSaver::read_header(entry.path().string());
+        if (!header || !is_valid_map(header->map_id) ||
+            find_by_join_code_locked(header->join_code) != nullptr) {
+            std::cerr << "Se ignora el guardado " << entry.path() << "\n";
+            continue;
+        }
+        create_game_locked(header->name, header->map_id, header->join_code, header->multiplayer);
+    }
+}
+
+GameSession& GamesManager::create_game_locked(const std::string& name, uint8_t map_id,
+                                              const std::string& join_code, bool multiplayer) {
+    uint16_t game_id = next_game_id++;
+    auto game =
+            std::make_unique<GameSession>(game_id, name, map_id, join_code, multiplayer, config);
+    GameSession& created = *game;
+    games.emplace(game_id, std::move(game));
+    return created;
+}
 
 std::string GamesManager::generate_join_code() {
     std::uniform_int_distribution<size_t> char_dist(0, JOIN_CODE_ALPHABET_SIZE - 1);
@@ -16,7 +47,8 @@ std::string GamesManager::generate_join_code() {
         code.clear();
         for (size_t i = 0; i < JOIN_CODE_LENGTH; i++)
             code.push_back(JOIN_CODE_ALPHABET[char_dist(rng)]);
-    } while (find_by_join_code_locked(code) != nullptr);
+    } while (find_by_join_code_locked(code) != nullptr ||
+             std::filesystem::exists(GameSaver::path_for(code)));
     return code;
 }
 
@@ -24,11 +56,7 @@ bool GamesManager::is_valid_map(uint8_t map_id) const { return map_id < config.s
 
 GameSession& GamesManager::create_game(const std::string& name, uint8_t map_id) {
     std::lock_guard<std::mutex> lock(mutex);
-    uint16_t game_id = next_game_id++;
-    auto game = std::make_unique<GameSession>(game_id, name, map_id, generate_join_code(), config);
-    GameSession& created = *game;
-    games.emplace(game_id, std::move(game));
-    return created;
+    return create_game_locked(name, map_id, generate_join_code(), false);
 }
 
 GameSession* GamesManager::find_by_join_code_locked(const std::string& join_code) {
