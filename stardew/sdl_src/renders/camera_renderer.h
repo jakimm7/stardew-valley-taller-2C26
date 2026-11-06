@@ -24,6 +24,7 @@ private:
     void render_bed(const EntityRender& bed, const SDL2pp::Rect& camera);
     void render_pj(EntityRender entity, int id, SDL2pp::Texture& textura,
                    const SDL2pp::Rect& camera);
+    void render_selected_item(const EntityRender& player, const SDL2pp::Rect& camera);
 
 public:
     CameraRenderer(SDL2pp::Renderer& renderer, TextureManager& texture_manager,

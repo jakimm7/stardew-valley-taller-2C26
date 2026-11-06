@@ -129,6 +129,16 @@ void GameState::update_inventory(int player_id,
     players_inventories[player_id] = new_inventory;
 }
 
+void GameState::set_selected_inventory_slot(size_t slot) {
+    std::lock_guard<std::mutex> lock(m);
+    selected_inventory_slot = slot;
+}
+
+size_t GameState::get_selected_inventory_slot() {
+    std::lock_guard<std::mutex> lock(m);
+    return selected_inventory_slot;
+}
+
 void GameState::update_world(const std::vector<EntityDTO>& world) {
     std::lock_guard<std::mutex> lock(m);
     entities.clear();
