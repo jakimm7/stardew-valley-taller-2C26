@@ -30,6 +30,9 @@ public:
     // Actualiza la salud de una entity específica
     void update_entity_health(int id, uint8_t health);
 
+    // Actualiza el oro de una entity específica
+    void update_entity_gold(int id, uint16_t gold);
+
     // Actualiza el tiempo del juego
     void update_time(uint16_t day, uint8_t hour, uint8_t minute);
 

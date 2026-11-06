@@ -6,9 +6,9 @@
 #include <unordered_map>
 #include <vector>
 
+#include "../../common_src/dto_codec.h"
 #include "../../common_src/dtos.h"
 #include "../../common_src/protocol.h"
-#include "../../common_src/dto_codec.h"
 
 class ServerSerializer {
 protected:
@@ -84,6 +84,20 @@ public:
     explicit DecreaseLife_SS(Protocol& protocol);
 
     ~DecreaseLife_SS() override = default;
+};
+
+class DecreaseEnergy_SS: public ServerSerializer {
+public:
+    explicit DecreaseEnergy_SS(Protocol& protocol);
+
+    ~DecreaseEnergy_SS() override = default;
+};
+
+class IncreaseGold_SS: public ServerSerializer {
+public:
+    explicit IncreaseGold_SS(Protocol& protocol);
+
+    ~IncreaseGold_SS() override = default;
 };
 
 #endif

@@ -98,8 +98,8 @@ Interact_CS::Interact_CS(Protocol& protocol): ClientSerializer(protocol) {
     //
     // actionDispatcher[PARCEL] = [this, parcel_actions = std::move(parcel_actions)](
     //                                    const OperationDTO& operationDTO) {
-    //     send_3_bytes(operationDTO.sub_action, operationDTO.target_id);  // CULTIVATE/TILL, PARCEL_ID
-    //     dispatch_sub_action(parcel_actions, operationDTO,
+    //     send_3_bytes(operationDTO.sub_action, operationDTO.target_id);  // CULTIVATE/TILL,
+    //     PARCEL_ID dispatch_sub_action(parcel_actions, operationDTO,
     //                         "Acción para interactuar con parcela invalida");
     // };
 
@@ -112,7 +112,8 @@ Interact_CS::Interact_CS(Protocol& protocol): ClientSerializer(protocol) {
 
     actionDispatcher[INVENTORY] = [this, inventory_actions = std::move(inventory_actions)](
                                           const OperationDTO& operationDTO) {
-        send_3_bytes(operationDTO.sub_action, operationDTO.target_id);  // OBJECT/FURNITURE, OBJECT_ID
+        send_3_bytes(operationDTO.sub_action,
+                     operationDTO.target_id);  // OBJECT/FURNITURE, OBJECT_ID
         dispatch_sub_action(inventory_actions, operationDTO, "Objeto para interactuar invalido");
     };
 
@@ -133,12 +134,12 @@ Chat_CS::Chat_CS(Protocol& protocol): ClientSerializer(protocol) {
         chat_modes[mode] = [](const OperationDTO&) {};
     }
 
-    actionDispatcher[PLAYER_CHAT] = [this, chat_modes = std::move(chat_modes)](
-                                            const OperationDTO& operationDTO) {
-        this->protocol.send_uint8(operationDTO.sub_action);  // CHAT_MODE
-        this->protocol.send_string(operationDTO.message);    // mensaje
-        dispatch_sub_action(chat_modes, operationDTO, "Modo de chat invalido");
-    };
+    actionDispatcher[PLAYER_CHAT] =
+            [this, chat_modes = std::move(chat_modes)](const OperationDTO& operationDTO) {
+                this->protocol.send_uint8(operationDTO.sub_action);  // CHAT_MODE
+                this->protocol.send_string(operationDTO.message);    // mensaje
+                dispatch_sub_action(chat_modes, operationDTO, "Modo de chat invalido");
+            };
 }
 
 Settings_CS::Settings_CS(Protocol& protocol): ClientSerializer(protocol) {
@@ -155,4 +156,12 @@ Settings_CS::Settings_CS(Protocol& protocol): ClientSerializer(protocol) {
 
 DecreaseLife_CS::DecreaseLife_CS(Protocol& protocol): ClientSerializer(protocol) {
     actionDispatcher[DECREASE_HP_ACT] = [](const OperationDTO&) {};
+}
+
+DecreaseEnergy_CS::DecreaseEnergy_CS(Protocol& protocol): ClientSerializer(protocol) {
+    actionDispatcher[DECREASE_ENERGY_ACT] = [](const OperationDTO&) {};
+}
+
+IncreaseGold_CS::IncreaseGold_CS(Protocol& protocol): ClientSerializer(protocol) {
+    actionDispatcher[INCREASE_GOLD_ACT] = [](const OperationDTO&) {};
 }

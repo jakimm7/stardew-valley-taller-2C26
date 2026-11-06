@@ -16,7 +16,8 @@ void ServerDeserializer::dispatch_sub_action(const SubDispatcher& dispatcher, Op
     it->second(dto);
 }
 
-ServerDeserializer::ServerDeserializer(Protocol& protocol): protocol(protocol), dto_codec(protocol) {}
+ServerDeserializer::ServerDeserializer(Protocol& protocol):
+        protocol(protocol), dto_codec(protocol) {}
 
 OperationDTO ServerDeserializer::deserialize() {
     uint8_t action_id = this->protocol.receive_uint8();
@@ -89,8 +90,8 @@ Interact_SD::Interact_SD(Protocol& protocol): ServerDeserializer(protocol) {
         OperationDTO operationDTO;
         operationDTO.domain = INTERACT;
         operationDTO.action = CHEST;
-        operationDTO.sub_action = this->protocol.receive_uint8();      // guardar o agarrar del cofre
-        operationDTO.target_id = this->protocol.receive_uint16();      // OBJECT_ID (el que se mueve)
+        operationDTO.sub_action = this->protocol.receive_uint8();  // guardar o agarrar del cofre
+        operationDTO.target_id = this->protocol.receive_uint16();  // OBJECT_ID (el que se mueve)
         operationDTO.sub_target_id = this->protocol.receive_uint16();  // CHEST_ID
         operationDTO.moved_quantity = this->protocol.receive_uint8();  // unidades que se mueven
         return operationDTO;
@@ -147,7 +148,8 @@ Interact_SD::Interact_SD(Protocol& protocol): ServerDeserializer(protocol) {
             OperationDTO operationDTO;
             operationDTO.domain = INTERACT;
             operationDTO.action = entity;
-            operationDTO.target_id = this->protocol.receive_uint16();  // ID del mercader/monstruo/vaca/mina
+            operationDTO.target_id =
+                    this->protocol.receive_uint16();  // ID del mercader/monstruo/vaca/mina
             return operationDTO;
         };
     }
@@ -204,5 +206,17 @@ Settings_SD::Settings_SD(Protocol& protocol): ServerDeserializer(protocol) {
 DecreaseLife_SD::DecreaseLife_SD(Protocol& protocol): ServerDeserializer(protocol) {
     this->actionDispatcher[DECREASE_HP_ACT] = []() {
         return OperationDTO{.domain = DECREASE_HP, .action = DECREASE_HP_ACT};
+    };
+}
+
+DecreaseEnergy_SD::DecreaseEnergy_SD(Protocol& protocol): ServerDeserializer(protocol) {
+    this->actionDispatcher[DECREASE_ENERGY_ACT] = []() {
+        return OperationDTO{.domain = DECREASE_ENERGY, .action = DECREASE_ENERGY_ACT};
+    };
+}
+
+IncreaseGold_SD::IncreaseGold_SD(Protocol& protocol): ServerDeserializer(protocol) {
+    this->actionDispatcher[INCREASE_GOLD_ACT] = []() {
+        return OperationDTO{.domain = INCREASE_GOLD, .action = INCREASE_GOLD_ACT};
     };
 }

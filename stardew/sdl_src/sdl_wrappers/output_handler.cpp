@@ -33,14 +33,22 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
         game_state.update_entity_health(my_id, static_cast<uint8_t>(response.hp));
     };
 
+    domain_handlers[DECREASE_ENERGY] = [this](const ServerResponseDTO& response) {
+        game_state.update_entity_energy(my_id, static_cast<uint8_t>(response.energy));
+    };
+
+    domain_handlers[INCREASE_GOLD] = [this](const ServerResponseDTO& response) {
+        game_state.update_entity_gold(my_id, static_cast<uint16_t>(response.gold));
+    };
+
     domain_handlers[INTERACT] = [this](const ServerResponseDTO& response) {
         if (response.action != BED)
             return;
 
         const bool slept = response.status == STATUS_OK;
         game_state.set_waiting_for_day(slept);
-        game_state.add_chat_message(slept ? "Durmiendo... esperando a los demas"
-                                          : response.message);
+        game_state.add_chat_message(slept ? "Durmiendo... esperando a los demas" :
+                                            response.message);
     };
 
 

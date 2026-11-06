@@ -1,7 +1,6 @@
 #include "game_world.h"
 
 #include "../../common_src/protocol_constants.h"
-
 #include "model/npcs/clint.h"
 #include "model/npcs/marnie.h"
 #include "model/npcs/pierre.h"
@@ -79,6 +78,28 @@ ServerResponseDTO GameWorld::decrease_player_hp(uint16_t player_id, uint16_t dam
     return response;
 }
 
+ServerResponseDTO GameWorld::decrease_player_energy(uint16_t player_id, uint16_t reason) {
+    Player& player = players.at(player_id);
+    player.spend_energy(reason);
+    ServerResponseDTO response{};
+    response.domain = DECREASE_ENERGY;
+    response.action = DECREASE_ENERGY_ACT;
+    response.status = STATUS_OK;
+    response.energy = player.get_energy();
+    return response;
+}
+
+ServerResponseDTO GameWorld::increase_player_gold(uint16_t player_id, uint16_t amount) {
+    Player& player = players.at(player_id);
+    player.add_gold(amount);
+    ServerResponseDTO response{};
+    response.domain = INCREASE_GOLD;
+    response.action = INCREASE_GOLD_ACT;
+    response.status = STATUS_OK;
+    response.gold = player.get_gold();
+    return response;
+}
+
 void GameWorld::change_zone(uint16_t player_id, uint8_t new_zone) {
     Player& player = players.at(player_id);
     player.change_zone(new_zone, config.player.zone_spawn_x, config.player.zone_spawn_y);
@@ -143,8 +164,7 @@ ServerResponseDTO GameWorld::build_zone_snapshot(uint16_t player_id) const {
             dto.entities.push_back(other.to_entity_dto());
     }
     if (player.get_zone() == MARKET) {
-        for (const auto& npc: npcs)
-            dto.entities.push_back(npc->to_entity_dto());
+        for (const auto& npc: npcs) dto.entities.push_back(npc->to_entity_dto());
     }
     if (player.get_zone() == house.get_zone()) {
         for (const auto& [owner_id, bed]: house.get_beds())
