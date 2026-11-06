@@ -2,8 +2,11 @@
 #define LOBBY_HANDLER_H
 
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <string>
+#include <unordered_map>
+#include <vector>
 
 #include "../../common_src/dtos.h"
 #include "../../common_src/queue.h"
@@ -20,17 +23,24 @@ struct JoinedGame {
 // Lo usa solo el receiver de esa conexion, desde su hilo.
 class LobbyHandler {
 private:
+    using Action = std::function<std::optional<JoinedGame>(const OperationDTO&)>;
+
     GamesManager& games;
     Queue<ServerResponseDTO>& responses_queue;
     std::string player_name;
+    std::unordered_map<uint8_t, Action> actions;
 
     std::optional<JoinedGame> create_game(const OperationDTO& operation);
     std::optional<JoinedGame> join_game(const OperationDTO& operation);
     std::optional<JoinedGame> load_game(const OperationDTO& operation);
-    std::optional<JoinedGame> enter(GameSession& game, uint8_t action, std::vector<SkinLayerDTO> skin);
-    void list_maps();
-    void list_games();
-    void respond_error(uint8_t domain, uint8_t action, const std::string& message);
+    std::optional<JoinedGame> enter(GameSession& game, uint8_t action,
+                                    const std::vector<SkinLayerDTO>& skin);
+    std::optional<JoinedGame> list_maps();
+    std::optional<JoinedGame> list_games();
+
+    ServerResponseDTO ok_response(uint8_t action) const;
+    // Responde el error al cliente. Devuelve nullopt porque el jugador sigue en el lobby.
+    std::optional<JoinedGame> fail(uint8_t action, const std::string& message);
 
 public:
     LobbyHandler(GamesManager& games, Queue<ServerResponseDTO>& responses_queue);
