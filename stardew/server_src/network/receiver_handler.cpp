@@ -32,15 +32,16 @@ bool ReceiverHandler::handle(OperationDTO operation) {
         handle_game_message(std::move(operation));
         return true;
     }
-    if (operation.domain == SESSION_ADMIN && operation.action == EXIT_CLIENT){
-        if (operation.action == EXIT_CLIENT){
-            return false;  // el cliente se va desde el lobby: termina el loop
-        } else if (std::optional<JoinedGame> joined = lobby.handle(operation)) {
-            session = joined->session;
-            player_id = joined->player_id;
-        }
-    }
+    if (operation.domain != SESSION_ADMIN)
+        return true;  // en el lobby solo se aceptan mensajes de SESSION_ADMIN
 
+    if (operation.action == EXIT_CLIENT)
+        return false;  // el cliente se va desde el lobby: termina el loop
+
+    if (std::optional<JoinedGame> joined = lobby.handle(operation)) {
+        session = joined->session;
+        player_id = joined->player_id;
+    }
     return true;
 }
 
