@@ -152,6 +152,8 @@ static EntityRender to_render(const EntityDTO& entity, const std::string& direct
     render.height = entity.height;
     render.hp = static_cast<int>(entity.hp);
     render.energy = static_cast<int>(entity.energy);
+    render.max_hp = static_cast<int>(entity.max_hp);
+    render.max_energy = static_cast<int>(entity.max_energy);
     render.gold = static_cast<int>(entity.gold);
     render.direction = direction;
     render.state = entity.state;

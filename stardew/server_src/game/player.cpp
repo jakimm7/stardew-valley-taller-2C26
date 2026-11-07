@@ -149,6 +149,8 @@ EntityDTO Player::to_entity_dto() const {
 
     ent.hp = this->hp;
     ent.energy = this->energy;
+    ent.max_hp = this->max_hp;
+    ent.max_energy = this->max_energy;
     ent.gold = this->gold;
     ent.skin = this->skin;
     return ent;

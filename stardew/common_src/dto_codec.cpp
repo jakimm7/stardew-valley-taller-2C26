@@ -45,8 +45,12 @@ void DtoCodec::send_entities(const std::vector<EntityDTO>& entities, bool with_s
             protocol.send_uint8(entity.kind);
         protocol.send_uint8(entity.direction);
         protocol.send_uint8(entity.state);
-        protocol.send_uint8(entity.hp);
-        protocol.send_uint8(entity.energy);
+        protocol.send_uint16(entity.hp);
+        protocol.send_uint16(entity.energy);
+        if (entity.type == ENTITY_TYPE_PLAYER) {
+            protocol.send_uint16(entity.max_hp);
+            protocol.send_uint16(entity.max_energy);
+        }
         protocol.send_uint16(entity.gold);
         if (with_skin && entity.type == ENTITY_TYPE_PLAYER)
             send_skin(entity.skin);
@@ -71,8 +75,12 @@ std::vector<EntityDTO> DtoCodec::receive_entities(bool with_skin) {
             entity.kind = protocol.receive_uint8();
         entity.direction = protocol.receive_uint8();
         entity.state = protocol.receive_uint8();
-        entity.hp = protocol.receive_uint8();
-        entity.energy = protocol.receive_uint8();
+        entity.hp = protocol.receive_uint16();
+        entity.energy = protocol.receive_uint16();
+        if (entity.type == ENTITY_TYPE_PLAYER) {
+            entity.max_hp = protocol.receive_uint16();
+            entity.max_energy = protocol.receive_uint16();
+        }
         entity.gold = protocol.receive_uint16();
         if (with_skin && entity.type == ENTITY_TYPE_PLAYER)
             entity.skin = receive_skin();

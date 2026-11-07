@@ -50,8 +50,10 @@ struct EntityDTO {
     uint16_t height = 0; // SOLO PARA ENTITY_TYPE = BED
     uint8_t kind = 0;  // SOLO PARA ENTITY_TYPE = MONSTER: que monstruo es (MONSTER_*)
     uint8_t direction = 0;
-    uint8_t hp = 0;
-    uint8_t energy = 0;
+    uint16_t hp = 0;
+    uint16_t energy = 0;
+    uint16_t max_hp = 0;
+    uint16_t max_energy = 0;
     uint8_t state = 0;
     uint16_t gold = 0;
     std::vector<SkinLayerDTO> skin = {}; // solo para entidades de tipo jugador
@@ -102,6 +104,8 @@ struct EntityRender {
     int height;
     int hp;
     int energy;
+    int max_hp;
+    int max_energy;
     int gold;
     std::string direction;
     uint8_t state;

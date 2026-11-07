@@ -81,7 +81,6 @@ constexpr int FRAME_X = WINDOW_WIDTH - BAR_WIDTH - BAR_PADDING;
 constexpr int FRAME_Y = WINDOW_HEIGHT - BAR_HEIGHT - BAR_PADDING;
 
 // Recorte para la barra de energia
-constexpr int MAX_ENERGY = 100;
 constexpr int SOURCE_X_ENERGY = 6;
 constexpr int SOURCE_Y_ENERGY = 49;
 constexpr int SOURCE_WIDTH_ENERGY = 12;
@@ -90,7 +89,6 @@ constexpr int FRAME_SOURCE_WIDTH_ENERGY = 43;
 constexpr int FRAME_SOURCE_HEIGHT_ENERGY = 119;
 
 // Recorte para la barra de vida
-constexpr int MAX_HP = 100;
 constexpr int SOURCE_X_HP = 29;
 constexpr int SOURCE_Y_HP = 22;
 constexpr int SOURCE_WIDTH_HP = 11;

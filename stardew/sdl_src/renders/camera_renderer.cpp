@@ -77,7 +77,7 @@ void CameraRenderer::render_pj(EntityRender entity, int id, SDL2pp::Texture& tex
     } else {
         set_color_by_id(id, textura);
     }
-    if (entity.state == ENTITY_STATE_UNCONSCIOUS) {
+    if (entity.state == ENTITY_STATE_UNCONSCIOUS || entity.state == ENTITY_STATE_SLEEPING) {
         textura.SetColorMod(150, 150, 150);
     }
     renderer.Copy(textura, src_rect, dst_rect);

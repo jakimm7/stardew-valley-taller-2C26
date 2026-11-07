@@ -57,7 +57,7 @@ void UIRenderer::render_ui_energy_bar() const {
     auto player = entities.find(my_id);
     if (player == entities.end())
         return;
-    cutting_calc(player->second.energy, MAX_ENERGY, SOURCE_HEIGHT_ENERGY, SOURCE_X_ENERGY,
+    cutting_calc(player->second.energy, player->second.max_energy, SOURCE_HEIGHT_ENERGY, SOURCE_X_ENERGY,
                  SOURCE_Y_ENERGY, FRAME_SOURCE_WIDTH_ENERGY, SOURCE_WIDTH_ENERGY,
                  FRAME_SOURCE_HEIGHT_ENERGY);
 }
@@ -67,7 +67,7 @@ void UIRenderer::render_ui_health_bar() const {
     auto player = entities.find(my_id);
     if (player == entities.end())
         return;
-    cutting_calc(player->second.hp, MAX_HP, SOURCE_HEIGHT_HP, SOURCE_X_HP, SOURCE_Y_HP,
+    cutting_calc(player->second.hp, player->second.max_hp, SOURCE_HEIGHT_HP, SOURCE_X_HP, SOURCE_Y_HP,
                  FRAME_SOURCE_WIDTH_HP, SOURCE_WIDTH_HP, FRAME_SOURCE_HEIGHT_HP);
 }
 
