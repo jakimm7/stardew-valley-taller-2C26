@@ -19,17 +19,20 @@ private:
     void cutting_calc(int current_value, int max_value, int source_height, int source_x,
                       int source_y, int frame_source_width, int source_width,
                       int frame_source_height) const;
-
     void render_ui_bar() const;
     void render_ui_energy_bar() const;
     void render_ui_health_bar() const;
+
     std::string calc_day_text() const;
     std::string calc_time_text() const;
     void render_day_and_time(std::string text, int clock_text_offset_x,
                              int clock_text_offset_y) const;
+
     void render_hand() const;
     void render_ui_clock() const;
+
     void render_chat_text() const;
+
     void render_entity_gold() const;
 
 public:

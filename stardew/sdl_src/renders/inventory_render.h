@@ -17,13 +17,13 @@ private:
     SDL2pp::Renderer& renderer;
     TextureManager& texture_manager;
     GameState& game_state;
+
     void render_inventory_bar() const;
     void render_inventory_items();
 
 public:
     InventoryRender(int id, SDL2pp::Renderer& renderer, TextureManager& texture_manager,
                     GameState& game_state);
-
     ~InventoryRender() = default;
 
     void render() override;
