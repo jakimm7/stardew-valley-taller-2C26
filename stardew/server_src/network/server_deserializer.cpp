@@ -91,7 +91,8 @@ Interact_SD::Interact_SD(Protocol& protocol): ServerDeserializer(protocol) {
         operationDTO.domain = INTERACT;
         operationDTO.action = CHEST;
         operationDTO.sub_action = this->protocol.receive_uint8();  // guardar o agarrar del cofre
-        operationDTO.target_id = this->protocol.receive_uint16();  // OBJECT_ID (el que se mueve)
+        // SLOT de origen: del inventario si se guarda, del cofre si se agarra
+        operationDTO.target_id = this->protocol.receive_uint16();
         operationDTO.sub_target_id = this->protocol.receive_uint16();  // CHEST_ID
         operationDTO.moved_quantity = this->protocol.receive_uint8();  // unidades que se mueven
         return operationDTO;
@@ -138,7 +139,7 @@ Interact_SD::Interact_SD(Protocol& protocol): ServerDeserializer(protocol) {
         operationDTO.domain = INTERACT;
         operationDTO.action = INVENTORY;
         operationDTO.sub_action = this->protocol.receive_uint8();  // OBJECT o FURNITURE
-        operationDTO.target_id = this->protocol.receive_uint16();  // OBJECT_ID
+        operationDTO.target_id = this->protocol.receive_uint16();  // SLOT DEL INVENTARIO
         dispatch_sub_action(inventory_actions, operationDTO, "Objeto para interactuar invalido");
         return operationDTO;
     };

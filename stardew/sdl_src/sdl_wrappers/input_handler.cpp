@@ -112,7 +112,7 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
             outgoing_queue.push(OperationDTO{.domain = INTERACT,
                                              .action = INVENTORY,
                                              .sub_action = OBJECT,
-                                             .target_id = inventory[selected_slot].item_id});
+                                             .target_id = static_cast<uint16_t>(selected_slot)});
         }
         return;
     }
