@@ -47,6 +47,7 @@ public:
     size_t get_selected_inventory_slot();
 
     void update_entities(const std::vector<EntityDTO>& changed);
+    void update_world(const std::vector<EntityDTO>& world);
 };
 
 #endif
