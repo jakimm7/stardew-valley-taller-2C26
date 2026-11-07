@@ -50,7 +50,7 @@ Movement_CD::Movement_CD(Protocol& protocol): ClientDeserializer(protocol) {
             ServerResponseDTO responseDTO;
             responseDTO.domain = MOVEMENT;
             responseDTO.action = dir;
-            responseDTO.actor_id = this->protocol.receive_uint16();
+            responseDTO.status = this->protocol.receive_uint8();
             responseDTO.pos_x = this->protocol.receive_uint16();
             responseDTO.pos_y = this->protocol.receive_uint16();
             responseDTO.energy = this->protocol.receive_uint16();
@@ -68,7 +68,7 @@ Map_CD::Map_CD(Protocol& protocol): ClientDeserializer(protocol) {
             responseDTO.hp = this->protocol.receive_uint16();
             responseDTO.energy = this->protocol.receive_uint16();
             responseDTO.gold = this->protocol.receive_uint16();
-            responseDTO.entities = this->dto_codec.receive_entities();
+            responseDTO.entities = this->dto_codec.receive_entities(true);
             responseDTO.items = this->dto_codec.receive_items();
             return responseDTO;
         };
@@ -262,7 +262,7 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol): ClientDeserializer(proto
         ServerResponseDTO responseDTO;
         responseDTO.domain = SERVER_IMPULSE;
         responseDTO.action = ENTITY_UPDATE;
-        responseDTO.entities = dto_codec.receive_entities();
+        responseDTO.entities = dto_codec.receive_entities(false);
         return responseDTO;
     };
 

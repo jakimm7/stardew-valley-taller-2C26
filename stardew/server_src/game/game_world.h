@@ -54,6 +54,8 @@ public:
     ServerResponseDTO build_zone_snapshot(uint16_t player_id) const;
     ServerResponseDTO build_player_chat(uint16_t sender_id, const OperationDTO& dto) const;
     ServerResponseDTO build_enemy_update(uint8_t zone);
+    // ENTITY_UPDATE con un jugador, para los demas de su zona (sin skin).
+    ServerResponseDTO build_player_update(uint16_t player_id) const;
     ServerResponseDTO build_time_change() const;
     std::vector<ServerResponseDTO> build_stats_updates() const;
     ServerResponseDTO build_stats_update(uint16_t player_id) const;

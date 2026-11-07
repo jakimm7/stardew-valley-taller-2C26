@@ -113,7 +113,7 @@ ServerResponseDTO Player::build_movement_dto() const {
     ServerResponseDTO dto{};
     dto.domain = MOVEMENT;
     dto.action = this->direction;
-    dto.actor_id = this->id;
+    dto.status = STATUS_OK;
     dto.pos_x = this->pos_x;
     dto.pos_y = this->pos_y;
     dto.energy = this->energy;

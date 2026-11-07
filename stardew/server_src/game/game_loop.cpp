@@ -83,11 +83,10 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
 
     switch (dto.domain) {
         case MOVEMENT: {
-            bool was_sleeping = world.is_player_sleeping(player_id);
             ServerResponseDTO response = world.move_player(player_id, dto.action);
-            send_to_zone(world.get_player_zone(player_id), response);
-            if (was_sleeping)
-                send_zone_snapshots(world.get_player_zone(player_id));
+            clients_manager.send_to(player_id, response);
+            send_to_zone_except(world.get_player_zone(player_id), player_id,
+                                world.build_player_update(player_id));
             break;
         }
         case MAP: {
@@ -216,6 +215,13 @@ void GameLoop::handle_new_day() {
 void GameLoop::send_to_zone(uint8_t zone, const ServerResponseDTO& dto) {
     for (uint16_t id: world.players_in_zone(zone)) {
         clients_manager.send_to(id, dto);
+    }
+}
+
+void GameLoop::send_to_zone_except(uint8_t zone, uint16_t excluded, const ServerResponseDTO& dto) {
+    for (uint16_t id: world.players_in_zone(zone)) {
+        if (id != excluded)
+            clients_manager.send_to(id, dto);
     }
 }
 

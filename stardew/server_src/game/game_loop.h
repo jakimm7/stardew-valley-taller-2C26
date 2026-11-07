@@ -29,6 +29,7 @@ private:
     void handle_new_day();
 
     void send_to_zone(uint8_t zone, const ServerResponseDTO& dto);
+    void send_to_zone_except(uint8_t zone, uint16_t excluded, const ServerResponseDTO& dto);
     void send_zone_snapshots(uint8_t zone);
 
 public:

@@ -19,8 +19,8 @@ public:
     void send_skin(const std::vector<SkinLayerDTO>& skin);
     std::vector<SkinLayerDTO> receive_skin();
 
-    void send_entities(const std::vector<EntityDTO>& entities);
-    std::vector<EntityDTO> receive_entities();
+    void send_entities(const std::vector<EntityDTO>& entities, bool with_skin);
+    std::vector<EntityDTO> receive_entities(bool with_skin);
 
     void send_items(const std::vector<InventorySlotDTO>& items);
     std::vector<InventorySlotDTO> receive_items();

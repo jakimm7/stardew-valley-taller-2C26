@@ -332,6 +332,14 @@ ServerResponseDTO GameWorld::build_rest_notice(uint16_t player_id) const {
     return notice;
 }
 
+ServerResponseDTO GameWorld::build_player_update(uint16_t player_id) const {
+    ServerResponseDTO dto{};
+    dto.domain = SERVER_IMPULSE;
+    dto.action = ENTITY_UPDATE;
+    dto.entities.push_back(players.at(player_id).to_entity_dto());
+    return dto;
+}
+
 ServerResponseDTO GameWorld::build_enemy_update(uint8_t zone) {
     ServerResponseDTO dto{};
     dto.domain = SERVER_IMPULSE;

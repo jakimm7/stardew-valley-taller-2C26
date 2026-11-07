@@ -19,8 +19,7 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
     };
 
     domain_handlers[MOVEMENT] = [this](const ServerResponseDTO& response) {
-        game_state.update_entity(response.actor_id, response.pos_x, response.pos_y,
-                                 response.action);
+        game_state.update_entity(my_id, response.pos_x, response.pos_y, response.action);
     };
 
     domain_handlers[SETTINGS] = [this](const ServerResponseDTO& response) {

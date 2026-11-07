@@ -37,7 +37,7 @@ SessionAdmin_SS::SessionAdmin_SS(Protocol& protocol): ServerSerializer(protocol)
 Movement_SS::Movement_SS(Protocol& protocol): ServerSerializer(protocol) {
     for (uint8_t action: {UP, DOWN, RIGHT, LEFT}) {
         actionDispatcher[action] = [this](const ServerResponseDTO& dto) {
-            this->protocol.send_uint16(dto.actor_id);
+            this->protocol.send_uint8(dto.status);
             this->protocol.send_uint16(dto.pos_x);
             this->protocol.send_uint16(dto.pos_y);
             this->protocol.send_uint16(dto.energy);
@@ -51,7 +51,7 @@ Map_SS::Map_SS(Protocol& protocol): ServerSerializer(protocol) {
             this->protocol.send_uint16(dto.hp);
             this->protocol.send_uint16(dto.energy);
             this->protocol.send_uint16(dto.gold);
-            this->dto_codec.send_entities(dto.entities);
+            this->dto_codec.send_entities(dto.entities, true);
             this->dto_codec.send_items(dto.items);
         };
     }
@@ -130,7 +130,7 @@ ServerImpulse_SS::ServerImpulse_SS(Protocol& protocol): ServerSerializer(protoco
     };
 
     actionDispatcher[ENTITY_UPDATE] = [this](const ServerResponseDTO& dto) {
-        this->dto_codec.send_entities(dto.entities);
+        this->dto_codec.send_entities(dto.entities, false);
     };
 
     // actionDispatcher[DAY_UPDATE] = [this](const ServerResponseDTO& dto) {};
