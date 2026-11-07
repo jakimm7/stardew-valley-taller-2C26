@@ -1,7 +1,9 @@
 #include "camera_renderer.h"
 
+#include "../../common_src/map_constants.h"
 #include "../../common_src/protocol_constants.h"
 #include "../sdl_constants.h"
+using namespace MapConstants;
 using namespace Protocol_constants;
 using namespace SDL_Constants;
 
