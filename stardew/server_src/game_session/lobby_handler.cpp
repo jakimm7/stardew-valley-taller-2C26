@@ -1,8 +1,10 @@
 #include "lobby_handler.h"
 
 #include "../../common_src/protocol_constants.h"
+#include "../../common_src/responses_msg.h"
 
 using namespace Protocol_constants;
+using namespace ResponsesMsg;
 
 LobbyHandler::LobbyHandler(GamesManager& games, Queue<ServerResponseDTO>& responses_queue):
         games(games), responses_queue(responses_queue) {
@@ -20,13 +22,13 @@ std::optional<JoinedGame> LobbyHandler::handle(const OperationDTO& operation) {
 
     auto action = actions.find(operation.action);
     if (action == actions.end())
-        return fail(operation.action, "Accion de sesion desconocida");
+        return fail_response(operation.action, UNKOWN_SESSION_ACT);
     return action->second(operation);
 }
 
 std::optional<JoinedGame> LobbyHandler::create_game(const OperationDTO& operation) {
     if (!games.is_valid_map(operation.map_id))
-        return fail(CREATE_GAME, "Mapa invalido");
+        return fail_response(CREATE_GAME, INVALID_MAP);
 
     GameSession& game = games.create_game(operation.game_name, operation.map_id);
     return enter(game, CREATE_GAME, operation.skin);
@@ -35,7 +37,7 @@ std::optional<JoinedGame> LobbyHandler::create_game(const OperationDTO& operatio
 std::optional<JoinedGame> LobbyHandler::join_game(const OperationDTO& operation) {
     GameSession* game = games.find_by_join_code(operation.join_code);
     if (game == nullptr || !game->is_multiplayer())
-        return fail(JOIN_GAME, "Codigo de partida invalido");
+        return fail_response(JOIN_GAME, INVALID_JOIN_CODE);
 
     return enter(*game, JOIN_GAME, operation.skin);
 }
@@ -43,7 +45,7 @@ std::optional<JoinedGame> LobbyHandler::join_game(const OperationDTO& operation)
 std::optional<JoinedGame> LobbyHandler::load_game(const OperationDTO& operation) {
     GameSession* game = games.find_by_id(operation.target_id);
     if (game == nullptr)
-        return fail(LOAD_GAME, "La partida no existe");
+        return fail_response(LOAD_GAME, GAME_NOT_EXISTS);
 
     return enter(*game, LOAD_GAME, {});  // la skin sale de lo guardado en la sesion
 }
@@ -54,7 +56,7 @@ std::optional<JoinedGame> LobbyHandler::enter(GameSession& game, uint8_t action,
     // responde OK por responses_queue y registra la cola en el ClientsManager de la sesion.
     JoinResult result = game.add_player(player_name, skin, action, responses_queue);
     if (!result.accepted)
-        return fail(action, result.error);
+        return fail_response(action, result.error);
 
     return JoinedGame{&game, result.player_id};
 }
@@ -81,7 +83,7 @@ ServerResponseDTO LobbyHandler::ok_response(uint8_t action) const {
     return response;
 }
 
-std::optional<JoinedGame> LobbyHandler::fail(uint8_t action, const std::string& message) {
+std::optional<JoinedGame> LobbyHandler::fail_response(uint8_t action, const std::string& message) {
     ServerResponseDTO response{};
     response.domain = SESSION_ADMIN;
     response.action = action;

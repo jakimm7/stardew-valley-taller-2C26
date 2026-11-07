@@ -23,6 +23,7 @@ target_sources(taller_common
         connection_closed.h
         player_operation.h
         dto_codec.h
+        respones_msg.h
         # TODO: Aca agregamos cada .h nuevo
 
 )

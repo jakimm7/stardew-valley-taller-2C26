@@ -40,7 +40,7 @@ private:
 
     ServerResponseDTO ok_response(uint8_t action) const;
     // Responde el error al cliente. Devuelve nullopt porque el jugador sigue en el lobby.
-    std::optional<JoinedGame> fail(uint8_t action, const std::string& message);
+    std::optional<JoinedGame> fail_response(uint8_t action, const std::string& message);
 
 public:
     LobbyHandler(GamesManager& games, Queue<ServerResponseDTO>& responses_queue);
