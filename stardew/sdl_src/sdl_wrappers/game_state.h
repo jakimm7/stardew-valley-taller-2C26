@@ -25,6 +25,9 @@ public:
     // Actualiza el estado de una entity específica
     void update_entity(int id, int x, int y, uint8_t direction);
 
+    // Actualiza solo las entidades recibidas, sin tocar el resto del mundo
+    void update_entities(const std::vector<EntityDTO>& changed);
+
     // Actualiza la energía de una entity específica
     void update_entity_energy(int id, uint8_t energy);
 
@@ -72,7 +75,7 @@ public:
     void set_selected_inventory_slot(size_t slot);
     size_t get_selected_inventory_slot();
 
-    // Actualiza el estado del mundo con la lista de entidades
+    // Actualiza el estado del mundo con la lista de entidades (las borra a todas)
     void update_world(const std::vector<EntityDTO>& world);
 };
 

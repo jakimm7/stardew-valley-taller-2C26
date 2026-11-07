@@ -20,6 +20,7 @@ constexpr int MAP_HEIGHT = 1664;
 // para que la cama no pise al jugador en el mapa de entidades
 constexpr int NPC_RENDER_ID_OFFSET = 1000;
 constexpr int BED_RENDER_ID_OFFSET = 2000;
+constexpr int MONSTER_RENDER_ID_OFFSET = 3000;
 
 // Hojas de sprites de los NPC: 4 columnas x 6 filas.
 constexpr char CLINT_PATH[] = "assets/img/Market/NPCs/NPC_Clint.png";

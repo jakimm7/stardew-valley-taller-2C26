@@ -188,6 +188,10 @@ void GameLoop::handle_leave(uint16_t player_id) {
 
 void GameLoop::update_game_state(int ticks_to_advance) {
     world.update(ticks_to_advance);
+    ServerResponseDTO enemies = world.build_enemy_update(CAVE);
+    if (!enemies.entities.empty())
+        send_to_zone(CAVE, enemies);
+        
     if (world.is_minute_10_multiple() || world.is_new_day())
         clients_manager.broadcast(world.build_time_change());
 

@@ -18,6 +18,8 @@ GameWorld::GameWorld(const GameConfig& cfg):
     npcs.push_back(std::make_unique<Clint>(NPC_CLINT, cfg.npcs.clint.x, cfg.npcs.clint.y));
     npcs.push_back(std::make_unique<Pierre>(NPC_PIERRE, cfg.npcs.pierre.x, cfg.npcs.pierre.y));
     npcs.push_back(std::make_unique<Robin>(NPC_ROBIN, cfg.npcs.robin.x, cfg.npcs.robin.y));
+    enemies.push_back(std::make_unique<Enemy>(0, MONSTER_SKELETON, CAVE, 200, 200, 40));
+    enemies.push_back(std::make_unique<Enemy>(1, MONSTER_ORC, CAVE, 300, 200, 60));
 }
 
 void GameWorld::add_player(uint16_t player_id, const std::string& name,
@@ -162,6 +164,10 @@ ServerResponseDTO GameWorld::build_zone_snapshot(uint16_t player_id) const {
     for (const auto& [id, other]: players) {
         if (other.get_zone() == player.get_zone())
             dto.entities.push_back(other.to_entity_dto());
+    }
+    for (const auto& enemy: enemies) {
+    if (enemy->get_zone() == player.get_zone())
+        dto.entities.push_back(enemy->to_entity_dto());
     }
     if (player.get_zone() == MARKET) {
         for (const auto& npc: npcs) dto.entities.push_back(npc->to_entity_dto());
@@ -325,6 +331,20 @@ ServerResponseDTO GameWorld::build_rest_notice(uint16_t player_id) const {
                      std::to_string(players.size()) + ")";
     return notice;
 }
+
+ServerResponseDTO GameWorld::build_enemy_update(uint8_t zone) {
+    ServerResponseDTO dto{};
+    dto.domain = SERVER_IMPULSE;
+    dto.action = ENTITY_UPDATE;
+    for (auto& enemy: enemies) {
+        if (enemy->get_zone() == zone && enemy->has_moved()) {
+            dto.entities.push_back(enemy->to_entity_dto());
+            enemy->clear_moved();
+        }
+    }
+    return dto;
+}
+
 
 std::vector<ServerResponseDTO> GameWorld::build_night_faint_notices() const {
     std::vector<ServerResponseDTO> notices;

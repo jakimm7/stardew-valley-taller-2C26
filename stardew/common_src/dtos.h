@@ -48,6 +48,7 @@ struct EntityDTO {
     uint16_t pos_y = 0;
     uint16_t width = 0; // SOLO PARA ENTITY_TYPE = BED
     uint16_t height = 0; // SOLO PARA ENTITY_TYPE = BED
+    uint8_t kind = 0;  // SOLO PARA ENTITY_TYPE = MONSTER: que monstruo es (MONSTER_*)
     uint8_t direction = 0;
     uint8_t hp = 0;
     uint8_t energy = 0;
@@ -94,6 +95,7 @@ struct ServerResponseDTO {
 struct EntityRender {
     int id;
     uint8_t type;
+    uint8_t kind;
     int x;
     int y;
     int width;

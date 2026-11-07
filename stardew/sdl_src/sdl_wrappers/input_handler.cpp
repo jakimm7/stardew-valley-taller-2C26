@@ -73,6 +73,7 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
             {SDLK_F1, OperationDTO{.domain = MAP, .action = FARM}},
             {SDLK_F2, OperationDTO{.domain = MAP, .action = MARKET}},
             {SDLK_F3, OperationDTO{.domain = MAP, .action = HOME}},
+            {SDLK_F4, OperationDTO{.domain = MAP, .action = CAVE}},
             {SDLK_q, OperationDTO{.domain = INTERACT, .action = BED}},
             {SDLK_m, OperationDTO{.domain = SETTINGS, .action = MULTIPLAYER}},
             {SDLK_j, OperationDTO{.domain = DECREASE_HP,

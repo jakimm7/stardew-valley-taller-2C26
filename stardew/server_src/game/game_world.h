@@ -14,6 +14,7 @@
 #include "../config/game_config.h"
 #include "model/house.h"
 #include "model/npc.h"
+#include "model/enemy.h"
 
 #include "game_clock.h"
 #include "player.h"
@@ -26,6 +27,7 @@ private:
     std::map<std::string, PlayerSave> offline_players;
     House house;
     std::vector<std::unique_ptr<NPC>> npcs;
+    std::vector<std::unique_ptr<Enemy>> enemies;
     GameClock clock;
     bool minute_is_10_multiple;
     bool new_day_started;
@@ -51,6 +53,7 @@ public:
 
     ServerResponseDTO build_zone_snapshot(uint16_t player_id) const;
     ServerResponseDTO build_player_chat(uint16_t sender_id, const OperationDTO& dto) const;
+    ServerResponseDTO build_enemy_update(uint8_t zone);
     ServerResponseDTO build_time_change() const;
     std::vector<ServerResponseDTO> build_stats_updates() const;
     ServerResponseDTO build_stats_update(uint16_t player_id) const;

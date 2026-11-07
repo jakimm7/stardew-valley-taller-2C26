@@ -46,6 +46,15 @@ constexpr uint8_t HOME = 4;
 constexpr uint8_t ENTITY_TYPE_PLAYER = 0;
 constexpr uint8_t ENTITY_TYPE_BED = 1;
 constexpr uint8_t ENTITY_TYPE_NPC = 2;
+constexpr uint8_t ENTITY_TYPE_MONSTER = 3;
+
+// Clases de monstruo: viajan en EntityDTO.kind, solo con ENTITY_TYPE_MONSTER
+constexpr uint8_t MONSTER_SKELETON = 0;
+constexpr uint8_t MONSTER_ORC = 1;
+constexpr uint8_t MONSTER_VAMPIRE_FEMALE = 2;
+constexpr uint8_t MONSTER_VAMPIRE_MALE = 3;
+constexpr uint8_t MONSTER_SKULL = 4;
+
 constexpr uint16_t NPC_MARNIE = 0;
 constexpr uint16_t NPC_CLINT = 1;
 constexpr uint16_t NPC_PIERRE = 2;

@@ -106,6 +106,8 @@ static int render_id_for(const EntityDTO& entity) {
             return NPC_RENDER_ID_OFFSET + entity.entity_id;
         case ENTITY_TYPE_BED:
             return BED_RENDER_ID_OFFSET + entity.entity_id;
+        case ENTITY_TYPE_MONSTER:
+            return MONSTER_RENDER_ID_OFFSET + entity.entity_id;
         default:
             return static_cast<int>(entity.entity_id);
     }
@@ -139,22 +141,32 @@ size_t GameState::get_selected_inventory_slot() {
     return selected_inventory_slot;
 }
 
+static EntityRender to_render(const EntityDTO& entity, const std::string& direction) {
+    EntityRender render;
+    render.id = static_cast<int>(entity.entity_id);
+    render.type = entity.type;
+    render.kind = entity.kind;
+    render.x = static_cast<int>(entity.pos_x);
+    render.y = static_cast<int>(entity.pos_y);
+    render.width = entity.width;
+    render.height = entity.height;
+    render.hp = static_cast<int>(entity.hp);
+    render.energy = static_cast<int>(entity.energy);
+    render.gold = static_cast<int>(entity.gold);
+    render.direction = direction;
+    render.state = entity.state;
+    return render;
+}
+
 void GameState::update_world(const std::vector<EntityDTO>& world) {
     std::lock_guard<std::mutex> lock(m);
     entities.clear();
-    for (const auto& entity: world) {
-        EntityRender render;
-        render.id = static_cast<int>(entity.entity_id);
-        render.type = entity.type;
-        render.x = static_cast<int>(entity.pos_x);
-        render.y = static_cast<int>(entity.pos_y);
-        render.width = entity.width;
-        render.height = entity.height;
-        render.hp = static_cast<int>(entity.hp);
-        render.energy = static_cast<int>(entity.energy);
-        render.gold = static_cast<int>(entity.gold);
-        render.direction = direction_to_state(entity.direction);
-        render.state = entity.state;
-        entities[render_id_for(entity)] = render;
-    }
+    for (const auto& entity: world)
+        entities[render_id_for(entity)] = to_render(entity, direction_to_state(entity.direction));
+}
+
+void GameState::update_entities(const std::vector<EntityDTO>& changed) {
+    std::lock_guard<std::mutex> lock(m);
+    for (const auto& entity: changed)
+        entities[render_id_for(entity)] = to_render(entity, direction_to_state(entity.direction));
 }

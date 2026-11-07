@@ -61,6 +61,8 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
             if (response.unconscious) {
                 game_state.add_chat_message("Te desmayaste");
             }
+        } else if (response.action == ENTITY_UPDATE) {
+            game_state.update_entities(response.entities);
         } else if (response.action == CHAT_UPDATE) {
             game_state.add_chat_message(response.sender_name + ": " + response.message);
         }

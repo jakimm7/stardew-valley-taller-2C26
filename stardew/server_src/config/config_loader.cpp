@@ -150,6 +150,8 @@ EnemyStats load_enemy(const toml::node_view<const toml::node>& section) {
     stats.damage = require<uint16_t>(section, "damage");
     if (stats.hp == 0)
         throw std::runtime_error("config: la vida de un enemigo debe ser mayor a 0");
+    if (stats.hp > UINT8_MAX)
+        throw std::runtime_error("config: la vida de un enemigo no puede ser mayor a 255");
     return stats;
 }
 
