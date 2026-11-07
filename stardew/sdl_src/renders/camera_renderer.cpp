@@ -81,6 +81,24 @@ void CameraRenderer::render_pj(EntityRender entity, int id, SDL2pp::Texture& tex
     renderer.Copy(textura, src_rect, dst_rect);
 }
 
+void CameraRenderer::render_selected_item(const EntityRender& player,
+                                           const SDL2pp::Rect& camera) {
+    const auto inventory = game_state.get_player_inventory(my_id);
+    const size_t selected_slot = game_state.get_selected_inventory_slot();
+    if (selected_slot >= inventory.size() || inventory[selected_slot].item_id == ITEM_NONE)
+        return;
+
+    const uint16_t item_id = inventory[selected_slot].item_id;
+    if (item_id < ITEM_PICKAXE || item_id > ITEM_SWORD)
+        return;
+
+    auto item_texture = texture_manager.get_texture("assets/img/Tools/item_" +
+                                                    std::to_string(item_id) + ".png");
+    renderer.Copy(*item_texture, SDL2pp::NullOpt,
+                  SDL2pp::Rect(player.x - camera.x + SPRITE_DRAW_WIDTH / 2,
+                               player.y - camera.y + SPRITE_DRAW_HEIGHT / 2, 25, 25));
+}
+
 void CameraRenderer::render() {
     renderer.SetScale(CAMERA_ZOOM, CAMERA_ZOOM);
     auto entities = game_state.get_copy();
@@ -118,6 +136,8 @@ void CameraRenderer::render() {
             continue;
         auto textura = texture_manager.get_texture(texture_path_for_entity(entity));
         render_pj(entity, id, *textura, camera);
+        if (id == my_id)
+            render_selected_item(entity, camera);
     }
 
 

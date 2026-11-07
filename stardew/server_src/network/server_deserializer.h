@@ -6,9 +6,9 @@
 #include <string>
 #include <unordered_map>
 
+#include "../../common_src/dto_codec.h"
 #include "../../common_src/dtos.h"
 #include "../../common_src/protocol.h"
-#include "../../common_src/dto_codec.h"
 
 // El deserializador no es dueño del protocolo: lo recibe por referencia y quien
 // maneja la conexion (el receiver) es quien tiene el socket y el Protocol.
@@ -24,6 +24,7 @@ protected:
     // Busca la sub-accion del dto y deja que su handler lea los campos que faltan.
     static void dispatch_sub_action(const SubDispatcher& dispatcher, OperationDTO& dto,
                                     const std::string& error);
+
 public:
     explicit ServerDeserializer(Protocol& protocol);
     ServerDeserializer(const ServerDeserializer&) = delete;
@@ -83,6 +84,20 @@ public:
     explicit DecreaseLife_SD(Protocol& protocol);
 
     ~DecreaseLife_SD() override = default;
+};
+
+class DecreaseEnergy_SD: public ServerDeserializer {
+public:
+    explicit DecreaseEnergy_SD(Protocol& protocol);
+
+    ~DecreaseEnergy_SD() override = default;
+};
+
+class IncreaseGold_SD: public ServerDeserializer {
+public:
+    explicit IncreaseGold_SD(Protocol& protocol);
+
+    ~IncreaseGold_SD() override = default;
 };
 
 #endif

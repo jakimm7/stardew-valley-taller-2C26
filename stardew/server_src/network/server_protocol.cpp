@@ -15,6 +15,8 @@ ServerProtocol::ServerProtocol(Socket&& socket): protocol(std::move(socket)), se
     deserializers[CHAT] = std::make_unique<Chat_SD>(protocol);
     deserializers[SETTINGS] = std::make_unique<Settings_SD>(protocol);
     deserializers[DECREASE_HP] = std::make_unique<DecreaseLife_SD>(protocol);
+    deserializers[DECREASE_ENERGY] = std::make_unique<DecreaseEnergy_SD>(protocol);
+    deserializers[INCREASE_GOLD] = std::make_unique<IncreaseGold_SD>(protocol);
 
     // Serealizadores
     serializers[SESSION_ADMIN] = std::make_unique<SessionAdmin_SS>(protocol);
@@ -25,6 +27,8 @@ ServerProtocol::ServerProtocol(Socket&& socket): protocol(std::move(socket)), se
     serializers[SETTINGS] = std::make_unique<Settings_SS>(protocol);
     serializers[SERVER_IMPULSE] = std::make_unique<ServerImpulse_SS>(protocol);
     serializers[DECREASE_HP] = std::make_unique<DecreaseLife_SS>(protocol);
+    serializers[DECREASE_ENERGY] = std::make_unique<DecreaseEnergy_SS>(protocol);
+    serializers[INCREASE_GOLD] = std::make_unique<IncreaseGold_SS>(protocol);
 }
 
 OperationDTO ServerProtocol::receive_operation() {

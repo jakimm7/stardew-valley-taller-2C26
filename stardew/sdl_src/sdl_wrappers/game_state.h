@@ -15,6 +15,7 @@ private:
     GameTime time;
     std::string chat_message;
     bool waiting_for_day = false;
+    size_t selected_inventory_slot = 0;
     std::unordered_map<int, std::vector<InventorySlotDTO>> players_inventories;
     std::mutex m;
 
@@ -29,6 +30,9 @@ public:
 
     // Actualiza la salud de una entity específica
     void update_entity_health(int id, uint8_t health);
+
+    // Actualiza el oro de una entity específica
+    void update_entity_gold(int id, uint16_t gold);
 
     // Actualiza el tiempo del juego
     void update_time(uint16_t day, uint8_t hour, uint8_t minute);
@@ -64,6 +68,9 @@ public:
 
     // Actualiza el inventario con los datos que llegan del servidor
     void update_inventory(int player_id, const std::vector<InventorySlotDTO>& new_inventory);
+
+    void set_selected_inventory_slot(size_t slot);
+    size_t get_selected_inventory_slot();
 
     // Actualiza el estado del mundo con la lista de entidades
     void update_world(const std::vector<EntityDTO>& world);

@@ -4,14 +4,15 @@
 using namespace Protocol_constants;
 
 GameSession::GameSession(uint16_t game_id, const std::string& name, uint8_t map_id,
-                         const std::string& join_code, const GameConfig& cfg):
+                         const std::string& join_code, bool multiplayer, const GameConfig& cfg):
         game_id(game_id),
         name(name),
         map_id(map_id),
         join_code(join_code),
         max_players(cfg.server.max_players),
-        multiplayer(false),
+        multiplayer(multiplayer),
         next_player_id(0),
+        saver(SaveHeader{join_code, name, map_id, multiplayer}),
         loop(commands, clients, cfg, saver) {
     if (std::optional<WorldSave> save = saver.load()) {
         for (const PlayerSave& player: save->players)
@@ -92,7 +93,10 @@ void GameSession::push_command(const PlayerOperation& operation) { commands.push
 
 std::string GameSession::enable_multiplayer() {
     std::lock_guard<std::mutex> lock(mutex);
-    multiplayer = true;
+    if (!multiplayer) {
+        multiplayer = true;
+        commands.push(PlayerOperation{0, OperationDTO{.domain = SETTINGS, .action = MULTIPLAYER}});
+    }
     return join_code;
 }
 

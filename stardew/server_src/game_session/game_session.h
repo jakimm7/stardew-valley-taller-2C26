@@ -49,7 +49,7 @@ private:
 
 public:
     GameSession(uint16_t game_id, const std::string& name, uint8_t map_id,
-                const std::string& join_code, const GameConfig& cfg);
+                const std::string& join_code, bool multiplayer, const GameConfig& cfg);
 
     GameSession(const GameSession&) = delete;
     GameSession& operator=(const GameSession&) = delete;

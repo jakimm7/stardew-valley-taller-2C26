@@ -38,6 +38,11 @@ void GameState::update_entity_energy(int id, uint8_t energy) {
     entities[id].energy = static_cast<int>(energy);
 }
 
+void GameState::update_entity_gold(int id, uint16_t gold) {
+    std::lock_guard<std::mutex> lock(m);
+    entities[id].gold = static_cast<int>(gold);
+}
+
 void GameState::update_time(uint16_t day, uint8_t hour, uint8_t minute) {
     std::lock_guard<std::mutex> lock(m);
     if (day != time.day)
@@ -122,6 +127,16 @@ void GameState::update_inventory(int player_id,
     std::lock_guard<std::mutex> lock(m);
 
     players_inventories[player_id] = new_inventory;
+}
+
+void GameState::set_selected_inventory_slot(size_t slot) {
+    std::lock_guard<std::mutex> lock(m);
+    selected_inventory_slot = slot;
+}
+
+size_t GameState::get_selected_inventory_slot() {
+    std::lock_guard<std::mutex> lock(m);
+    return selected_inventory_slot;
 }
 
 void GameState::update_world(const std::vector<EntityDTO>& world) {

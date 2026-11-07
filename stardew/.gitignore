@@ -3,3 +3,4 @@ build/
 cliente
 .DS_Store
 ../.vscodeeditor/
+saves/

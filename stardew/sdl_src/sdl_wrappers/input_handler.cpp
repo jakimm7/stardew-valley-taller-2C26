@@ -77,7 +77,14 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
             {SDLK_m, OperationDTO{.domain = SETTINGS, .action = MULTIPLAYER}},
             {SDLK_j, OperationDTO{.domain = DECREASE_HP,
                                   .action = DECREASE_HP_ACT,
-                                  .target_id = static_cast<uint16_t>(my_id)}}};
+                                  .target_id = static_cast<uint16_t>(my_id)}},
+            {SDLK_k, OperationDTO{.domain = DECREASE_ENERGY,
+                                  .action = DECREASE_ENERGY_ACT,
+                                  .target_id = static_cast<uint16_t>(my_id)}},
+            {SDLK_l, OperationDTO{.domain = INCREASE_GOLD,
+                                  .action = INCREASE_GOLD_ACT,
+                                  .target_id = static_cast<uint16_t>(my_id)}},
+    };
 
     if (writing_chat) {
         handle_chat_typing(event);
@@ -87,6 +94,25 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
     if (event.key.keysym.sym == SDLK_RETURN) {
         writing_chat = true;
         SDL_StartTextInput();
+        return;
+    }
+
+    // Logica para seleccionar un slot del inventario con las teclas 1-9
+    if (event.key.keysym.sym >= SDLK_1 && event.key.keysym.sym <= SDLK_9) {
+        game_state.set_selected_inventory_slot(static_cast<size_t>(event.key.keysym.sym - SDLK_1));
+        return;
+    }
+
+    // Logica para usar el item seleccionado del inventario con la tecla espacio
+    if (event.key.keysym.sym == SDLK_SPACE) {
+        const auto inventory = game_state.get_player_inventory(my_id);
+        const size_t selected_slot = game_state.get_selected_inventory_slot();
+        if (selected_slot < inventory.size() && inventory[selected_slot].item_id != ITEM_NONE) {
+            outgoing_queue.push(OperationDTO{.domain = INTERACT,
+                                             .action = INVENTORY,
+                                             .sub_action = OBJECT,
+                                             .target_id = inventory[selected_slot].item_id});
+        }
         return;
     }
 
