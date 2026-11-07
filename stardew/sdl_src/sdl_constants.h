@@ -3,6 +3,8 @@
 
 #include <SDL2/SDL.h>  // Si no lo pongo no me corre las flags
 
+#include "../common_src/map_constants.h"
+
 struct GameTime {
     uint16_t day = 1;
     uint8_t hour = 6;
@@ -14,8 +16,8 @@ namespace SDL_Constants {
 constexpr int WINDOW_WIDTH = 1200;
 constexpr int WINDOW_HEIGHT = 720;
 
-constexpr int MAP_WIDTH = 2048;
-constexpr int MAP_HEIGHT = 1664;
+using MapConstants::MAP_HEIGHT;
+using MapConstants::MAP_WIDTH;
 
 // para que la cama no pise al jugador en el mapa de entidades
 constexpr int NPC_RENDER_ID_OFFSET = 1000;
@@ -48,8 +50,6 @@ constexpr uint16_t TILE_SIZE_PIXELS = 32;
 constexpr uint16_t SPRITE_WIDTH_PIXELS = SPRITE_DRAW_WIDTH;
 constexpr uint16_t SPRITE_HEIGHT_PIXELS = SPRITE_DRAW_HEIGHT;
 constexpr uint16_t SPRITE_OFFSET_Y_PIXELS = SPRITE_DRAW_OFFSET_Y;
-constexpr uint16_t MAX_POS_X = MAP_WIDTH - SPRITE_WIDTH_PIXELS;
-constexpr uint16_t MAX_POS_Y = MAP_HEIGHT - SPRITE_HEIGHT_PIXELS;
 
 // Direcciones de movimiento
 constexpr int DOWN_MOVEMENT = 0;

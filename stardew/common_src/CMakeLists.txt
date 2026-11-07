@@ -20,6 +20,7 @@ target_sources(taller_common
         dtos.h
         protocol.h
         protocol_constants.h
+        map_constants.h
         connection_closed.h
         player_operation.h
         dto_codec.h

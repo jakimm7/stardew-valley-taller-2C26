@@ -1,12 +1,12 @@
 #include "player.h"
 
+#include "../../common_src/map_constants.h"
 #include "../../common_src/protocol_constants.h"
-#include "../../sdl_src/sdl_constants.h"
 #include "model/game_constants.h"
 
 using namespace Protocol_constants;
-using namespace SDL_Constants;
 using namespace GameConstants;
+using namespace MapConstants;
 
 constexpr int EXHAUSTED_PERCENT = 10;
 constexpr int BADLY_HURT_PERCENT = 20;
