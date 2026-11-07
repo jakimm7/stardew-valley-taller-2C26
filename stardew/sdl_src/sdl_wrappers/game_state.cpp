@@ -165,3 +165,11 @@ void GameState::update_entities(const std::vector<EntityDTO>& changed) {
     for (const auto& entity: changed)
         entities[render_id_for(entity)] = to_render(entity, direction_to_state(entity.direction));
 }
+
+void GameState::update_world(const std::vector<EntityDTO>& world) {
+    std::lock_guard<std::mutex> lock(m);
+    entities.clear();
+    for (const auto& entity: world)
+        entities[render_id_for(entity)] = to_render(entity, direction_to_state(entity.direction));
+}
+
