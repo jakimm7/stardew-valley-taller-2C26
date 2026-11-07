@@ -104,16 +104,16 @@ Interact_CD::Interact_CD(Protocol& protocol): ClientDeserializer(protocol) {
     //                              .items = std::move(items)};
     // };
 
-    // this->actionDispatcher[MERCHANT] = [this]() {
-    //     uint16_t merchant_id = this->protocol.receive_uint16();
-    //     std::string name = this->protocol.receive_string();
-    //     std::string msg = this->protocol.receive_string();
-    //     return ServerResponseDTO{.domain = INTERACT,
-    //                              .action = MERCHANT,
-    //                              .target_id = merchant_id,
-    //                              .sender_name = std::move(name),
-    //                              .message = std::move(msg)};
-    // };
+    this->actionDispatcher[MERCHANT] = [this]() {
+        uint16_t merchant_id = this->protocol.receive_uint16();
+        std::string name = this->protocol.receive_string();
+        std::string msg = this->protocol.receive_string();
+        return ServerResponseDTO{.domain = INTERACT,
+                                 .action = MERCHANT,
+                                 .target_id = merchant_id,
+                                 .sender_name = std::move(name),
+                                 .message = std::move(msg)};
+    };
 
     // this->actionDispatcher[MONSTER] = [this]() {
     //     uint16_t monster_id = this->protocol.receive_uint16();
