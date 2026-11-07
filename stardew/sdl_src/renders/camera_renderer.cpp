@@ -72,6 +72,8 @@ void CameraRenderer::render_pj(EntityRender entity, int id, SDL2pp::Texture& tex
 
     if (entity.type == ENTITY_TYPE_NPC) {
         textura.SetColorMod(255, 255, 255);
+    } else if (entity.type == ENTITY_TYPE_MONSTER) {
+        textura.SetColorMod(255, 255, 255);
     } else {
         set_color_by_id(id, textura);
     }
@@ -81,8 +83,7 @@ void CameraRenderer::render_pj(EntityRender entity, int id, SDL2pp::Texture& tex
     renderer.Copy(textura, src_rect, dst_rect);
 }
 
-void CameraRenderer::render_selected_item(const EntityRender& player,
-                                           const SDL2pp::Rect& camera) {
+void CameraRenderer::render_selected_item(const EntityRender& player, const SDL2pp::Rect& camera) {
     const auto inventory = game_state.get_player_inventory(my_id);
     const size_t selected_slot = game_state.get_selected_inventory_slot();
     if (selected_slot >= inventory.size() || inventory[selected_slot].item_id == ITEM_NONE)
