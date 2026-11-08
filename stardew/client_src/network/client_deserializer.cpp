@@ -168,6 +168,16 @@ Interact_CD::Interact_CD(Protocol& protocol): ClientDeserializer(protocol) {
         responseDTO.message = this->protocol.receive_string();
         return responseDTO;
     };
+
+    this->actionDispatcher[LOOT] = [this]() {
+        ServerResponseDTO responseDTO;
+        responseDTO.domain = INTERACT;
+        responseDTO.action = LOOT;
+        responseDTO.status = this->protocol.receive_uint8();
+        responseDTO.target_id = this->protocol.receive_uint16();  // LOOT_ID
+        responseDTO.items = this->dto_codec.receive_items();      // inventario actualizado
+        return responseDTO;
+    };
 }
 
 Chat_CD::Chat_CD(Protocol& protocol): ClientDeserializer(protocol) {
@@ -268,6 +278,14 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol): ClientDeserializer(proto
 
     this->actionDispatcher[DAY_UPDATE] = [this]() {
         return ServerResponseDTO{.domain = SERVER_IMPULSE, .action = DAY_UPDATE};
+    };
+
+    this->actionDispatcher[LOOT_UPDATE] = [this]() {
+        ServerResponseDTO responseDTO;
+        responseDTO.domain = SERVER_IMPULSE;
+        responseDTO.action = LOOT_UPDATE;
+        responseDTO.loot = this->dto_codec.receive_loot();  // todo el loot de la zona
+        return responseDTO;
     };
 }
 

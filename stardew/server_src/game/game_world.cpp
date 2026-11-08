@@ -1,5 +1,8 @@
 #include "game_world.h"
 
+#include <algorithm>
+#include <cstdlib>
+
 #include "../../common_src/protocol_constants.h"
 #include "model/npcs/clint.h"
 #include "model/npcs/marnie.h"
@@ -341,6 +344,56 @@ ServerResponseDTO GameWorld::build_player_update(uint16_t player_id) const {
     dto.action = ENTITY_UPDATE;
     dto.entities.push_back(players.at(player_id).to_entity_dto());
     return dto;
+}
+
+namespace {
+// Distancia maxima (en cada eje) a la que un jugador puede agarrar un item del piso.
+constexpr int LOOT_PICKUP_RANGE = 48;
+}  // namespace
+
+void GameWorld::drop_item(uint8_t zone, uint16_t x, uint16_t y, const Item& item) {
+    loot.push_back(LootDrop{.id = next_loot_id++, .zone = zone, .pos_x = x, .pos_y = y, .item = item});
+}
+
+ServerResponseDTO GameWorld::build_loot_update(uint8_t zone) const {
+    ServerResponseDTO dto{};
+    dto.domain = SERVER_IMPULSE;
+    dto.action = LOOT_UPDATE;
+    for (const LootDrop& drop: loot) {
+        if (drop.zone == zone)
+            dto.loot.push_back(drop.to_dto());
+    }
+    return dto;
+}
+
+ServerResponseDTO GameWorld::pick_up_loot(uint16_t player_id, uint16_t loot_id) {
+    Player& player = players.at(player_id);
+
+    ServerResponseDTO response{};
+    response.domain = INTERACT;
+    response.action = LOOT;
+    response.status = STATUS_ERROR;
+    response.target_id = loot_id;
+
+    auto drop = std::find_if(loot.begin(), loot.end(),
+                             [loot_id](const LootDrop& d) { return d.id == loot_id; });
+    const bool reachable = drop != loot.end() && drop->zone == player.get_zone() &&
+                           std::abs(drop->pos_x - player.get_x()) <= LOOT_PICKUP_RANGE &&
+                           std::abs(drop->pos_y - player.get_y()) <= LOOT_PICKUP_RANGE;
+    if (reachable) {
+        // add devuelve lo que no entro: si el inventario se llena, el resto queda en el piso
+        const uint8_t left = player.get_inventory().add(drop->item.type, drop->item.quality,
+                                                        drop->item.quantity);
+        if (left < drop->item.quantity) {
+            response.status = STATUS_OK;
+            if (left == 0)
+                loot.erase(drop);
+            else
+                drop->item.quantity = left;
+        }
+    }
+    response.items = player.get_inventory().to_dto();
+    return response;
 }
 
 ServerResponseDTO GameWorld::build_enemy_update(uint8_t zone) {

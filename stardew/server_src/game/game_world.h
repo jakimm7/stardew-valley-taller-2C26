@@ -15,6 +15,7 @@
 #include "model/house.h"
 #include "model/npc.h"
 #include "model/enemy.h"
+#include "model/loot.h"
 
 #include "game_clock.h"
 #include "player.h"
@@ -28,6 +29,8 @@ private:
     House house;
     std::vector<std::unique_ptr<NPC>> npcs;
     std::vector<std::unique_ptr<Enemy>> enemies;
+    std::vector<LootDrop> loot;  // items tirados en el piso, de todas las zonas
+    uint16_t next_loot_id = 0;
     GameClock clock;
     bool minute_is_10_multiple;
     bool new_day_started;
@@ -54,6 +57,13 @@ public:
     ServerResponseDTO build_zone_snapshot(uint16_t player_id) const;
     ServerResponseDTO build_player_chat(uint16_t sender_id, const OperationDTO& dto) const;
     ServerResponseDTO build_enemy_update(uint8_t zone);
+
+    // Tira un item al piso (por ejemplo, cuando muere un mob).
+    void drop_item(uint8_t zone, uint16_t x, uint16_t y, const Item& item);
+    // SERVER_IMPULSE/LOOT_UPDATE con todo el loot de la zona.
+    ServerResponseDTO build_loot_update(uint8_t zone) const;
+    // El jugador agarra un drop: responde INTERACT/LOOT con el inventario actualizado.
+    ServerResponseDTO pick_up_loot(uint16_t player_id, uint16_t loot_id);
     // ENTITY_UPDATE con un jugador, para los demas de su zona (sin skin).
     ServerResponseDTO build_player_update(uint16_t player_id) const;
     ServerResponseDTO build_time_change() const;

@@ -157,6 +157,14 @@ Interact_SD::Interact_SD(Protocol& protocol): ServerDeserializer(protocol) {
     }
 
     this->actionDispatcher[BED] = []() { return OperationDTO{.domain = INTERACT, .action = BED}; };
+
+    this->actionDispatcher[LOOT] = [this]() {
+        OperationDTO operationDTO;
+        operationDTO.domain = INTERACT;
+        operationDTO.action = LOOT;
+        operationDTO.target_id = this->protocol.receive_uint16();  // LOOT_ID
+        return operationDTO;
+    };
 }
 
 Chat_SD::Chat_SD(Protocol& protocol): ServerDeserializer(protocol) {

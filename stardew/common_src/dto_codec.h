@@ -25,6 +25,9 @@ public:
     void send_items(const std::vector<InventorySlotDTO>& items);
     std::vector<InventorySlotDTO> receive_items();
 
+    void send_loot(const std::vector<LootDTO>& loot);
+    std::vector<LootDTO> receive_loot();
+
     void send_maps(const std::vector<MapInfoDTO>& maps);
     std::vector<MapInfoDTO> receive_maps();
 

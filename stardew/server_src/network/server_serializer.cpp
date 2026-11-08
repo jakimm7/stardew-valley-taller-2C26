@@ -79,6 +79,12 @@ Interact_SS::Interact_SS(Protocol& protocol): ServerSerializer(protocol) {
         this->protocol.send_uint8(dto.status);
         this->protocol.send_string(dto.message);
     };
+
+    actionDispatcher[LOOT] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_uint8(dto.status);
+        this->protocol.send_uint16(dto.target_id);  // LOOT_ID
+        this->dto_codec.send_items(dto.items);      // inventario actualizado
+    };
 }
 
 Chat_SS::Chat_SS(Protocol& protocol): ServerSerializer(protocol) {
@@ -142,6 +148,10 @@ ServerImpulse_SS::ServerImpulse_SS(Protocol& protocol): ServerSerializer(protoco
 
     actionDispatcher[ENTITY_UPDATE] = [this](const ServerResponseDTO& dto) {
         this->dto_codec.send_entities(dto.entities, false);
+    };
+
+    actionDispatcher[LOOT_UPDATE] = [this](const ServerResponseDTO& dto) {
+        this->dto_codec.send_loot(dto.loot);  // todo el loot de la zona
     };
 
     // actionDispatcher[DAY_UPDATE] = [this](const ServerResponseDTO& dto) {};

@@ -112,6 +112,35 @@ std::vector<InventorySlotDTO> DtoCodec::receive_items() {
     return items;
 }
 
+void DtoCodec::send_loot(const std::vector<LootDTO>& loot) {
+    protocol.send_uint16(static_cast<uint16_t>(loot.size()));
+    for (const auto& drop: loot) {
+        protocol.send_uint16(drop.loot_id);
+        protocol.send_uint16(drop.item_id);
+        protocol.send_uint8(drop.quality);
+        protocol.send_uint8(drop.quantity);
+        protocol.send_uint16(drop.pos_x);
+        protocol.send_uint16(drop.pos_y);
+    }
+}
+
+std::vector<LootDTO> DtoCodec::receive_loot() {
+    uint16_t count = protocol.receive_uint16();
+    std::vector<LootDTO> loot;
+    loot.reserve(count);
+    for (uint16_t i = 0; i < count; i++) {
+        LootDTO drop;
+        drop.loot_id = protocol.receive_uint16();
+        drop.item_id = protocol.receive_uint16();
+        drop.quality = protocol.receive_uint8();
+        drop.quantity = protocol.receive_uint8();
+        drop.pos_x = protocol.receive_uint16();
+        drop.pos_y = protocol.receive_uint16();
+        loot.push_back(drop);
+    }
+    return loot;
+}
+
 void DtoCodec::send_maps(const std::vector<MapInfoDTO>& maps) {
     protocol.send_uint16(static_cast<uint16_t>(maps.size()));
     for (const auto& map: maps) {

@@ -65,6 +65,16 @@ struct InventorySlotDTO {
     uint8_t quantity = 0;
 };
 
+// Un item tirado en el piso de una zona.
+struct LootDTO {
+    uint16_t loot_id = 0;  // identifica este drop: es el target_id de INTERACT/LOOT
+    uint16_t item_id = 0;
+    uint8_t quality = 0;
+    uint8_t quantity = 0;
+    uint16_t pos_x = 0;
+    uint16_t pos_y = 0;
+};
+
 struct ServerResponseDTO {
     uint8_t domain = 0;
     uint8_t action = 0;
@@ -91,6 +101,7 @@ struct ServerResponseDTO {
     std::vector<MapInfoDTO> maps = {};
     std::vector<GameInfoDTO> games = {};
     std::vector<InventorySlotDTO> items = {};
+    std::vector<LootDTO> loot = {};  // SERVER_IMPULSE/LOOT_UPDATE: todo el loot de la zona
     std::vector<SkinLayerDTO> skin = {};  // muchas capas (layer) de skin hacen a la skin
 };
 

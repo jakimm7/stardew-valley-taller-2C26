@@ -69,6 +69,7 @@ constexpr uint8_t STATS_UPDATE = 1;
 constexpr uint8_t CHAT_UPDATE = 2;
 constexpr uint8_t ENTITY_UPDATE = 3;
 constexpr uint8_t DAY_UPDATE = 4;
+constexpr uint8_t LOOT_UPDATE = 5;
 
 // Targets (entidades) del dominio de INTERACT
 constexpr uint8_t PLAYER = 0;
@@ -81,6 +82,7 @@ constexpr uint8_t INVENTORY = 6;
 constexpr uint8_t COW = 7;
 constexpr uint8_t MINE = 8;
 constexpr uint8_t BED = 9;
+constexpr uint8_t LOOT = 10;
 
 // Targets del dominio de CHAT
 constexpr uint8_t MERCHANT_CHAT = 0;

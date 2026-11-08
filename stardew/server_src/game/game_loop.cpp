@@ -174,6 +174,15 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
         case MERCHANT:
             clients_manager.send_to(player_id, world.talk_to_npc(player_id, dto.target_id));
             break;
+        case LOOT: {
+            ServerResponseDTO response = world.pick_up_loot(player_id, dto.target_id);
+            clients_manager.send_to(player_id, response);
+            if (response.status == STATUS_OK) {  // el item cambio o desaparecio: aviso a la zona
+                const uint8_t zone = world.get_player_zone(player_id);
+                send_to_zone(zone, world.build_loot_update(zone));
+            }
+            break;
+        }
         default:
             break;
     }
@@ -228,5 +237,7 @@ void GameLoop::send_to_zone_except(uint8_t zone, uint16_t excluded, const Server
 void GameLoop::send_zone_snapshots(uint8_t zone) {
     for (uint16_t id: world.players_in_zone(zone)) {
         clients_manager.send_to(id, world.build_zone_snapshot(id));
+        // el snapshot no trae el loot: va justo despues, asi el que entra ve lo que hay en el piso
+        clients_manager.send_to(id, world.build_loot_update(zone));
     }
 }
