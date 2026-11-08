@@ -2,6 +2,7 @@
 #define GAME_STATE_H
 
 #include <mutex>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -14,8 +15,10 @@ private:
     std::unordered_map<int, EntityRender> entities;
     GameTime time;
     std::string chat_message;
+    std::optional<std::string> chat_draft;  // lo que se esta escribiendo; nullopt si el chat esta cerrado
     bool waiting_for_day = false;
     size_t selected_inventory_slot = 0;
+    std::optional<uint16_t> active_merchant;  // ultimo comerciante que te saludo
     std::unordered_map<int, std::vector<InventorySlotDTO>> players_inventories;
     std::mutex m;
 
@@ -39,12 +42,20 @@ public:
     void add_chat_message(const std::string& message);
     std::string get_chat_message();
 
+    // Texto que el jugador esta escribiendo, para dibujarlo mientras tipea
+    void set_chat_draft(std::optional<std::string> draft);
+    std::optional<std::string> get_chat_draft();
+
     std::unordered_map<int, EntityRender> get_copy();
 
     std::vector<InventorySlotDTO> get_player_inventory(int player_id);
     void update_inventory(int player_id, const std::vector<InventorySlotDTO>& new_inventory);
     void set_selected_inventory_slot(size_t slot);
     size_t get_selected_inventory_slot();
+
+    // Comerciante al que van los comandos "/..." del chat
+    void set_active_merchant(uint16_t merchant_id);
+    std::optional<uint16_t> get_active_merchant();
 
     void update_entities(const std::vector<EntityDTO>& changed);
     void update_world(const std::vector<EntityDTO>& world);

@@ -136,6 +136,7 @@ constexpr int CHAT_PADDING = 100;
 constexpr int POS_Y_CHAT = WINDOW_HEIGHT - CHAT_PADDING;
 constexpr SDL_Color CHAT_COLOUR = {255, 255, 255, 255};
 constexpr int CHAT_BACKGROUND_PADDING = 6;
+constexpr int CHAT_DRAFT_OFFSET_Y = 30;  // el borrador va una linea arriba del ultimo mensaje
 
 // Ruta del cursor
 constexpr char NORMAL_CURSOR_PATH[] = "assets/img/Cursor/normal.png";

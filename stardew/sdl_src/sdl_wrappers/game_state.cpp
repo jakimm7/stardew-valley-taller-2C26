@@ -1,5 +1,7 @@
 #include "game_state.h"
 
+#include <utility>
+
 #include "../../common_src/protocol_constants.h"
 #include "../sdl_constants.h"
 
@@ -92,6 +94,16 @@ std::string GameState::get_chat_message() {
     return chat_message;
 }
 
+void GameState::set_chat_draft(std::optional<std::string> draft) {
+    std::lock_guard<std::mutex> lock(m);
+    chat_draft = std::move(draft);
+}
+
+std::optional<std::string> GameState::get_chat_draft() {
+    std::lock_guard<std::mutex> lock(m);
+    return chat_draft;
+}
+
 std::unordered_map<int, EntityRender> GameState::get_copy() {
     std::lock_guard<std::mutex> lock(m);
     return entities;
@@ -139,6 +151,16 @@ void GameState::set_selected_inventory_slot(size_t slot) {
 size_t GameState::get_selected_inventory_slot() {
     std::lock_guard<std::mutex> lock(m);
     return selected_inventory_slot;
+}
+
+void GameState::set_active_merchant(uint16_t merchant_id) {
+    std::lock_guard<std::mutex> lock(m);
+    active_merchant = merchant_id;
+}
+
+std::optional<uint16_t> GameState::get_active_merchant() {
+    std::lock_guard<std::mutex> lock(m);
+    return active_merchant;
 }
 
 static EntityRender to_render(const EntityDTO& entity, const std::string& direction) {

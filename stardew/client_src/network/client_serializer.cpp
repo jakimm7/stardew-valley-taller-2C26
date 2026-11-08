@@ -122,6 +122,10 @@ Interact_CS::Interact_CS(Protocol& protocol): ClientSerializer(protocol) {
 
     actionDispatcher[BED] = [](const OperationDTO&) {};
 
+    actionDispatcher[MERCHANT] = [this](const OperationDTO& operationDTO) {
+        this->protocol.send_uint16(operationDTO.target_id);  // MERCHANT_ID
+    };
+
     actionDispatcher[LOOT] = [this](const OperationDTO& operationDTO) {
         this->protocol.send_uint16(operationDTO.target_id);  // LOOT_ID
     };

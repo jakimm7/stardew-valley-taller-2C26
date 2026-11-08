@@ -42,6 +42,15 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
     };
 
     domain_handlers[INTERACT] = [this](const ServerResponseDTO& response) {
+        if (response.action == MERCHANT) {
+            // Saludo del comerciante, o el error si estas lejos (ese viene sin nombre)
+            if (!response.sender_name.empty())
+                game_state.set_active_merchant(response.target_id);
+            game_state.add_chat_message(response.sender_name.empty() ?
+                                                response.message :
+                                                response.sender_name + ": " + response.message);
+            return;
+        }
         if (response.action != BED)
             return;
 
@@ -69,6 +78,13 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
     };
 
     domain_handlers[CHAT] = [this](const ServerResponseDTO& response) {
+        if (response.action == MERCHANT_CHAT) {
+            // Respuesta del comerciante a un "/comando": texto, oro e inventario actualizados
+            game_state.add_chat_message(response.message);
+            game_state.update_entity_gold(my_id, response.gold);
+            game_state.update_inventory(my_id, response.items);
+            return;
+        }
         if (response.action != PLAYER_CHAT)
             return;
         if (response.status != STATUS_OK) {

@@ -1,5 +1,6 @@
 #include "input_handler.h"
 
+#include <optional>
 #include <unordered_map>
 
 #include <SDL2/SDL_image.h>  // Si no lo pongo no me corre las flags
@@ -11,17 +12,39 @@ using namespace Protocol_constants;
 
 InputHandler::InputHandler(int id, Queue<OperationDTO>& queue, std::atomic<bool>& running_flag,
                            GameState& state):
-        my_id(id), outgoing_queue(queue), is_running(running_flag), game_state(state) {}
+        my_id(id), outgoing_queue(queue), is_running(running_flag), game_state(state) {
+    // SDL arranca con el ingreso de texto activado: lo apagamos hasta que se abra el chat,
+    // asi las teclas no generan SDL_TEXTINPUT que handle_keydown leeria como teclas.
+    SDL_StopTextInput();
+}
 
 void InputHandler::close_chat() {
     chat_text.clear();
     writing_chat = false;
+    game_state.set_chat_draft(std::nullopt);
     SDL_StopTextInput();
 }
 
 void InputHandler::send_chat_message() {
-    if (chat_text.empty())
+    if (chat_text.empty()) {
+        close_chat();  // Enter con el chat vacio lo cierra
         return;
+    }
+
+    // "/comando": va al ultimo comerciante con el que hablaste, sin la barra
+    if (chat_text.rfind("/", 0) == 0) {
+        std::optional<uint16_t> merchant = game_state.get_active_merchant();
+        if (merchant) {
+            outgoing_queue.push(OperationDTO{.domain = CHAT,
+                                             .action = MERCHANT_CHAT,
+                                             .target_id = *merchant,
+                                             .message = chat_text.substr(1)});
+        } else {
+            game_state.add_chat_message("Primero habla con un comerciante (tecla E)");
+        }
+        close_chat();
+        return;
+    }
 
     OperationDTO chat_operation{
             .domain = CHAT, .action = PLAYER_CHAT, .sub_action = PUBLIC_CHAT, .message = chat_text};
@@ -46,6 +69,7 @@ void InputHandler::send_chat_message() {
 void InputHandler::handle_chat_typing(const SDL_Event& event) {
     if (event.type == SDL_TEXTINPUT) {
         chat_text += event.text.text;
+        game_state.set_chat_draft(chat_text);
         return;
     }
 
@@ -56,8 +80,36 @@ void InputHandler::handle_chat_typing(const SDL_Event& event) {
             close_chat();
         } else if (event.key.keysym.sym == SDLK_BACKSPACE && !chat_text.empty()) {
             chat_text.pop_back();
+            game_state.set_chat_draft(chat_text);
         }
     }
+}
+
+void InputHandler::talk_to_nearest_merchant() {
+    const auto entities = game_state.get_copy();
+    auto me = entities.find(my_id);
+    if (me == entities.end())
+        return;
+
+    const EntityRender* nearest = nullptr;
+    long best_distance = 0;
+    for (const auto& [render_id, entity]: entities) {
+        if (entity.type != ENTITY_TYPE_NPC)
+            continue;
+        const long dx = entity.x - me->second.x;
+        const long dy = entity.y - me->second.y;
+        const long distance = dx * dx + dy * dy;  // al cuadrado: alcanza para comparar
+        if (nearest == nullptr || distance < best_distance) {
+            nearest = &entity;
+            best_distance = distance;
+        }
+    }
+    if (nearest == nullptr)
+        return;  // no hay comerciantes en esta zona
+
+    outgoing_queue.push(OperationDTO{.domain = INTERACT,
+                                     .action = MERCHANT,
+                                     .target_id = static_cast<uint16_t>(nearest->id)});
 }
 
 void InputHandler::handle_keydown(const SDL_Event& event) {
@@ -94,6 +146,7 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
 
     if (event.key.keysym.sym == SDLK_RETURN) {
         writing_chat = true;
+        game_state.set_chat_draft("");
         SDL_StartTextInput();
         return;
     }
@@ -101,6 +154,12 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
     // Logica para seleccionar un slot del inventario con las teclas 1-9
     if (event.key.keysym.sym >= SDLK_1 && event.key.keysym.sym <= SDLK_9) {
         game_state.set_selected_inventory_slot(static_cast<size_t>(event.key.keysym.sym - SDLK_1));
+        return;
+    }
+
+    // Logica para hablar con el comerciante mas cercano con la tecla E
+    if (event.key.keysym.sym == SDLK_e) {
+        talk_to_nearest_merchant();
         return;
     }
 

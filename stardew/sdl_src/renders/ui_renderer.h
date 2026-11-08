@@ -32,6 +32,8 @@ private:
     void render_ui_clock() const;
 
     void render_chat_text() const;
+    void render_chat_draft() const;
+    void render_chat_line(const std::string& text, int pos_y) const;
 
     void render_entity_gold() const;
 

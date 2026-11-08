@@ -142,10 +142,21 @@ void UIRenderer::render_chat_text() const {
     const std::string text = game_state.get_chat_message();
     if (text.empty())
         return;
+    render_chat_line(text, POS_Y_CHAT);
+}
 
+// Lo que el jugador esta escribiendo, una linea arriba del ultimo mensaje.
+// Siempre lleva "> " y "_", asi nunca es un texto vacio (RenderText_Solid falla con largo 0).
+void UIRenderer::render_chat_draft() const {
+    const std::optional<std::string> draft = game_state.get_chat_draft();
+    if (!draft)
+        return;
+    render_chat_line("> " + *draft + "_", POS_Y_CHAT - CHAT_DRAFT_OFFSET_Y);
+}
+
+void UIRenderer::render_chat_line(const std::string& text, int pos_y) const {
     SDL2pp::Texture text_texture(renderer, clock_font.RenderText_Solid(text, CHAT_COLOUR));
-    SDL2pp::Rect dst_rect(POS_X_CHAT, POS_Y_CHAT, text_texture.GetWidth(),
-                          text_texture.GetHeight());
+    SDL2pp::Rect dst_rect(POS_X_CHAT, pos_y, text_texture.GetWidth(), text_texture.GetHeight());
 
     renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
     renderer.SetDrawColor(0, 0, 0, 150);
@@ -189,4 +200,5 @@ void UIRenderer::render() {
     render_ui_health_bar();
     render_entity_gold();
     render_chat_text();
+    render_chat_draft();
 }
