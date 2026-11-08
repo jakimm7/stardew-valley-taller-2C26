@@ -3,14 +3,17 @@
 
 #include "../../../common_src/dtos.h"
 #include <cstdint>
+#include <random>
 
 class Enemy {
 private:
     uint16_t id;
     uint8_t kind;  // MONSTER_*: que monstruo es
     uint8_t zone;
-    uint16_t pos_x;
-    uint16_t pos_y;
+    float x, y; // posicion exacta
+    uint16_t spawn_x, spawn_y; // spawn
+    float target_x, target_y; // objetivo al que moverse
+    int wait_ticks; // cuanto le falta para moverse;
     uint8_t direction;
     uint16_t hp;
     bool moved;  // true si cambio desde el ultimo ENTITY_UPDATE
@@ -20,6 +23,9 @@ public:
     virtual ~Enemy() = default;
 
     EntityDTO to_entity_dto() const;
+    bool move_towards(float tx, float ty, float step);
+    void set_position(float x, float y);
+    void wander(int ticks, std::mt19937& rng);
     uint8_t get_zone() const;
     bool has_moved() const;
     void clear_moved();

@@ -1,14 +1,32 @@
 #include "enemy.h"
+#include <algorithm>
+#include <cmath>
+#include "../../../common_src/map_constants.h"
 #include "../../../common_src/protocol_constants.h"
 
+using namespace MapConstants;
 using namespace Protocol_constants;
+
+namespace {
+// Provisorio: despues pasan al TOML
+constexpr float WANDER_SPEED = 1.0f;      // px por tick (30 px/s)
+constexpr float WANDER_RADIUS = 64.0f;    // cuanto se aleja de su spawn
+constexpr int WANDER_MIN_WAIT_TICKS = 30;  // 1 segundo
+constexpr int WANDER_MAX_WAIT_TICKS = 90;  // 3 segundos
+}  // namespace
+
 
 Enemy::Enemy(uint16_t id, uint8_t kind, uint8_t zone, uint16_t x, uint16_t y, uint16_t hp):
         id(id),
         kind(kind),
         zone(zone),
-        pos_x(x),
-        pos_y(y),
+        x(x),
+        y(y),
+        spawn_x(x),
+        spawn_y(y),
+        target_x(x),
+        target_y(y),
+        wait_ticks(0),
         direction(DOWN),
         hp(hp),
         moved(false) {}
@@ -17,13 +35,50 @@ uint8_t Enemy::get_zone() const { return this->zone; }
 bool Enemy::has_moved() const { return this->moved; }
 void Enemy::clear_moved() { this->moved = false; }
 
+// Avanza hacia (tx, ty) a lo sumo `step` pixeles. Devuelve true si llego.
+bool Enemy::move_towards(float tx, float ty, float step) {
+    const float dx = tx - x;
+    const float dy = ty - y;
+    const float distance = std::hypot(dx, dy);
+    if (distance <= step) {        // llega en este tick
+        set_position(tx, ty);
+        return true;
+    }
+    set_position(x + dx / distance * step, y + dy / distance * step);
+    direction = std::abs(dx) > std::abs(dy) ? (dx > 0 ? RIGHT : LEFT)
+                                            : (dy > 0 ? DOWN : UP);
+    return false;
+}
+
+void Enemy::set_position(float new_x, float new_y) {
+    if (std::lround(new_x) != std::lround(x) || std::lround(new_y) != std::lround(y))
+            moved = true;
+    x = new_x;
+    y = new_y;
+}
+
+void Enemy::wander(int ticks, std::mt19937& rng) {
+    if (wait_ticks > 0) {
+        wait_ticks -= ticks;
+        return;
+    }
+    if (move_towards(target_x, target_y, WANDER_SPEED * ticks)) {
+        std::uniform_int_distribution<int> wait(WANDER_MIN_WAIT_TICKS, WANDER_MAX_WAIT_TICKS);
+        std::uniform_real_distribution<float> offset(-WANDER_RADIUS, WANDER_RADIUS);
+        wait_ticks = wait(rng);
+        target_x = std::clamp(spawn_x + offset(rng), 0.0f, float(MAX_POS_X));
+        target_y = std::clamp(spawn_y + offset(rng), 0.0f, float(MAX_POS_Y));
+    }
+}
+
+
 EntityDTO Enemy::to_entity_dto() const {
     EntityDTO ent{};
     ent.entity_id = this->id;
     ent.type = ENTITY_TYPE_MONSTER;
     ent.kind = this->kind;
-    ent.pos_x = this->pos_x;
-    ent.pos_y = this->pos_y;
+    ent.pos_x = this->x;
+    ent.pos_y = this->y;
     ent.direction = this->direction;
     ent.hp = this->hp;
     ent.state = ENTITY_STATE_IDLE;

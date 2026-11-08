@@ -192,6 +192,9 @@ ServerResponseDTO GameWorld::build_player_chat(uint16_t sender_id, const Operati
 }
 
 void GameWorld::update(int ticks_to_advance) {
+    for (auto& enemy: enemies)
+        enemy->wander(ticks_to_advance, rng);
+
     new_day_started = false;
     fainted_at_night.clear();
     int previous_ten = clock.get_day_time().minute / 10;
