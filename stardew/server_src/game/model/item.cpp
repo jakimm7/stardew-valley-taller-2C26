@@ -7,6 +7,29 @@
 using namespace Protocol_constants;
 using namespace GameConstants;
 
+ItemCategory item_category(uint16_t type) {
+    using enum ItemCategory;
+    switch (type) {
+        case ITEM_PICKAXE:
+        case ITEM_WATERING_CAN:
+        case ITEM_SHOVEL:
+        case ITEM_SWORD:
+            return TOOL;
+        case ITEM_STRAWBERRY_SEED:
+        case ITEM_SPRING_ONION_SEED:
+        case ITEM_POTATO_SEED:
+        case ITEM_PUMPKIN_SEED:
+            return SEED;
+        case ITEM_STRAWBERRY:
+        case ITEM_SPRING_ONION:
+        case ITEM_POTATO:
+        case ITEM_PUMPKIN:
+            return FOOD;
+        default:
+            return NONE;
+    }
+}
+
 bool is_starter_item(uint16_t type) {
     switch (type) {
         case ITEM_PICKAXE:

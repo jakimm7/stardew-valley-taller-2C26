@@ -174,6 +174,14 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
         case MERCHANT:
             clients_manager.send_to(player_id, world.talk_to_npc(player_id, dto.target_id));
             break;
+        case INVENTORY: {
+            const size_t enemies_before = world.enemy_count();
+            clients_manager.send_to(player_id, world.use_item(player_id, dto.target_id));
+            clients_manager.send_to(player_id, world.build_stats_update(player_id));
+            if (world.enemy_count() != enemies_before)
+                send_zone_snapshots(world.get_player_zone(player_id));
+            break;
+        }
         default:
             break;
     }

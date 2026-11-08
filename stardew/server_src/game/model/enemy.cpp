@@ -35,6 +35,19 @@ uint8_t Enemy::get_zone() const { return this->zone; }
 bool Enemy::has_moved() const { return this->moved; }
 void Enemy::clear_moved() { this->moved = false; }
 
+bool Enemy::is_near(uint16_t px, uint16_t py, uint16_t range) const {
+    return std::abs(px - this->x) <= range && std::abs(py - this->y) <= range;
+}
+
+void Enemy::take_damage(uint16_t damage) {
+    this->hp = damage >= this->hp ? 0 : this->hp - damage;
+    this->moved = true;
+}
+
+bool Enemy::is_dead() const { return this->hp == 0; }
+
+bool Enemy::is_killable() const { return this->kind != MONSTER_SKULL; }
+
 // Avanza hacia (tx, ty) a lo sumo `step` pixeles. Devuelve true si llego.
 bool Enemy::move_towards(float tx, float ty, float step) {
     const float dx = tx - x;

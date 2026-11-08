@@ -29,6 +29,10 @@ public:
     uint8_t get_zone() const;
     bool has_moved() const;
     void clear_moved();
+    bool is_near(uint16_t px, uint16_t py, uint16_t range) const;
+    void take_damage(uint16_t damage);
+    bool is_dead() const;
+    bool is_killable() const;
 };
 
 #endif

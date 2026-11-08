@@ -4,6 +4,7 @@
 #include "model/npcs/clint.h"
 #include "model/npcs/marnie.h"
 #include "model/npcs/pierre.h"
+#include "model/item.h"
 #include "model/npcs/robin.h"
 using namespace Protocol_constants;
 
@@ -250,6 +251,8 @@ std::vector<ServerResponseDTO> GameWorld::build_stats_updates() const {
     return updates;
 }
 
+size_t GameWorld::enemy_count() const { return enemies.size(); }
+
 ServerResponseDTO GameWorld::build_stats_update(uint16_t player_id) const {
     return players.at(player_id).build_stats_dto();
 }
@@ -388,4 +391,70 @@ void GameWorld::load_save(const WorldSave& save) {
     for (const PlayerSave& player: save.players) {
         offline_players[player.name] = player;
     }
+}
+
+ServerResponseDTO GameWorld::use_item(uint16_t player_id, uint16_t slot) {
+    ServerResponseDTO response{};
+    response.domain = INTERACT;
+    response.action = INVENTORY;
+    response.sub_action = OBJECT;
+    response.target_id = slot;
+
+    Player& player = players.at(player_id);
+    Inventory& inventory = player.get_inventory();
+    if (slot >= inventory.capacity() || !inventory.get(slot)) {
+        response.status = STATUS_ERROR;
+        response.message = "Item fuera de rango";
+        return response;
+    }
+
+    const Item item = *inventory.get(slot);
+    using enum ItemCategory;
+    switch (item_category(item.type)) {
+        case TOOL:
+            use_tool(player, item.type, response);
+            break;
+        default:
+            response.status = STATUS_ERROR;
+            response.message = "Item no usable";
+            break;
+    }
+
+    response.items = inventory.to_dto();
+    return response;
+}
+
+void GameWorld::use_tool(Player& player, uint16_t tool_type, ServerResponseDTO& response) {
+    switch (tool_type) {
+        case ITEM_SWORD:
+            attack_enemy(player, response);
+            break;
+        default:
+            response.status = STATUS_ERROR;
+            response.message = "Todavia no implementado";
+            break;
+    }
+}
+
+void GameWorld::attack_enemy(Player& player, ServerResponseDTO& response) {
+    const uint16_t damage = player.is_badly_hurt() ? config.player.sword_damage / 2
+                                                   : config.player.sword_damage;
+    bool hit = false;
+    for (auto& enemy: enemies) {
+        if (enemy->is_killable() && enemy->get_zone() == player.get_zone() &&
+            enemy->is_near(player.get_x(), player.get_y(), config.player.sword_range)) {
+            enemy->take_damage(damage);
+            hit = true;
+        }
+    }
+
+    if (!hit) {
+        response.status = STATUS_ERROR;
+        response.message = "No hay ningun enemigo cerca";
+        return;
+    }
+
+    std::erase_if(enemies, [](const auto& enemy) { return enemy->is_dead(); });
+    player.spend_energy(config.player.sword_energy_cost);
+    response.status = STATUS_OK;
 }

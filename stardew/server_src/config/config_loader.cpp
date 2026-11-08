@@ -66,6 +66,8 @@ PlayerConfig ConfigLoader::load_player() const {
     cfg.zone_spawn_y = require<uint16_t>(section, "zone_spawn_y");
     cfg.player_step = require<uint16_t>(section, "player_step");
     cfg.sword_damage = require<uint16_t>(section, "sword_damage");
+    cfg.sword_range = require<uint16_t>(section, "sword_range");
+    cfg.sword_energy_cost = require<uint16_t>(section, "sword_energy_cost");
 
     if (cfg.initial_hp == 0 || cfg.initial_energy == 0)
         throw std::runtime_error(
