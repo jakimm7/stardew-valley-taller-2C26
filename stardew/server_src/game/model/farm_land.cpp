@@ -1,0 +1,29 @@
+#include "farm_land.h"
+
+#include "../../../common_src/map_constants.h"
+#include "../../../common_src/protocol_constants.h"
+
+using namespace MapConstants;
+using namespace Protocol_constants;
+
+bool FarmLand::till(uint16_t tile_x, uint16_t tile_y) {
+    return tilled_tiles.emplace(tile_x, tile_y).second;
+}
+
+bool FarmLand::is_tilled(uint16_t tile_x, uint16_t tile_y) const {
+    return tilled_tiles.contains({tile_x, tile_y});
+}
+
+std::vector<EntityDTO> FarmLand::to_entity_dtos() const {
+    std::vector<EntityDTO> entities;
+    uint16_t id = 0;
+    for (const auto& [tile_x, tile_y]: tilled_tiles) {
+        EntityDTO ent{};
+        ent.entity_id = id++;
+        ent.type = ENTITY_TYPE_SOIL;
+        ent.pos_x = static_cast<uint16_t>(tile_x * TILE_SIZE);
+        ent.pos_y = static_cast<uint16_t>(tile_y * TILE_SIZE);
+        entities.push_back(ent);
+    }
+    return entities;
+}

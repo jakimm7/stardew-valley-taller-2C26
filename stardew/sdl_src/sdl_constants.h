@@ -18,6 +18,11 @@ constexpr int WINDOW_HEIGHT = 720;
 constexpr int NPC_RENDER_ID_OFFSET = 1000;
 constexpr int BED_RENDER_ID_OFFSET = 2000;
 constexpr int MONSTER_RENDER_ID_OFFSET = 3000;
+constexpr int SOIL_RENDER_ID_OFFSET = 4000;
+
+constexpr uint8_t SOIL_COLOR_R = 110;
+constexpr uint8_t SOIL_COLOR_G = 70;
+constexpr uint8_t SOIL_COLOR_B = 40;
 
 // Hojas de sprites de los NPC: 4 columnas x 6 filas.
 constexpr char CLINT_PATH[] = "assets/img/Market/NPCs/NPC_Clint.png";

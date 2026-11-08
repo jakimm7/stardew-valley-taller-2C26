@@ -143,12 +143,16 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
     if (world.has_player(player_id) && !was_unconscious &&
         world.is_player_unconscious(
                 player_id)) {  // le mando a todos q un jugador esta inconsciente
-        const uint8_t previous_zone = world.return_player_to_farm(player_id);
-        clients_manager.send_to(player_id, world.build_stats_update(player_id));
-        send_zone_snapshots(previous_zone);
-        send_zone_snapshots(FARM);
-        clients_manager.broadcast(world.build_rest_notice(player_id));
+        handle_faint(player_id);
     }
+}
+
+void GameLoop::handle_faint(uint16_t player_id) {
+    const uint8_t previous_zone = world.return_player_to_farm(player_id);
+    clients_manager.send_to(player_id, world.build_stats_update(player_id));
+    send_zone_snapshots(previous_zone);
+    send_zone_snapshots(FARM);
+    clients_manager.broadcast(world.build_rest_notice(player_id));
 }
 
 void GameLoop::handle_join(uint16_t player_id, const OperationDTO& dto) {
@@ -175,10 +179,9 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
             clients_manager.send_to(player_id, world.talk_to_npc(player_id, dto.target_id));
             break;
         case INVENTORY: {
-            const size_t enemies_before = world.enemy_count();
             clients_manager.send_to(player_id, world.use_item(player_id, dto.target_id));
             clients_manager.send_to(player_id, world.build_stats_update(player_id));
-            if (world.enemy_count() != enemies_before)
+            if (world.has_zone_changed())
                 send_zone_snapshots(world.get_player_zone(player_id));
             break;
         }
@@ -195,6 +198,13 @@ void GameLoop::handle_leave(uint16_t player_id) {
 
 void GameLoop::update_game_state(int ticks_to_advance) {
     world.update(ticks_to_advance);
+    for (uint16_t player_id: world.get_hurt_players()) {
+        if (world.is_player_unconscious(player_id))
+            handle_faint(player_id);
+        else
+            clients_manager.send_to(player_id, world.build_stats_update(player_id));
+    }
+
     ServerResponseDTO enemies = world.build_enemy_update(CAVE);
     if (!enemies.entities.empty())
         send_to_zone(CAVE, enemies);

@@ -75,6 +75,28 @@ bool Player::spend_gold(uint16_t amount) {
 
 const Inventory& Player::get_inventory() const { return this->inventory; }
 
+std::pair<int, int> Player::facing_tile() const {
+    int tile_x = (this->pos_x + PLAYER_WIDTH / 2) / TILE_SIZE;
+    int tile_y = (this->pos_y + PLAYER_HEIGHT - 1) / TILE_SIZE;
+    switch (this->direction) {
+        case UP:
+            tile_y--;
+            break;
+        case DOWN:
+            tile_y++;
+            break;
+        case RIGHT:
+            tile_x++;
+            break;
+        case LEFT:
+            tile_x--;
+            break;
+        default:
+            break;
+    }
+    return {tile_x, tile_y};
+}
+
 void Player::move(uint8_t new_direction, uint16_t step) {
     wake_up();
     this->direction = new_direction;

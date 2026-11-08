@@ -24,7 +24,7 @@ GameConfig ConfigLoader::load() const {
                    .house = load_house(),
                    .npcs = load_npcs(),
                    .prices = load_prices(),
-                   .enemies = {}};
+                   .enemies = load_enemies()};
 
     if (cfg.house.beds.size() < cfg.server.max_players)
         throw std::runtime_error("config: house.beds debe tener al menos max_players camas");
@@ -68,6 +68,7 @@ PlayerConfig ConfigLoader::load_player() const {
     cfg.sword_damage = require<uint16_t>(section, "sword_damage");
     cfg.sword_range = require<uint16_t>(section, "sword_range");
     cfg.sword_energy_cost = require<uint16_t>(section, "sword_energy_cost");
+    cfg.shovel_energy_cost = require<uint16_t>(section, "shovel_energy_cost");
 
     if (cfg.initial_hp == 0 || cfg.initial_energy == 0)
         throw std::runtime_error(
@@ -160,6 +161,8 @@ EnemyStats load_enemy(const toml::node_view<const toml::node>& section) {
 EnemiesConfig ConfigLoader::load_enemies() const {
     auto section = data["enemies"];
     EnemiesConfig cfg{};
+    cfg.attack_range = require<uint16_t>(section, "attack_range");
+    cfg.attack_cooldown_ticks = require<uint16_t>(section, "attack_cooldown_ticks");
     cfg.skeleton = load_enemy(section["skeleton"]);
     cfg.orc = load_enemy(section["orc"]);
     cfg.vampire_female = load_enemy(section["vampire_female"]);

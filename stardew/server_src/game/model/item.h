@@ -6,7 +6,7 @@
 
 #include "../../config/prices_config.h"
 
-enum class ItemCategory { NONE, TOOL, SEED, FOOD };
+enum class ItemCategory { NONE, TOOL, SEED };
 
 struct Item {
     uint16_t type;
