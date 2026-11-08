@@ -93,14 +93,16 @@ Interact_CS::Interact_CS(Protocol& protocol): ClientSerializer(protocol) {
 
     // SubDispatcher parcel_actions;
     // parcel_actions[CULTIVATE] = [this](const OperationDTO& operationDTO) {
-    //     this->protocol.send_uint8(operationDTO.sub_target_id);  // SEED_ID
+    //     // SLOT del inventario donde esta la semilla
+    //     this->protocol.send_uint16(operationDTO.sub_target_id);
     // };
     // parcel_actions[TILL] = [](const OperationDTO&) {};
     //
     // actionDispatcher[PARCEL] = [this, parcel_actions = std::move(parcel_actions)](
     //                                    const OperationDTO& operationDTO) {
-    //     send_3_bytes(operationDTO.sub_action, operationDTO.target_id);  // CULTIVATE/TILL,
-    //     PARCEL_ID dispatch_sub_action(parcel_actions, operationDTO,
+    //     // CULTIVATE/TILL, PARCEL_ID
+    //     send_3_bytes(operationDTO.sub_action, operationDTO.target_id);
+    //     dispatch_sub_action(parcel_actions, operationDTO,
     //                         "Acción para interactuar con parcela invalida");
     // };
 

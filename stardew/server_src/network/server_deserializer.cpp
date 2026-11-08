@@ -112,7 +112,8 @@ Interact_SD::Interact_SD(Protocol& protocol): ServerDeserializer(protocol) {
 
     SubDispatcher parcel_actions;
     parcel_actions[CULTIVATE] = [this](OperationDTO& operationDTO) {
-        operationDTO.sub_target_id = this->protocol.receive_uint8();  // SEED_ID
+        // SLOT del inventario donde esta la semilla
+        operationDTO.sub_target_id = this->protocol.receive_uint16();
     };
     parcel_actions[TILL] = [](OperationDTO&) {};
 

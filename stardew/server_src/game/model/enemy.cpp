@@ -77,8 +77,8 @@ EntityDTO Enemy::to_entity_dto() const {
     ent.entity_id = this->id;
     ent.type = ENTITY_TYPE_MONSTER;
     ent.kind = this->kind;
-    ent.pos_x = this->x;
-    ent.pos_y = this->y;
+    ent.pos_x = static_cast<uint16_t>(std::lround(this->x));
+    ent.pos_y = static_cast<uint16_t>(std::lround(this->y));
     ent.direction = this->direction;
     ent.hp = this->hp;
     ent.state = ENTITY_STATE_IDLE;
