@@ -1,5 +1,5 @@
-#ifndef INVENTORY_RENDER_H
-#define INVENTORY_RENDER_H
+#ifndef INVENTORY_RENDERER_H
+#define INVENTORY_RENDERER_H
 
 #include <vector>
 
@@ -11,7 +11,7 @@
 
 #include "i_renderer.h"
 
-class InventoryRender: public IRenderer {
+class InventoryRenderer: public IRenderer {
 private:
     int my_id;
     SDL2pp::Renderer& renderer;
@@ -22,9 +22,9 @@ private:
     void render_inventory_items();
 
 public:
-    InventoryRender(int id, SDL2pp::Renderer& renderer, TextureManager& texture_manager,
-                    GameState& game_state);
-    ~InventoryRender() = default;
+    InventoryRenderer(int id, SDL2pp::Renderer& renderer, TextureManager& texture_manager,
+                      GameState& game_state);
+    ~InventoryRenderer() = default;
 
     void render() override;
 };

@@ -1,4 +1,4 @@
-#include "inventory_render.h"
+#include "inventory_renderer.h"
 
 #include "../../common_src/protocol_constants.h"
 #include "../sdl_constants.h"  // Acá tendrás que definir las posiciones (X, Y)
@@ -6,11 +6,11 @@
 using namespace Protocol_constants;
 using namespace SDL_Constants;
 
-InventoryRender::InventoryRender(int id, SDL2pp::Renderer& renderer,
-                                 TextureManager& texture_manager, GameState& game_state):
+InventoryRenderer::InventoryRenderer(int id, SDL2pp::Renderer& renderer,
+                                     TextureManager& texture_manager, GameState& game_state):
         my_id(id), renderer(renderer), texture_manager(texture_manager), game_state(game_state) {}
 
-void InventoryRender::render_inventory_bar() const {
+void InventoryRenderer::render_inventory_bar() const {
     auto inventory_bar = texture_manager.get_texture(INVENTORY_BAR);
     SDL2pp::Rect dst_rect(POS_X_INVENTORY_BAR, POS_Y_INVENTORY_BAR, INVENTORY_BAR_WIDTH,
                           INVENTORY_BAR_HEIGHT);
@@ -33,7 +33,7 @@ void InventoryRender::render_inventory_bar() const {
             SDL2pp::Rect(slot_x + SLOT_SIZE - BORDER_WIDTH, SLOT_Y, BORDER_WIDTH, SLOT_SIZE));
 }
 
-void InventoryRender::render_inventory_items() {
+void InventoryRenderer::render_inventory_items() {
     std::vector<InventorySlotDTO> slots = game_state.get_player_inventory(my_id);
 
     for (size_t i = 0; i < slots.size() && i < INVENTORY_SLOT_COUNT; ++i) {
@@ -50,7 +50,7 @@ void InventoryRender::render_inventory_items() {
     }
 }
 
-void InventoryRender::render() {
+void InventoryRenderer::render() {
     render_inventory_bar();
     render_inventory_items();
 }

@@ -18,6 +18,8 @@ private:
     std::string chat_text;
 
     void handle_keydown(const SDL_Event& event);
+    void handle_clicking_npc(const SDL_Event& event);
+    void handle_mouse_click(const SDL_Event& event);
     void handle_chat_typing(const SDL_Event& event);
     void send_chat_message();
     void close_chat();
