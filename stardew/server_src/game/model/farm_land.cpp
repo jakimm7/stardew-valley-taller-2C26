@@ -27,3 +27,14 @@ std::vector<EntityDTO> FarmLand::to_entity_dtos() const {
     }
     return entities;
 }
+
+std::vector<TileSave> FarmLand::to_save() const {
+    std::vector<TileSave> tiles;
+    for (const auto& [tile_x, tile_y]: tilled_tiles) tiles.push_back({.x = tile_x, .y = tile_y});
+    return tiles;
+}
+
+void FarmLand::load(const std::vector<TileSave>& tiles) {
+    tilled_tiles.clear();
+    for (const TileSave& tile: tiles) tilled_tiles.emplace(tile.x, tile.y);
+}

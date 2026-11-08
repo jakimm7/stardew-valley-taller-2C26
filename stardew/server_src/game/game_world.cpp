@@ -427,11 +427,13 @@ WorldSave GameWorld::build_save() const {
     for (const auto& [name, player]: offline_players) {
         save.players.push_back(player);
     }
+    save.tilled_tiles = farm_land.to_save();
     return save;
 }
 
 void GameWorld::load_save(const WorldSave& save) {
     clock.set_day(save.day);
+    farm_land.load(save.tilled_tiles);
     offline_players.clear();
     for (const PlayerSave& player: save.players) {
         offline_players[player.name] = player;

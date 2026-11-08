@@ -18,9 +18,15 @@ struct PlayerSave {
     std::vector<InventorySlotDTO> inventory;
 };
 
+struct TileSave {
+    uint16_t x;
+    uint16_t y;
+};
+
 struct WorldSave {
     uint16_t day;
     std::vector<PlayerSave> players;
+    std::vector<TileSave> tilled_tiles;
 };
 
 struct SaveHeader {
