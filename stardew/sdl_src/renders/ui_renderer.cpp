@@ -57,8 +57,8 @@ void UIRenderer::render_ui_energy_bar() const {
     auto player = entities.find(my_id);
     if (player == entities.end())
         return;
-    cutting_calc(player->second.energy, player->second.max_energy, SOURCE_HEIGHT_ENERGY, SOURCE_X_ENERGY,
-                 SOURCE_Y_ENERGY, FRAME_SOURCE_WIDTH_ENERGY, SOURCE_WIDTH_ENERGY,
+    cutting_calc(player->second.energy, player->second.max_energy, SOURCE_HEIGHT_ENERGY,
+                 SOURCE_X_ENERGY, SOURCE_Y_ENERGY, FRAME_SOURCE_WIDTH_ENERGY, SOURCE_WIDTH_ENERGY,
                  FRAME_SOURCE_HEIGHT_ENERGY);
 }
 
@@ -67,8 +67,8 @@ void UIRenderer::render_ui_health_bar() const {
     auto player = entities.find(my_id);
     if (player == entities.end())
         return;
-    cutting_calc(player->second.hp, player->second.max_hp, SOURCE_HEIGHT_HP, SOURCE_X_HP, SOURCE_Y_HP,
-                 FRAME_SOURCE_WIDTH_HP, SOURCE_WIDTH_HP, FRAME_SOURCE_HEIGHT_HP);
+    cutting_calc(player->second.hp, player->second.max_hp, SOURCE_HEIGHT_HP, SOURCE_X_HP,
+                 SOURCE_Y_HP, FRAME_SOURCE_WIDTH_HP, SOURCE_WIDTH_HP, FRAME_SOURCE_HEIGHT_HP);
 }
 
 std::string UIRenderer::calc_time_text() const {
@@ -104,23 +104,23 @@ void UIRenderer::render_hand() const {
     auto hand = texture_manager.get_texture(CLOCK_HAND);
     GameTime game_time = game_state.get_time();
 
-    int hora_calculo = game_time.hour;
-    if (hora_calculo < 6) {
-        hora_calculo += 24;
+    int hour = game_time.hour;
+    if (hour < 6) {
+        hour += 24;
     }
-    int minutos_desde_inicio = ((hora_calculo - 6) * 60) + game_time.minute;
-    double progreso_dia = (double)minutos_desde_inicio / 1200.0;
-    double grados_rotacion = progreso_dia * 180.0;
+    int minutes = ((hour - 6) * 60) + game_time.minute;
+    double day_progress = (double)minutes / 1200.0;
+    double deegres = day_progress * 180.0;
 
     // Para que este ordenada xq la foto original esta en diagonal
-    double angulo_final = grados_rotacion + 225.0;
+    double final_deegre = deegres + 225.0;
 
     int pivot_x = HAND_WIDTH - 2;
     int pivot_y = HAND_HEIGHT - 2;
     SDL2pp::Point centro_de_rotacion(pivot_x, pivot_y);
 
     SDL2pp::Rect dst_rect(POS_X_HAND_CLOCK, POS_Y_HAND_CLOCK, HAND_WIDTH, HAND_HEIGHT);
-    renderer.Copy(*hand, SDL2pp::NullOpt, dst_rect, angulo_final, centro_de_rotacion,
+    renderer.Copy(*hand, SDL2pp::NullOpt, dst_rect, final_deegre, centro_de_rotacion,
                   SDL_FLIP_NONE);
 }
 

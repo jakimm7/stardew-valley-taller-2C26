@@ -1,13 +1,18 @@
 #include "input_handler.h"
 
+#include <algorithm>
 #include <unordered_map>
 
 #include <SDL2/SDL_image.h>  // Si no lo pongo no me corre las flags
 #include <SDL2pp/SDL2pp.hh>
 
+#include "../../client_src/chat/chatParser.h"
+#include "../../common_src/map_constants.h"
 #include "../../common_src/protocol_constants.h"
+#include "../sdl_constants.h"
 
 using namespace Protocol_constants;
+using namespace SDL_Constants;
 
 InputHandler::InputHandler(int id, Queue<OperationDTO>& queue, std::atomic<bool>& running_flag,
                            GameState& state):
@@ -23,23 +28,11 @@ void InputHandler::send_chat_message() {
     if (chat_text.empty())
         return;
 
-    OperationDTO chat_operation{
-            .domain = CHAT, .action = PLAYER_CHAT, .sub_action = PUBLIC_CHAT, .message = chat_text};
-    size_t recipient_start = std::string::npos;
-    size_t message_start = std::string::npos;
-    if (chat_text.rfind("@", 0) == 0) {
-        recipient_start = 1;
-        message_start = chat_text.find(' ', recipient_start);
-    }
-
-    if (recipient_start != std::string::npos && message_start != std::string::npos &&
-        message_start + 1 < chat_text.size()) {
-        chat_operation.sub_action = PRIVATE_CHAT;
-        chat_operation.player_name =
-                chat_text.substr(recipient_start, message_start - recipient_start);
-        chat_operation.message = chat_text.substr(message_start + 1);
-    }
-    outgoing_queue.push(chat_operation);
+    const auto merchant = game_state.get_merchant_dialog();
+    const auto operation = chatParser::parse(
+            chat_text, merchant ? std::optional<uint16_t>(merchant->id) : std::nullopt);
+    if (operation)
+        outgoing_queue.push(*operation);
     close_chat();
 }
 
@@ -87,6 +80,11 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
                                   .target_id = static_cast<uint16_t>(my_id)}},
     };
 
+    if (event.key.keysym.sym == SDLK_ESCAPE && game_state.get_merchant_dialog()) {
+        game_state.close_merchant();
+        return;
+    }
+
     if (writing_chat) {
         handle_chat_typing(event);
         return;
@@ -121,10 +119,63 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
     if (it == key_bindings.end())
         return;
 
-    if (game_state.is_waiting_for_day() && it->second.domain == MOVEMENT)
+    if ((game_state.is_waiting_for_day() || game_state.get_merchant_dialog()) &&
+        it->second.domain == MOVEMENT)
         return;
 
     outgoing_queue.push(it->second);
+}
+
+void InputHandler::handle_clicking_npc(const SDL_Event& event) {
+    const auto merchant = game_state.get_merchant_dialog();
+    if (merchant) {
+        for (size_t index = 0; index < merchant->commands.size(); ++index) {
+            const int command_y = MERCHANT_DIALOG_COMMAND_Y +
+                                  static_cast<int>(index) * (MERCHANT_DIALOG_COMMAND_HEIGHT +
+                                                             MERCHANT_DIALOG_COMMAND_GAP);
+            if (event.button.x >= MERCHANT_DIALOG_COMMAND_X &&
+                event.button.x <= MERCHANT_DIALOG_COMMAND_X + MERCHANT_DIALOG_COMMAND_WIDTH &&
+                event.button.y >= command_y &&
+                event.button.y <= command_y + MERCHANT_DIALOG_COMMAND_HEIGHT) {
+                const auto operation = chatParser::parse(merchant->commands[index], merchant->id);
+                if (operation)
+                    outgoing_queue.push(*operation);
+                return;
+            }
+        }
+        return;
+    }
+}
+
+void InputHandler::handle_mouse_click(const SDL_Event& event) {
+    handle_clicking_npc(event);
+
+    auto entities = game_state.get_copy();
+    const auto player = entities.find(my_id);
+    if (player == entities.end())
+        return;
+
+    // Logica para determinar si el click del mouse esta sobre un npc
+    const int logical_width = static_cast<int>(WINDOW_WIDTH / CAMERA_ZOOM);
+    const int logical_height = static_cast<int>(WINDOW_HEIGHT / CAMERA_ZOOM);
+    int camera_x = player->second.x + SPRITE_DRAW_WIDTH / 2 - logical_width / 2;
+    int camera_y = player->second.y + SPRITE_DRAW_HEIGHT / 2 - logical_height / 2;
+    camera_x = std::max(0, std::min(camera_x, MapConstants::MAP_WIDTH - logical_width));
+    camera_y = std::max(0, std::min(camera_y, MapConstants::MAP_HEIGHT - logical_height));
+
+    const int world_x = static_cast<int>(event.button.x / CAMERA_ZOOM) + camera_x;
+    const int world_y = static_cast<int>(event.button.y / CAMERA_ZOOM) + camera_y;
+    for (const auto& [render_id, entity]: entities) {
+        if (entity.type != ENTITY_TYPE_NPC)
+            continue;
+        if (world_x >= entity.x && world_x <= entity.x + SPRITE_DRAW_WIDTH && world_y >= entity.y &&
+            world_y <= entity.y + SPRITE_DRAW_HEIGHT) {
+            outgoing_queue.push(OperationDTO{.domain = INTERACT,
+                                             .action = MERCHANT,
+                                             .target_id = static_cast<uint16_t>(entity.id)});
+            return;
+        }
+    }
 }
 
 
@@ -135,6 +186,8 @@ void InputHandler::poll_events() {
             is_running = false;
         } else if (event.type == SDL_KEYDOWN || event.type == SDL_TEXTINPUT) {
             handle_keydown(event);
+        } else if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
+            handle_mouse_click(event);
         }
     }
 }

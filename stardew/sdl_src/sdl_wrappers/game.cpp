@@ -24,7 +24,8 @@ Game::Game(int id_jugador, ClientProtocol& protocol):
         texture_manager(renderer),
         game_state(),
         camera_renderer(renderer, texture_manager, game_state, id_jugador),
-        inventory_render(my_id, renderer, texture_manager, game_state),
+        inventory_renderer(my_id, renderer, texture_manager, game_state),
+        shop_renderer(renderer, game_state),
         ui_renderer(my_id, renderer, texture_manager, game_state),
         protocol(protocol),
         sender(protocol, outgoing),
@@ -33,7 +34,8 @@ Game::Game(int id_jugador, ClientProtocol& protocol):
         output_handler(id_jugador, window, running, incoming, game_state) {
     renderers.push_back(&camera_renderer);
     renderers.push_back(&ui_renderer);
-    renderers.push_back(&inventory_render);
+    renderers.push_back(&inventory_renderer);
+    renderers.push_back(&shop_renderer);
     SDL_Surface* cursor_surface = IMG_Load(NORMAL_CURSOR_PATH);
     if (cursor_surface != nullptr) {
         my_cursor = SDL_CreateColorCursor(cursor_surface, 0, 0);

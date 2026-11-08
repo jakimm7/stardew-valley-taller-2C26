@@ -92,6 +92,25 @@ std::string GameState::get_chat_message() {
     return chat_message;
 }
 
+void GameState::open_merchant(uint16_t id, const std::string& name, const std::string& greeting,
+                              const std::vector<std::string>& commands) {
+    std::lock_guard<std::mutex> lock(m);
+    merchant_dialog = MerchantDialog{.id = id,
+                                     .name = name,
+                                     .greeting = greeting,
+                                     .commands = commands};
+}
+
+void GameState::close_merchant() {
+    std::lock_guard<std::mutex> lock(m);
+    merchant_dialog.reset();
+}
+
+std::optional<MerchantDialog> GameState::get_merchant_dialog() {
+    std::lock_guard<std::mutex> lock(m);
+    return merchant_dialog;
+}
+
 std::unordered_map<int, EntityRender> GameState::get_copy() {
     std::lock_guard<std::mutex> lock(m);
     return entities;

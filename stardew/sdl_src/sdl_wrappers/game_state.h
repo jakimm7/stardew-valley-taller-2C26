@@ -2,6 +2,7 @@
 #define GAME_STATE_H
 
 #include <mutex>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -17,6 +18,7 @@ private:
     bool waiting_for_day = false;
     size_t selected_inventory_slot = 0;
     std::unordered_map<int, std::vector<InventorySlotDTO>> players_inventories;
+    std::optional<MerchantDialog> merchant_dialog;
     std::mutex m;
 
     std::string direction_to_state(uint8_t direction);
@@ -38,6 +40,11 @@ public:
 
     void add_chat_message(const std::string& message);
     std::string get_chat_message();
+
+    void open_merchant(uint16_t id, const std::string& name, const std::string& greeting,
+                       const std::vector<std::string>& commands);
+    void close_merchant();
+    std::optional<MerchantDialog> get_merchant_dialog();
 
     std::unordered_map<int, EntityRender> get_copy();
 

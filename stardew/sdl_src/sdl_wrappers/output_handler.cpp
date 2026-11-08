@@ -1,6 +1,7 @@
 #include "output_handler.h"
 
 #include <iostream>
+#include <sstream>
 
 #include "../../common_src/protocol_constants.h"
 
@@ -41,7 +42,39 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
         game_state.update_entity_gold(my_id, static_cast<uint16_t>(response.gold));
     };
 
+    // chequear si es compatible con el planteamiento de la logica de negocio con npc's!!
     domain_handlers[INTERACT] = [this](const ServerResponseDTO& response) {
+        if (response.action == MERCHANT) {
+            if (!response.sender_name.empty()) {
+                const std::string marker = " Comandos:";
+                const size_t marker_position = response.message.find(marker);
+                const std::string greeting = response.message.substr(0, marker_position);
+                std::vector<std::string> commands;
+                if (marker_position != std::string::npos) {
+                    std::istringstream command_stream(
+                            response.message.substr(marker_position + marker.size()));
+                    std::string command;
+                    std::string current_command;
+                    while (command_stream >> command) {
+                        if (!command.empty() && command.front() == '/') {
+                            if (!current_command.empty())
+                                commands.push_back(current_command);
+                            current_command = command;
+                        } else if (!current_command.empty()) {
+                            current_command += " " + command;
+                        }
+                    }
+                    if (!current_command.empty())
+                        commands.push_back(current_command);
+                }
+                game_state.open_merchant(response.target_id, response.sender_name, greeting,
+                                         commands);
+            } else {
+                game_state.add_chat_message(response.message);
+            }
+            return;
+        }
+
         if (response.action != BED)
             return;
 
@@ -69,6 +102,13 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
     };
 
     domain_handlers[CHAT] = [this](const ServerResponseDTO& response) {
+        if (response.action == MERCHANT_CHAT) {
+            game_state.update_entity_gold(my_id, response.gold);
+            game_state.update_inventory(my_id, response.items);
+            game_state.add_chat_message(response.message);
+            return;
+        }
+
         if (response.action != PLAYER_CHAT)
             return;
         if (response.status != STATUS_OK) {

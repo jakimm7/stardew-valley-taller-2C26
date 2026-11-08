@@ -27,10 +27,10 @@ beds = [
 
 [npcs]
 interact_range = 48
-marnie = { x = 60, y = 80 }
-clint = { x = 140, y = 80 }
-pierre = { x = 220, y = 80 }
-robin = { x = 300, y = 80 }
+marnie = { x = 50, y = 80 }
+clint = { x = 150, y = 80 }
+pierre = { x = 250, y = 80 }
+robin = { x = 350, y = 80 }
 
 [day]
 speed = "medium"

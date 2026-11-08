@@ -130,12 +130,27 @@ constexpr int HAND_HEIGHT = 40;
 constexpr int POS_X_HAND_CLOCK = 998;
 constexpr int POS_Y_HAND_CLOCK = 40;
 
-// Recorta para el chat
+// Recorte para el chat
 constexpr int POS_X_CHAT = 20;
 constexpr int CHAT_PADDING = 100;
 constexpr int POS_Y_CHAT = WINDOW_HEIGHT - CHAT_PADDING;
 constexpr SDL_Color CHAT_COLOUR = {255, 255, 255, 255};
 constexpr int CHAT_BACKGROUND_PADDING = 6;
+
+// Ventana de interacción con comerciantes
+constexpr int MERCHANT_DIALOG_X = 170;
+constexpr int MERCHANT_DIALOG_Y = 150;
+constexpr int MERCHANT_DIALOG_WIDTH = 890;
+constexpr int MERCHANT_DIALOG_HEIGHT = 360;
+constexpr int MERCHANT_DIALOG_PADDING = 24;
+constexpr int MERCHANT_DIALOG_LINE_HEIGHT = 28;
+constexpr int MERCHANT_DIALOG_COMMAND_X = MERCHANT_DIALOG_X + MERCHANT_DIALOG_PADDING;
+constexpr int MERCHANT_DIALOG_COMMAND_Y = MERCHANT_DIALOG_Y + 150;
+constexpr int MERCHANT_DIALOG_COMMAND_WIDTH = 470;
+constexpr int MERCHANT_DIALOG_COMMAND_HEIGHT = 38;
+constexpr int MERCHANT_DIALOG_COMMAND_GAP = 12;
+constexpr SDL_Color TITLE_COLOR = {255, 222, 150, 255};
+constexpr SDL_Color TEXT_COLOR = {255, 255, 255, 255};
 
 // Ruta del cursor
 constexpr char NORMAL_CURSOR_PATH[] = "assets/img/Cursor/normal.png";
