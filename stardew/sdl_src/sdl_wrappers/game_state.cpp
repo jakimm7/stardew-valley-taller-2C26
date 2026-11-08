@@ -170,15 +170,6 @@ size_t GameState::get_selected_inventory_slot() {
     return selected_inventory_slot;
 }
 
-void GameState::set_active_merchant(uint16_t merchant_id) {
-    std::lock_guard<std::mutex> lock(m);
-    active_merchant = merchant_id;
-}
-
-std::optional<uint16_t> GameState::get_active_merchant() {
-    std::lock_guard<std::mutex> lock(m);
-    return active_merchant;
-}
 
 static EntityRender to_render(const EntityDTO& entity, const std::string& direction) {
     EntityRender render;

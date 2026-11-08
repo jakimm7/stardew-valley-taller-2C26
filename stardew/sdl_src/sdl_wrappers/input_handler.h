@@ -23,8 +23,6 @@ private:
     void handle_chat_typing(const SDL_Event& event);
     void send_chat_message();
     void close_chat();
-    // Le habla al comerciante mas cercano (el servidor valida que este en rango).
-    void talk_to_nearest_merchant();
 
 public:
     InputHandler(int id, Queue<OperationDTO>& queue, std::atomic<bool>& running_flag,

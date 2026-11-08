@@ -72,10 +72,6 @@ Map_CS::Map_CS(Protocol& protocol): ClientSerializer(protocol) {
 }
 
 Interact_CS::Interact_CS(Protocol& protocol): ClientSerializer(protocol) {
-    actionDispatcher[MERCHANT] = [this](const OperationDTO& operationDTO) {
-        this->protocol.send_uint16(operationDTO.target_id);
-    };
-
     // for (uint8_t action: {PLAYER, CROP}) {
     //     actionDispatcher[action] = [this](const OperationDTO& operationDTO) {
     //         send_3_bytes(operationDTO.sub_action, operationDTO.target_id);

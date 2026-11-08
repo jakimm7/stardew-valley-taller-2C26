@@ -36,21 +36,6 @@ void InputHandler::send_chat_message() {
         return;
     }
 
-    // "/comando": va al ultimo comerciante con el que hablaste, sin la barra
-    if (chat_text.rfind("/", 0) == 0) {
-        std::optional<uint16_t> merchant = game_state.get_active_merchant();
-        if (merchant) {
-            outgoing_queue.push(OperationDTO{.domain = CHAT,
-                                             .action = MERCHANT_CHAT,
-                                             .target_id = *merchant,
-                                             .message = chat_text.substr(1)});
-        } else {
-            game_state.add_chat_message("Primero habla con un comerciante (tecla E)");
-        }
-        close_chat();
-        return;
-    }
-
     const auto merchant = game_state.get_merchant_dialog();
     const auto operation = chatParser::parse(
             chat_text, merchant ? std::optional<uint16_t>(merchant->id) : std::nullopt);
@@ -76,33 +61,6 @@ void InputHandler::handle_chat_typing(const SDL_Event& event) {
             game_state.set_chat_draft(chat_text);
         }
     }
-}
-
-void InputHandler::talk_to_nearest_merchant() {
-    const auto entities = game_state.get_copy();
-    auto me = entities.find(my_id);
-    if (me == entities.end())
-        return;
-
-    const EntityRender* nearest = nullptr;
-    long best_distance = 0;
-    for (const auto& [render_id, entity]: entities) {
-        if (entity.type != ENTITY_TYPE_NPC)
-            continue;
-        const long dx = entity.x - me->second.x;
-        const long dy = entity.y - me->second.y;
-        const long distance = dx * dx + dy * dy;  // al cuadrado: alcanza para comparar
-        if (nearest == nullptr || distance < best_distance) {
-            nearest = &entity;
-            best_distance = distance;
-        }
-    }
-    if (nearest == nullptr)
-        return;  // no hay comerciantes en esta zona
-
-    outgoing_queue.push(OperationDTO{.domain = INTERACT,
-                                     .action = MERCHANT,
-                                     .target_id = static_cast<uint16_t>(nearest->id)});
 }
 
 void InputHandler::handle_keydown(const SDL_Event& event) {
@@ -132,13 +90,15 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
                                   .target_id = static_cast<uint16_t>(my_id)}},
     };
 
-    if (event.key.keysym.sym == SDLK_ESCAPE && game_state.get_merchant_dialog()) {
-        game_state.close_merchant();
+    // Primero el chat: si estas escribiendo, Esc cierra el chat y no la tienda
+    if (writing_chat) {
+        handle_chat_typing(event);
         return;
     }
 
-    if (writing_chat) {
-        handle_chat_typing(event);
+    if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE &&
+        game_state.get_merchant_dialog()) {
+        game_state.close_merchant();
         return;
     }
 
@@ -152,12 +112,6 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
     // Logica para seleccionar un slot del inventario con las teclas 1-9
     if (event.key.keysym.sym >= SDLK_1 && event.key.keysym.sym <= SDLK_9) {
         game_state.set_selected_inventory_slot(static_cast<size_t>(event.key.keysym.sym - SDLK_1));
-        return;
-    }
-
-    // Logica para hablar con el comerciante mas cercano con la tecla E
-    if (event.key.keysym.sym == SDLK_e) {
-        talk_to_nearest_merchant();
         return;
     }
 

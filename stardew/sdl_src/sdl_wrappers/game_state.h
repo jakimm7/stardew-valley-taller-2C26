@@ -19,7 +19,6 @@ private:
             chat_draft;  // lo que se esta escribiendo; nullopt si el chat esta cerrado
     bool waiting_for_day = false;
     size_t selected_inventory_slot = 0;
-    std::optional<uint16_t> active_merchant;  // ultimo comerciante que te saludo
     std::unordered_map<int, std::vector<InventorySlotDTO>> players_inventories;
     std::optional<MerchantDialog> merchant_dialog;
     std::mutex m;
@@ -60,9 +59,6 @@ public:
     void set_selected_inventory_slot(size_t slot);
     size_t get_selected_inventory_slot();
 
-    // Comerciante al que van los comandos "/..." del chat
-    void set_active_merchant(uint16_t merchant_id);
-    std::optional<uint16_t> get_active_merchant();
 
     void update_entities(const std::vector<EntityDTO>& changed);
     void update_world(const std::vector<EntityDTO>& world);
