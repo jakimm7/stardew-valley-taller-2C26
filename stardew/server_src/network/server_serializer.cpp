@@ -64,6 +64,17 @@ Interact_SS::Interact_SS(Protocol& protocol): ServerSerializer(protocol) {
         this->protocol.send_string(dto.message);
     };
 
+    actionDispatcher[INVENTORY] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_uint8(dto.status);
+        this->protocol.send_uint8(dto.sub_action);  // OBJECT o FURNITURE
+        this->protocol.send_uint16(dto.target_id);  // SLOT del inventario
+        if (dto.sub_action == FURNITURE) {
+            this->protocol.send_uint16(dto.pos_x);
+            this->protocol.send_uint16(dto.pos_y);
+        }
+        this->dto_codec.send_items(dto.items);
+    };
+
     actionDispatcher[BED] = [this](const ServerResponseDTO& dto) {
         this->protocol.send_uint8(dto.status);
         this->protocol.send_string(dto.message);

@@ -151,7 +151,7 @@ Interact_CD::Interact_CD(Protocol& protocol): ClientDeserializer(protocol) {
         responseDTO.action = INVENTORY;
         responseDTO.status = this->protocol.receive_uint8();
         responseDTO.sub_action = this->protocol.receive_uint8();
-        responseDTO.target_id = this->protocol.receive_uint16();  // OBJECT ID
+        responseDTO.target_id = this->protocol.receive_uint16();  // SLOT del inventario
         if (responseDTO.sub_action == FURNITURE) {
             responseDTO.pos_x = this->protocol.receive_uint16();
             responseDTO.pos_y = this->protocol.receive_uint16();
