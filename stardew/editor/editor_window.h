@@ -11,6 +11,7 @@
 #include <QSpinBox>
 #include <QString>
 #include "map_canvas.h"
+#include "../common_src/world_map_io.h"
 
 
 class EditorWindow : public QMainWindow {
@@ -18,6 +19,7 @@ class EditorWindow : public QMainWindow {
 public:
     explicit EditorWindow(QWidget *parent = nullptr);
 private:
+    WorldMap world;
     MapCanvas* canvas;
     QListWidget* palette_list;
     QLineEdit* input_map_name;

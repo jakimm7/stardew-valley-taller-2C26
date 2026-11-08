@@ -1,0 +1,51 @@
+[[tiles]]
+id = 1
+name = "Grass (ground)"
+sheet = "Farm/Environment/ground_01_16x16.png"
+x = 48
+y = 96
+w = 16
+h = 16
+layer = "ground"
+walkable = true
+zones = ["farm", "town"]
+color = [108, 166, 50]
+
+[[tiles]]
+id = 2
+name = "Arable Land (ground)"
+sheet = "Farm/Environment/ground_01_16x16.png"
+x = 48
+y = 16
+w = 16
+h = 16
+layer = "ground"
+walkable = true
+zones = ["farm"]
+color = [174, 108, 84]
+
+[[tiles]]
+id = 3
+name = "Dark Grass (ground)"
+sheet = "Farm/Environment/ground_01_16x16.png"
+x = 0
+y = 96
+w = 16
+h = 16
+layer = "ground"
+walkable = true
+zones = ["farm", "town"]
+color = [55, 123, 65]
+
+[[tiles]]
+id = 4
+name = "Sand Path (ground)"
+sheet = "Farm/Environment/ground_01_16x16.png"
+x = 0
+y = 16
+w = 16
+h = 16
+layer = "ground"
+walkable = true
+zones = ["farm", "town"]
+color = [229, 158, 93]
