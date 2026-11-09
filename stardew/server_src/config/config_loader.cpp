@@ -27,7 +27,8 @@ GameConfig ConfigLoader::load() const {
                    .npcs = load_npcs(),
                    .prices = load_prices(),
                    .shop = load_shop(),
-                   .enemies = load_enemies()};
+                   .enemies = load_enemies(),
+                   .crops = load_crops()};
 
     if (cfg.house.beds.size() < cfg.server.max_players)
         throw std::runtime_error("config: house.beds debe tener al menos max_players camas");
@@ -227,5 +228,22 @@ EnemiesConfig ConfigLoader::load_enemies() const {
     cfg.vampire_female = load_enemy(section["vampire_female"]);
     cfg.vampire_male = load_enemy(section["vampire_male"]);
     cfg.skull_flame_damage = require<uint16_t>(section["skull"], "flame_damage");
+    return cfg;
+}
+
+uint16_t load_crop_days(const toml::node_view<const toml::node>& section, const char* key) {
+    const uint16_t days = require<uint16_t>(section, key);
+    if (days == 0)
+        throw std::runtime_error(std::string("config: ") + key + " debe ser mayor a 0");
+    return days;
+}
+
+CropsConfig ConfigLoader::load_crops() const {
+    auto section = data["crops"];
+    CropsConfig cfg{};
+    cfg.strawberry_days = load_crop_days(section, "strawberry_days");
+    cfg.spring_onion_days = load_crop_days(section, "spring_onion_days");
+    cfg.potato_days = load_crop_days(section, "potato_days");
+    cfg.pumpkin_days = load_crop_days(section, "pumpkin_days");
     return cfg;
 }

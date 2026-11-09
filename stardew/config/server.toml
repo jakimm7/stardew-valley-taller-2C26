@@ -95,3 +95,9 @@ orc = { hp = 60, damage = 10, silver_drop_chance = 0.2 }
 vampire_female = { hp = 80, damage = 8 }
 vampire_male = { hp = 100, damage = 15 }
 skull = { flame_damage = 10 }
+
+[crops]
+strawberry_days = 4
+spring_onion_days = 2
+potato_days = 3
+pumpkin_days = 6
