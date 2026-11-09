@@ -27,18 +27,13 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(tomlplusplus)
 
-add_library(taller_common STATIC
-        common_src/world_map.cpp
-        common_src/zone.cpp
-        common_src/zone.h
-        common_src/map_types.cpp
-        common_src/map_types.h)
+# Los archivos de taller_common se listan en common_src/CMakeLists.txt
+add_library(taller_common STATIC)
 add_subdirectory(common_src)
 
 include(cmake/CompilerWarnings.cmake)
 set_project_warnings(taller_common ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
 target_include_directories(taller_common PUBLIC common_src)
-target_link_libraries(taller_common PUBLIC tomlplusplus::tomlplusplus)
 
 if(TALLER_CLIENT)
     FetchContent_Declare(SDL2 GIT_REPOSITORY https://github.com/libsdl-org/SDL.git GIT_TAG release-2.30.8 GIT_SHALLOW TRUE)

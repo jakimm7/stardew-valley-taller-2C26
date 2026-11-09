@@ -12,6 +12,8 @@ target_sources(taller_common
         map_types.cpp
         zone.cpp
         world_map.cpp
+        toml_read.cpp
+        tile_catalog.cpp
         # TODO: Aca agregamos los .cpp que vayamos haciendo
     PUBLIC
         liberror.h
@@ -30,6 +32,7 @@ target_sources(taller_common
         world_map_io.h
         map_types.h
         zone.h
+        toml_read.h
         # TODO: Aca agregamos cada .h nuevo
 
 )
