@@ -20,6 +20,7 @@ target_sources(taller_server PRIVATE
         game/model/enemy.cpp
         game/model/enemies/orc.cpp
         game/model/farm_land.cpp
+        game/model/crop.cpp
         game_session/clients_manager.cpp
         game_session/game_session.cpp
         game_session/games_manager.cpp
