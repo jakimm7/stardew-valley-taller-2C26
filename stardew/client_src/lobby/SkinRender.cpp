@@ -127,12 +127,10 @@ QPixmap SkinRender::render(const LayerArray& ids) {
         }
     }
 
-    // 3. Remera
     if (!shirt_sheet.isNull() && sx + 8 <= shirt_sheet.width() && sy + 8 <= shirt_sheet.height()) {
         painter.drawPixmap(OX + SHIRT_X, OY + SHIRT_Y + dy, shirt_sheet.copy(sx, sy, 8, 8));
     }
 
-    // 4. Brazos, con las mangas del color de la remera
     if (!base_sheet.isNull()) {
         const int arms_x = body.x + ARMS_DX;
         if (arms_x + 16 <= base_sheet.width() && body.y + 32 <= base_sheet.height()) {
