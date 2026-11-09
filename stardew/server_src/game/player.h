@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <string>
+#include <utility>
 
 #include "../../common_src/dtos.h"
 #include "model/furniture/bed.h"
@@ -51,6 +52,7 @@ public:
     uint16_t get_hp() const { return hp; }
     uint16_t get_energy() const { return energy; }
     uint16_t get_gold() const { return gold; }
+    std::pair<int, int> facing_tile() const;
     const Inventory& get_inventory() const;
     Inventory& get_inventory() { return inventory; }
 

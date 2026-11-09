@@ -14,6 +14,9 @@ zone_spawn_x = 60
 zone_spawn_y = 60
 player_step = 12
 sword_damage = 15
+sword_range = 48
+sword_energy_cost = 2
+shovel_energy_cost = 2
 
 [house]
 bed_width = 32
@@ -79,3 +82,12 @@ buys = []
 offers_per_day = 0
 sells = []
 buys = ["carbon", "lapislazuli", "plata", "oro"]
+
+[enemies]
+attack_range = 24
+attack_cooldown_ticks = 30
+skeleton = { hp = 40, damage = 5 }
+orc = { hp = 60, damage = 10 }
+vampire_female = { hp = 80, damage = 8 }
+vampire_male = { hp = 100, damage = 15 }
+skull = { flame_damage = 10 }

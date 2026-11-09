@@ -17,6 +17,7 @@ private:
     uint8_t direction;
     uint16_t hp;
     bool moved;  // true si cambio desde el ultimo ENTITY_UPDATE
+    int attack_cooldown;
 
 public:
     Enemy(uint16_t id, uint8_t kind, uint8_t zone, uint16_t x, uint16_t y, uint16_t hp);
@@ -29,6 +30,14 @@ public:
     uint8_t get_zone() const;
     bool has_moved() const;
     void clear_moved();
+    bool is_near(uint16_t px, uint16_t py, uint16_t range) const;
+    void take_damage(uint16_t damage);
+    bool is_dead() const;
+    bool is_killable() const;
+    uint8_t get_kind() const;
+    void cool_down(int ticks);
+    bool can_attack() const;
+    void start_attack_cooldown(int ticks);
 };
 
 #endif

@@ -83,6 +83,12 @@ void GameSaver::save(const WorldSave& state) {
             }
         }
 
+        write_value<uint16_t>(out, static_cast<uint16_t>(state.tilled_tiles.size()));
+        for (const TileSave& tile: state.tilled_tiles) {
+            write_value<uint16_t>(out, tile.x);
+            write_value<uint16_t>(out, tile.y);
+        }
+
         if (!out) {
             std::cerr << "Error escribiendo " << tmp_path << "\n";
             return;
@@ -91,7 +97,7 @@ void GameSaver::save(const WorldSave& state) {
     std::filesystem::rename(tmp_path, path);
 
     std::cout << "Guardado dia " << state.day << " en " << path << ": " << state.players.size()
-              << " jugadores\n";
+              << " jugadores, " << state.tilled_tiles.size() << " tiles tratados\n";
 }
 
 std::optional<WorldSave> GameSaver::load() const {
@@ -129,6 +135,14 @@ std::optional<WorldSave> GameSaver::load() const {
         }
 
         state.players.push_back(player);
+    }
+
+    uint16_t tiles_count = read_value<uint16_t>(in);
+    for (uint16_t i = 0; i < tiles_count; i++) {
+        TileSave tile;
+        tile.x = read_value<uint16_t>(in);
+        tile.y = read_value<uint16_t>(in);
+        state.tilled_tiles.push_back(tile);
     }
 
     if (!in) {
