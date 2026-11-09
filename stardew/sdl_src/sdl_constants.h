@@ -81,9 +81,6 @@ constexpr int SKIN_HAT_COLS = 12;
 // Loot del piso: el sprite del item, achicado
 constexpr int LOOT_DRAW_SIZE = 16;
 
-// Mobs: se dibuja el primer cuadro de su hoja al doble de tamano, como el jugador.
-constexpr int ENEMY_DRAW_SCALE = 3;
-
 // Ruta de la fuente
 constexpr char CHAT_FONT_PATH[] = "assets/fonts/chat_font.ttf";
 
@@ -226,6 +223,31 @@ constexpr int INVENTORY_PADDING_Y = 13;
 constexpr int SLOT_Y = POS_Y_INVENTORY_BAR + INVENTORY_PADDING_Y - 7;
 constexpr int SLOT_SIZE = INVENTORY_SLOT_SIZE + 3;
 constexpr int BORDER_WIDTH = 3;
+
+// Cantidad de vida de cada enemigo
+constexpr int ORC_HP = 60;
+constexpr int VAMPIRE_FEMALE_HP = 80;
+constexpr int VAMPIRE_MALE_HP = 100;
+constexpr int SKELETON_HP = 40;
+constexpr int SKELETON_SKULL_HP = 40;
+
+// Proporciones para la barra de vida del enemigo
+constexpr float ENEMY_HEALTH_BAR_GREEN_RATIO = 0.75f;
+constexpr float ENEMY_HEALTH_BAR_YELLOW_RATIO = 0.50f;
+constexpr float ENEMY_HEALTH_BAR_ORANGE_RATIO = 0.25f;
+
+// Colores para la barra de vida del enemigo
+constexpr SDL_Color ENEMY_HEALTH_BAR_GREEN = {50, 190, 60, 255};
+constexpr SDL_Color ENEMY_HEALTH_BAR_YELLOW = {245, 215, 45, 255};
+constexpr SDL_Color ENEMY_HEALTH_BAR_ORANGE = {245, 145, 35, 255};
+constexpr SDL_Color ENEMY_HEALTH_BAR_RED = {220, 45, 40, 255};
+
+// Mobs: se dibuja el primer cuadro de su hoja al doble de tamano, como el jugador.
+constexpr int ENEMY_DRAW_SCALE = 3;
+constexpr int ENEMY_HEALTH_BAR_WIDTH = 42;
+constexpr int ENEMY_HEALTH_BAR_HEIGHT = 5;
+constexpr int ENEMY_HEALTH_BAR_OFFSET = 7;
+
 }  // namespace SDL_Constants
 
 #endif  // SDL_CONSTANTS_H

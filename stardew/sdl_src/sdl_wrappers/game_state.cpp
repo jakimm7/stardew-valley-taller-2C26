@@ -1,5 +1,7 @@
 #include "game_state.h"
 
+#include <algorithm>
+#include <chrono>
 #include <utility>
 
 #include "../../common_src/protocol_constants.h"
@@ -86,12 +88,27 @@ void GameState::update_entity_stats(int id, uint16_t hp, uint16_t energy, uint16
 
 void GameState::add_chat_message(const std::string& message) {
     std::lock_guard<std::mutex> lock(m);
-    chat_message = message;
+    chat_messages.push_back(
+            ChatMessage{message, std::chrono::steady_clock::now()});
+    if (chat_messages.size() > 3)
+        chat_messages.erase(chat_messages.begin());
 }
 
-std::string GameState::get_chat_message() {
+std::vector<std::string> GameState::get_chat_messages() {
     std::lock_guard<std::mutex> lock(m);
-    return chat_message;
+    const auto now = std::chrono::steady_clock::now();
+    chat_messages.erase(std::remove_if(chat_messages.begin(), chat_messages.end(),
+                                       [now](const ChatMessage& message) {
+                                           return now - message.created_at >=
+                                                  std::chrono::seconds(5);
+                                       }),
+                        chat_messages.end());
+
+    std::vector<std::string> messages;
+    messages.reserve(chat_messages.size());
+    for (const ChatMessage& message: chat_messages)
+        messages.push_back(message.text);
+    return messages;
 }
 
 void GameState::set_chat_draft(std::optional<std::string> draft) {

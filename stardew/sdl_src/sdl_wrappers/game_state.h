@@ -14,9 +14,8 @@ class GameState {
 private:
     std::unordered_map<int, EntityRender> entities;
     GameTime time;
-    std::string chat_message;
-    std::optional<std::string>
-            chat_draft;  // lo que se esta escribiendo; nullopt si el chat esta cerrado
+    std::vector<ChatMessage> chat_messages;
+    std::optional<std::string> chat_draft;
     bool waiting_for_day = false;
     size_t selected_inventory_slot = 0;
     std::unordered_map<int, std::vector<InventorySlotDTO>> players_inventories;
@@ -42,7 +41,7 @@ public:
     void update_entity_stats(int id, uint16_t hp, uint16_t energy, uint16_t gold, bool unconscious);
 
     void add_chat_message(const std::string& message);
-    std::string get_chat_message();
+    std::vector<std::string> get_chat_messages();
 
     // Texto que el jugador esta escribiendo, para dibujarlo mientras tipea
     void set_chat_draft(std::optional<std::string> draft);
