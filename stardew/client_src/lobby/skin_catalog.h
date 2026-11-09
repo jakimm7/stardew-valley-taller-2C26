@@ -1,0 +1,51 @@
+//
+// Created by lorenzopuchetta on 9/11/26.
+//
+
+#ifndef STARDEW_VALLEY_SKIN_CATALOG_H
+#define STARDEW_VALLEY_SKIN_CATALOG_H
+
+
+#include <array>
+#include <cstdint>
+
+namespace SkinCatalog {
+
+    struct BodyOption { int x; int y; bool female; };
+    struct PantsOption { int index; bool tintable; };
+
+
+    constexpr std::array<BodyOption, 2> BODIES = {{ {0 , 0, false}, {0, 672, true}}};
+
+    constexpr std::array<PantsOption, 8> PANTS = {{
+        {0, true}, {1, true}, {2, true}, {3, true}, {4, true}, {5, false}, {6, false}, {7, false} }};
+
+    constexpr std::array<uint16_t, 32> SHIRTS = {
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31};
+
+    constexpr std::array<uint16_t, 24> HAIRS = {
+        0, 1, 2, 3, 4, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 25, 30, 33, 49, 53, 66 };
+
+    constexpr std::array<uint16_t, 18> HATS = {
+        0, 1, 2, 3, 4, 15, 17, 19, 27, 34, 47, 53, 54, 55, 61, 63, 73, 79
+    };
+
+    constexpr std::array<uint16_t, 14> ACCESSORIES = {
+        0, 1, 2, 4, 5, 19, 20, 6, 8, 10, 13, 15, 17, 24
+    };
+
+    constexpr bool accessory_uses_hair_color(uint16_t index) {
+        return index <= 5 || index == 11 || (index >= 19 && index <= 21);
+    }
+
+    constexpr int SHIRT_X = 4, SHIRT_Y = 14;
+    constexpr int ACCESSORY_Y = 2;
+    constexpr int HAT_X = -2, HAT_Y = -4;
+    constexpr int ARMS_DX = 96;
+    constexpr int FEMALE_DY = 1;
+
+    constexpr uint8_t HAIR_COLOR[3] = {120, 70, 30};
+    constexpr uint8_t PANTS_COLOR[3] = {60, 90, 160};
+}
+
+#endif //STARDEW_VALLEY_SKIN_CATALOG_H
