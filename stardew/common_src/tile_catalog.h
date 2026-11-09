@@ -32,6 +32,25 @@ struct SpriteRef {
     int h = 0;
 };
 
+// Borde automatico de un piso contra otro (autotiling). Las piezas salen de la misma hoja
+// que el piso: un bloque de 3x3 (esquinas, bordes y centro) y otro de 2x2 con las esquinas
+// interiores, en orden: arriba-izq, arriba-der, abajo-izq, abajo-der.
+struct ColorSwap {
+    Rgb from;
+    Rgb to;
+};
+
+struct AutotileDef {
+    uint16_t over = 0;  // piso vecino contra el que se dibuja este borde
+    int block_x = 0;
+    int block_y = 0;
+    int inner_x = 0;
+    int inner_y = 0;
+    // Colores a reemplazar en las piezas: permite reusar el borde de otro piso
+    // (por ejemplo, el de arena sobre pasto, cambiando la arena por tierra).
+    std::vector<ColorSwap> recolor;
+};
+
 struct TileDef {
     uint16_t id = 0;
     std::string name;
@@ -40,6 +59,7 @@ struct TileDef {
     bool walkable = true;
     std::vector<ZoneKind> zones;
     Rgb color;
+    std::vector<AutotileDef> autotiles;  // vacio: el piso se dibuja siempre igual
 
     bool allowed_in(ZoneKind z) const;
  };

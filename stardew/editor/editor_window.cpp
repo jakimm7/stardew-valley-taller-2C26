@@ -4,11 +4,14 @@
 
 #include "editor_window.h"
 
+#include <array>
+
 #include <QDebug>
 #include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QHBoxLayout>
+#include <QImage>
 #include <QInputDialog>
 #include <QLabel>
 #include <QMap>
@@ -288,6 +291,42 @@ void EditorWindow::buildPixmaps() {
         QPixmap cropped = crop_sprite(def.sprite, def.color);
         QPixmap scaled = cropped.scaled(32, 32, Qt::IgnoreAspectRatio, Qt::FastTransformation);
         canvas->registerTilePixmap(def.id, scaled);
+
+        // Piezas de borde: misma hoja y mismo tamano que el piso
+        for (const AutotileDef& autotile : def.autotiles) {
+            auto piece = [&](int px, int py) {
+                SpriteRef ref = def.sprite;
+                ref.x = px;
+                ref.y = py;
+                QImage image = crop_sprite(ref, def.color).toImage();
+                for (const ColorSwap& swap : autotile.recolor) {
+                    const QRgb from = qRgb(swap.from.r, swap.from.g, swap.from.b);
+                    const QRgb to = qRgb(swap.to.r, swap.to.g, swap.to.b);
+                    for (int iy = 0; iy < image.height(); iy++) {
+                        for (int ix = 0; ix < image.width(); ix++) {
+                            const QRgb pixel = image.pixel(ix, iy);
+                            if (qAlpha(pixel) > 0 && (pixel & 0xFFFFFF) == (from & 0xFFFFFF))
+                                image.setPixel(ix, iy, (pixel & 0xFF000000) | (to & 0xFFFFFF));
+                        }
+                    }
+                }
+                return QPixmap::fromImage(image).scaled(32, 32, Qt::IgnoreAspectRatio,
+                                                        Qt::FastTransformation);
+            };
+            std::array<QPixmap, 9> block;
+            for (int row = 0; row < 3; row++) {
+                for (int col = 0; col < 3; col++) {
+                    block[row * 3 + col] = piece(autotile.block_x + col * def.sprite.w,
+                                                 autotile.block_y + row * def.sprite.h);
+                }
+            }
+            std::array<QPixmap, 4> inner = {
+                    piece(autotile.inner_x, autotile.inner_y),
+                    piece(autotile.inner_x + def.sprite.w, autotile.inner_y),
+                    piece(autotile.inner_x, autotile.inner_y + def.sprite.h),
+                    piece(autotile.inner_x + def.sprite.w, autotile.inner_y + def.sprite.h)};
+            canvas->registerAutotile(def.id, autotile.over, block, inner);
+        }
     }
 
     for (const auto& def : catalog.entities()) {

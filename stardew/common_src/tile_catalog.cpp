@@ -47,23 +47,28 @@ std::vector<ZoneKind> parse_zones(const toml::table& tbl) {
     return result;
 }
 
-Rgb parse_color(const toml::table& tbl) {
-    if (!tbl.contains("color")) {
-        return Rgb{};
-    }
-    const toml::array* arr = tbl["color"].as_array();
+Rgb parse_rgb(const toml::table& tbl, const std::string& key) {
+    const std::string error = "'" + key + "' debe tener exactamente 3 enteros entre 0 y 255";
+    const toml::array* arr = tbl[key].as_array();
     if (!arr || arr->size() != 3) {
-        throw std::runtime_error("'color' debe tener exactamente 3 enteros entre 0 y 255");
+        throw std::runtime_error(error);
     }
     int channels[3]{};
     for (size_t i = 0; i < 3; ++i) {
         const auto val = (*arr)[i].value<int64_t>();
         if (!(*arr)[i].is_integer() || !val || *val < 0 || *val > 255) {
-            throw std::runtime_error("'color' debe tener exactamente 3 enteros entre 0 y 255");
+            throw std::runtime_error(error);
         }
         channels[i] = static_cast<int>(*val);
     }
     return Rgb{channels[0], channels[1], channels[2]};
+}
+
+Rgb parse_color(const toml::table& tbl) {
+    if (!tbl.contains("color")) {
+        return Rgb{};
+    }
+    return parse_rgb(tbl, "color");
 }
 
 SpriteRef parse_sprite(const toml::table& tbl) {
@@ -79,6 +84,34 @@ SpriteRef parse_sprite(const toml::table& tbl) {
         sp.h = read_required_int(tbl, "h", 1, MAX_PIXELS);
     }
     return sp;
+}
+
+std::vector<AutotileDef> parse_autotiles(const toml::table& tbl) {
+    std::vector<AutotileDef> autotiles;
+    const toml::array* arr = tbl["autotile"].as_array();
+    if (!arr)
+        return autotiles;
+    for (const toml::node& node: *arr) {
+        const toml::table* fields = node.as_table();
+        if (!fields)
+            throw std::runtime_error("'autotile' debe ser una lista de tablas");
+        AutotileDef def;
+        def.over = static_cast<uint16_t>(read_required_int(*fields, "over", 1, 65535));
+        def.block_x = read_required_int(*fields, "block_x", 0, MAX_PIXELS);
+        def.block_y = read_required_int(*fields, "block_y", 0, MAX_PIXELS);
+        def.inner_x = read_required_int(*fields, "inner_x", 0, MAX_PIXELS);
+        def.inner_y = read_required_int(*fields, "inner_y", 0, MAX_PIXELS);
+        if (const toml::array* swaps = (*fields)["recolor"].as_array()) {
+            for (const toml::node& swap_node: *swaps) {
+                const toml::table* swap = swap_node.as_table();
+                if (!swap)
+                    throw std::runtime_error("'recolor' debe ser una lista de {from, to}");
+                def.recolor.push_back(ColorSwap{parse_rgb(*swap, "from"), parse_rgb(*swap, "to")});
+            }
+        }
+        autotiles.push_back(def);
+    }
+    return autotiles;
 }
 
 }  // namespace
@@ -118,6 +151,7 @@ TileCatalog TileCatalog::load(const std::string& path) {
                 def.walkable = read_bool(tbl, "walkable", true);
                 def.zones = parse_zones(tbl);
                 def.color = parse_color(tbl);
+                def.autotiles = parse_autotiles(tbl);
             } catch (const std::exception& e) {
                 throw std::runtime_error("id " + std::to_string(def.id) + ": " + e.what());
             }

@@ -30,6 +30,16 @@ layer = "ground"
 walkable = true
 zones = ["farm"]
 color = [181, 109, 86]
+# Bordes: tierra dentro de arena, sobre pasto oscuro y sobre pasto (bloque 3x3 + esquinas interiores)
+autotile = [
+    { over = 4, block_x = 176, block_y = 112, inner_x = 176, inner_y = 80 },
+    { over = 3, block_x = 48, block_y = 48, inner_x = 48, inner_y = 16 },
+    # Contra el pasto: el borde de arena sobre pasto, con la arena cambiada por tierra
+    { over = 1, block_x = 0, block_y = 48, inner_x = 0, inner_y = 16, recolor = [
+        { from = [238, 161, 96], to = [181, 109, 86] },
+        { from = [191, 121, 88], to = [161, 90, 82] },
+    ] },
+]
 
 [[tiles]]
 id = 3
@@ -43,6 +53,8 @@ layer = "ground"
 walkable = true
 zones = ["farm", "town"]
 color = [54, 124, 66]
+# Borde: pasto oscuro sobre pasto
+autotile = [{ over = 1, block_x = 0, block_y = 128, inner_x = 0, inner_y = 96 }]
 
 [[tiles]]
 id = 4
@@ -56,13 +68,15 @@ layer = "ground"
 walkable = true
 zones = ["farm", "town", "interior"]
 color = [238, 161, 96]
+# Borde: arena sobre pasto
+autotile = [{ over = 1, block_x = 0, block_y = 48, inner_x = 0, inner_y = 16 }]
 
 [[tiles]]
 id = 20
 name = "Mine Floor (ground)"
 sheet = "Caverns/Environment/Dungeon_Tileset.png"
-x = 48
-y = 32
+x = 112
+y = 16
 w = 16
 h = 16
 layer = "ground"

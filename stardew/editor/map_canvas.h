@@ -6,8 +6,14 @@
 #define STARDEW_VALLEY_MAP_CANVAS_H
 #include <QWidget>
 
+#include <array>
+#include <unordered_map>
+#include <vector>
+
 #include "tile_catalog.h"
 #include "../common_src/zone.h"
+
+class QPainter;
 
 class MapCanvas : public QWidget{
     Q_OBJECT
@@ -33,6 +39,10 @@ public:
 
     void registerTilePixmap(uint16_t tile_id, const QPixmap& pixmap);
     void registerEntityPixmap(const QString& type, const QPixmap& pixmap);
+    // Piezas del borde de `tile_id` contra el piso `over`: 9 del bloque 3x3 (por filas) y
+    // 4 esquinas interiores (arriba-izq, arriba-der, abajo-izq, abajo-der).
+    void registerAutotile(uint16_t tile_id, uint16_t over, const std::array<QPixmap, 9>& block,
+                          const std::array<QPixmap, 4>& inner);
     QPixmap getTilePixmap(uint16_t tile_id) const { return tile_pixmaps.value(tile_id); }
     QPixmap getEntityPixmap(const QString& type) const { return entity_pixmaps.value(type); }
 
@@ -59,13 +69,27 @@ private:
     int hover_x = -1;
     int hover_y = -1;
 
+    // Espacio libre arriba del mapa para que se vean enteros los sprites que sobresalen
+    // de su huella (un edificio colocado en las primeras filas).
+    int top_margin = 0;
+
     QMap<uint16_t, QPixmap> tile_pixmaps;
     QMap<QString, QPixmap> entity_pixmaps;
+
+    struct AutotilePieces {
+        uint16_t over;
+        std::array<QPixmap, 9> block;
+        std::array<QPixmap, 4> inner;
+    };
+    std::unordered_map<uint16_t, std::vector<AutotilePieces>> autotiles;
 
     bool cellAt(const QPoint& pos, int& grid_x, int& grid_y) const;
     void applyToolAt(int x_pixels, int y_pixels);
     void eraseAt(int grid_x, int grid_y);
     std::string generateNextEntityId(const std::string& type_prefix) const;
+    QRect spriteRect(const EntityPlacement& e) const;
+    void drawGround(QPainter& painter, int x, int y, const QRect& rect) const;
+    void updateCanvasSize();
 };
 
 

@@ -16,9 +16,7 @@ MapCanvas::MapCanvas(int initial_tile_size, QWidget* parent) : QWidget(parent), 
 
 void MapCanvas::setZone(Zone* zone) {
     active_zone = zone;
-    if (active_zone) {
-        setFixedSize(active_zone->get_cols() * tile_size, active_zone->get_rows() * tile_size);
-    }
+    updateCanvasSize();
     update();
 }
 
@@ -40,8 +38,91 @@ void MapCanvas::registerTilePixmap(uint16_t tile_id, const QPixmap& pixmap) {
     update();
 }
 
+void MapCanvas::registerAutotile(uint16_t tile_id, uint16_t over,
+                                 const std::array<QPixmap, 9>& block,
+                                 const std::array<QPixmap, 4>& inner) {
+    autotiles[tile_id].push_back(AutotilePieces{over, block, inner});
+    update();
+}
+
+// Dibuja el piso de la celda (x, y) en 4 cuartos. Cada cuarto mira solo su lado vertical, su
+// lado horizontal y la diagonal de esa esquina, y elige la pieza del borde contra el piso que
+// encuentre ahi. Asi una celda que toca dos pisos distintos lleva el borde de cada uno de su
+// lado, y una tira de una celda de ancho lleva borde a los dos costados.
+// Las vecinas fuera del mapa, o de un piso sin borde definido, cuentan como iguales.
+void MapCanvas::drawGround(QPainter& painter, int x, int y, const QRect& rect) const {
+    const uint16_t id = active_zone->ground_at(x, y);
+    auto base = tile_pixmaps.constFind(id);
+    const QPixmap* flat = base != tile_pixmaps.constEnd() ? &base.value() : nullptr;
+
+    auto defs = autotiles.find(id);
+    if (defs == autotiles.end()) {
+        if (flat)
+            painter.drawPixmap(rect, *flat);
+        else
+            painter.fillRect(rect, QColor(45, 55, 65));
+        return;
+    }
+
+    auto neighbor = [&](int dx, int dy) -> uint16_t {
+        const int nx = x + dx;
+        const int ny = y + dy;
+        return active_zone->in_bounds(nx, ny) ? active_zone->ground_at(nx, ny) : id;
+    };
+    auto pieces_against = [&](uint16_t other) -> const AutotilePieces* {
+        for (const AutotilePieces& pieces: defs->second) {
+            if (pieces.over == other)
+                return &pieces;
+        }
+        return nullptr;
+    };
+
+    const int half_w = rect.width() / 2;
+    const int half_h = rect.height() / 2;
+    for (int qy: {-1, 1}) {      // -1: mitad de arriba, 1: mitad de abajo
+        for (int qx: {-1, 1}) {  // -1: mitad izquierda, 1: mitad derecha
+            const uint16_t vertical = neighbor(0, qy);
+            const uint16_t horizontal = neighbor(qx, 0);
+            const uint16_t diagonal = neighbor(qx, qy);
+
+            // El borde de este cuarto: contra el primer piso vecino que tenga uno definido
+            const AutotilePieces* pieces = nullptr;
+            for (uint16_t other: {vertical, horizontal, diagonal}) {
+                if (other != id && (pieces = pieces_against(other)))
+                    break;
+            }
+
+            const QPixmap* source = flat;
+            if (pieces) {
+                const bool v = vertical == pieces->over;
+                const bool h = horizontal == pieces->over;
+                const int row = v ? (qy < 0 ? 0 : 2) : 1;
+                const int col = h ? (qx < 0 ? 0 : 2) : 1;
+                if (row != 1 || col != 1)
+                    source = &pieces->block[row * 3 + col];
+                else if (diagonal == pieces->over)
+                    source = &pieces->inner[(qy < 0 ? 0 : 2) + (qx < 0 ? 0 : 1)];
+                else
+                    source = &pieces->block[4];
+            }
+
+            const QRect target(rect.x() + (qx < 0 ? 0 : half_w), rect.y() + (qy < 0 ? 0 : half_h),
+                               half_w, half_h);
+            if (!source) {
+                painter.fillRect(target, QColor(45, 55, 65));
+                continue;
+            }
+            const int src_w = source->width() / 2;
+            const int src_h = source->height() / 2;
+            const QRect from(qx < 0 ? 0 : src_w, qy < 0 ? 0 : src_h, src_w, src_h);
+            painter.drawPixmap(target, *source, from);
+        }
+    }
+}
+
 void MapCanvas::registerEntityPixmap(const QString& type, const QPixmap& pixmap) {
     entity_pixmaps[type] = pixmap;
+    updateCanvasSize();
     update();
 }
 void MapCanvas::resizeMap(int new_cols, int new_rows) {
@@ -49,7 +130,7 @@ void MapCanvas::resizeMap(int new_cols, int new_rows) {
 
     try {
         active_zone->resize(new_cols, new_rows, default_ground);
-        setFixedSize(active_zone->get_cols() * tile_size, active_zone->get_rows() * tile_size);
+        updateCanvasSize();
         update();
     } catch (const std::exception&) {
 
@@ -58,9 +139,38 @@ void MapCanvas::resizeMap(int new_cols, int new_rows) {
 
 
 
+// Donde se dibuja el sprite de una entidad: escalado al tamano de las baldosas y apoyado sobre
+// la base de su huella, asi que puede sobresalir hacia arriba.
+QRect MapCanvas::spriteRect(const EntityPlacement& e) const {
+    QRect foot_rect(e.x * tile_size, e.y * tile_size, e.w * tile_size, e.h * tile_size);
+    const QString qtype = QString::fromStdString(e.type);
+    if (!entity_pixmaps.contains(qtype) || entity_pixmaps[qtype].isNull())
+        return foot_rect;
+    const QPixmap& pix = entity_pixmaps[qtype];
+    const int sprite_w = std::max(foot_rect.width(), (pix.width() * tile_size) / 16);
+    const int sprite_h = std::max(foot_rect.height(), (pix.height() * tile_size) / 16);
+    const int sx = foot_rect.x() + (foot_rect.width() - sprite_w) / 2;
+    const int sy = foot_rect.y() + foot_rect.height() - sprite_h;
+    return QRect(sx, sy, sprite_w, sprite_h);
+}
+
+// El canvas mide el mapa mas el margen que haga falta arriba para el sprite que mas sobresale.
+void MapCanvas::updateCanvasSize() {
+    if (!active_zone)
+        return;
+    int highest = 0;
+    for (const auto& e : active_zone->get_entities())
+        highest = std::min(highest, spriteRect(e).top());
+    top_margin = -highest;
+    setFixedSize(active_zone->get_cols() * tile_size,
+                 active_zone->get_rows() * tile_size + top_margin);
+}
+
 void MapCanvas::paintEvent(QPaintEvent* /*event*/) {
     if (!active_zone) return;
     QPainter painter(this);
+    painter.fillRect(rect(), QColor(30, 34, 40));
+    painter.translate(0, top_margin);  // desde aca se dibuja en coordenadas del mapa
 
     int cols = active_zone->get_cols();
     int rows = active_zone->get_rows();
@@ -69,12 +179,7 @@ void MapCanvas::paintEvent(QPaintEvent* /*event*/) {
         for (int x = 0; x < cols; x++) {
             QRect rect(x * tile_size, y * tile_size, tile_size, tile_size);
 
-            const uint16_t ground_id = active_zone->ground_at(x, y);
-            if (tile_pixmaps.contains(ground_id)) {
-                painter.drawPixmap(rect, tile_pixmaps[ground_id]);
-            } else {
-                painter.fillRect(rect, QColor(45, 55, 65));
-            }
+            drawGround(painter, x, y, rect);
 
             const uint16_t obj_id = active_zone->object_at(x, y);
             if (obj_id != EMPTY_TILE && tile_pixmaps.contains(obj_id)) {
@@ -100,13 +205,7 @@ void MapCanvas::paintEvent(QPaintEvent* /*event*/) {
         QString qtype = QString::fromStdString(e.type);
 
         if (entity_pixmaps.contains(qtype) && !entity_pixmaps[qtype].isNull()) {
-            const QPixmap& pix = entity_pixmaps[qtype];
-
-            const int sprite_w = std::max(foot_rect.width(), (pix.width() * tile_size) / 16);
-            const int sprite_h = std::max(foot_rect.height(), (pix.height() * tile_size) / 16);
-            const int sx = foot_rect.x() + (foot_rect.width() - sprite_w) / 2;
-            const int sy = foot_rect.y() + foot_rect.height() - sprite_h;
-            painter.drawPixmap(QRect(sx, sy, sprite_w, sprite_h), pix);
+            painter.drawPixmap(spriteRect(e), entity_pixmaps[qtype]);
         } else {
             painter.fillRect(foot_rect, QColor(217, 87, 99, 180));
             painter.setPen(Qt::white);
@@ -152,9 +251,10 @@ void MapCanvas::eraseAt(int grid_x, int grid_y) {
 }
 
 bool MapCanvas::cellAt(const QPoint& pos, int& grid_x, int& grid_y) const {
-    if (pos.x() < 0 || pos.y() < 0) return false;
+    const int map_y = pos.y() - top_margin;  // el mapa empieza debajo del margen
+    if (pos.x() < 0 || map_y < 0) return false;
     grid_x = pos.x() / tile_size;
-    grid_y = pos.y() / tile_size;
+    grid_y = map_y / tile_size;
     return active_zone && active_zone->in_bounds(grid_x, grid_y);
 }
 
@@ -222,6 +322,7 @@ void MapCanvas::applyToolAt(int x_pixels, int y_pixels) {
     } else if (activeLayer == EditLayer::Eraser) {
         eraseAt(grid_x, grid_y);
     }
+    updateCanvasSize();
     update();
 }
 
