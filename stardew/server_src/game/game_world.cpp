@@ -5,6 +5,7 @@
 
 #include "../../common_src/map_constants.h"
 #include "../../common_src/protocol_constants.h"
+#include "model/enemies/orc.h"
 #include "model/item.h"
 #include "model/npcs/clint.h"
 #include "model/npcs/marnie.h"
@@ -20,14 +21,16 @@ GameWorld::GameWorld(const GameConfig& cfg):
         clock(cfg.server.ticks_per_second, cfg.day.real_minutes_per_day),
         minute_is_10_multiple(false),
         new_day_started(false),
-        zone_changed(false) {
+        zone_changed(false),
+        loot_changed(false) {
     npcs.push_back(std::make_unique<Marnie>(NPC_MARNIE, cfg.npcs.marnie.x, cfg.npcs.marnie.y));
     npcs.push_back(std::make_unique<Clint>(NPC_CLINT, cfg.npcs.clint.x, cfg.npcs.clint.y));
     npcs.push_back(std::make_unique<Pierre>(NPC_PIERRE, cfg.npcs.pierre.x, cfg.npcs.pierre.y));
     npcs.push_back(std::make_unique<Robin>(NPC_ROBIN, cfg.npcs.robin.x, cfg.npcs.robin.y));
     enemies.push_back(std::make_unique<Enemy>(0, MONSTER_SKELETON, CAVE, 200, 200,
                                               cfg.enemies.skeleton.hp));
-    enemies.push_back(std::make_unique<Enemy>(1, MONSTER_ORC, CAVE, 300, 200, cfg.enemies.orc.hp));
+    enemies.push_back(std::make_unique<Orc>(1, CAVE, 300, 200, cfg.enemies.orc.hp,
+                                            cfg.enemies.orc_silver_drop_chance));
 }
 
 void GameWorld::add_player(uint16_t player_id, const std::string& name,
@@ -265,6 +268,8 @@ std::vector<ServerResponseDTO> GameWorld::build_stats_updates() const {
 
 bool GameWorld::has_zone_changed() const { return zone_changed; }
 
+bool GameWorld::has_loot_changed() const { return loot_changed; }
+
 const std::unordered_set<uint16_t>& GameWorld::get_hurt_players() const { return hurt_players; }
 
 uint16_t GameWorld::melee_damage(uint8_t kind) const {
@@ -394,11 +399,6 @@ ServerResponseDTO GameWorld::build_player_update(uint16_t player_id) const {
     return dto;
 }
 
-namespace {
-// Distancia maxima (en cada eje) a la que un jugador puede agarrar un item del piso.
-constexpr int LOOT_PICKUP_RANGE = 48;
-}  // namespace
-
 void GameWorld::drop_item(uint8_t zone, uint16_t x, uint16_t y, const Item& item) {
     loot.push_back(LootDrop{.id = next_loot_id++, .zone = zone, .pos_x = x, .pos_y = y, .item = item});
 }
@@ -425,9 +425,10 @@ ServerResponseDTO GameWorld::pick_up_loot(uint16_t player_id, uint16_t loot_id) 
 
     auto drop = std::find_if(loot.begin(), loot.end(),
                              [loot_id](const LootDrop& d) { return d.id == loot_id; });
+    const uint16_t range = config.player.loot_pickup_range;
     const bool reachable = drop != loot.end() && drop->zone == player.get_zone() &&
-                           std::abs(drop->pos_x - player.get_x()) <= LOOT_PICKUP_RANGE &&
-                           std::abs(drop->pos_y - player.get_y()) <= LOOT_PICKUP_RANGE;
+                           std::abs(drop->pos_x - player.get_x()) <= range &&
+                           std::abs(drop->pos_y - player.get_y()) <= range;
     if (reachable) {
         // add devuelve lo que no entro: si el inventario se llena, el resto queda en el piso
         const uint8_t left = player.get_inventory().add(drop->item.type, drop->item.quality,
@@ -500,6 +501,7 @@ ServerResponseDTO GameWorld::use_item(uint16_t player_id, uint16_t slot) {
     response.sub_action = OBJECT;
     response.target_id = slot;
     zone_changed = false;
+    loot_changed = false;
 
     Player& player = players.at(player_id);
     Inventory& inventory = player.get_inventory();
@@ -540,6 +542,20 @@ void GameWorld::use_tool(Player& player, uint16_t tool_type, ServerResponseDTO& 
     }
 }
 
+void GameWorld::reward_kill(Player& killer, const Enemy& enemy) {
+    std::bernoulli_distribution drops_gold(config.enemies.gold_drop_chance); // éxito (q dropee) = config.enemies.gold_drop_chance
+    if (drops_gold(rng)) {                                                // fracaso ( q no dropee) = 1 - config.enemies.gold_drop_chance
+        std::uniform_int_distribution<uint16_t> amount(config.enemies.min_gold_drop,
+                                                       config.enemies.max_gold_drop);
+        killer.add_gold(amount(rng));
+    }
+
+    if (const std::optional<Item> drop = enemy.roll_drop(rng)) {
+        drop_item(enemy.get_zone(), enemy.get_x(), enemy.get_y(), *drop);
+        loot_changed = true;
+    }
+}
+
 void GameWorld::attack_enemy(Player& player, ServerResponseDTO& response) {
     const uint16_t damage = player.is_badly_hurt() ? config.player.sword_damage / 2
                                                    : config.player.sword_damage;
@@ -557,6 +573,10 @@ void GameWorld::attack_enemy(Player& player, ServerResponseDTO& response) {
         response.message = "No hay ningun enemigo cerca";
         return;
     }
+
+    for (const auto& enemy: enemies)
+        if (enemy->is_dead())
+            reward_kill(player, *enemy);
 
     if (std::erase_if(enemies, [](const auto& enemy) { return enemy->is_dead(); }) > 0)
         zone_changed = true;

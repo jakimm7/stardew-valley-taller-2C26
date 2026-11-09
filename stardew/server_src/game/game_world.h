@@ -39,9 +39,11 @@ private:
     std::unordered_set<uint16_t> hurt_players;
     FarmLand farm_land;
     bool zone_changed;
-
+    bool loot_changed;
     uint16_t melee_damage(uint8_t kind) const;
     void enemies_attack(int ticks);
+
+    void reward_kill(Player& killer, const Enemy& enemy);
 
     void use_tool(Player& player, uint16_t tool_type, ServerResponseDTO& response);
     void attack_enemy(Player& player, ServerResponseDTO& response);
@@ -81,6 +83,7 @@ public:
     std::vector<ServerResponseDTO> build_stats_updates() const;
     ServerResponseDTO build_stats_update(uint16_t player_id) const;
     bool has_zone_changed() const;
+    bool has_loot_changed() const;
     const std::unordered_set<uint16_t>& get_hurt_players() const;
     ServerResponseDTO build_rest_notice(uint16_t player_id) const;
     std::vector<ServerResponseDTO> build_night_faint_notices() const;

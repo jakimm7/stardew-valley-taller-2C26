@@ -190,8 +190,11 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
         case INVENTORY: {
             clients_manager.send_to(player_id, world.use_item(player_id, dto.target_id));
             clients_manager.send_to(player_id, world.build_stats_update(player_id));
+            const uint8_t zone = world.get_player_zone(player_id);
             if (world.has_zone_changed())
-                send_zone_snapshots(world.get_player_zone(player_id));
+                send_zone_snapshots(zone);
+            if (world.has_loot_changed())
+                send_to_zone(zone, world.build_loot_update(zone));
             break;
         }
         default:
