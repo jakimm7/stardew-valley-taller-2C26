@@ -4,8 +4,15 @@
 #include <memory>
 #include <string>
 #include <unordered_map>
+#include <cstdint>
 
 #include <SDL2pp/SDL2pp.hh>
+
+struct ItemTexture {
+    std::shared_ptr<SDL2pp::Texture> texture;
+    SDL2pp::Rect source;
+    bool has_source_rect;
+};
 
 class TextureManager {
 private:
@@ -16,6 +23,7 @@ public:
     explicit TextureManager(SDL2pp::Renderer& renderer);
 
     std::shared_ptr<SDL2pp::Texture> get_texture(const std::string& path);
+    ItemTexture get_item_texture(uint16_t item_id);
 };
 
 #endif
