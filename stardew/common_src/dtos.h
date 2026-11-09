@@ -120,6 +120,7 @@ struct EntityRender {
     int gold;
     std::string direction;
     uint8_t state;
+    std::vector<SkinLayerDTO> skin;  // solo jugadores; viaja en el snapshot MAP, no en ENTITY_UPDATE
 };
 
 struct MerchantDialog {

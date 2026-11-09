@@ -23,6 +23,14 @@ InputHandler::InputHandler(int id, Queue<OperationDTO>& queue, std::atomic<bool>
     SDL_StopTextInput();
 }
 
+// Abre el chat; `initial_text` queda escrito para que el jugador siga desde ahi.
+void InputHandler::open_chat(const std::string& initial_text) {
+    writing_chat = true;
+    chat_text = initial_text;
+    game_state.set_chat_draft(chat_text);
+    SDL_StartTextInput();
+}
+
 void InputHandler::close_chat() {
     chat_text.clear();
     writing_chat = false;
@@ -61,6 +69,32 @@ void InputHandler::handle_chat_typing(const SDL_Event& event) {
             game_state.set_chat_draft(chat_text);
         }
     }
+}
+
+// Pide levantar el drop mas cercano; el servidor valida que estes en rango.
+void InputHandler::pick_up_nearest_loot() {
+    const auto entities = game_state.get_copy();
+    auto me = entities.find(my_id);
+    if (me == entities.end())
+        return;
+
+    const LootDTO* nearest = nullptr;
+    long best_distance = 0;
+    const std::vector<LootDTO> loot = game_state.get_loot();
+    for (const LootDTO& drop: loot) {
+        const long dx = drop.pos_x - me->second.x;
+        const long dy = drop.pos_y - me->second.y;
+        const long distance = dx * dx + dy * dy;  // al cuadrado: alcanza para comparar
+        if (nearest == nullptr || distance < best_distance) {
+            nearest = &drop;
+            best_distance = distance;
+        }
+    }
+    if (nearest == nullptr)
+        return;  // no hay nada en el piso de esta zona
+
+    outgoing_queue.push(
+            OperationDTO{.domain = INTERACT, .action = LOOT, .target_id = nearest->loot_id});
 }
 
 void InputHandler::handle_keydown(const SDL_Event& event) {
@@ -103,15 +137,19 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
     }
 
     if (event.key.keysym.sym == SDLK_RETURN) {
-        writing_chat = true;
-        game_state.set_chat_draft("");
-        SDL_StartTextInput();
+        open_chat("");
         return;
     }
 
     // Logica para seleccionar un slot del inventario con las teclas 1-9
     if (event.key.keysym.sym >= SDLK_1 && event.key.keysym.sym <= SDLK_9) {
         game_state.set_selected_inventory_slot(static_cast<size_t>(event.key.keysym.sym - SDLK_1));
+        return;
+    }
+
+    // Logica para levantar el item del piso mas cercano con la tecla E
+    if (event.key.keysym.sym == SDLK_e) {
+        pick_up_nearest_loot();
         return;
     }
 
@@ -150,7 +188,15 @@ void InputHandler::handle_clicking_npc(const SDL_Event& event) {
                 event.button.x <= MERCHANT_DIALOG_COMMAND_X + MERCHANT_DIALOG_COMMAND_WIDTH &&
                 event.button.y >= command_y &&
                 event.button.y <= command_y + MERCHANT_DIALOG_COMMAND_HEIGHT) {
-                const auto operation = chatParser::parse(merchant->commands[index], merchant->id);
+                const std::string& command = merchant->commands[index];
+                // Si el comando tiene parametros ("/comprar <producto> <cantidad>"), se abre el
+                // chat con el comando escrito para que el jugador complete el resto.
+                const size_t first_param = command.find('<');
+                if (first_param != std::string::npos) {
+                    open_chat(command.substr(0, first_param));
+                    return;
+                }
+                const auto operation = chatParser::parse(command, merchant->id);
                 if (operation)
                     outgoing_queue.push(*operation);
                 return;

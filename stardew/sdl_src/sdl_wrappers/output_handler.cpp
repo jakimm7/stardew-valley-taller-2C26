@@ -44,6 +44,12 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
 
     // chequear si es compatible con el planteamiento de la logica de negocio con npc's!!
     domain_handlers[INTERACT] = [this](const ServerResponseDTO& response) {
+        if (response.action == LOOT) {
+            game_state.update_inventory(my_id, response.items);
+            if (response.status != STATUS_OK)
+                game_state.add_chat_message("No se pudo levantar: estas lejos o no tenes lugar");
+            return;
+        }
         if (response.action == MERCHANT) {
             if (!response.sender_name.empty()) {
                 const std::string marker = " Comandos:";
@@ -96,6 +102,8 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
             }
         } else if (response.action == ENTITY_UPDATE) {
             game_state.update_entities(response.entities);
+        } else if (response.action == LOOT_UPDATE) {
+            game_state.set_loot(response.loot);
         } else if (response.action == CHAT_UPDATE) {
             game_state.add_chat_message(response.sender_name + ": " + response.message);
         }

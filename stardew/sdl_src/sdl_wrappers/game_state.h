@@ -21,6 +21,7 @@ private:
     size_t selected_inventory_slot = 0;
     std::unordered_map<int, std::vector<InventorySlotDTO>> players_inventories;
     std::optional<MerchantDialog> merchant_dialog;
+    std::vector<LootDTO> loot;  // loot del piso de la zona actual
     std::mutex m;
 
     std::string direction_to_state(uint8_t direction);
@@ -62,6 +63,10 @@ public:
 
     void update_entities(const std::vector<EntityDTO>& changed);
     void update_world(const std::vector<EntityDTO>& world);
+
+    // Loot del piso: LOOT_UPDATE trae siempre el de toda la zona, asi que se reemplaza entero
+    void set_loot(const std::vector<LootDTO>& zone_loot);
+    std::vector<LootDTO> get_loot();
 };
 
 #endif

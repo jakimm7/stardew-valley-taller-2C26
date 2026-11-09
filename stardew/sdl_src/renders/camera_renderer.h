@@ -27,6 +27,9 @@ private:
     SDL_Color crop_color(uint8_t seed) const;
     void render_pj(EntityRender entity, int id, SDL2pp::Texture& textura,
                    const SDL2pp::Rect& camera);
+    void render_player(const EntityRender& player, int id, const SDL2pp::Rect& camera);
+    void render_enemy(const EntityRender& enemy, const SDL2pp::Rect& camera);
+    void render_loot(const SDL2pp::Rect& camera);
     void render_selected_item(const EntityRender& player, const SDL2pp::Rect& camera);
 
 public:

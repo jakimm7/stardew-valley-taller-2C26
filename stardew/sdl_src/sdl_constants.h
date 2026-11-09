@@ -41,6 +41,49 @@ constexpr int SPRITE_DRAW_WIDTH = 31;
 constexpr int SPRITE_DRAW_HEIGHT = 62;
 constexpr int SPRITE_DRAW_OFFSET_Y = 0;
 
+// Jugadores: hoja del granjero (cuerpo base, sin la skin elegida en el lobby).
+// Cuadros de 16x32; fila 0 mirando abajo, 1 a la derecha, 2 arriba (izquierda = derecha espejada).
+// Los brazos son otra capa, 6 cuadros (96 px) a la derecha del cuerpo.
+constexpr char FARMER_BASE_PATH[] =
+        "assets/img/Characters/StardewValley/StardewValley_Character_Farmer Base.png";
+constexpr int FARMER_ROW_DOWN = 0;
+constexpr int FARMER_ROW_RIGHT = 1;
+constexpr int FARMER_ROW_UP = 2;
+constexpr int FARMER_ARMS_OFFSET_X = 96;
+
+// Hojas de la skin (las mismas que usa el lobby en SkinRender). Cada capa tiene su orden de filas:
+//   cuerpo y pantalon: abajo, derecha, arriba (izquierda = derecha espejada), cuadros de 16x32
+//   remera: abajo, derecha, izquierda, arriba, cuadros de 8x8
+//   pelo: abajo, derecha, arriba (izquierda = derecha espejada), cuadros de 16x32
+//   accesorio: abajo, derecha (izquierda espejada; de espaldas no se ve), cuadros de 16x16
+//   sombrero: abajo, derecha, izquierda, arriba, cuadros de 20x20
+constexpr char SKIN_PANTS_PATH[] =
+        "assets/img/Characters/StardewValley/StardewValley_Character_Pants.png";
+constexpr char SKIN_SHIRTS_PATH[] =
+        "assets/img/Characters/StardewValley/StardewValley_Character_Shirts.png";
+constexpr char SKIN_ACCESSORIES_PATH[] =
+        "assets/img/Characters/StardewValley/StardewValley_Character_Accessories.png";
+constexpr char SKIN_HAIR_PATH[] =
+        "assets/img/Characters/StardewValley/StardewValley_Character_Hairstyles.png";
+constexpr char SKIN_HATS_PATH[] =
+        "assets/img/Characters/StardewValley/StardewValley_Character_Hats.png";
+constexpr int SKIN_BODY_BLOCK_W = 288;   // cada tono de piel ocupa un bloque de 288x672
+constexpr int SKIN_BODY_BLOCK_H = 672;
+constexpr int SKIN_BODY_COLS = 4;
+constexpr int SKIN_PANTS_BLOCK_W = 192;  // cada pantalon ocupa un bloque de 192x672
+constexpr int SKIN_PANTS_BLOCK_H = 672;
+constexpr int SKIN_PANTS_COLS = 10;
+constexpr int SKIN_SHIRT_COLS = 16;
+constexpr int SKIN_ACCESSORY_COLS = 8;
+constexpr int SKIN_HAIR_COLS = 8;
+constexpr int SKIN_HAT_COLS = 12;
+
+// Loot del piso: el sprite del item, achicado
+constexpr int LOOT_DRAW_SIZE = 16;
+
+// Mobs: se dibuja el primer cuadro de su hoja al doble de tamano, como el jugador.
+constexpr int ENEMY_DRAW_SCALE = 2;
+
 // Ruta de la fuente
 constexpr char CHAT_FONT_PATH[] = "assets/fonts/chat_font.ttf";
 

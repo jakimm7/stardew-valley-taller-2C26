@@ -189,13 +189,30 @@ static EntityRender to_render(const EntityDTO& entity, const std::string& direct
     render.gold = static_cast<int>(entity.gold);
     render.direction = direction;
     render.state = entity.state;
+    render.skin = entity.skin;
     return render;
 }
 
 void GameState::update_entities(const std::vector<EntityDTO>& changed) {
     std::lock_guard<std::mutex> lock(m);
-    for (const auto& entity: changed)
-        entities[render_id_for(entity)] = to_render(entity, direction_to_state(entity.direction));
+    for (const auto& entity: changed) {
+        EntityRender& current = entities[render_id_for(entity)];
+        // ENTITY_UPDATE viaja sin skin: se conserva la que llego en el snapshot
+        std::vector<SkinLayerDTO> skin = std::move(current.skin);
+        current = to_render(entity, direction_to_state(entity.direction));
+        if (current.skin.empty())
+            current.skin = std::move(skin);
+    }
+}
+
+void GameState::set_loot(const std::vector<LootDTO>& zone_loot) {
+    std::lock_guard<std::mutex> lock(m);
+    loot = zone_loot;
+}
+
+std::vector<LootDTO> GameState::get_loot() {
+    std::lock_guard<std::mutex> lock(m);
+    return loot;
 }
 
 void GameState::update_world(const std::vector<EntityDTO>& world) {

@@ -1,11 +1,50 @@
 #include "camera_renderer.h"
 
+#include <array>
+#include <cmath>
+#include <string>
+#include <vector>
+
 #include "../../common_src/map_constants.h"
 #include "../../common_src/protocol_constants.h"
 #include "../sdl_constants.h"
 using namespace MapConstants;
 using namespace Protocol_constants;
 using namespace SDL_Constants;
+
+namespace {
+// Recorte del primer cuadro de cada hoja de mob (solo la parte con dibujo, sin el margen).
+struct EnemySprite {
+    const char* path;
+    int x, y, width, height;
+};
+
+EnemySprite sprite_for_enemy(uint8_t kind) {
+    switch (kind) {
+        case MONSTER_ORC:
+            return {"assets/img/Caverns/Enemies/Orcs/Orc_Idle.png", 44, 42, 22, 15};
+        case MONSTER_VAMPIRE_FEMALE:
+        case MONSTER_VAMPIRE_MALE:
+            return {"assets/img/Caverns/Enemies/Vampire/enemies-vampire_idle.png", 7, 13, 12, 16};
+        case MONSTER_SKULL:
+            return {"assets/img/Caverns/Enemies/Skull/Idle/v1/skull_v1_1.png", 0, 0, 16, 16};
+        case MONSTER_SKELETON:
+        default:
+            return {"assets/img/Caverns/Enemies/Skeleton/V1/enemies-skeleton1_idle.png", 7, 14, 15,
+                    15};
+    }
+}
+
+// Pasa la skin del DTO a un custo_id por capa (las capas que no vinieron quedan en 0).
+std::array<uint16_t, SKIN_LAYER_COUNT> skin_ids(const std::vector<SkinLayerDTO>& skin) {
+    std::array<uint16_t, SKIN_LAYER_COUNT> ids{};
+    for (const SkinLayerDTO& layer: skin) {
+        if (layer.layer_id < SKIN_LAYER_COUNT)
+            ids[layer.layer_id] = layer.custo_id;
+    }
+    return ids;
+}
+}  // namespace
 
 CameraRenderer::CameraRenderer(SDL2pp::Renderer& renderer, TextureManager& texture_manager,
                                GameState& game_state, int id):
@@ -120,6 +159,123 @@ void CameraRenderer::render_pj(EntityRender entity, int id, SDL2pp::Texture& tex
     renderer.Copy(textura, src_rect, dst_rect);
 }
 
+// Jugador con su skin del lobby: 6 capas superpuestas, mirando hacia su direccion.
+// Los recortes son los mismos que usa SkinRender en el lobby, pero eligiendo la fila de la
+// direccion en vez de dibujar siempre de frente.
+void CameraRenderer::render_player(const EntityRender& player, int id, const SDL2pp::Rect& camera) {
+    const std::array<uint16_t, SKIN_LAYER_COUNT> ids = skin_ids(player.skin);
+
+    // Tinte: los demas jugadores en rojo; dormidos o desmayados en gris
+    Uint8 tint_r = 255, tint_g = 255, tint_b = 255;
+    if (id != my_id) {
+        tint_g = 100;
+        tint_b = 100;
+    }
+    if (player.state == ENTITY_STATE_UNCONSCIOUS || player.state == ENTITY_STATE_SLEEPING)
+        tint_r = tint_g = tint_b = 150;
+
+    const bool up = player.direction == UP_MOVEMENT_STR;
+    const bool left = player.direction == LEFT_MOVEMENT_STR;
+    const bool side = left || player.direction == RIGHT_MOVEMENT_STR;
+    // Filas segun la capa: las de 3 direcciones (abajo, derecha, arriba) y las de 4 (+ izquierda)
+    const int row3 = up ? 2 : (side ? 1 : 0);
+    const int row4 = up ? 3 : (left ? 2 : (side ? 1 : 0));
+
+    // Los recortes estan en pixeles de la hoja (16x32 el cuerpo); se escalan al tamano del jugador
+    const double scale_x = static_cast<double>(SPRITE_DRAW_WIDTH) / SPRITE_SOURCE_WIDTH;
+    const double scale_y = static_cast<double>(SPRITE_DRAW_HEIGHT) / SPRITE_SOURCE_HEIGHT;
+    const int base_x = player.x - camera.x;
+    const int base_y = player.y + SPRITE_DRAW_OFFSET_Y - camera.y;
+
+    // Dibuja una capa: `offset` es donde va dentro del cuadro de 16x32; `mirror` la espeja
+    // (y espeja tambien su posicion dentro del cuadro).
+    auto draw_layer = [&](const char* path, const SDL2pp::Rect& src, int offset_x, int offset_y,
+                          bool mirror) {
+        auto textura = texture_manager.get_texture(path);
+        textura->SetColorMod(tint_r, tint_g, tint_b);
+        const int x = mirror ? SPRITE_SOURCE_WIDTH - offset_x - src.w : offset_x;
+        SDL2pp::Rect dst(base_x + static_cast<int>(std::lround(x * scale_x)),
+                         base_y + static_cast<int>(std::lround(offset_y * scale_y)),
+                         static_cast<int>(std::lround(src.w * scale_x)),
+                         static_cast<int>(std::lround(src.h * scale_y)));
+        renderer.Copy(*textura, src, dst, 0.0, SDL2pp::NullOpt,
+                      mirror ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
+    };
+
+    // 1. Cuerpo (tono de piel)
+    const int body = ids[LAYER_BODY] % 8;
+    const int body_x = (body % SKIN_BODY_COLS) * SKIN_BODY_BLOCK_W;
+    const int body_y = (body / SKIN_BODY_COLS) * SKIN_BODY_BLOCK_H + row3 * SPRITE_FRAME_HEIGHT;
+    draw_layer(FARMER_BASE_PATH, SDL2pp::Rect(body_x, body_y, 16, 32), 0, 0, left);
+
+    // 2. Pantalon
+    const int pants = ids[LAYER_PANTS];
+    draw_layer(SKIN_PANTS_PATH,
+               SDL2pp::Rect((pants % SKIN_PANTS_COLS) * SKIN_PANTS_BLOCK_W,
+                            (pants / SKIN_PANTS_COLS) * SKIN_PANTS_BLOCK_H + row3 * 32, 16, 32),
+               0, 0, left);
+
+    // 3. Remera (tiene su propia fila para la izquierda)
+    const int shirt = ids[LAYER_SHIRT];
+    draw_layer(SKIN_SHIRTS_PATH,
+               SDL2pp::Rect((shirt % SKIN_SHIRT_COLS) * 8, (shirt / SKIN_SHIRT_COLS) * 32 + row4 * 8,
+                            8, 8),
+               4, 15, false);
+
+    // 4. Brazos (van arriba de la remera)
+    draw_layer(FARMER_BASE_PATH, SDL2pp::Rect(body_x + FARMER_ARMS_OFFSET_X, body_y, 16, 32), 0, 0,
+               left);
+
+    // 5. Accesorio (0 = ninguno; de espaldas no se ve)
+    if (ids[LAYER_ACCESSORY] > 0 && !up) {
+        const int accessory = ids[LAYER_ACCESSORY] - 1;
+        draw_layer(SKIN_ACCESSORIES_PATH,
+                   SDL2pp::Rect((accessory % SKIN_ACCESSORY_COLS) * 16,
+                                (accessory / SKIN_ACCESSORY_COLS) * 32 + (side ? 16 : 0), 16, 16),
+                   0, 2, left);
+    }
+
+    // 6. Pelo
+    const int hair = ids[LAYER_HAIR];
+    draw_layer(SKIN_HAIR_PATH,
+               SDL2pp::Rect((hair % SKIN_HAIR_COLS) * 16, (hair / SKIN_HAIR_COLS) * 96 + row3 * 32,
+                            16, 32),
+               0, 0, left);
+
+    // 7. Sombrero (0 = ninguno; mide 20x20, sobresale 2 px a cada lado y va 8 px arriba
+    //    para no tapar los ojos)
+    if (ids[LAYER_HAT] > 0) {
+        const int hat = ids[LAYER_HAT] - 1;
+        draw_layer(SKIN_HATS_PATH,
+                   SDL2pp::Rect((hat % SKIN_HAT_COLS) * 20, (hat / SKIN_HAT_COLS) * 80 + row4 * 20,
+                                20, 20),
+                   -2, -8, false);
+    }
+}
+
+void CameraRenderer::render_enemy(const EntityRender& enemy, const SDL2pp::Rect& camera) {
+    const EnemySprite sprite = sprite_for_enemy(enemy.kind);
+    auto textura = texture_manager.get_texture(sprite.path);
+    textura->SetColorMod(255, 255, 255);
+
+    SDL2pp::Rect src(sprite.x, sprite.y, sprite.width, sprite.height);
+    SDL2pp::Rect dst(enemy.x - camera.x, enemy.y - camera.y, sprite.width * ENEMY_DRAW_SCALE,
+                     sprite.height * ENEMY_DRAW_SCALE);
+    renderer.Copy(*textura, src, dst);
+}
+
+// Items tirados en el piso de la zona, con el mismo sprite que en el inventario.
+void CameraRenderer::render_loot(const SDL2pp::Rect& camera) {
+    for (const LootDTO& drop: game_state.get_loot()) {
+        auto textura = texture_manager.get_texture("assets/img/Tools/item_" +
+                                                   std::to_string(drop.item_id) + ".png");
+        textura->SetColorMod(255, 255, 255);
+        renderer.Copy(*textura, SDL2pp::NullOpt,
+                      SDL2pp::Rect(drop.pos_x - camera.x, drop.pos_y - camera.y, LOOT_DRAW_SIZE,
+                                   LOOT_DRAW_SIZE));
+    }
+}
+
 void CameraRenderer::render_selected_item(const EntityRender& player, const SDL2pp::Rect& camera) {
     const auto inventory = game_state.get_player_inventory(my_id);
     const size_t selected_slot = game_state.get_selected_inventory_slot();
@@ -173,13 +329,20 @@ void CameraRenderer::render() {
         if (entity.type == ENTITY_TYPE_BED)
             render_bed(entity, camera);
 
+    render_loot(camera);  // arriba del suelo y las camas, abajo de los personajes
+
     for (const auto& [id, entity]: entities) {
-        if (entity.type == ENTITY_TYPE_BED || entity.type == ENTITY_TYPE_SOIL)
-            continue;
-        auto textura = texture_manager.get_texture(texture_path_for_entity(entity));
-        render_pj(entity, id, *textura, camera);
-        if (id == my_id)
-            render_selected_item(entity, camera);
+        if (entity.type == ENTITY_TYPE_PLAYER) {
+            render_player(entity, id, camera);
+            if (id == my_id)
+                render_selected_item(entity, camera);
+        } else if (entity.type == ENTITY_TYPE_MONSTER) {
+            render_enemy(entity, camera);
+        } else if (entity.type == ENTITY_TYPE_NPC) {
+            // texture_path_for_entity elige por id: solo vale para los NPC (ids 0 a 3)
+            auto textura = texture_manager.get_texture(texture_path_for_entity(entity));
+            render_pj(entity, id, *textura, camera);
+        }
     }
 
 

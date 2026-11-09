@@ -22,7 +22,9 @@ private:
     void handle_mouse_click(const SDL_Event& event);
     void handle_chat_typing(const SDL_Event& event);
     void send_chat_message();
+    void open_chat(const std::string& initial_text);
     void close_chat();
+    void pick_up_nearest_loot();
 
 public:
     InputHandler(int id, Queue<OperationDTO>& queue, std::atomic<bool>& running_flag,
