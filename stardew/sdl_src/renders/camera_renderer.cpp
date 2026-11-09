@@ -218,8 +218,8 @@ void CameraRenderer::render_player(const EntityRender& player, int id, const SDL
     // 3. Remera (tiene su propia fila para la izquierda)
     const int shirt = ids[LAYER_SHIRT];
     draw_layer(SKIN_SHIRTS_PATH,
-               SDL2pp::Rect((shirt % SKIN_SHIRT_COLS) * 8, (shirt / SKIN_SHIRT_COLS) * 32 + row4 * 8,
-                            8, 8),
+               SDL2pp::Rect((shirt % SKIN_SHIRT_COLS) * 8,
+                            (shirt / SKIN_SHIRT_COLS) * 32 + row4 * 8, 8, 8),
                4, 15, false);
 
     // 4. Brazos (van arriba de la remera)
