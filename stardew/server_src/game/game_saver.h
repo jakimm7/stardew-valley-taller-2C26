@@ -35,6 +35,7 @@ struct WorldSave {
     uint16_t day;
     std::vector<PlayerSave> players;
     std::vector<TileSave> tilled_tiles;
+    std::vector<LootSave> loot;
 };
 
 struct SaveHeader {

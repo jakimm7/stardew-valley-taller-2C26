@@ -492,12 +492,25 @@ WorldSave GameWorld::build_save() const {
         save.players.push_back(player);
     }
     save.tilled_tiles = farm_land.to_save();
+    for (const LootDrop& drop: loot) {
+        save.loot.push_back(LootSave{.zone = drop.zone,
+                                     .x = drop.pos_x,
+                                     .y = drop.pos_y,
+                                     .item_type = drop.item.type,
+                                     .quality = drop.item.quality,
+                                     .quantity = drop.item.quantity});
+    }
     return save;
 }
 
 void GameWorld::load_save(const WorldSave& save) {
     clock.set_day(save.day);
     farm_land.load(save.tilled_tiles);
+    loot.clear();
+    for (const LootSave& drop: save.loot) {
+        drop_item(drop.zone, drop.x, drop.y,
+                  Item{.type = drop.item_type, .quality = drop.quality, .quantity = drop.quantity});
+    }
     offline_players.clear();
     for (const PlayerSave& player: save.players) {
         offline_players[player.name] = player;
