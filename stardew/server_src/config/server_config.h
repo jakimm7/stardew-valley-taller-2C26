@@ -8,7 +8,6 @@
 struct ServerConfig {
     int ticks_per_second;
     uint8_t max_players;
-    std::vector<std::string> maps;
 };
 
 #endif

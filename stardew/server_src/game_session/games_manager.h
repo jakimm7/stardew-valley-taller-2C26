@@ -5,6 +5,7 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <random>
 #include <string>
 #include <vector>
@@ -15,14 +16,12 @@
 #include "game_session.h"
 
 constexpr char MAPS_DIR[] = "maps";
-
-struct ServerMap {
-    std::string name;
-    std::string data;
-};
+constexpr char MAP_EXTENSION[] = ".toml";
+constexpr size_t MAX_MAPS = 256;
 
 struct StoredGame {
     SaveHeader header;
+    uint8_t map_id;
     std::map<std::string, std::vector<SkinLayerDTO>> players;
 };
 
@@ -44,6 +43,7 @@ private:
     GameSession& activate_stored_locked(uint16_t game_id);
     void index_saved_games();
     void load_maps();
+    std::optional<uint8_t> find_map(const std::string& map_file) const;
 
 public:
     explicit GamesManager(const GameConfig& cfg);

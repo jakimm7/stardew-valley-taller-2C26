@@ -16,6 +16,12 @@
 
 #include "clients_manager.h"
 
+struct ServerMap {
+    std::string file;
+    std::string name;
+    std::string data;
+};
+
 struct Member {
     std::vector<SkinLayerDTO> skin;
     std::optional<uint16_t> connection_id;
@@ -32,7 +38,7 @@ private:
     const uint16_t game_id;
     const std::string name;
     const uint8_t map_id;
-    const std::string& map_data;
+    const ServerMap& map;
     const std::string join_code;
     const uint8_t max_players;
 
@@ -50,7 +56,7 @@ private:
 
 public:
     GameSession(uint16_t game_id, const std::string& name, uint8_t map_id,
-                const std::string& map_data, const std::string& join_code, bool multiplayer,
+                const ServerMap& map, const std::string& join_code, bool multiplayer,
                 const GameConfig& cfg);
 
     GameSession(const GameSession&) = delete;

@@ -1,5 +1,6 @@
 #include "games_manager.h"
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -21,21 +22,39 @@ GamesManager::GamesManager(const GameConfig& cfg):
 }
 
 void GamesManager::load_maps() {
-    for (const std::string& file_name: config.server.maps) {
-        const std::string path = std::string(MAPS_DIR) + "/" + file_name;
+    std::vector<std::filesystem::path> files;
+    std::error_code ec;
+    for (const auto& entry: std::filesystem::directory_iterator(MAPS_DIR, ec)) {
+        if (entry.path().extension() == MAP_EXTENSION)
+            files.push_back(entry.path());
+    }
+    std::sort(files.begin(), files.end());
+
+    for (const std::filesystem::path& path: files) {
+        if (maps.size() >= MAX_MAPS) {
+            std::cerr << "Hay mas de " << MAX_MAPS << " mapas, se ignora " << path << "\n";
+            continue;
+        }
         std::ifstream file(path);
-        if (!file.is_open())
-            throw std::runtime_error("no se pudo abrir el mapa " + path);
         std::stringstream content;
         content << file.rdbuf();
-
         try {
             WorldMap world = WorldMapIO::load_from_string(content.str());
-            maps.push_back(ServerMap{world.get_name(), content.str()});
+            maps.push_back(ServerMap{path.filename().string(), world.get_name(), content.str()});
         } catch (const std::exception& e) {
-            throw std::runtime_error("mapa " + path + " invalido: " + e.what());
+            std::cerr << "Se ignora el mapa " << path << ": " << e.what() << "\n";
         }
     }
+    if (maps.empty())
+        throw std::runtime_error(std::string("no hay ningun mapa valido en ") + MAPS_DIR);
+}
+
+std::optional<uint8_t> GamesManager::find_map(const std::string& map_file) const {
+    for (size_t i = 0; i < maps.size(); i++) {
+        if (maps[i].file == map_file)
+            return static_cast<uint8_t>(i);
+    }
+    return std::nullopt;
 }
 
 void GamesManager::index_saved_games() {
@@ -45,7 +64,8 @@ void GamesManager::index_saved_games() {
             continue;
 
         std::optional<SaveHeader> header = GameSaver::read_header(entry.path().string());
-        if (!header || !is_valid_map(header->map_id) || join_code_in_use_locked(header->join_code)) {
+        std::optional<uint8_t> map_id = header ? find_map(header->map_file) : std::nullopt;
+        if (!map_id || join_code_in_use_locked(header->join_code)) {
             std::cerr << "Se ignora el guardado " << entry.path() << "\n";
             continue;
         }
@@ -56,7 +76,7 @@ void GamesManager::index_saved_games() {
             continue;
         }
 
-        StoredGame stored{*header, {}};
+        StoredGame stored{*header, *map_id, {}};
         for (const PlayerSave& player: save->players)
             stored.players[player.name] = player.skin;
         stored_games.emplace(next_game_id++, std::move(stored));
@@ -67,7 +87,7 @@ GameSession& GamesManager::create_game_locked(uint16_t game_id, const std::strin
                                               uint8_t map_id, const std::string& join_code,
                                               bool multiplayer) {
     auto game =
-            std::make_unique<GameSession>(game_id, name, map_id, maps.at(map_id).data, join_code,
+            std::make_unique<GameSession>(game_id, name, map_id, maps.at(map_id), join_code,
                                           multiplayer, config);
     GameSession& created = *game;
     games.emplace(game_id, std::move(game));
@@ -77,8 +97,9 @@ GameSession& GamesManager::create_game_locked(uint16_t game_id, const std::strin
 GameSession& GamesManager::activate_stored_locked(uint16_t game_id) {
     auto it = stored_games.find(game_id);
     const SaveHeader header = it->second.header;
+    const uint8_t map_id = it->second.map_id;
     stored_games.erase(it);
-    return create_game_locked(game_id, header.name, header.map_id, header.join_code,
+    return create_game_locked(game_id, header.name, map_id, header.join_code,
                               header.multiplayer);
 }
 

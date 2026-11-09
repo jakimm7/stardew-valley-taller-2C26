@@ -41,19 +41,10 @@ ServerConfig ConfigLoader::load_server() const {
     cfg.ticks_per_second = require<int>(section, "ticks_per_second");
     cfg.max_players = require<uint8_t>(section, "max_players");
 
-    if (const toml::array* map_names = section["maps"].as_array()) {
-        for (const auto& map_name: *map_names) {
-            if (auto name = map_name.value<std::string>())
-                cfg.maps.push_back(*name);
-        }
-    }
-
     if (cfg.ticks_per_second <= 0)
         throw std::runtime_error("config: server.ticks_per_second debe ser mayor a 0");
     if (cfg.max_players == 0)
         throw std::runtime_error("config: server.max_players debe ser mayor a 0");
-    if (cfg.maps.empty())
-        throw std::runtime_error("config: server.maps debe tener al menos un mapa");
     return cfg;
 }
 

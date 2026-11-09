@@ -44,13 +44,14 @@ struct WorldSave {
 struct SaveHeader {
     std::string join_code;
     std::string name;
-    uint8_t map_id;
+    std::string map_file;
     bool multiplayer;
 };
 
 // Version del formato del .sav: subirla cada vez que cambia lo que se escribe.
 // 2: tierra arada con su cultivo (semilla, dias que crecio y si esta regado).
-constexpr uint8_t SAVE_VERSION = 2;
+// 3: el mapa se guarda por nombre de archivo (en maps/) en vez de por map_id.
+constexpr uint8_t SAVE_VERSION = 3;
 
 constexpr char SAVES_DIR[] = "saves";
 constexpr char SAVE_EXTENSION[] = ".sav";

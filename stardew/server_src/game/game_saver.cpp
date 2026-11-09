@@ -14,7 +14,7 @@ SaveHeader GameSaver::read_header_from(std::ifstream& in) {
     SaveHeader header;
     header.join_code = read_string(in);
     header.name = read_string(in);
-    header.map_id = read_value<uint8_t>(in);
+    header.map_file = read_string(in);
     header.multiplayer = read_value<uint8_t>(in) != 0;
     return header;
 }
@@ -68,7 +68,7 @@ void GameSaver::save(const WorldSave& state) {
         write_value<uint8_t>(out, SAVE_VERSION);
         write_string(out, header.join_code);
         write_string(out, header.name);
-        write_value<uint8_t>(out, header.map_id);
+        write_string(out, header.map_file);
         write_value<uint8_t>(out, header.multiplayer ? 1 : 0);
         write_value<uint16_t>(out, state.day);
         write_value<uint16_t>(out, static_cast<uint16_t>(state.players.size()));
