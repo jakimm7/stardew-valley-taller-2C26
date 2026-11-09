@@ -310,10 +310,12 @@ void CameraRenderer::render_enemy(const EntityRender& enemy, const SDL2pp::Rect&
 // Items tirados en el piso de la zona, con el mismo sprite que en el inventario.
 void CameraRenderer::render_loot(const SDL2pp::Rect& camera) {
     for (const LootDTO& drop: game_state.get_loot()) {
-        auto textura = texture_manager.get_texture("assets/img/Tools/item_" +
-                                                   std::to_string(drop.item_id) + ".png");
-        textura->SetColorMod(255, 255, 255);
-        renderer.Copy(*textura, SDL2pp::NullOpt,
+        const ItemTexture item_texture = texture_manager.get_item_texture(drop.item_id);
+        item_texture.texture->SetColorMod(255, 255, 255);
+        renderer.Copy(*item_texture.texture,
+                  item_texture.has_source_rect
+                      ? SDL2pp::Optional<SDL2pp::Rect>(item_texture.source)
+                      : SDL2pp::NullOpt,
                       SDL2pp::Rect(drop.pos_x - camera.x, drop.pos_y - camera.y, LOOT_DRAW_SIZE,
                                    LOOT_DRAW_SIZE));
     }
@@ -329,9 +331,11 @@ void CameraRenderer::render_selected_item(const EntityRender& player, const SDL2
     if (item_id < ITEM_PICKAXE || item_id > ITEM_SWORD)
         return;
 
-    auto item_texture = texture_manager.get_texture("assets/img/Tools/item_" +
-                                                    std::to_string(item_id) + ".png");
-    renderer.Copy(*item_texture, SDL2pp::NullOpt,
+    const ItemTexture item_texture = texture_manager.get_item_texture(item_id);
+    renderer.Copy(*item_texture.texture,
+                  item_texture.has_source_rect
+                          ? SDL2pp::Optional<SDL2pp::Rect>(item_texture.source)
+                          : SDL2pp::NullOpt,
                   SDL2pp::Rect(player.x - camera.x + SPRITE_DRAW_WIDTH / 2,
                                player.y - camera.y + SPRITE_DRAW_HEIGHT / 2, 25, 25));
 }

@@ -40,13 +40,26 @@ void InventoryRenderer::render_inventory_items() {
         if (slots[i].item_id == ITEM_NONE)
             continue;
 
-        int item_x = POS_X_INVENTORY_BAR + INVENTORY_PADDING_X +
-                     (static_cast<int>(i) * INVENTORY_SLOT_SIZE);
-        int item_y = POS_Y_INVENTORY_BAR + INVENTORY_PADDING_Y;
-        auto item_texture = texture_manager.get_texture("assets/img/Tools/item_" +
-                                                        std::to_string(slots[i].item_id) + ".png");
-        renderer.Copy(*item_texture, SDL2pp::NullOpt,
-                      SDL2pp::Rect(item_x, item_y, INVENTORY_ITEM_SIZE, INVENTORY_ITEM_SIZE));
+        const int slot_x = POS_X_INVENTORY_BAR + INVENTORY_PADDING_X - 15 +
+                   static_cast<int>(i) * SLOT_SIZE;
+        const int slot_y = SLOT_Y;
+        const ItemTexture item_texture = texture_manager.get_item_texture(slots[i].item_id);
+        int item_width = INVENTORY_ITEM_SIZE;
+        int item_height = INVENTORY_ITEM_SIZE;
+        if (item_texture.has_source_rect) {
+            if (item_texture.source.w < item_texture.source.h)
+                item_width = INVENTORY_ITEM_SIZE * item_texture.source.w /
+                             item_texture.source.h;
+            else if (item_texture.source.h < item_texture.source.w)
+                item_height = INVENTORY_ITEM_SIZE * item_texture.source.h /
+                              item_texture.source.w;
+        }
+        const int item_x = slot_x + (SLOT_SIZE - item_width) / 2;
+        const int item_y = slot_y + (SLOT_SIZE - item_height) / 2;
+        renderer.Copy(*item_texture.texture,
+                  item_texture.has_source_rect ? SDL2pp::Optional<SDL2pp::Rect>(item_texture.source)
+                               : SDL2pp::NullOpt,
+                      SDL2pp::Rect(item_x, item_y, item_width, item_height));
     }
 }
 

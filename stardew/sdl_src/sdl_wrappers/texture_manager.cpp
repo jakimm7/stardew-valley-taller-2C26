@@ -4,11 +4,79 @@
 
 #include <SDL2/SDL_image.h>
 
-namespace {
-constexpr int MISSING_TEXTURE_SIZE = 16;
-}  // namespace
+#include "../../common_src/protocol_constants.h"
+#include "../sdl_constants.h"
+using namespace Protocol_constants;
+using namespace SDL_Constants;
 
 TextureManager::TextureManager(SDL2pp::Renderer& renderer): renderer(renderer) {}
+
+ItemTexture TextureManager::get_item_texture(uint16_t item_id) {
+
+    std::string path;
+    SDL2pp::Rect source;
+    bool has_source_rect = false;
+
+    switch (item_id) {
+        case ITEM_PICKAXE:
+        case ITEM_WATERING_CAN:
+        case ITEM_SHOVEL:
+        case ITEM_SWORD:
+            path = PATH_TOOL + std::to_string(item_id) + ".png";
+            break;
+        case ITEM_BED:
+            path = PATH_BED;
+            source = SDL2pp::Rect(0, 1024, 32, 64);
+            has_source_rect = true;
+            break;
+        case ITEM_CHEST:
+            path = PATH_CHEST;
+            source = SDL2pp::Rect(8, 3, 16, 14);
+            has_source_rect = true;
+            break;
+        case ITEM_STRAWBERRY_SEED:
+        case ITEM_SPRING_ONION_SEED:
+        case ITEM_POTATO_SEED:
+        case ITEM_PUMPKIN_SEED:
+            path = PATH_CROPS;
+            source = SDL2pp::Rect(114, 18 + (item_id - ITEM_STRAWBERRY_SEED) * 32,
+                                  12,
+                                  item_id == ITEM_POTATO_SEED ? 14 : 13);
+            has_source_rect = true;
+            break;
+        case ITEM_STRAWBERRY:
+        case ITEM_SPRING_ONION:
+        case ITEM_POTATO:
+        case ITEM_PUMPKIN:
+            path = PATH_CROPS;
+            source = SDL2pp::Rect(128, 16 + (item_id - ITEM_STRAWBERRY) * 32, 16, 16);
+            has_source_rect = true;
+            break;
+        case ITEM_COAL:
+            path = PATH_COAL;
+            break;
+        case ITEM_LAPISLAZULI:
+            path = PATH_LAPISLAZULI;
+            break;
+        case ITEM_SILVER:
+            path = PATH_SILVER;
+            break;
+        case ITEM_GOLD_ORE:
+            path = PATH_GOLD;
+            break;
+        case ITEM_MILK:
+            path = PATH_MILK;
+            break;
+        case ITEM_EGG:
+            path = PATH_EGG;
+            break;
+        default:
+            path = PATH_TOOL + std::to_string(item_id) + ".png";
+            break;
+    }
+
+    return {get_texture(path), source, has_source_rect};
+}
 
 std::shared_ptr<SDL2pp::Texture> TextureManager::get_texture(const std::string& path) {
     auto it = textures.find(path);
@@ -17,18 +85,6 @@ std::shared_ptr<SDL2pp::Texture> TextureManager::get_texture(const std::string& 
     }
 
     SDL_Surface* loaded = IMG_Load(path.c_str());
-    if (loaded == nullptr) {
-        // Sin esto, SDL2pp::Surface aborta con un assert. Se usa un cuadrado magenta en su lugar
-        // (se guarda en el cache, asi el aviso sale una sola vez por imagen).
-        std::cerr << "No se encontro la imagen " << path << ": se dibuja un reemplazo\n";
-        SDL2pp::Surface placeholder(0, MISSING_TEXTURE_SIZE, MISSING_TEXTURE_SIZE, 32, 0x00FF0000,
-                                    0x0000FF00, 0x000000FF, 0xFF000000);
-        placeholder.FillRect(SDL2pp::NullOpt, SDL_MapRGBA(placeholder.Get()->format, 255, 0, 255, 255));
-        auto replacement = std::make_shared<SDL2pp::Texture>(renderer, placeholder);
-        textures[path] = replacement;
-        return replacement;
-    }
-
     auto surface = std::make_shared<SDL2pp::Surface>(loaded);
     auto nueva_textura = std::make_shared<SDL2pp::Texture>(renderer, *surface);
 
