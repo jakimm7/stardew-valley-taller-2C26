@@ -5,6 +5,7 @@
 #ifndef STARDEW_VALLEY_EDITOR_WINDOW_H
 #define STARDEW_VALLEY_EDITOR_WINDOW_H
 #include <QComboBox>
+#include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
 #include <QMainWindow>
@@ -19,17 +20,32 @@ class EditorWindow : public QMainWindow {
 public:
     explicit EditorWindow(QWidget *parent = nullptr);
 private:
+    TileCatalog catalog;
     WorldMap world;
+    size_t current_zone = 0;
+
     MapCanvas* canvas;
+    QListWidget* zone_list;
     QListWidget* palette_list;
     QLineEdit* input_map_name;
+    QLineEdit* input_music;
+    QSpinBox* spin_darkness;
+    QLabel* label_level;
     QSpinBox* spin_cols;
     QSpinBox* spin_rows;
     QComboBox* combo_layer;
 
 
     void setupUi();
-    void loadPaletteItems();
+    void buildPixmaps();
+    void rebuildZoneList();
+    void activateZone(size_t index);
+    void refreshPalette(ZoneKind kind);
+
+    size_t countUnknownTiles() const;
+    void newWorld();
+    void addInteriorZone();
+    void deleteCurrentZone();
     void exportToml();
     void importToml();
 };
