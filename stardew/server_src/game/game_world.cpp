@@ -3,7 +3,9 @@
 #include <algorithm>
 #include <cstdlib>
 
+#include "../../common_src/map_constants.h"
 #include "../../common_src/protocol_constants.h"
+#include "model/item.h"
 #include "model/npcs/clint.h"
 #include "model/npcs/marnie.h"
 #include "model/npcs/pierre.h"
@@ -17,7 +19,8 @@ GameWorld::GameWorld(const GameConfig& cfg):
         house(HOME, cfg.house.beds, cfg.house.bed_width, cfg.house.bed_height),
         clock(cfg.server.ticks_per_second, cfg.day.real_minutes_per_day),
         minute_is_10_multiple(false),
-        new_day_started(false) {
+        new_day_started(false),
+        zone_changed(false) {
     npcs.push_back(std::make_unique<Marnie>(NPC_MARNIE, cfg.npcs.marnie.x, cfg.npcs.marnie.y,
                                          cfg.shop.marnie, cfg.prices));
     npcs.push_back(std::make_unique<Clint>(NPC_CLINT, cfg.npcs.clint.x, cfg.npcs.clint.y,
@@ -27,8 +30,9 @@ GameWorld::GameWorld(const GameConfig& cfg):
     npcs.push_back(std::make_unique<Robin>(NPC_ROBIN, cfg.npcs.robin.x, cfg.npcs.robin.y,
                                          cfg.shop.robin, cfg.prices));
     restock_merchants();
-    enemies.push_back(std::make_unique<Enemy>(0, MONSTER_SKELETON, CAVE, 200, 200, 40));
-    enemies.push_back(std::make_unique<Enemy>(1, MONSTER_ORC, CAVE, 300, 200, 60));
+    enemies.push_back(std::make_unique<Enemy>(0, MONSTER_SKELETON, CAVE, 200, 200,
+                                              cfg.enemies.skeleton.hp));
+    enemies.push_back(std::make_unique<Enemy>(1, MONSTER_ORC, CAVE, 300, 200, cfg.enemies.orc.hp));
 }
 
 void GameWorld::add_player(uint16_t player_id, const std::string& name,
@@ -231,6 +235,7 @@ void GameWorld::update(int ticks_to_advance) {
         restore_players_stats();
         clock.start_new_day();
         wake_up_players(fainted);
+        restock_merchants();  // los comerciantes rotan lo que ofrecen
         new_day_started = true;
     }
 
