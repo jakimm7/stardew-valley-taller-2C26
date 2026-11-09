@@ -12,6 +12,7 @@
 
 #include "../../common_src/dtos.h"
 #include "../config/game_config.h"
+#include "model/farm_land.h"
 #include "model/house.h"
 #include "model/npc.h"
 #include "model/enemy.h"
@@ -35,6 +36,16 @@ private:
     bool minute_is_10_multiple;
     bool new_day_started;
     std::vector<std::string> fainted_at_night;
+    std::unordered_set<uint16_t> hurt_players;
+    FarmLand farm_land;
+    bool zone_changed;
+
+    uint16_t melee_damage(uint8_t kind) const;
+    void enemies_attack(int ticks);
+
+    void use_tool(Player& player, uint16_t tool_type, ServerResponseDTO& response);
+    void attack_enemy(Player& player, ServerResponseDTO& response);
+    void till_soil(Player& player, ServerResponseDTO& response);
 
 public:
     explicit GameWorld(const GameConfig& cfg);
@@ -69,6 +80,8 @@ public:
     ServerResponseDTO build_time_change() const;
     std::vector<ServerResponseDTO> build_stats_updates() const;
     ServerResponseDTO build_stats_update(uint16_t player_id) const;
+    bool has_zone_changed() const;
+    const std::unordered_set<uint16_t>& get_hurt_players() const;
     ServerResponseDTO build_rest_notice(uint16_t player_id) const;
     std::vector<ServerResponseDTO> build_night_faint_notices() const;
     uint8_t return_player_to_farm(uint16_t player_id);
@@ -90,6 +103,8 @@ public:
 
     WorldSave build_save() const;
     void load_save(const WorldSave& save);
+
+    ServerResponseDTO use_item(uint16_t player_id, uint16_t slot_id);
 };
 
 #endif

@@ -29,11 +29,33 @@ Enemy::Enemy(uint16_t id, uint8_t kind, uint8_t zone, uint16_t x, uint16_t y, ui
         wait_ticks(0),
         direction(DOWN),
         hp(hp),
-        moved(false) {}
+        moved(false),
+        attack_cooldown(0) {}
 
 uint8_t Enemy::get_zone() const { return this->zone; }
 bool Enemy::has_moved() const { return this->moved; }
 void Enemy::clear_moved() { this->moved = false; }
+
+bool Enemy::is_near(uint16_t px, uint16_t py, uint16_t range) const {
+    return std::abs(px - this->x) <= range && std::abs(py - this->y) <= range;
+}
+
+void Enemy::take_damage(uint16_t damage) {
+    this->hp = damage >= this->hp ? 0 : this->hp - damage;
+    this->moved = true;
+}
+
+bool Enemy::is_dead() const { return this->hp == 0; }
+
+bool Enemy::is_killable() const { return this->kind != MONSTER_SKULL; }
+
+uint8_t Enemy::get_kind() const { return this->kind; }
+
+void Enemy::cool_down(int ticks) { this->attack_cooldown = std::max(0, this->attack_cooldown - ticks); }
+
+bool Enemy::can_attack() const { return this->attack_cooldown == 0; }
+
+void Enemy::start_attack_cooldown(int ticks) { this->attack_cooldown = ticks; }
 
 // Avanza hacia (tx, ty) a lo sumo `step` pixeles. Devuelve true si llego.
 bool Enemy::move_towards(float tx, float ty, float step) {

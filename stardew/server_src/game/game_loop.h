@@ -25,6 +25,7 @@ private:
     void handle_join(uint16_t player_id, const OperationDTO& dto);
     void handle_leave(uint16_t player_id);
     void handle_interact(uint16_t player_id, const OperationDTO& dto);
+    void handle_faint(uint16_t player_id);
     void update_game_state(int ticks_to_advance);
     void handle_new_day();
 

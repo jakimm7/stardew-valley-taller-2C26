@@ -9,6 +9,8 @@ struct EnemyStats {
 };
 
 struct EnemiesConfig {
+    uint16_t attack_range;
+    uint16_t attack_cooldown_ticks;
     EnemyStats skeleton;
     EnemyStats orc;
     EnemyStats vampire_female;

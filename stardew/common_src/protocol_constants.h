@@ -47,6 +47,7 @@ constexpr uint8_t ENTITY_TYPE_PLAYER = 0;
 constexpr uint8_t ENTITY_TYPE_BED = 1;
 constexpr uint8_t ENTITY_TYPE_NPC = 2;
 constexpr uint8_t ENTITY_TYPE_MONSTER = 3;
+constexpr uint8_t ENTITY_TYPE_SOIL = 4;
 
 // Clases de monstruo: viajan en EntityDTO.kind, solo con ENTITY_TYPE_MONSTER
 constexpr uint8_t MONSTER_SKELETON = 0;

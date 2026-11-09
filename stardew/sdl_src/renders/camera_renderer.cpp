@@ -47,6 +47,11 @@ void CameraRenderer::render_bed(const EntityRender& bed, const SDL2pp::Rect& cam
     renderer.Copy(*textura, src_rect, dst_rect);
 }
 
+void CameraRenderer::render_soil(const EntityRender& soil, const SDL2pp::Rect& camera) {
+    renderer.SetDrawColor(SOIL_COLOR_R, SOIL_COLOR_G, SOIL_COLOR_B);
+    renderer.FillRect(SDL2pp::Rect(soil.x - camera.x, soil.y - camera.y, TILE_SIZE, TILE_SIZE));
+}
+
 void CameraRenderer::set_color_by_id(int id, SDL2pp::Texture& texture) const {
     if (id != my_id) {
         texture.SetColorMod(255, 100, 100);
@@ -131,11 +136,15 @@ void CameraRenderer::render() {
     render_background(renderer, texture_manager, camera);
 
     for (const auto& [id, entity]: entities)
+        if (entity.type == ENTITY_TYPE_SOIL)
+            render_soil(entity, camera);
+
+    for (const auto& [id, entity]: entities)
         if (entity.type == ENTITY_TYPE_BED)
             render_bed(entity, camera);
 
     for (const auto& [id, entity]: entities) {
-        if (entity.type == ENTITY_TYPE_BED)
+        if (entity.type == ENTITY_TYPE_BED || entity.type == ENTITY_TYPE_SOIL)
             continue;
         auto textura = texture_manager.get_texture(texture_path_for_entity(entity));
         render_pj(entity, id, *textura, camera);
