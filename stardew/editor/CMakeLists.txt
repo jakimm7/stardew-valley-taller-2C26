@@ -9,10 +9,12 @@ target_sources(taller_editor PRIVATE
         main.cpp
         editor_window.cpp
         map_canvas.cpp
+        world_template.cpp
 
         PUBLIC
         editor_window.h
         map_canvas.h
+        world_template.h
 )
 
 target_compile_definitions(taller_editor PRIVATE
