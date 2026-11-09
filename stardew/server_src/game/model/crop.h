@@ -18,10 +18,21 @@ private:
 
 public:
     static std::optional<Crop> from_seed(uint16_t seed_type, const CropsConfig& config);
+    // Reconstruye un cultivo guardado, con los dias que ya crecio y si estaba regado.
+    static std::optional<Crop> from_save(uint16_t seed_type, uint16_t days_grown, bool watered,
+                                         const CropsConfig& config);
 
     uint16_t seed_type() const;
     uint16_t harvest_item() const;
     bool is_mature() const;
+
+    // Riego: dura hasta el proximo dia. Devuelve false si ya estaba regado o ya esta maduro.
+    bool water();
+    bool is_watered() const;
+    uint16_t get_days_grown() const;
+
+    // Al empezar un dia: si estaba regado crece un dia; despues se seca.
+    void grow_one_day();
 };
 
 #endif

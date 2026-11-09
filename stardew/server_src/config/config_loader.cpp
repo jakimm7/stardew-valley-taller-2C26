@@ -73,6 +73,7 @@ PlayerConfig ConfigLoader::load_player() const {
     cfg.sword_range = require<uint16_t>(section, "sword_range");
     cfg.sword_energy_cost = require<uint16_t>(section, "sword_energy_cost");
     cfg.shovel_energy_cost = require<uint16_t>(section, "shovel_energy_cost");
+    cfg.watering_energy_cost = require<uint16_t>(section, "watering_energy_cost");
     cfg.loot_pickup_range = require<uint16_t>(section, "loot_pickup_range");
 
     if (cfg.initial_hp == 0 || cfg.initial_energy == 0)

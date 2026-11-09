@@ -29,6 +29,9 @@ struct LootSave {
 struct TileSave {
     uint16_t x;
     uint16_t y;
+    uint16_t seed = 0;        // semilla plantada; ITEM_NONE (0) si la tierra esta vacia
+    uint16_t days_grown = 0;  // dias que ya crecio
+    bool watered = false;     // si se rego hoy
 };
 
 struct WorldSave {
@@ -44,6 +47,10 @@ struct SaveHeader {
     uint8_t map_id;
     bool multiplayer;
 };
+
+// Version del formato del .sav: subirla cada vez que cambia lo que se escribe.
+// 2: tierra arada con su cultivo (semilla, dias que crecio y si esta regado).
+constexpr uint8_t SAVE_VERSION = 2;
 
 constexpr char SAVES_DIR[] = "saves";
 constexpr char SAVE_EXTENSION[] = ".sav";
@@ -68,6 +75,8 @@ private:
     static void write_string(std::ofstream& out, const std::string& str);
     static std::string read_string(std::ifstream& in);
     static SaveHeader read_header_from(std::ifstream& in);
+    // Lee la version al principio del archivo; false (con aviso) si no es la actual.
+    static bool read_version(std::ifstream& in, const std::string& path);
 
 public:
     explicit GameSaver(const SaveHeader& header);

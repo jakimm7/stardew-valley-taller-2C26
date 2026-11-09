@@ -1,5 +1,7 @@
 #include "crop.h"
 
+#include <algorithm>
+
 #include "../../../common_src/protocol_constants.h"
 
 using namespace Protocol_constants;
@@ -31,3 +33,30 @@ uint16_t Crop::seed_type() const { return seed; }
 uint16_t Crop::harvest_item() const { return harvest; }
 
 bool Crop::is_mature() const { return days_grown >= days_to_mature; }
+
+std::optional<Crop> Crop::from_save(uint16_t seed_type, uint16_t days_grown, bool watered,
+                                    const CropsConfig& config) {
+    std::optional<Crop> crop = from_seed(seed_type, config);
+    if (crop) {
+        crop->days_grown = std::min(days_grown, crop->days_to_mature);
+        crop->watered = watered;
+    }
+    return crop;
+}
+
+bool Crop::water() {
+    if (watered || is_mature())
+        return false;
+    watered = true;
+    return true;
+}
+
+bool Crop::is_watered() const { return watered; }
+
+uint16_t Crop::get_days_grown() const { return days_grown; }
+
+void Crop::grow_one_day() {
+    if (watered && !is_mature())
+        days_grown++;
+    watered = false;
+}

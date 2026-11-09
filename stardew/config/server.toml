@@ -17,6 +17,7 @@ sword_damage = 15
 sword_range = 48
 sword_energy_cost = 2
 shovel_energy_cost = 2
+watering_energy_cost = 1
 loot_pickup_range = 48
 
 [house]

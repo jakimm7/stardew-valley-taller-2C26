@@ -81,6 +81,12 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
             return;
         }
 
+        if (response.action == INVENTORY) {
+            game_state.update_inventory(my_id, response.items);
+            if (!response.message.empty())
+                game_state.add_chat_message(response.message);
+            return;
+        }
         if (response.action != BED)
             return;
 

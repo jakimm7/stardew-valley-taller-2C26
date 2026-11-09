@@ -19,9 +19,18 @@ SaveHeader GameSaver::read_header_from(std::ifstream& in) {
     return header;
 }
 
+bool GameSaver::read_version(std::ifstream& in, const std::string& path) {
+    const uint8_t version = read_value<uint8_t>(in);
+    if (in && version == SAVE_VERSION)
+        return true;
+    std::cerr << "El guardado " << path << " es de otra version del formato (se esperaba la "
+              << static_cast<int>(SAVE_VERSION) << "): se ignora\n";
+    return false;
+}
+
 std::optional<SaveHeader> GameSaver::read_header(const std::string& path) {
     std::ifstream in(path, std::ios::binary);
-    if (!in)
+    if (!in || !read_version(in, path))
         return std::nullopt;
     SaveHeader header = read_header_from(in);
     if (!in)
@@ -56,6 +65,7 @@ void GameSaver::save(const WorldSave& state) {
             return;
         }
 
+        write_value<uint8_t>(out, SAVE_VERSION);
         write_string(out, header.join_code);
         write_string(out, header.name);
         write_value<uint8_t>(out, header.map_id);
@@ -87,6 +97,9 @@ void GameSaver::save(const WorldSave& state) {
         for (const TileSave& tile: state.tilled_tiles) {
             write_value<uint16_t>(out, tile.x);
             write_value<uint16_t>(out, tile.y);
+            write_value<uint16_t>(out, tile.seed);
+            write_value<uint16_t>(out, tile.days_grown);
+            write_value<uint8_t>(out, tile.watered ? 1 : 0);
         }
 
         write_value<uint16_t>(out, static_cast<uint16_t>(state.loot.size()));
@@ -114,6 +127,9 @@ void GameSaver::save(const WorldSave& state) {
 std::optional<WorldSave> GameSaver::load() const {
     std::ifstream in(path, std::ios::binary);
     if (!in)
+        return std::nullopt;
+
+    if (!read_version(in, path))
         return std::nullopt;
 
     WorldSave state;
@@ -153,6 +169,9 @@ std::optional<WorldSave> GameSaver::load() const {
         TileSave tile;
         tile.x = read_value<uint16_t>(in);
         tile.y = read_value<uint16_t>(in);
+        tile.seed = read_value<uint16_t>(in);
+        tile.days_grown = read_value<uint16_t>(in);
+        tile.watered = read_value<uint8_t>(in) != 0;
         state.tilled_tiles.push_back(tile);
     }
 

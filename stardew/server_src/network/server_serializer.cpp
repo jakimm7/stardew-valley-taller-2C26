@@ -73,6 +73,7 @@ Interact_SS::Interact_SS(Protocol& protocol): ServerSerializer(protocol) {
             this->protocol.send_uint16(dto.pos_y);
         }
         this->dto_codec.send_items(dto.items);
+        this->protocol.send_string(dto.message);
     };
 
     actionDispatcher[BED] = [this](const ServerResponseDTO& dto) {

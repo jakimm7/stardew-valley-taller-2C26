@@ -239,6 +239,7 @@ void GameWorld::update(int ticks_to_advance) {
         clock.start_new_day();
         wake_up_players(fainted);
         restock_merchants();  // los comerciantes rotan lo que ofrecen
+        farm_land.advance_day();  // crecen los cultivos regados y se secan todos
         new_day_started = true;
     }
 
@@ -505,7 +506,7 @@ WorldSave GameWorld::build_save() const {
 
 void GameWorld::load_save(const WorldSave& save) {
     clock.set_day(save.day);
-    farm_land.load(save.tilled_tiles);
+    farm_land.load(save.tilled_tiles, config.crops);
     loot.clear();
     for (const LootSave& drop: save.loot) {
         drop_item(drop.zone, drop.x, drop.y,
@@ -531,6 +532,12 @@ ServerResponseDTO GameWorld::use_item(uint16_t player_id, uint16_t slot) {
     if (slot >= inventory.capacity() || !inventory.get(slot)) {
         response.status = STATUS_ERROR;
         response.message = "Item fuera de rango";
+        return response;
+    }
+
+    // Si hay un cultivo maduro adelante, usar cualquier item lo cosecha
+    if (try_harvest(player, response)) {
+        response.items = inventory.to_dto();
         return response;
     }
 
@@ -560,6 +567,9 @@ void GameWorld::use_tool(Player& player, uint16_t tool_type, ServerResponseDTO& 
             break;
         case ITEM_SHOVEL:
             till_soil(player, response);
+            break;
+        case ITEM_WATERING_CAN:
+            water_crop(player, response);
             break;
         default:
             response.status = STATUS_ERROR;
@@ -640,6 +650,50 @@ void GameWorld::till_soil(Player& player, ServerResponseDTO& response) {
     player.spend_energy(config.player.shovel_energy_cost);
     zone_changed = true;
     response.status = STATUS_OK;
+    response.message = "Araste la tierra";
+}
+
+// Riega el cultivo de adelante: el proximo dia va a crecer.
+void GameWorld::water_crop(Player& player, ServerResponseDTO& response) {
+    const auto tile = farm_tile_in_front(player, response);
+    if (!tile)
+        return;
+
+    if (!farm_land.water(tile->first, tile->second)) {
+        response.message = "No hay nada para regar ahi";
+        return;
+    }
+    player.spend_energy(config.player.watering_energy_cost);
+    response.status = STATUS_OK;
+    response.message = "Regaste el cultivo";
+}
+
+// Si el jugador tiene un cultivo maduro adelante, lo cosecha y devuelve true.
+// Devuelve false si no hay nada para cosechar, para que el item haga su accion normal.
+bool GameWorld::try_harvest(Player& player, ServerResponseDTO& response) {
+    if (player.get_zone() != FARM)
+        return false;
+    const auto [tile_x, tile_y] = player.facing_tile();
+    if (tile_x < 0 || tile_y < 0)
+        return false;
+    const auto tx = static_cast<uint16_t>(tile_x);
+    const auto ty = static_cast<uint16_t>(tile_y);
+
+    const std::optional<uint16_t> harvest = farm_land.mature_harvest(tx, ty);
+    if (!harvest)
+        return false;
+
+    // Solo se saca de la tierra si entro en el inventario
+    if (player.get_inventory().add(*harvest, QUALITY_BASE, 1) > 0) {
+        response.status = STATUS_ERROR;
+        response.message = "No tenes lugar en el inventario";
+        return true;
+    }
+    farm_land.clear_crop(tx, ty);
+    zone_changed = true;  // la parcela vuelve a verse vacia
+    response.status = STATUS_OK;
+    response.message = "Cosechaste " + item_name(*harvest);
+    return true;
 }
 
 void GameWorld::plant_seed(Player& player, uint16_t slot, uint16_t seed_type,
@@ -667,4 +721,5 @@ void GameWorld::plant_seed(Player& player, uint16_t slot, uint16_t seed_type,
     player.get_inventory().remove(slot, 1);
     zone_changed = true;
     response.status = STATUS_OK;
+    response.message = "Plantaste " + item_name(seed_type);
 }

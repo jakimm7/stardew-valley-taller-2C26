@@ -49,6 +49,8 @@ private:
     void attack_enemy(Player& player, ServerResponseDTO& response);
     void till_soil(Player& player, ServerResponseDTO& response);
     void plant_seed(Player& player, uint16_t slot, uint16_t seed_type, ServerResponseDTO& response);
+    void water_crop(Player& player, ServerResponseDTO& response);
+    bool try_harvest(Player& player, ServerResponseDTO& response);
     std::optional<std::pair<uint16_t, uint16_t>> farm_tile_in_front(
             const Player& player, ServerResponseDTO& response) const;
 

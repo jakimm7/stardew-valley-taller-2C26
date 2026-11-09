@@ -157,6 +157,7 @@ Interact_CD::Interact_CD(Protocol& protocol): ClientDeserializer(protocol) {
             responseDTO.pos_y = this->protocol.receive_uint16();
         }
         responseDTO.items = this->dto_codec.receive_items();
+        responseDTO.message = this->protocol.receive_string();
         return responseDTO;
     };
 
