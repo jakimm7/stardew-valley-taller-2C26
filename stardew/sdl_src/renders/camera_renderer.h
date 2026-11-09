@@ -23,6 +23,8 @@ private:
                            const SDL2pp::Rect& camera) const;
     void render_bed(const EntityRender& bed, const SDL2pp::Rect& camera);
     void render_soil(const EntityRender& soil, const SDL2pp::Rect& camera);
+    void render_crop(const EntityRender& soil, int x, int y);
+    SDL_Color crop_color(uint8_t seed) const;
     void render_pj(EntityRender entity, int id, SDL2pp::Texture& textura,
                    const SDL2pp::Rect& camera);
     void render_selected_item(const EntityRender& player, const SDL2pp::Rect& camera);

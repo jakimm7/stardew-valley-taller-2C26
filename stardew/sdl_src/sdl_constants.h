@@ -24,6 +24,10 @@ constexpr uint8_t SOIL_COLOR_R = 110;
 constexpr uint8_t SOIL_COLOR_G = 70;
 constexpr uint8_t SOIL_COLOR_B = 40;
 
+// Cultivos sobre la tierra arada: un cuadrado centrado en la baldosa
+constexpr int CROP_GROWING_SIZE = 10;  // creciendo: chico
+constexpr int CROP_MATURE_SIZE = 22;   // maduro: casi toda la baldosa
+
 // Hojas de sprites de los NPC: 4 columnas x 6 filas.
 constexpr char CLINT_PATH[] = "assets/img/Market/NPCs/NPC_Clint.png";
 constexpr char MARNIE_PATH[] = "assets/img/Market/NPCs/NPC_Marnie.png";
