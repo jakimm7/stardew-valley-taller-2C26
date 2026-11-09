@@ -51,6 +51,8 @@ public:
     ServerResponseDTO increase_player_gold(uint16_t player_id, uint16_t amount);
     void change_zone(uint16_t player_id, uint8_t new_zone);
     ServerResponseDTO player_sleep(uint16_t player_id);
+    // Cada comerciante sortea lo que ofrece hoy.
+    void restock_merchants();
     ServerResponseDTO talk_to_npc(uint16_t player_id, uint16_t npc_id) const;
     ServerResponseDTO send_npc_command(uint16_t player_id, const OperationDTO& dto);
 

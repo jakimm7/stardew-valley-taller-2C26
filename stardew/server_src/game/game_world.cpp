@@ -17,10 +17,15 @@ GameWorld::GameWorld(const GameConfig& cfg):
         clock(cfg.server.ticks_per_second, cfg.day.real_minutes_per_day),
         minute_is_10_multiple(false),
         new_day_started(false) {
-    npcs.push_back(std::make_unique<Marnie>(NPC_MARNIE, cfg.npcs.marnie.x, cfg.npcs.marnie.y));
-    npcs.push_back(std::make_unique<Clint>(NPC_CLINT, cfg.npcs.clint.x, cfg.npcs.clint.y));
-    npcs.push_back(std::make_unique<Pierre>(NPC_PIERRE, cfg.npcs.pierre.x, cfg.npcs.pierre.y));
-    npcs.push_back(std::make_unique<Robin>(NPC_ROBIN, cfg.npcs.robin.x, cfg.npcs.robin.y));
+    npcs.push_back(std::make_unique<Marnie>(NPC_MARNIE, cfg.npcs.marnie.x, cfg.npcs.marnie.y,
+                                         cfg.shop.marnie, cfg.prices));
+    npcs.push_back(std::make_unique<Clint>(NPC_CLINT, cfg.npcs.clint.x, cfg.npcs.clint.y,
+                                         cfg.shop.clint, cfg.prices));
+    npcs.push_back(std::make_unique<Pierre>(NPC_PIERRE, cfg.npcs.pierre.x, cfg.npcs.pierre.y,
+                                         cfg.shop.pierre, cfg.prices));
+    npcs.push_back(std::make_unique<Robin>(NPC_ROBIN, cfg.npcs.robin.x, cfg.npcs.robin.y,
+                                         cfg.shop.robin, cfg.prices));
+    restock_merchants();
     enemies.push_back(std::make_unique<Enemy>(0, MONSTER_SKELETON, CAVE, 200, 200, 40));
     enemies.push_back(std::make_unique<Enemy>(1, MONSTER_ORC, CAVE, 300, 200, 60));
 }
@@ -122,6 +127,10 @@ ServerResponseDTO GameWorld::player_sleep(uint16_t player_id) {
     return response;
 }
 
+void GameWorld::restock_merchants() {
+    for (auto& npc: npcs) npc->restock(rng);
+}
+
 ServerResponseDTO GameWorld::talk_to_npc(uint16_t player_id, uint16_t npc_id) const {
     const Player& player = players.at(player_id);
     if (npc_id < npcs.size() && player.get_zone() == MARKET &&
@@ -216,6 +225,7 @@ void GameWorld::update(int ticks_to_advance) {
         restore_players_stats();
         clock.start_new_day();
         wake_up_players(fainted);
+        restock_merchants();  // los comerciantes rotan lo que ofrecen
         new_day_started = true;
     }
 

@@ -7,7 +7,8 @@
 
 class Pierre: public NPC {
 public:
-    Pierre(uint16_t id, uint16_t x, uint16_t y);
+    Pierre(uint16_t id, uint16_t x, uint16_t y, const MerchantShop& shop,
+           const PricesConfig& prices);
 };
 
 #endif

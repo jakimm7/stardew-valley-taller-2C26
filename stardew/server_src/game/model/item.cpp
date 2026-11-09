@@ -73,3 +73,49 @@ std::optional<uint16_t> unit_sell_price(const Item& item, const PricesConfig& pr
     }
     return static_cast<uint16_t>(base * quality_multiplier(item.quality));
 }
+
+namespace {
+struct ItemName {
+    uint16_t type;
+    const char* name;
+};
+
+constexpr ItemName ITEM_NAMES[] = {
+        {ITEM_PICKAXE, "pico"},
+        {ITEM_WATERING_CAN, "regadera"},
+        {ITEM_SHOVEL, "pala"},
+        {ITEM_SWORD, "espada"},
+        {ITEM_BED, "cama"},
+        {ITEM_CHEST, "cofre"},
+        {ITEM_STRAWBERRY_SEED, "semilla_frutilla"},
+        {ITEM_SPRING_ONION_SEED, "semilla_cebolla"},
+        {ITEM_POTATO_SEED, "semilla_papa"},
+        {ITEM_PUMPKIN_SEED, "semilla_calabaza"},
+        {ITEM_STRAWBERRY, "frutilla"},
+        {ITEM_SPRING_ONION, "cebolla"},
+        {ITEM_POTATO, "papa"},
+        {ITEM_PUMPKIN, "calabaza"},
+        {ITEM_COAL, "carbon"},
+        {ITEM_LAPISLAZULI, "lapislazuli"},
+        {ITEM_SILVER, "plata"},
+        {ITEM_GOLD_ORE, "oro"},
+        {ITEM_MILK, "leche"},
+        {ITEM_EGG, "huevo"},
+};
+}  // namespace
+
+std::string item_name(uint16_t type) {
+    for (const ItemName& entry: ITEM_NAMES) {
+        if (entry.type == type)
+            return entry.name;
+    }
+    return "item_" + std::to_string(type);
+}
+
+std::optional<uint16_t> item_from_name(const std::string& name) {
+    for (const ItemName& entry: ITEM_NAMES) {
+        if (name == entry.name)
+            return entry.type;
+    }
+    return std::nullopt;
+}

@@ -8,6 +8,7 @@
 #include "player_config.h"
 #include "prices_config.h"
 #include "server_config.h"
+#include "shop_config.h"
 
 struct GameConfig {
     ServerConfig server;
@@ -16,6 +17,7 @@ struct GameConfig {
     HouseConfig house;
     NpcsConfig npcs;
     PricesConfig prices;
+    ShopConfig shop;
     EnemiesConfig enemies;
 };
 

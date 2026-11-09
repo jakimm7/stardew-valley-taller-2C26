@@ -1,6 +1,10 @@
 #include "ui_renderer.h"
 
 #include <algorithm>
+#include <optional>
+#include <string>
+
+#include <SDL2/SDL_ttf.h>
 
 #include "../sdl_constants.h"
 
@@ -138,25 +142,28 @@ void UIRenderer::render_ui_clock() const {
     render_hand();
 }
 
-void UIRenderer::render_chat_text() const {
-    const std::string text = game_state.get_chat_message();
-    if (text.empty())
-        return;
-    render_chat_line(text, POS_Y_CHAT);
-}
+// Ultimo mensaje abajo y, si estas escribiendo, el borrador justo arriba.
+void UIRenderer::render_chat() const {
+    int bottom_y = CHAT_BOTTOM_Y;
 
-// Lo que el jugador esta escribiendo, una linea arriba del ultimo mensaje.
-// Siempre lleva "> " y "_", asi nunca es un texto vacio (RenderText_Solid falla con largo 0).
-void UIRenderer::render_chat_draft() const {
+    const std::string message = game_state.get_chat_message();
+    if (!message.empty())
+        bottom_y = render_chat_box(message, bottom_y) - CHAT_LINE_GAP;
+
+    // Siempre lleva "> " y "_", asi nunca es un texto vacio (el render de SDL_ttf falla con largo 0)
     const std::optional<std::string> draft = game_state.get_chat_draft();
-    if (!draft)
-        return;
-    render_chat_line("> " + *draft + "_", POS_Y_CHAT - CHAT_DRAFT_OFFSET_Y);
+    if (draft)
+        render_chat_box("> " + *draft + "_", bottom_y);
 }
 
-void UIRenderer::render_chat_line(const std::string& text, int pos_y) const {
-    SDL2pp::Texture text_texture(renderer, clock_font.RenderText_Solid(text, CHAT_COLOUR));
-    SDL2pp::Rect dst_rect(POS_X_CHAT, pos_y, text_texture.GetWidth(), text_texture.GetHeight());
+// Dibuja el texto con fondo, cortado en varias lineas si no entra en CHAT_MAX_WIDTH, apoyado
+// sobre bottom_y (crece hacia arriba). Devuelve la y del borde de arriba del fondo.
+int UIRenderer::render_chat_box(const std::string& text, int bottom_y) const {
+    SDL2pp::Surface surface(TTF_RenderUTF8_Blended_Wrapped(clock_font.Get(), text.c_str(),
+                                                           CHAT_COLOUR, CHAT_MAX_WIDTH));
+    SDL2pp::Texture text_texture(renderer, surface);
+    SDL2pp::Rect dst_rect(POS_X_CHAT, bottom_y - text_texture.GetHeight(), text_texture.GetWidth(),
+                          text_texture.GetHeight());
 
     renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
     renderer.SetDrawColor(0, 0, 0, 150);
@@ -167,6 +174,7 @@ void UIRenderer::render_chat_line(const std::string& text, int pos_y) const {
 
     renderer.FillRect(bg_rect);
     renderer.Copy(text_texture, SDL2pp::NullOpt, dst_rect);
+    return bg_rect.y;
 }
 
 void UIRenderer::render_entity_gold() const {
@@ -199,6 +207,5 @@ void UIRenderer::render() {
     render_ui_energy_bar();
     render_ui_health_bar();
     render_entity_gold();
-    render_chat_text();
-    render_chat_draft();
+    render_chat();
 }

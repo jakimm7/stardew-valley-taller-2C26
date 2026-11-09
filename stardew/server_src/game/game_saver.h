@@ -18,6 +18,14 @@ struct PlayerSave {
     std::vector<InventorySlotDTO> inventory;
 };
 
+struct LootSave {
+    uint8_t zone;
+    uint16_t x, y;
+    uint16_t item_type;
+    uint8_t quality;
+    uint8_t quantity;
+};
+
 struct WorldSave {
     uint16_t day;
     std::vector<PlayerSave> players;

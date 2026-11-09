@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <string>
 
 #include "../../config/prices_config.h"
 
@@ -15,5 +16,9 @@ struct Item {
 bool is_starter_item(uint16_t type);
 float quality_multiplier(uint8_t quality);
 std::optional<uint16_t> unit_sell_price(const Item& item, const PricesConfig& prices);
+
+// Nombre de un item en los comandos de los comerciantes y en el config (ej. "semilla_papa").
+std::string item_name(uint16_t type);
+std::optional<uint16_t> item_from_name(const std::string& name);
 
 #endif
