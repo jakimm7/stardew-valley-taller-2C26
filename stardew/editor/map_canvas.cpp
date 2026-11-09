@@ -8,6 +8,7 @@
 #include <QPainter>
 #include <algorithm>
 #include <optional>
+#include <vector>
 
 MapCanvas::MapCanvas(int initial_tile_size, QWidget* parent) : QWidget(parent), tile_size(initial_tile_size) {
     setMouseTracking(true);
@@ -21,17 +22,14 @@ void MapCanvas::setZone(Zone* zone) {
     update();
 }
 
-void MapCanvas::setCurrentTile(uint16_t tile_id) {
+void MapCanvas::setCurrentTile(uint16_t tile_id, TileLayer layer) {
     current_selected_tile = tile_id;
+    current_tile_layer = layer;
 }
 
-void MapCanvas::setCurrentEntity(const std::string& type, const std::string& id, int w, int h) {
-    current_entity.type = type;
-    current_entity.id = id;
-    current_entity.w = w;
-    current_entity.h = h;
+void MapCanvas::setCurrentEntity(const EntityDef& def) {
+    current_entity = def;
 }
-
 
 void MapCanvas::setActiveLayer(EditLayer layer) {
     activeLayer = layer;
@@ -46,11 +44,11 @@ void MapCanvas::registerEntityPixmap(const QString& type, const QPixmap& pixmap)
     entity_pixmaps[type] = pixmap;
     update();
 }
-void MapCanvas::resizeMap(int new_cols, int new_rows, uint16_t fill) {
+void MapCanvas::resizeMap(int new_cols, int new_rows) {
     if (!active_zone || new_cols <= 0 || new_rows <= 0) return;
 
     try {
-        active_zone->resize(new_cols, new_rows, fill);
+        active_zone->resize(new_cols, new_rows, default_ground);
         setFixedSize(active_zone->get_cols() * tile_size, active_zone->get_rows() * tile_size);
         update();
     } catch (const std::exception&) {
@@ -82,31 +80,42 @@ void MapCanvas::paintEvent(QPaintEvent* /*event*/) {
             if (obj_id != EMPTY_TILE && tile_pixmaps.contains(obj_id)) {
                 painter.drawPixmap(rect, tile_pixmaps[obj_id]);
             }
-
-            painter.setPen(QPen(QColor(0, 0, 0 ,70), 1, Qt::SolidLine));
+            painter.setPen(QPen(QColor(0, 0, 0, 22), 1, Qt::SolidLine));
             painter.drawRect(rect);
         }
     }
 
+    std::vector<const EntityPlacement*> ordered;
+    ordered.reserve(active_zone->get_entities().size());
     for (const auto& e : active_zone->get_entities()) {
-        QRect ent_rect(e.x * tile_size, e.y * tile_size, e.w * tile_size, e.h * tile_size);
+        ordered.push_back(&e);
+    }
+    std::stable_sort(ordered.begin(), ordered.end(), [](const EntityPlacement* a, const EntityPlacement* b) {
+        return a->y + a->h < b->y + b->h;
+    });
+
+    for (const EntityPlacement* ep : ordered) {
+        const EntityPlacement& e = *ep;
+        QRect foot_rect(e.x * tile_size, e.y * tile_size, e.w * tile_size, e.h * tile_size);
         QString qtype = QString::fromStdString(e.type);
+
         if (entity_pixmaps.contains(qtype) && !entity_pixmaps[qtype].isNull()) {
-            // Sprite != footprint: se dibuja en su proporción, apoyado sobre la
-            // fila inferior del footprint (el techo puede sobresalir hacia arriba).
             const QPixmap& pix = entity_pixmaps[qtype];
-            const int draw_w = e.w * tile_size;
-            const int draw_h = pix.height() * draw_w / pix.width();
-            QRect sprite_rect(e.x * tile_size, (e.y + e.h) * tile_size - draw_h, draw_w, draw_h);
-            painter.drawPixmap(sprite_rect, pix);
+
+            const int sprite_w = std::max(foot_rect.width(), (pix.width() * tile_size) / 16);
+            const int sprite_h = std::max(foot_rect.height(), (pix.height() * tile_size) / 16);
+            const int sx = foot_rect.x() + (foot_rect.width() - sprite_w) / 2;
+            const int sy = foot_rect.y() + foot_rect.height() - sprite_h;
+            painter.drawPixmap(QRect(sx, sy, sprite_w, sprite_h), pix);
         } else {
-            painter.fillRect(ent_rect, QColor(217, 87, 99, 180));
+            painter.fillRect(foot_rect, QColor(217, 87, 99, 180));
             painter.setPen(Qt::white);
-            painter.drawText(ent_rect, Qt::AlignCenter, qtype);
+            painter.drawText(foot_rect, Qt::AlignCenter, qtype);
         }
         painter.setPen(QPen(QColor(255, 215, 0, 180), 2));
-        painter.drawRect(ent_rect);
+        painter.drawRect(foot_rect);
     }
+
 
     for (const auto& w : active_zone->get_warps()) {
         QRect w_rect(w.x * tile_size, w.y * tile_size, tile_size, tile_size);
@@ -116,8 +125,8 @@ void MapCanvas::paintEvent(QPaintEvent* /*event*/) {
     }
 
     if (active_zone->in_bounds(hover_x, hover_y)){
-        const int hw = (activeLayer == EditLayer::Entity) ? current_entity.w : 1;
-        const int hh = (activeLayer == EditLayer::Entity) ? current_entity.h : 1;
+        const int hw = (activeLayer == EditLayer::Entity) ? current_entity.foot_w : 1;
+        const int hh = (activeLayer == EditLayer::Entity) ? current_entity.foot_h : 1;
         QRect hover_rect(hover_x * tile_size, hover_y * tile_size, hw * tile_size, hh * tile_size);
         painter.fillRect(hover_rect, QColor(255, 255, 255, 55));
         painter.setPen(QPen(Qt::white, 2));
@@ -127,9 +136,6 @@ void MapCanvas::paintEvent(QPaintEvent* /*event*/) {
 
 void MapCanvas::eraseAt(int grid_x, int grid_y) {
     if (!active_zone || !active_zone->in_bounds(grid_x, grid_y)) return;
-
-    // Primer click: limpia lo que haya encima (objeto, entidad, warp).
-    // Si no había nada encima, resetea el suelo al relleno por defecto.
     const auto& ents = active_zone->get_entities();
     const auto& warps = active_zone->get_warps();
     const bool had_something =
@@ -140,29 +146,58 @@ void MapCanvas::eraseAt(int grid_x, int grid_y) {
                         [&](const Warp& w) { return w.x == grid_x && w.y == grid_y; });
 
     active_zone->clear_cell(grid_x, grid_y);
-    if (!had_something) {
+    if (!had_something && default_ground != EMPTY_TILE) {
         active_zone->set_ground(grid_x, grid_y, default_ground);
     }
 }
 
-void MapCanvas::applyToolAt(int x_pixels, int y_pixels) {
-    if (!active_zone) return;
-    const int  grid_x = x_pixels / tile_size;
-    const int  grid_y = y_pixels / tile_size;
+bool MapCanvas::cellAt(const QPoint& pos, int& grid_x, int& grid_y) const {
+    if (pos.x() < 0 || pos.y() < 0) return false;
+    grid_x = pos.x() / tile_size;
+    grid_y = pos.y() / tile_size;
+    return active_zone && active_zone->in_bounds(grid_x, grid_y);
+}
 
-    if (!active_zone->in_bounds(grid_x, grid_y)) return;
+std::string MapCanvas::generateNextEntityId(const std::string& type_prefix) const {
+    if (!active_zone) return type_prefix + "_1";
+    const auto& ents = active_zone->get_entities();
+    for (int i = 1;; i++) {
+        std::string candidate = type_prefix + "_" + std::to_string(i);
+        bool exists = std::any_of(ents.begin(), ents.end(), [&candidate](const EntityPlacement& e) {
+        return e.id == candidate;
+        });
+        if (!exists) return candidate;
+    }
+}
+
+void MapCanvas::applyToolAt(int x_pixels, int y_pixels) {
+    int grid_x = 0;
+    int grid_y = 0;
+    if (!cellAt(QPoint(x_pixels, y_pixels), grid_x, grid_y)) return;
 
     if (activeLayer == EditLayer::Ground) {
-        active_zone->set_ground(grid_x, grid_y, current_selected_tile);
-    } else if (activeLayer == EditLayer::Objects){
-        active_zone->set_object(grid_x, grid_y, current_selected_tile);
+        if (current_selected_tile != EMPTY_TILE && current_tile_layer == TileLayer::Ground) {
+            active_zone->set_ground(grid_x, grid_y, current_selected_tile);
+        }
+    } else if (activeLayer == EditLayer::Objects) {
+        if (current_selected_tile != EMPTY_TILE && current_tile_layer == TileLayer::Objects) {
+            active_zone->set_object(grid_x, grid_y, current_selected_tile);
+        }
     } else if (activeLayer == EditLayer::Entity) {
-        EntityPlacement placed = current_entity;
+        if (current_entity.type.empty()) return;
+
+        EntityPlacement placed;
+        placed.type = current_entity.type;
+        placed.id = current_entity.unique
+                        ? current_entity.type
+                        : generateNextEntityId(current_entity.type);
         placed.x = grid_x;
         placed.y = grid_y;
+        placed.w = current_entity.foot_w;
+        placed.h = current_entity.foot_h;
 
         std::optional<EntityPlacement> backup;
-        if (placed.type == "cabin") {
+        if (current_entity.unique) {
             for (const auto& e : active_zone->get_entities()) {
                 if (e.id == placed.id) {
                     backup = e;
@@ -176,7 +211,7 @@ void MapCanvas::applyToolAt(int x_pixels, int y_pixels) {
             active_zone->place_entity(placed);
             if (placed.type == "cabin") {
                 const int sx = std::clamp(grid_x + placed.w / 2, 0, active_zone->get_cols() - 1);
-                const int sy = std::clamp(grid_y + placed.h , 0, active_zone->get_rows() - 1);
+                const int sy = std::clamp(grid_y + placed.h, 0, active_zone->get_rows() - 1);
                 active_zone->set_spawn(sx, sy);
             }
         } catch (const std::exception&) {
@@ -195,14 +230,22 @@ void MapCanvas::mousePressEvent(QMouseEvent* event) {
     if (event->button() == Qt::LeftButton) {
         applyToolAt(event->pos().x(), event->pos().y());
     } else if (event->button() == Qt::RightButton) {
-        eraseAt(event->pos().x() / tile_size, event->pos().y() / tile_size);
-        update();
+        int gx = 0;
+        int gy = 0;
+        if (cellAt(event->pos(), gx, gy)) {
+            eraseAt(gx, gy);
+            update();
+        }
     }
 }
 
 void MapCanvas::mouseMoveEvent(QMouseEvent* event) {
-    hover_x = event->pos().x() / tile_size;
-    hover_y = event->pos().y() / tile_size;
+    if (!cellAt(event->pos(), hover_x, hover_y)) {
+        hover_x = -1;
+        hover_y = -1;
+        update();
+        return;
+    }
 
     if (event->buttons() & Qt::LeftButton && activeLayer != EditLayer::Entity) {
         applyToolAt(event->pos().x(), event->pos().y());
@@ -217,10 +260,4 @@ void MapCanvas::leaveEvent(QEvent* /*event*/) {
     update();
 }
 
-bool MapCanvas::hasCabin() const {
-    if (!active_zone) return false;
-    const auto& ents = active_zone->get_entities();
-    return std::any_of(ents.begin(), ents.end(),
-                       [](const EntityPlacement& e) { return e.type == "cabin"; });
-}
 
