@@ -48,6 +48,9 @@ private:
     void use_tool(Player& player, uint16_t tool_type, ServerResponseDTO& response);
     void attack_enemy(Player& player, ServerResponseDTO& response);
     void till_soil(Player& player, ServerResponseDTO& response);
+    void plant_seed(Player& player, uint16_t slot, uint16_t seed_type, ServerResponseDTO& response);
+    std::optional<std::pair<uint16_t, uint16_t>> farm_tile_in_front(
+            const Player& player, ServerResponseDTO& response) const;
 
 public:
     explicit GameWorld(const GameConfig& cfg);

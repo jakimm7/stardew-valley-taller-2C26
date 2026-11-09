@@ -540,6 +540,9 @@ ServerResponseDTO GameWorld::use_item(uint16_t player_id, uint16_t slot) {
         case TOOL:
             use_tool(player, item.type, response);
             break;
+        case SEED:
+            plant_seed(player, slot, item.type, response);
+            break;
         default:
             response.status = STATUS_ERROR;
             response.message = "Item no usable";
@@ -607,26 +610,61 @@ void GameWorld::attack_enemy(Player& player, ServerResponseDTO& response) {
     response.status = STATUS_OK;
 }
 
-void GameWorld::till_soil(Player& player, ServerResponseDTO& response) {
+std::optional<std::pair<uint16_t, uint16_t>> GameWorld::farm_tile_in_front(
+        const Player& player, ServerResponseDTO& response) const {
     response.status = STATUS_ERROR;
     if (player.get_zone() != FARM) {
         response.message = "Solo se puede tratar la tierra en la granja";
-        return;
+        return std::nullopt;
     }
 
     const auto [tile_x, tile_y] = player.facing_tile();
     if (tile_x < 0 || tile_y < 0 || tile_x >= MAP_WIDTH / TILE_SIZE ||
         tile_y >= MAP_HEIGHT / TILE_SIZE) {
         response.message = "No se puede tratar la tierra ahi";
-        return;
+        return std::nullopt;
     }
+    return std::pair{static_cast<uint16_t>(tile_x), static_cast<uint16_t>(tile_y)};
+}
 
-    if (!farm_land.till(static_cast<uint16_t>(tile_x), static_cast<uint16_t>(tile_y))) {
+void GameWorld::till_soil(Player& player, ServerResponseDTO& response) {
+    const auto tile = farm_tile_in_front(player, response);
+    if (!tile)
+        return;
+
+    if (!farm_land.till(tile->first, tile->second)) {
         response.message = "Esa tierra ya esta tratada";
         return;
     }
 
     player.spend_energy(config.player.shovel_energy_cost);
+    zone_changed = true;
+    response.status = STATUS_OK;
+}
+
+void GameWorld::plant_seed(Player& player, uint16_t slot, uint16_t seed_type,
+                           ServerResponseDTO& response) {
+    const auto tile = farm_tile_in_front(player, response);
+    if (!tile)
+        return;
+
+    if (!farm_land.is_tilled(tile->first, tile->second)) {
+        response.message = "Primero hay que arar la tierra";
+        return;
+    }
+
+    const std::optional<Crop> crop = Crop::from_seed(seed_type, config.crops);
+    if (!crop) {
+        response.message = "Item no usable";
+        return;
+    }
+
+    if (!farm_land.plant(tile->first, tile->second, *crop)) {
+        response.message = "Ya hay algo plantado";
+        return;
+    }
+
+    player.get_inventory().remove(slot, 1);
     zone_changed = true;
     response.status = STATUS_OK;
 }
