@@ -15,125 +15,21 @@
 
 #include <toml++/toml.hpp>
 
+#include "toml_read.h"
+
 namespace {
 
-// Tope de sanidad para coordenadas y dimensiones leidas del archivo.
-// Los rangos especificos (spawn dentro de la zona, darkness 0..100, etc.)
-// los validan los setters de Zone, asi hay una sola fuente de verdad.
 constexpr int MAX_COORD = 10000;
 constexpr int64_t MAX_TILE_ID = 65535;
 constexpr int64_t MAX_COLLISION = 1;
 
-// ---------------------------------------------------------------------------
-// Lectura de campos
-// Los mensajes solo nombran el campo; el contexto (zona, entidad) lo agrega
-// quien llama, envolviendo la excepcion.
-// ---------------------------------------------------------------------------
-
-std::string field(std::string_view key) {
-    return "campo '" + std::string(key) + "'";
-}
-
-int checked_int(const toml::node_view<const toml::node>& node, std::string_view key, int min_val, int max_val) {
-    if (!node.is_integer()) {
-        throw std::runtime_error(field(key) + " debe ser un entero");
-    }
-    const int64_t val = *node.value<int64_t>();
-    if (val < min_val || val > max_val) {
-        throw std::runtime_error(field(key) + " fuera de rango [" + std::to_string(min_val) + ", " +
-                                 std::to_string(max_val) + "]: " + std::to_string(val));
-    }
-    return static_cast<int>(val);
-}
-
-int read_int(const toml::table& tbl, std::string_view key, int def, int min_val, int max_val) {
-    const auto node = tbl[key];
-    if (!node) {
-        return def;
-    }
-    return checked_int(node, key, min_val, max_val);
-}
-
-int read_required_int(const toml::table& tbl, std::string_view key, int min_val, int max_val) {
-    const auto node = tbl[key];
-    if (!node) {
-        throw std::runtime_error("falta el " + field(key));
-    }
-    return checked_int(node, key, min_val, max_val);
-}
-
-std::string read_string(const toml::table& tbl, std::string_view key, std::string_view def) {
-    const auto node = tbl[key];
-    if (!node) {
-        return std::string(def);
-    }
-    if (!node.is_string()) {
-        throw std::runtime_error(field(key) + " debe ser un texto");
-    }
-    return *node.value<std::string>();
-}
-
-std::string read_required_string(const toml::table& tbl, std::string_view key) {
-    std::string val = read_string(tbl, key, "");
-    if (val.empty()) {
-        throw std::runtime_error("falta el " + field(key) + " o esta vacio");
-    }
-    return val;
-}
-
-template <typename T>
-std::vector<T> read_cells(const toml::table& tbl, std::string_view key, size_t total, int64_t max_val) {
-    const toml::array* arr = tbl[key].as_array();
-    if (!arr) {
-        throw std::runtime_error("falta el " + field(key) + " (arreglo de cols * rows)");
-    }
-    if (arr->size() != total) {
-        throw std::runtime_error(field(key) + " tiene " + std::to_string(arr->size()) +
-                                 " celdas y se esperaban cols * rows = " + std::to_string(total));
-    }
-    std::vector<T> result;
-    result.reserve(total);
-    for (size_t i = 0; i < arr->size(); i++) {
-        const toml::node& elem = (*arr)[i];
-        const auto val = elem.value<int64_t>();
-        if (!elem.is_integer() || !val || *val < 0 || *val > max_val) {
-            throw std::runtime_error(field(key) + ": valor invalido en la celda " + std::to_string(i));
-        }
-        result.push_back(static_cast<T>(*val));
-    }
-    return result;
-}
-
-template <typename T>
-toml::array write_cells(const std::vector<T>& cells) {
-    toml::array arr;
-    arr.reserve(cells.size());
-    for (T val : cells) {
-        arr.push_back(static_cast<int64_t>(val));
-    }
-    return arr;
-}
-
-// Recorre un arreglo de tablas ([[...]]) y llama a `fn` con cada una.
-template <typename Fn>
-void for_each_table(const toml::table& tbl, std::string_view key, std::string_view item_name, Fn fn) {
-    const toml::array* arr = tbl[key].as_array();
-    if (!arr) {
-        return;
-    }
-    for (size_t i = 0; i < arr->size(); i++) {
-        const std::string ctx = std::string(item_name) + " #" + std::to_string(i);
-        const toml::table* item = (*arr)[i].as_table();
-        if (!item) {
-            throw std::runtime_error(ctx + ": no es una tabla");
-        }
-        try {
-            fn(*item);
-        } catch (const std::exception& e) {
-            throw std::runtime_error(ctx + ": " + e.what());
-        }
-    }
-}
+using TomlRead::for_each_table;
+using TomlRead::read_cells;
+using TomlRead::read_int;
+using TomlRead::read_required_int;
+using TomlRead::read_required_string;
+using TomlRead::read_string;
+using TomlRead::write_cells;
 
 EntityPlacement parse_entity(const toml::table& tbl) {
     EntityPlacement e;
@@ -190,7 +86,6 @@ Zone parse_zone(const toml::table& tbl, size_t index) {
     }
 }
 
-
 toml::table entity_to_table(const EntityPlacement& e) {
     toml::table tbl;
     tbl.insert("type", e.type);
@@ -242,6 +137,7 @@ toml::table zone_to_table(const Zone& z) {
     tbl.insert("warps", std::move(warps));
     return tbl;
 }
+
 
 void check_structure(const WorldMap& world) {
     if (world.get_name().empty()) {
