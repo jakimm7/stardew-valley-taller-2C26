@@ -141,7 +141,9 @@ constexpr int CHAT_PADDING = 100;
 constexpr int POS_Y_CHAT = WINDOW_HEIGHT - CHAT_PADDING;
 constexpr SDL_Color CHAT_COLOUR = {255, 255, 255, 255};
 constexpr int CHAT_BACKGROUND_PADDING = 6;
-constexpr int CHAT_DRAFT_OFFSET_Y = 30;  // el borrador va una linea arriba del ultimo mensaje
+constexpr int CHAT_BOTTOM_Y = POS_Y_CHAT + 30;  // base del ultimo mensaje: el chat crece hacia arriba
+constexpr int CHAT_LINE_GAP = 4;                // separacion entre el mensaje y el borrador
+constexpr int CHAT_MAX_WIDTH = WINDOW_WIDTH - 2 * POS_X_CHAT;  // ancho maximo antes de cortar
 
 // Ventana de interacción con comerciantes
 constexpr int MERCHANT_DIALOG_X = 170;

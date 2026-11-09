@@ -7,7 +7,8 @@
 
 class Marnie: public NPC {
 public:
-    Marnie(uint16_t id, uint16_t x, uint16_t y);
+    Marnie(uint16_t id, uint16_t x, uint16_t y, const MerchantShop& shop,
+           const PricesConfig& prices);
 };
 
 #endif

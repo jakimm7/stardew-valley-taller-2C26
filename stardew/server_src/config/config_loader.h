@@ -17,6 +17,7 @@ private:
     HouseConfig load_house() const;
     NpcsConfig load_npcs() const;
     PricesConfig load_prices() const;
+    ShopConfig load_shop() const;
     EnemiesConfig load_enemies() const;
 
 public:

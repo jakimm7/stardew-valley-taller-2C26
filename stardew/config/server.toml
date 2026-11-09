@@ -56,6 +56,34 @@ egg = 3
 cow = 80
 chicken = 20
 
+# Comerciantes: `sells` es todo lo que pueden vender (item y precio para el jugador);
+# cada dia nuevo ofrecen `offers_per_day` de esos, elegidos al azar.
+# `buys` es lo que le compran al jugador, al precio de [prices] segun la calidad.
+[shop.marnie]
+offers_per_day = 1
+sells = [{ item = "leche", price = 45 }, { item = "huevo", price = 6 }]
+buys = ["leche", "huevo"]
+
+[shop.pierre]
+offers_per_day = 3
+sells = [
+    { item = "semilla_frutilla", price = 20 },
+    { item = "semilla_cebolla", price = 8 },
+    { item = "semilla_papa", price = 12 },
+    { item = "semilla_calabaza", price = 35 },
+]
+buys = ["frutilla", "cebolla", "papa", "calabaza"]
+
+[shop.robin]
+offers_per_day = 1
+sells = [{ item = "cama", price = 200 }, { item = "cofre", price = 100 }]
+buys = []
+
+[shop.clint]
+offers_per_day = 0
+sells = []
+buys = ["carbon", "lapislazuli", "plata", "oro"]
+
 [enemies]
 attack_range = 24
 attack_cooldown_ticks = 30

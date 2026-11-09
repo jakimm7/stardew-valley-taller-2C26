@@ -1,6 +1,8 @@
 #include "pierre.h"
 
-Pierre::Pierre(uint16_t id, uint16_t x, uint16_t y):
+Pierre::Pierre(uint16_t id, uint16_t x, uint16_t y, const MerchantShop& shop,
+           const PricesConfig& prices):
         NPC(id, "Pierre", x, y, "Bienvenido a Pierre's General Store!",
             {"/consultar_catalogo", "/comprar <semilla> <cantidad>",
-             "/vender <producto> <cantidad>"}) {}
+             "/vender <producto> <cantidad>"},
+            shop, prices) {}

@@ -4,6 +4,8 @@
 #include <stdexcept>
 #include <string>
 
+#include "../game/model/item.h"
+
 // helper usado para evitar hardcodear valores si el .toml está mal, ya que toml++
 // devuelve un std::optional, generaría un comportamiento indefinido si la clave falta o
 // tiene un tipo incorrecto
@@ -24,6 +26,7 @@ GameConfig ConfigLoader::load() const {
                    .house = load_house(),
                    .npcs = load_npcs(),
                    .prices = load_prices(),
+                   .shop = load_shop(),
                    .enemies = load_enemies()};
 
     if (cfg.house.beds.size() < cfg.server.max_players)
@@ -146,6 +149,48 @@ PricesConfig ConfigLoader::load_prices() const {
     cfg.cow = require<uint16_t>(section, "cow");
     cfg.chicken = require<uint16_t>(section, "chicken");
     return cfg;
+}
+
+namespace {
+uint16_t require_item(const std::optional<std::string>& name, const std::string& merchant) {
+    std::optional<uint16_t> item = name ? item_from_name(*name) : std::nullopt;
+    if (!item)
+        throw std::runtime_error("config: item desconocido en shop." + merchant + ": " +
+                                 name.value_or("(vacio)"));
+    return *item;
+}
+
+MerchantShop load_merchant_shop(const toml::node_view<const toml::node>& section,
+                                const std::string& merchant) {
+    MerchantShop shop{};
+    shop.offers_per_day = require<uint8_t>(section, "offers_per_day");
+    if (const toml::array* sells = section["sells"].as_array()) {
+        for (const toml::node& offer: *sells) {
+            const toml::table* fields = offer.as_table();
+            if (!fields)
+                throw std::runtime_error("config: shop." + merchant + ".sells mal formado");
+            std::optional<uint16_t> price = (*fields)["price"].value<uint16_t>();
+            if (!price)
+                throw std::runtime_error("config: falta el precio en shop." + merchant);
+            shop.sells.push_back(ShopOffer{
+                    .item = require_item((*fields)["item"].value<std::string>(), merchant),
+                    .price = *price});
+        }
+    }
+    if (const toml::array* buys = section["buys"].as_array()) {
+        for (const toml::node& item: *buys)
+            shop.buys.push_back(require_item(item.value<std::string>(), merchant));
+    }
+    return shop;
+}
+}  // namespace
+
+ShopConfig ConfigLoader::load_shop() const {
+    auto section = data["shop"];
+    return ShopConfig{.marnie = load_merchant_shop(section["marnie"], "marnie"),
+                      .clint = load_merchant_shop(section["clint"], "clint"),
+                      .pierre = load_merchant_shop(section["pierre"], "pierre"),
+                      .robin = load_merchant_shop(section["robin"], "robin")};
 }
 
 EnemyStats load_enemy(const toml::node_view<const toml::node>& section) {

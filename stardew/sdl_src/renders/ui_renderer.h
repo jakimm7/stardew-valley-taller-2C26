@@ -31,9 +31,8 @@ private:
     void render_hand() const;
     void render_ui_clock() const;
 
-    void render_chat_text() const;
-    void render_chat_draft() const;
-    void render_chat_line(const std::string& text, int pos_y) const;
+    void render_chat() const;
+    int render_chat_box(const std::string& text, int bottom_y) const;
 
     void render_entity_gold() const;
 
