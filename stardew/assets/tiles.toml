@@ -1,0 +1,240 @@
+[default_ground]
+farm = 1
+town = 1
+mine = 20
+interior = 4
+
+
+[[tiles]]
+id = 1
+name = "Grass (ground)"
+sheet = "Farm/Environment/ground_01_16x16.png"
+x = 32
+y = 112
+w = 16
+h = 16
+layer = "ground"
+walkable = true
+zones = ["farm", "town"]
+color = [113, 171, 49]
+
+[[tiles]]
+id = 2
+name = "Arable Land (ground)"
+sheet = "Farm/Environment/ground_01_16x16.png"
+x = 80
+y = 16
+w = 16
+h = 16
+layer = "ground"
+walkable = true
+zones = ["farm"]
+color = [181, 109, 86]
+
+[[tiles]]
+id = 3
+name = "Dark Grass (ground)"
+sheet = "Farm/Environment/ground_01_16x16.png"
+x = 32
+y = 96
+w = 16
+h = 16
+layer = "ground"
+walkable = true
+zones = ["farm", "town"]
+color = [54, 124, 66]
+
+[[tiles]]
+id = 4
+name = "Sand / Wood Path (ground)"
+sheet = "Farm/Environment/ground_01_16x16.png"
+x = 32
+y = 16
+w = 16
+h = 16
+layer = "ground"
+walkable = true
+zones = ["farm", "town", "interior"]
+color = [238, 161, 96]
+
+[[tiles]]
+id = 20
+name = "Mine Floor (ground)"
+sheet = "Caverns/Environment/Dungeon_Tileset.png"
+x = 48
+y = 32
+w = 16
+h = 16
+layer = "ground"
+walkable = true
+zones = ["mine"]
+color = [90, 85, 95]
+
+
+[[tiles]]
+id = 100
+name = "Rock"
+sheet = "Caverns/Mining/ore.png"
+x = 72
+y = 11
+w = 18
+h = 16
+layer = "objects"
+walkable = false
+zones = ["farm", "mine"]
+color = [120, 120, 120]
+
+[[tiles]]
+id = 101
+name = "Bush"
+sheet = "Misc/tree_01_16x16.png"
+x = 0
+y = 32
+w = 32
+h = 32
+layer = "objects"
+walkable = false
+zones = ["farm", "town"]
+color = [60, 140, 50]
+
+[[tiles]]
+id = 102
+name = "Fence"
+sheet = "Farm/Environment/Fence's copiar.png"
+x = 16
+y = 32
+w = 16
+h = 16
+layer = "objects"
+walkable = false
+zones = ["farm", "town"]
+color = [160, 110, 60]
+
+
+[[entities]]
+type = "cabin"
+name = "Cabaña"
+sheet = "Farm/Environment/House.png"
+x = 144
+y = 0
+w = 80
+h = 112
+foot_w = 5
+foot_h = 6
+solid = true
+unique = true
+needs_id = false
+zones = ["farm"]
+color = [217, 87, 99]
+
+[[entities]]
+type = "shipping_bin"
+name = "Shipping Bin"
+sheet = "Misc/chest.png"
+x = 0
+y = 0
+w = 32
+h = 16
+foot_w = 2
+foot_h = 1
+solid = true
+unique = true
+needs_id = false
+zones = ["farm"]
+color = [180, 120, 60]
+
+[[entities]]
+type = "market"
+name = "Market (Pierre's)"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 80
+y = 176
+w = 160
+h = 144
+foot_w = 10
+foot_h = 4
+solid = true
+unique = true
+needs_id = false
+zones = ["town"]
+color = [90, 140, 200]
+
+[[entities]]
+type = "community_center"
+name = "Community Center"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 192
+y = 640
+w = 192
+h = 160
+foot_w = 12
+foot_h = 5
+solid = true
+unique = true
+needs_id = false
+zones = ["town"]
+color = [200, 160, 80]
+
+[[entities]]
+type = "npc"
+name = "NPC"
+sheet = "Market/NPCs/NPC_Pierre.png"
+x = 0
+y = 0
+w = 16
+h = 32
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+needs_id = true
+zones = ["town"]
+color = [230, 190, 90]
+
+[[entities]]
+type = "ladder_down"
+name = "Ladder Down"
+sheet = "Caverns/Environment/Dungeon_Tileset.png"
+x = 144
+y = 48
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = false
+unique = true
+needs_id = false
+zones = ["mine"]
+color = [70, 70, 70]
+
+[[entities]]
+type = "ladder_up"
+name = "Ladder Up"
+sheet = "Caverns/Environment/Dungeon_Tileset.png"
+x = 144
+y = 48
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = false
+unique = true
+needs_id = false
+zones = ["mine"]
+color = [180, 180, 120]
+
+[[entities]]
+type = "tree"
+name = "Tree"
+sheet = "Misc/tree1/tree1.png"
+x = 0
+y = 0
+w = 32
+h = 34
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+needs_id = false
+zones = ["farm", "town"]
+color = [40, 120, 50]
