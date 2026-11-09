@@ -142,18 +142,18 @@ void UIRenderer::render_ui_clock() const {
     render_hand();
 }
 
-// Ultimo mensaje abajo y, si estas escribiendo, el borrador justo arriba.
+// El borrador queda abajo y los mensajes se apilan por encima, creciendo hacia arriba.
 void UIRenderer::render_chat() const {
     int bottom_y = CHAT_BOTTOM_Y;
 
-    const std::string message = game_state.get_chat_message();
-    if (!message.empty())
-        bottom_y = render_chat_box(message, bottom_y) - CHAT_LINE_GAP;
-
-    // Siempre lleva "> " y "_", asi nunca es un texto vacio (el render de SDL_ttf falla con largo 0)
     const std::optional<std::string> draft = game_state.get_chat_draft();
     if (draft)
-        render_chat_box("> " + *draft + "_", bottom_y);
+        bottom_y = render_chat_box("> " + *draft + "_", bottom_y) - CHAT_LINE_GAP;
+
+    const std::vector<std::string> messages = game_state.get_chat_messages();
+    for (auto message = messages.rbegin(); message != messages.rend(); ++message) {
+        bottom_y = render_chat_box(*message, bottom_y) - CHAT_LINE_GAP;
+    }
 }
 
 // Dibuja el texto con fondo, cortado en varias lineas si no entra en CHAT_MAX_WIDTH, apoyado

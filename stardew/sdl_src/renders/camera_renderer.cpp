@@ -1,5 +1,6 @@
 #include "camera_renderer.h"
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <string>
@@ -32,6 +33,21 @@ EnemySprite sprite_for_enemy(uint8_t kind) {
         default:
             return {"assets/img/Caverns/Enemies/Skeleton/V1/enemies-skeleton1_idle.png", 7, 14, 15,
                     15};
+    }
+}
+
+int max_hp_for_enemy(uint8_t kind) {
+    switch (kind) {
+        case MONSTER_ORC:
+            return ORC_HP;
+        case MONSTER_VAMPIRE_FEMALE:
+            return VAMPIRE_FEMALE_HP;
+        case MONSTER_VAMPIRE_MALE:
+            return VAMPIRE_MALE_HP;
+        case MONSTER_SKELETON:
+        case MONSTER_SKULL:
+        default:
+            return SKELETON_SKULL_HP;
     }
 }
 
@@ -253,15 +269,42 @@ void CameraRenderer::render_player(const EntityRender& player, int id, const SDL
     }
 }
 
+SDL_Color CameraRenderer::calc_enemy_health_bar(const float health_ratio) {
+    SDL_Color health_color;
+    if (health_ratio > ENEMY_HEALTH_BAR_GREEN_RATIO)
+        health_color = ENEMY_HEALTH_BAR_GREEN;
+    else if (health_ratio > ENEMY_HEALTH_BAR_YELLOW_RATIO)
+        health_color = ENEMY_HEALTH_BAR_YELLOW;
+    else if (health_ratio > ENEMY_HEALTH_BAR_ORANGE_RATIO)
+        health_color = ENEMY_HEALTH_BAR_ORANGE;
+    else
+        health_color = ENEMY_HEALTH_BAR_RED;
+
+    return health_color;
+}
+
 void CameraRenderer::render_enemy(const EntityRender& enemy, const SDL2pp::Rect& camera) {
     const EnemySprite sprite = sprite_for_enemy(enemy.kind);
     auto textura = texture_manager.get_texture(sprite.path);
+    const int max_hp = max_hp_for_enemy(enemy.kind);
+    const float health_ratio = std::clamp(static_cast<float>(enemy.hp) / max_hp, 0.0f, 1.0f);
     textura->SetColorMod(255, 255, 255);
 
     SDL2pp::Rect src(sprite.x, sprite.y, sprite.width, sprite.height);
     SDL2pp::Rect dst(enemy.x - camera.x, enemy.y - camera.y, sprite.width * ENEMY_DRAW_SCALE,
                      sprite.height * ENEMY_DRAW_SCALE);
     renderer.Copy(*textura, src, dst);
+
+    SDL_Color health_color = calc_enemy_health_bar(health_ratio);
+
+    const int bar_x = dst.x + (dst.w - ENEMY_HEALTH_BAR_WIDTH) / 2;
+    const int bar_y = dst.y - ENEMY_HEALTH_BAR_OFFSET - ENEMY_HEALTH_BAR_HEIGHT;
+    renderer.SetDrawColor(35, 25, 20, 230);
+    renderer.FillRect(SDL2pp::Rect(bar_x, bar_y, ENEMY_HEALTH_BAR_WIDTH, ENEMY_HEALTH_BAR_HEIGHT));
+    renderer.SetDrawColor(health_color.r, health_color.g, health_color.b, health_color.a);
+    renderer.FillRect(SDL2pp::Rect(bar_x, bar_y,
+                                   static_cast<int>(ENEMY_HEALTH_BAR_WIDTH * health_ratio),
+                                   ENEMY_HEALTH_BAR_HEIGHT));
 }
 
 // Items tirados en el piso de la zona, con el mismo sprite que en el inventario.
