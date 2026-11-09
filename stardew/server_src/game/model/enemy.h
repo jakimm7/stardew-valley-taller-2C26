@@ -3,7 +3,10 @@
 
 #include "../../../common_src/dtos.h"
 #include <cstdint>
+#include <optional>
 #include <random>
+
+#include "item.h"
 
 class Enemy {
 private:
@@ -40,6 +43,7 @@ public:
     void cool_down(int ticks);
     bool can_attack() const;
     void start_attack_cooldown(int ticks);
+    virtual std::optional<Item> roll_drop(std::mt19937& rng) const;
 };
 
 #endif

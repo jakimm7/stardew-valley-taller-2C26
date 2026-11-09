@@ -59,6 +59,8 @@ bool Enemy::can_attack() const { return this->attack_cooldown == 0; }
 
 void Enemy::start_attack_cooldown(int ticks) { this->attack_cooldown = ticks; }
 
+std::optional<Item> Enemy::roll_drop(std::mt19937&) const { return std::nullopt; }
+
 // Avanza hacia (tx, ty) a lo sumo `step` pixeles. Devuelve true si llego.
 bool Enemy::move_towards(float tx, float ty, float step) {
     const float dx = tx - x;
