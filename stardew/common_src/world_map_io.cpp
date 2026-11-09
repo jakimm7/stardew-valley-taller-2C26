@@ -165,6 +165,35 @@ void check_structure(const WorldMap& world) {
     }
 }
 
+WorldMap world_from_table(const toml::table& data) {
+    const int version = read_required_int(data, "version", 1, MAX_COORD);
+    if (version != MAP_FORMAT_VERSION) {
+        throw std::runtime_error("version de formato de mapa no soportada: " + std::to_string(version) +
+                                 " (se esperaba " + std::to_string(MAP_FORMAT_VERSION) + ")");
+    }
+
+    WorldMap world;
+    world.set_name(read_required_string(data, "name"));
+    world.set_description(read_string(data, "description", ""));
+    world.set_author(read_string(data, "author", ""));
+    world.set_start_zone(read_string(data, "start_zone", "farm"));
+
+    const toml::array* zones = data["zones"].as_array();
+    if (!zones || zones->empty()) {
+        throw std::runtime_error("el archivo no contiene [[zones]]");
+    }
+    for (size_t i = 0; i < zones->size(); i++) {
+        const toml::table* zone_tbl = (*zones)[i].as_table();
+        if (!zone_tbl) {
+            throw std::runtime_error("zona #" + std::to_string(i) + ": no es una tabla");
+        }
+        world.add_zone(parse_zone(*zone_tbl, i));
+    }
+
+    check_structure(world);
+    return world;
+}
+
 // Escribe primero a un archivo temporal y despues lo renombra sobre el destino.
 void write_atomically(const std::string& filepath, const toml::table& root) {
     const std::string tmp_path = filepath + ".tmp";
@@ -194,39 +223,19 @@ void write_atomically(const std::string& filepath, const toml::table& root) {
 namespace WorldMapIO {
 
 WorldMap load(const std::string& filepath) {
-    toml::table data;
     try {
-        data = toml::parse_file(filepath);
+        return world_from_table(toml::parse_file(filepath));
     } catch (const toml::parse_error& e) {
         throw std::runtime_error("error de sintaxis TOML en '" + filepath + "': " + std::string(e.description()));
     }
+}
 
-    const int version = read_required_int(data, "version", 1, MAX_COORD);
-    if (version != MAP_FORMAT_VERSION) {
-        throw std::runtime_error("version de formato de mapa no soportada: " + std::to_string(version) +
-                                 " (se esperaba " + std::to_string(MAP_FORMAT_VERSION) + ")");
+WorldMap load_from_string(const std::string& text) {
+    try {
+        return world_from_table(toml::parse(text));
+    } catch (const toml::parse_error& e) {
+        throw std::runtime_error("error de sintaxis TOML en el mapa recibido: " + std::string(e.description()));
     }
-
-    WorldMap world;
-    world.set_name(read_required_string(data, "name"));
-    world.set_description(read_string(data, "description", ""));
-    world.set_author(read_string(data, "author", ""));
-    world.set_start_zone(read_string(data, "start_zone", "farm"));
-
-    const toml::array* zones = data["zones"].as_array();
-    if (!zones || zones->empty()) {
-        throw std::runtime_error("el archivo no contiene [[zones]]");
-    }
-    for (size_t i = 0; i < zones->size(); i++) {
-        const toml::table* zone_tbl = (*zones)[i].as_table();
-        if (!zone_tbl) {
-            throw std::runtime_error("zona #" + std::to_string(i) + ": no es una tabla");
-        }
-        world.add_zone(parse_zone(*zone_tbl, i));
-    }
-
-    check_structure(world);
-    return world;
 }
 
 void save(const std::string& filepath, const WorldMap& world) {

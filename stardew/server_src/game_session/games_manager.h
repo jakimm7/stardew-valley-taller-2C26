@@ -14,6 +14,13 @@
 
 #include "game_session.h"
 
+constexpr char MAPS_DIR[] = "maps";
+
+struct ServerMap {
+    std::string name;
+    std::string data;
+};
+
 struct StoredGame {
     SaveHeader header;
     std::map<std::string, std::vector<SkinLayerDTO>> players;
@@ -26,6 +33,7 @@ private:
     std::mt19937 rng;
     std::map<uint16_t, std::unique_ptr<GameSession>> games;
     std::map<uint16_t, StoredGame> stored_games;
+    std::vector<ServerMap> maps;
     uint16_t next_game_id;
 
     std::string generate_join_code();
@@ -35,6 +43,7 @@ private:
                                     const std::string& join_code, bool multiplayer);
     GameSession& activate_stored_locked(uint16_t game_id);
     void index_saved_games();
+    void load_maps();
 
 public:
     explicit GamesManager(const GameConfig& cfg);

@@ -16,5 +16,8 @@ namespace WorldMapIO {
     // Carga y valida el mapa desde un archivo TOML
     // Aca lanzamos std::runtime_error si el archivo no existe, el formato es invalido o falla la validación.
     WorldMap load(const std::string& filepath);
+
+    // Igual que load, pero parsea el TOML ya leido (por ejemplo, el recibido del servidor).
+    WorldMap load_from_string(const std::string& text);
 }
 #endif //STARDEW_VALLEY_WORLD_MAP_IO_H

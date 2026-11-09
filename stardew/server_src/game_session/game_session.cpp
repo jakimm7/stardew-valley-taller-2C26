@@ -4,10 +4,12 @@
 using namespace Protocol_constants;
 
 GameSession::GameSession(uint16_t game_id, const std::string& name, uint8_t map_id,
-                         const std::string& join_code, bool multiplayer, const GameConfig& cfg):
+                         const std::string& map_data, const std::string& join_code,
+                         bool multiplayer, const GameConfig& cfg):
         game_id(game_id),
         name(name),
         map_id(map_id),
+        map_data(map_data),
         join_code(join_code),
         max_players(cfg.server.max_players),
         multiplayer(multiplayer),
@@ -64,6 +66,7 @@ JoinResult GameSession::add_player(const std::string& player_name, std::vector<S
     response.target_id = game_id;
     response.map_id = map_id;
     response.skin = skin;
+    response.map_data = map_data;
     client_queue.push(response);
 
     clients.add_client_queue(player_id, client_queue);

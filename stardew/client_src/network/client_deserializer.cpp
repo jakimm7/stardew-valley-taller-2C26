@@ -28,6 +28,7 @@ SessionAdmin_CD::SessionAdmin_CD(Protocol& protocol): ClientDeserializer(protoco
             responseDTO.map_id = this->protocol.receive_uint8();
             responseDTO.message = this->protocol.receive_string();
             responseDTO.skin = this->dto_codec.receive_skin();
+            responseDTO.map_data = this->protocol.receive_long_string();
             return responseDTO;
         };
     }

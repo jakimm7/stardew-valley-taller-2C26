@@ -1,7 +1,7 @@
 [server]
 ticks_per_second = 30
 max_players = 4
-maps = ["Pelican Town"]
+maps = ["pelican_town.toml"]
 
 [player]
 initial_hp = 100

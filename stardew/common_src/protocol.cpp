@@ -24,6 +24,17 @@ void Protocol::send_string(const std::string& str) {
     send_buffer.insert(send_buffer.end(), str.begin(), str.end());
 }
 
+void Protocol::send_uint32(const uint32_t& value) {
+    uint32_t bytes_be = htonl(value);
+    const uint8_t* bytes = reinterpret_cast<const uint8_t*>(&bytes_be);
+    send_buffer.insert(send_buffer.end(), bytes, bytes + sizeof(bytes_be));
+}
+
+void Protocol::send_long_string(const std::string& str) {
+    send_uint32(static_cast<uint32_t>(str.size()));
+    send_buffer.insert(send_buffer.end(), str.begin(), str.end());
+}
+
 void Protocol::flush() {
     if (send_buffer.empty())
         return;
@@ -55,6 +66,22 @@ std::string Protocol::receive_string() {
     std::string str(length, '\0');
 
     if (socket.recvall(str.data(), length) != length)
+        throw ConnectionClosed();
+    return str;
+}
+
+uint32_t Protocol::receive_uint32() {
+    uint32_t big_endian_value = 0;
+    if (socket.recvall(&big_endian_value, sizeof(big_endian_value)) != sizeof(big_endian_value))
+        throw ConnectionClosed();
+    return ntohl(big_endian_value);
+}
+
+std::string Protocol::receive_long_string() {
+    uint32_t length = receive_uint32();
+    std::string str(length, '\0');
+
+    if (length > 0 && socket.recvall(str.data(), length) != static_cast<int>(length))
         throw ConnectionClosed();
     return str;
 }

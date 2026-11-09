@@ -30,6 +30,9 @@ int main(int argc, char* argv[]) {
         return qt_exit_code;
     }
     std::unique_ptr<ClientProtocol> protocol = backend.releaseProtocol();
+    WorldMap world_map = backend.takeWorldMap();
+    std::cout << "Mapa descargado: " << world_map.get_name() << " (" << world_map.zone_count()
+              << " zonas)\n";
 
     try {
         Game game(player_id, *protocol);

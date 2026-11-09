@@ -22,6 +22,7 @@ SessionAdmin_SS::SessionAdmin_SS(Protocol& protocol): ServerSerializer(protocol)
             this->protocol.send_uint8(dto.map_id);
             this->protocol.send_string(dto.message);
             this->dto_codec.send_skin(dto.skin);
+            this->protocol.send_long_string(dto.map_data);
         };
     }
 

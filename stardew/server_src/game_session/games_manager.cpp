@@ -1,9 +1,14 @@
 #include "games_manager.h"
 
 #include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <optional>
+#include <sstream>
+#include <stdexcept>
 #include <utility>
+
+#include "../../common_src/world_map_io.h"
 
 constexpr char JOIN_CODE_ALPHABET[] = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 constexpr size_t JOIN_CODE_ALPHABET_SIZE = sizeof(JOIN_CODE_ALPHABET) - 1;
@@ -11,7 +16,26 @@ constexpr size_t JOIN_CODE_LENGTH = 6;
 
 GamesManager::GamesManager(const GameConfig& cfg):
         config(cfg), rng(std::random_device{}()), next_game_id(0) {
+    load_maps();
     index_saved_games();
+}
+
+void GamesManager::load_maps() {
+    for (const std::string& file_name: config.server.maps) {
+        const std::string path = std::string(MAPS_DIR) + "/" + file_name;
+        std::ifstream file(path);
+        if (!file.is_open())
+            throw std::runtime_error("no se pudo abrir el mapa " + path);
+        std::stringstream content;
+        content << file.rdbuf();
+
+        try {
+            WorldMap world = WorldMapIO::load_from_string(content.str());
+            maps.push_back(ServerMap{world.get_name(), content.str()});
+        } catch (const std::exception& e) {
+            throw std::runtime_error("mapa " + path + " invalido: " + e.what());
+        }
+    }
 }
 
 void GamesManager::index_saved_games() {
@@ -43,7 +67,8 @@ GameSession& GamesManager::create_game_locked(uint16_t game_id, const std::strin
                                               uint8_t map_id, const std::string& join_code,
                                               bool multiplayer) {
     auto game =
-            std::make_unique<GameSession>(game_id, name, map_id, join_code, multiplayer, config);
+            std::make_unique<GameSession>(game_id, name, map_id, maps.at(map_id).data, join_code,
+                                          multiplayer, config);
     GameSession& created = *game;
     games.emplace(game_id, std::move(game));
     return created;
@@ -69,7 +94,7 @@ std::string GamesManager::generate_join_code() {
     return code;
 }
 
-bool GamesManager::is_valid_map(uint8_t map_id) const { return map_id < config.server.maps.size(); }
+bool GamesManager::is_valid_map(uint8_t map_id) const { return map_id < maps.size(); }
 
 GameSession& GamesManager::create_game(const std::string& name, uint8_t map_id) {
     std::lock_guard<std::mutex> lock(mutex);
@@ -106,11 +131,10 @@ GameSession* GamesManager::find_by_join_code(const std::string& join_code) {
 }
 
 std::vector<MapInfoDTO> GamesManager::list_maps() const {
-    std::vector<MapInfoDTO> maps;
-    for (size_t i = 0; i < config.server.maps.size(); i++)
-        maps.push_back(
-                MapInfoDTO{.map_id = static_cast<uint8_t>(i), .name = config.server.maps[i]});
-    return maps;
+    std::vector<MapInfoDTO> infos;
+    for (size_t i = 0; i < maps.size(); i++)
+        infos.push_back(MapInfoDTO{.map_id = static_cast<uint8_t>(i), .name = maps[i].name});
+    return infos;
 }
 
 GameSession* GamesManager::find_by_id(uint16_t game_id) {

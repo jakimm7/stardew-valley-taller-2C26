@@ -9,6 +9,7 @@
 #include <string>
 
 #include "../../common_src/dtos.h"
+#include "../../common_src/world_map.h"
 #include "../network/client_protocol.h"
 
 struct JoinResults {
@@ -23,9 +24,10 @@ struct JoinResults {
 class lobby_backend {
 private:
     std::unique_ptr<ClientProtocol> protocol;
+    WorldMap world_map;
 
     ServerResponseDTO send_request(const OperationDTO& operation);
-    static JoinResults to_join_results(const ServerResponseDTO& reply);
+    JoinResults to_join_results(const ServerResponseDTO& reply);
     void require_connection() const;
 
 public:
@@ -49,6 +51,8 @@ public:
     bool isConnected() const;
 
     std::unique_ptr<ClientProtocol> releaseProtocol();
+
+    WorldMap takeWorldMap();
 
     void notifyExitClient();
 

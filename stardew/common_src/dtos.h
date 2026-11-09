@@ -104,6 +104,7 @@ struct ServerResponseDTO {
     std::vector<InventorySlotDTO> items = {};
     std::vector<LootDTO> loot = {};       // SERVER_IMPULSE/LOOT_UPDATE: todo el loot de la zona
     std::vector<SkinLayerDTO> skin = {};  // muchas capas (layer) de skin hacen a la skin
+    std::string map_data = "";            // SESSION_ADMIN: TOML del mapa de la partida
 };
 
 struct EntityRender {
