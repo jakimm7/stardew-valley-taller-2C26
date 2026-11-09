@@ -49,6 +49,10 @@ void GameLoop::run() {
     } catch (const ClosedQueue&) {
         // La partida se cerró
     }
+
+    WorldSave final_save = world.build_save();
+    if (!final_save.players.empty())
+        saver.save(final_save);
 }
 
 void GameLoop::process_pending_commands() {
@@ -205,6 +209,7 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
 void GameLoop::handle_leave(uint16_t player_id) {
     uint8_t zone = world.get_player_zone(player_id);
     world.remove_player(player_id);
+    saver.save(world.build_save());
     send_zone_snapshots(zone);
 }
 
