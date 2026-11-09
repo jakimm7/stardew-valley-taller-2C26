@@ -248,6 +248,18 @@ constexpr int ENEMY_HEALTH_BAR_WIDTH = 42;
 constexpr int ENEMY_HEALTH_BAR_HEIGHT = 5;
 constexpr int ENEMY_HEALTH_BAR_OFFSET = 7;
 
+// Rutas de los items
+constexpr char PATH_TOOL[] = "assets/img/Tools/item_";
+constexpr char PATH_BED[] = "assets/img/Farm/Environment/Tilesets_Furniture.png";
+constexpr char PATH_CHEST[] = "assets/img/Misc/chest.png";
+constexpr char PATH_CROPS[] = "assets/img/Farm/Crops/Spring Crops.png";
+constexpr char PATH_COAL[] = "assets/img/Caverns/Mining/coal.png";
+constexpr char PATH_LAPISLAZULI[] = "assets/img/Caverns/Mining/lapisalazuli.png";
+constexpr char PATH_GOLD[] = "assets/img/Caverns/Mining/gold.png";
+constexpr char PATH_SILVER[] = "assets/img/Caverns/Mining/iron.png";
+constexpr char PATH_MILK[] = "assets/img/Farm/Animals/milk.png";
+constexpr char PATH_EGG[] = "assets/img/Farm/Animals/egg.png";
+
 }  // namespace SDL_Constants
 
 #endif  // SDL_CONSTANTS_H
