@@ -29,6 +29,17 @@ void WorldMap::add_zone(Zone zone) {
     zones.push_back(std::move(zone));
 }
 
+void WorldMap::remove_zone(const std::string& zone_id) {
+    if (zone_id == start_zone) {
+        throw std::invalid_argument("No se puede eliminar la zona inicial (start_zone): " + zone_id);
+    }
+    const int idx = zone_index(zone_id);
+    if (idx == -1) {
+        throw std::invalid_argument("No existe la zona: " + zone_id);
+    }
+    zones.erase(zones.begin() + idx);
+}
+
 int WorldMap::zone_index(const std::string& zone_id) const {
     for (size_t i = 0; i < zones.size(); i++) {
         if (zones[i].get_id() == zone_id) {

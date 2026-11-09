@@ -20,6 +20,8 @@ public:
 
     void add_zone(Zone zone);
 
+    void remove_zone(const std::string& zone_id);
+
     size_t zone_count() const { return zones.size(); }
     const std::vector<Zone>& get_zones() const { return zones; }
     Zone& get_zone(size_t i) { return zones.at(i); }
