@@ -14,19 +14,27 @@
 
 #include "game_session.h"
 
+struct StoredGame {
+    SaveHeader header;
+    std::map<std::string, std::vector<SkinLayerDTO>> players;
+};
+
 class GamesManager {
 private:
     std::mutex mutex;
     const GameConfig& config;
     std::mt19937 rng;
     std::map<uint16_t, std::unique_ptr<GameSession>> games;
+    std::map<uint16_t, StoredGame> stored_games;
     uint16_t next_game_id;
 
     std::string generate_join_code();
+    bool join_code_in_use_locked(const std::string& join_code) const;
     GameSession* find_by_join_code_locked(const std::string& join_code);
-    GameSession& create_game_locked(const std::string& name, uint8_t map_id,
+    GameSession& create_game_locked(uint16_t game_id, const std::string& name, uint8_t map_id,
                                     const std::string& join_code, bool multiplayer);
-    void load_saved_games();
+    GameSession& activate_stored_locked(uint16_t game_id);
+    void index_saved_games();
 
 public:
     explicit GamesManager(const GameConfig& cfg);

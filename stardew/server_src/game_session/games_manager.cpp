@@ -11,33 +11,50 @@ constexpr size_t JOIN_CODE_LENGTH = 6;
 
 GamesManager::GamesManager(const GameConfig& cfg):
         config(cfg), rng(std::random_device{}()), next_game_id(0) {
-    load_saved_games();
+    index_saved_games();
 }
 
-void GamesManager::load_saved_games() {
+void GamesManager::index_saved_games() {
     std::error_code ec;
     for (const auto& entry: std::filesystem::directory_iterator(SAVES_DIR, ec)) {
         if (entry.path().extension() != SAVE_EXTENSION)
             continue;
 
         std::optional<SaveHeader> header = GameSaver::read_header(entry.path().string());
-        if (!header || !is_valid_map(header->map_id) ||
-            find_by_join_code_locked(header->join_code) != nullptr) {
+        if (!header || !is_valid_map(header->map_id) || join_code_in_use_locked(header->join_code)) {
             std::cerr << "Se ignora el guardado " << entry.path() << "\n";
             continue;
         }
-        create_game_locked(header->name, header->map_id, header->join_code, header->multiplayer);
+
+        std::optional<WorldSave> save = GameSaver(*header).load();
+        if (!save) {
+            std::cerr << "Se ignora el guardado " << entry.path() << "\n";
+            continue;
+        }
+
+        StoredGame stored{*header, {}};
+        for (const PlayerSave& player: save->players)
+            stored.players[player.name] = player.skin;
+        stored_games.emplace(next_game_id++, std::move(stored));
     }
 }
 
-GameSession& GamesManager::create_game_locked(const std::string& name, uint8_t map_id,
-                                              const std::string& join_code, bool multiplayer) {
-    uint16_t game_id = next_game_id++;
+GameSession& GamesManager::create_game_locked(uint16_t game_id, const std::string& name,
+                                              uint8_t map_id, const std::string& join_code,
+                                              bool multiplayer) {
     auto game =
             std::make_unique<GameSession>(game_id, name, map_id, join_code, multiplayer, config);
     GameSession& created = *game;
     games.emplace(game_id, std::move(game));
     return created;
+}
+
+GameSession& GamesManager::activate_stored_locked(uint16_t game_id) {
+    auto it = stored_games.find(game_id);
+    const SaveHeader header = it->second.header;
+    stored_games.erase(it);
+    return create_game_locked(game_id, header.name, header.map_id, header.join_code,
+                              header.multiplayer);
 }
 
 std::string GamesManager::generate_join_code() {
@@ -47,7 +64,7 @@ std::string GamesManager::generate_join_code() {
         code.clear();
         for (size_t i = 0; i < JOIN_CODE_LENGTH; i++)
             code.push_back(JOIN_CODE_ALPHABET[char_dist(rng)]);
-    } while (find_by_join_code_locked(code) != nullptr ||
+    } while (join_code_in_use_locked(code) ||
              std::filesystem::exists(GameSaver::path_for(code)));
     return code;
 }
@@ -56,13 +73,29 @@ bool GamesManager::is_valid_map(uint8_t map_id) const { return map_id < config.s
 
 GameSession& GamesManager::create_game(const std::string& name, uint8_t map_id) {
     std::lock_guard<std::mutex> lock(mutex);
-    return create_game_locked(name, map_id, generate_join_code(), false);
+    return create_game_locked(next_game_id++, name, map_id, generate_join_code(), false);
+}
+
+bool GamesManager::join_code_in_use_locked(const std::string& join_code) const {
+    for (const auto& [id, game]: games) {
+        if (game->get_join_code() == join_code)
+            return true;
+    }
+    for (const auto& [id, stored]: stored_games) {
+        if (stored.header.join_code == join_code)
+            return true;
+    }
+    return false;
 }
 
 GameSession* GamesManager::find_by_join_code_locked(const std::string& join_code) {
     for (auto& [id, game]: games) {
         if (game->get_join_code() == join_code)
             return game.get();
+    }
+    for (auto& [id, stored]: stored_games) {
+        if (stored.header.join_code == join_code)
+            return &activate_stored_locked(id);
     }
     return nullptr;
 }
@@ -83,7 +116,11 @@ std::vector<MapInfoDTO> GamesManager::list_maps() const {
 GameSession* GamesManager::find_by_id(uint16_t game_id) {
     std::lock_guard<std::mutex> lock(mutex);
     auto it = games.find(game_id);
-    return it != games.end() ? it->second.get() : nullptr;
+    if (it != games.end())
+        return it->second.get();
+    if (stored_games.contains(game_id))
+        return &activate_stored_locked(game_id);
+    return nullptr;
 }
 
 std::vector<GameInfoDTO> GamesManager::list_games(const std::string& player_name) {
@@ -93,12 +130,26 @@ std::vector<GameInfoDTO> GamesManager::list_games(const std::string& player_name
         if (game->has_known_player(player_name))
             infos.push_back(game->get_info(player_name));
     }
+    for (const auto& [id, stored]: stored_games) {
+        auto player = stored.players.find(player_name);
+        if (player == stored.players.end())
+            continue;
+        infos.push_back(GameInfoDTO{
+                .game_id = id,
+                .game_name = stored.header.name,
+                .players_count = 0,
+                .char_name = player_name,
+                .skin = player->second,
+                .is_multiplayer = stored.header.multiplayer,
+        });
+    }
     return infos;
 }
 
 void GamesManager::stop_all() {
     std::lock_guard<std::mutex> lock(mutex);
     games.clear();
+    stored_games.clear();
 }
 
 GamesManager::~GamesManager() { stop_all(); }
