@@ -28,6 +28,8 @@ public:
     void set_position(float x, float y);
     void wander(int ticks, std::mt19937& rng);
     uint8_t get_zone() const;
+    uint16_t get_x() const;
+    uint16_t get_y() const;
     bool has_moved() const;
     void clear_moved();
     bool is_near(uint16_t px, uint16_t py, uint16_t range) const;

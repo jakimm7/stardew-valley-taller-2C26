@@ -158,13 +158,26 @@ EnemyStats load_enemy(const toml::node_view<const toml::node>& section) {
     return stats;
 }
 
+double load_chance(const toml::node_view<const toml::node>& section, const char* key) {
+    const double chance = require<double>(section, key);
+    if (chance < 0.0 || chance > 1.0)
+        throw std::runtime_error(std::string("config: ") + key + " debe estar entre 0 y 1");
+    return chance;
+}
+
 EnemiesConfig ConfigLoader::load_enemies() const {
     auto section = data["enemies"];
     EnemiesConfig cfg{};
     cfg.attack_range = require<uint16_t>(section, "attack_range");
     cfg.attack_cooldown_ticks = require<uint16_t>(section, "attack_cooldown_ticks");
+    cfg.gold_drop_chance = load_chance(section, "gold_drop_chance");
+    cfg.min_gold_drop = require<uint16_t>(section, "min_gold_drop");
+    cfg.max_gold_drop = require<uint16_t>(section, "max_gold_drop");
+    if (cfg.min_gold_drop > cfg.max_gold_drop)
+        throw std::runtime_error("config: min_gold_drop no puede ser mayor a max_gold_drop");
     cfg.skeleton = load_enemy(section["skeleton"]);
     cfg.orc = load_enemy(section["orc"]);
+    cfg.orc_silver_drop_chance = load_chance(section["orc"], "silver_drop_chance");
     cfg.vampire_female = load_enemy(section["vampire_female"]);
     cfg.vampire_male = load_enemy(section["vampire_male"]);
     cfg.skull_flame_damage = require<uint16_t>(section["skull"], "flame_damage");

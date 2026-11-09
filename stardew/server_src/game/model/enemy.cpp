@@ -33,6 +33,8 @@ Enemy::Enemy(uint16_t id, uint8_t kind, uint8_t zone, uint16_t x, uint16_t y, ui
         attack_cooldown(0) {}
 
 uint8_t Enemy::get_zone() const { return this->zone; }
+uint16_t Enemy::get_x() const { return static_cast<uint16_t>(std::lround(this->x)); }
+uint16_t Enemy::get_y() const { return static_cast<uint16_t>(std::lround(this->y)); }
 bool Enemy::has_moved() const { return this->moved; }
 void Enemy::clear_moved() { this->moved = false; }
 
@@ -99,8 +101,8 @@ EntityDTO Enemy::to_entity_dto() const {
     ent.entity_id = this->id;
     ent.type = ENTITY_TYPE_MONSTER;
     ent.kind = this->kind;
-    ent.pos_x = static_cast<uint16_t>(std::lround(this->x));
-    ent.pos_y = static_cast<uint16_t>(std::lround(this->y));
+    ent.pos_x = get_x();
+    ent.pos_y = get_y();
     ent.direction = this->direction;
     ent.hp = this->hp;
     ent.state = ENTITY_STATE_IDLE;
