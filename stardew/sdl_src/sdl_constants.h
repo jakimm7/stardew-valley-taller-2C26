@@ -67,7 +67,7 @@ constexpr char SKIN_HAIR_PATH[] =
         "assets/img/Characters/StardewValley/StardewValley_Character_Hairstyles.png";
 constexpr char SKIN_HATS_PATH[] =
         "assets/img/Characters/StardewValley/StardewValley_Character_Hats.png";
-constexpr int SKIN_BODY_BLOCK_W = 288;   // cada tono de piel ocupa un bloque de 288x672
+constexpr int SKIN_BODY_BLOCK_W = 288;  // cada tono de piel ocupa un bloque de 288x672
 constexpr int SKIN_BODY_BLOCK_H = 672;
 constexpr int SKIN_BODY_COLS = 4;
 constexpr int SKIN_PANTS_BLOCK_W = 192;  // cada pantalon ocupa un bloque de 192x672
@@ -82,7 +82,7 @@ constexpr int SKIN_HAT_COLS = 12;
 constexpr int LOOT_DRAW_SIZE = 16;
 
 // Mobs: se dibuja el primer cuadro de su hoja al doble de tamano, como el jugador.
-constexpr int ENEMY_DRAW_SCALE = 2;
+constexpr int ENEMY_DRAW_SCALE = 3;
 
 // Ruta de la fuente
 constexpr char CHAT_FONT_PATH[] = "assets/fonts/chat_font.ttf";
@@ -188,8 +188,9 @@ constexpr int CHAT_PADDING = 100;
 constexpr int POS_Y_CHAT = WINDOW_HEIGHT - CHAT_PADDING;
 constexpr SDL_Color CHAT_COLOUR = {255, 255, 255, 255};
 constexpr int CHAT_BACKGROUND_PADDING = 6;
-constexpr int CHAT_BOTTOM_Y = POS_Y_CHAT + 30;  // base del ultimo mensaje: el chat crece hacia arriba
-constexpr int CHAT_LINE_GAP = 4;                // separacion entre el mensaje y el borrador
+constexpr int CHAT_BOTTOM_Y =
+        POS_Y_CHAT + 30;          // base del ultimo mensaje: el chat crece hacia arriba
+constexpr int CHAT_LINE_GAP = 4;  // separacion entre el mensaje y el borrador
 constexpr int CHAT_MAX_WIDTH = WINDOW_WIDTH - 2 * POS_X_CHAT;  // ancho maximo antes de cortar
 
 // Ventana de interacción con comerciantes
