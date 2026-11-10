@@ -131,6 +131,24 @@ GameInfoDTO GameSession::get_info(const std::string& player_name) {
     };
 }
 
+bool GameSession::has_connected_players() {
+    std::lock_guard<std::mutex> lock(mutex);
+    return connected_count() > 0;
+}
+
+SaveHeader GameSession::get_header() {
+    std::lock_guard<std::mutex> lock(mutex);
+    return SaveHeader{join_code, name, map.file, multiplayer};
+}
+
+std::map<std::string, std::vector<SkinLayerDTO>> GameSession::get_member_skins() {
+    std::lock_guard<std::mutex> lock(mutex);
+    std::map<std::string, std::vector<SkinLayerDTO>> skins;
+    for (const auto& [player_name, member]: members)
+        skins[player_name] = member.skin;
+    return skins;
+}
+
 GameSession::~GameSession() {
     loop.stop();
     commands.close();

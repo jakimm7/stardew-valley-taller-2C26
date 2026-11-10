@@ -30,35 +30,26 @@ std::optional<JoinedGame> LobbyHandler::create_game(const OperationDTO& operatio
     if (!games.is_valid_map(operation.map_id))
         return fail_response(CREATE_GAME, INVALID_MAP);
 
-    GameSession& game = games.create_game(operation.game_name, operation.map_id);
-    return enter(game, CREATE_GAME, operation.skin);
+    return joined_or_fail(CREATE_GAME,
+                          games.create_and_enter(operation.game_name, operation.map_id,
+                                                 player_name, operation.skin, responses_queue));
 }
 
 std::optional<JoinedGame> LobbyHandler::join_game(const OperationDTO& operation) {
-    GameSession* game = games.find_by_join_code(operation.join_code);
-    if (game == nullptr || !game->is_multiplayer())
-        return fail_response(JOIN_GAME, INVALID_JOIN_CODE);
-
-    return enter(*game, JOIN_GAME, operation.skin);
+    return joined_or_fail(JOIN_GAME, games.join_and_enter(operation.join_code, player_name,
+                                                          operation.skin, responses_queue));
 }
 
 std::optional<JoinedGame> LobbyHandler::load_game(const OperationDTO& operation) {
-    GameSession* game = games.find_by_id(operation.target_id);
-    if (game == nullptr)
-        return fail_response(LOAD_GAME, GAME_NOT_EXISTS);
-
-    return enter(*game, LOAD_GAME, {});  // la skin sale de lo guardado en la sesion
+    // la skin sale de lo guardado en la sesion
+    return joined_or_fail(LOAD_GAME,
+                          games.load_and_enter(operation.target_id, player_name, responses_queue));
 }
 
-std::optional<JoinedGame> LobbyHandler::enter(GameSession& game, uint8_t action,
-                                              const std::vector<SkinLayerDTO>& skin) {
-    // add_player valida (llena, nombre repetido, no participo), asigna el player_id,
-    // responde OK por responses_queue y registra la cola en el ClientsManager de la sesion.
-    JoinResult result = game.add_player(player_name, skin, action, responses_queue);
-    if (!result.accepted)
-        return fail_response(action, result.error);
-
-    return JoinedGame{&game, result.player_id};
+std::optional<JoinedGame> LobbyHandler::joined_or_fail(uint8_t action, const EnterResult& entered) {
+    if (entered.session == nullptr)
+        return fail_response(action, entered.error);
+    return JoinedGame{entered.session, entered.player_id};
 }
 
 std::optional<JoinedGame> LobbyHandler::list_maps() {

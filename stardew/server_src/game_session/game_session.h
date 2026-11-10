@@ -74,6 +74,11 @@ public:
     uint16_t get_id() const { return game_id; }
     GameInfoDTO get_info(const std::string& player_name);
 
+    bool has_connected_players();
+    SaveHeader get_header();
+    uint8_t get_map_id() const { return map_id; }
+    std::map<std::string, std::vector<SkinLayerDTO>> get_member_skins();
+
     ~GameSession();
 };
 

@@ -19,6 +19,8 @@ class ReceiverHandler {
 private:
     using SettingsHandler = std::function<void(const OperationDTO&)>;
 
+    GamesManager& games;
+
     Queue<ServerResponseDTO>& responses_queue;  // esto lo lee el sender
     LobbyHandler lobby;
 

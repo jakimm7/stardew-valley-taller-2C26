@@ -1,12 +1,16 @@
 #include "server_receiver.h"
 
 #include <iostream>
+#include <stdexcept>
 
 #include "../../common_src/connection_closed.h"
 
 ServerReceiver::ServerReceiver(ServerProtocol& protocol, GamesManager& games,
                                Queue<ServerResponseDTO>& responses_queue, uint16_t client_id):
-        protocol(protocol), handler(games, responses_queue), client_id(client_id) {}
+        protocol(protocol),
+        responses_queue(responses_queue),
+        handler(games, responses_queue),
+        client_id(client_id) {}
 
 void ServerReceiver::run() {
     try {
@@ -19,4 +23,10 @@ void ServerReceiver::run() {
     }
     // Desconexion sin pasar por el boton de salir (lo sacamos de la partida).
     handler.disconnect();
+
+    try {
+        responses_queue.close();
+    } catch (const std::runtime_error&) {
+        // Ya la habia cerrado ClientHandler::kill
+    }
 }
