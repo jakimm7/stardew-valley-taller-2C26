@@ -18,7 +18,7 @@ private:
 
     int render_direction(std::string direction) const;
     const char* texture_path_for_entity(const EntityRender& entity) const;
-    void set_color_by_id(int id, SDL2pp::Texture& texture) const;
+    void set_color_entity(int id, SDL2pp::Texture& texture, EntityRender entity) const;
 
     void render_background(SDL2pp::Renderer& renderer, TextureManager& texture_manager,
                            const SDL2pp::Rect& camera) const;
@@ -28,7 +28,7 @@ private:
     void render_crop(const EntityRender& soil, int x, int y);
     SDL_Color crop_color(uint8_t seed) const;
 
-    void render_pj(EntityRender entity, int id, SDL2pp::Texture& textura,
+    void render_pj(EntityRender entity, int id, SDL2pp::Texture& texture,
                    const SDL2pp::Rect& camera);
     void render_player(const EntityRender& player, int id, const SDL2pp::Rect& camera);
 

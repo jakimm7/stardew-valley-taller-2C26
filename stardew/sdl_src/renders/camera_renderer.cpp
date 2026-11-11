@@ -137,11 +137,15 @@ SDL_Color CameraRenderer::crop_color(uint8_t seed) const {
     }
 }
 
-void CameraRenderer::set_color_by_id(int id, SDL2pp::Texture& texture) const {
-    if (id != my_id) {
-        texture.SetColorMod(255, 100, 100);
-    } else {
+void CameraRenderer::set_color_entity(int id, SDL2pp::Texture& texture, EntityRender entity) const {
+    if ((id == my_id) || (entity.type == ENTITY_TYPE_NPC) || (entity.type == ENTITY_TYPE_MONSTER)) {
         texture.SetColorMod(255, 255, 255);
+    } else if (id != my_id) {
+        texture.SetColorMod(255, 100, 100);
+    }
+
+    if (entity.state == ENTITY_STATE_UNCONSCIOUS || entity.state == ENTITY_STATE_SLEEPING) {
+        texture.SetColorMod(150, 150, 150);
     }
 }
 
@@ -152,7 +156,7 @@ void CameraRenderer::render_background(SDL2pp::Renderer& renderer, TextureManage
     renderer.Copy(*background, camera, SDL2pp::Rect(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT));
 }
 
-void CameraRenderer::render_pj(EntityRender entity, int id, SDL2pp::Texture& textura,
+void CameraRenderer::render_pj(EntityRender entity, int id, SDL2pp::Texture& texture,
                                const SDL2pp::Rect& camera) {
     int direction_row = render_direction(entity.direction);
 
@@ -162,17 +166,9 @@ void CameraRenderer::render_pj(EntityRender entity, int id, SDL2pp::Texture& tex
     SDL2pp::Rect dst_rect((entity.x) - camera.x, ((entity.y) + SPRITE_DRAW_OFFSET_Y) - camera.y,
                           SPRITE_DRAW_WIDTH, SPRITE_DRAW_HEIGHT);
 
-    if (entity.type == ENTITY_TYPE_NPC) {
-        textura.SetColorMod(255, 255, 255);
-    } else if (entity.type == ENTITY_TYPE_MONSTER) {
-        textura.SetColorMod(255, 255, 255);
-    } else {
-        set_color_by_id(id, textura);
-    }
-    if (entity.state == ENTITY_STATE_UNCONSCIOUS || entity.state == ENTITY_STATE_SLEEPING) {
-        textura.SetColorMod(150, 150, 150);
-    }
-    renderer.Copy(textura, src_rect, dst_rect);
+    set_color_entity(id, texture, entity);
+
+    renderer.Copy(texture, src_rect, dst_rect);
 }
 
 // Jugador con su skin del lobby: 6 capas superpuestas, mirando hacia su direccion.
@@ -313,9 +309,9 @@ void CameraRenderer::render_loot(const SDL2pp::Rect& camera) {
         const ItemTexture item_texture = texture_manager.get_item_texture(drop.item_id);
         item_texture.texture->SetColorMod(255, 255, 255);
         renderer.Copy(*item_texture.texture,
-                  item_texture.has_source_rect
-                      ? SDL2pp::Optional<SDL2pp::Rect>(item_texture.source)
-                      : SDL2pp::NullOpt,
+                      item_texture.has_source_rect ?
+                              SDL2pp::Optional<SDL2pp::Rect>(item_texture.source) :
+                              SDL2pp::NullOpt,
                       SDL2pp::Rect(drop.pos_x - camera.x, drop.pos_y - camera.y, LOOT_DRAW_SIZE,
                                    LOOT_DRAW_SIZE));
     }
@@ -333,9 +329,9 @@ void CameraRenderer::render_selected_item(const EntityRender& player, const SDL2
 
     const ItemTexture item_texture = texture_manager.get_item_texture(item_id);
     renderer.Copy(*item_texture.texture,
-                  item_texture.has_source_rect
-                          ? SDL2pp::Optional<SDL2pp::Rect>(item_texture.source)
-                          : SDL2pp::NullOpt,
+                  item_texture.has_source_rect ?
+                          SDL2pp::Optional<SDL2pp::Rect>(item_texture.source) :
+                          SDL2pp::NullOpt,
                   SDL2pp::Rect(player.x - camera.x + SPRITE_DRAW_WIDTH / 2,
                                player.y - camera.y + SPRITE_DRAW_HEIGHT / 2, 25, 25));
 }
