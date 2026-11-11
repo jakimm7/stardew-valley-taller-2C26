@@ -42,6 +42,7 @@ Game::Game(int id_jugador, ClientProtocol& protocol):
 
     sound_manager.load_sound("player_damage", "assets/sfx/ow.wav");
     sound_manager.load_sound("enemy_damage", "assets/sfx/hitEnemy.wav");
+    sound_manager.load_sound("money", "assets/sfx/coins.wav");
 
     SDL_Surface* cursor_surface = IMG_Load(NORMAL_CURSOR_PATH);
     if (cursor_surface != nullptr) {

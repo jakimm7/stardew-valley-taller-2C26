@@ -12,4 +12,8 @@ void SoundPlayer::update() {
         sound_manager.play_sound("enemy_damage");
         game_state.clear_enemy_damage_flag();
     }
+    if (game_state.did_player_exchange_money()) {
+        sound_manager.play_sound("money");
+        game_state.clear_money_exchange_flag();
+    }
 }

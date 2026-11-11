@@ -28,15 +28,18 @@ private:
     // Flags para los sonidos de daño
     bool player_took_damage_flag = false;
     bool enemy_took_damage_flag = false;
+    bool player_do_money_exchange = false;
 
 public:
     // Metodos para el sound player
     bool did_player_take_damage();
     bool did_enemy_take_damage();
+    bool did_player_exchange_money();
     void clear_player_damage_flag();
     void clear_enemy_damage_flag();
+    void clear_money_exchange_flag();
 
-    void update_entity(int id, int x, int y, uint8_t direction);
+    void update_entity_position(int id, int x, int y, uint8_t direction);
 
     void update_entity_energy(int id, uint8_t energy);
     void update_entity_health(int id, uint8_t health);
@@ -68,7 +71,6 @@ public:
     void update_inventory(int player_id, const std::vector<InventorySlotDTO>& new_inventory);
     void set_selected_inventory_slot(size_t slot);
     size_t get_selected_inventory_slot();
-
 
     void update_entities(const std::vector<EntityDTO>& changed);
     void update_world(const std::vector<EntityDTO>& world);

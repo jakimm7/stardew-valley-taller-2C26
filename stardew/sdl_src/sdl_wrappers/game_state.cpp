@@ -33,16 +33,27 @@ bool GameState::did_enemy_take_damage() {
     std::lock_guard<std::mutex> lock(m);
     return enemy_took_damage_flag;
 }
+bool GameState::did_player_exchange_money() {
+    std::lock_guard<std::mutex> lock(m);
+    return player_do_money_exchange;
+}
+
 void GameState::clear_player_damage_flag() {
     std::lock_guard<std::mutex> lock(m);
     player_took_damage_flag = false;
 }
+
 void GameState::clear_enemy_damage_flag() {
     std::lock_guard<std::mutex> lock(m);
     enemy_took_damage_flag = false;
 }
 
-void GameState::update_entity(int id, int x, int y, uint8_t direction) {
+void GameState::clear_money_exchange_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    player_do_money_exchange = false;
+}
+
+void GameState::update_entity_position(int id, int x, int y, uint8_t direction) {
     std::lock_guard<std::mutex> lock(m);
     entities[id].x = x;
     entities[id].y = y;
@@ -61,6 +72,10 @@ void GameState::update_entity_energy(int id, uint8_t energy) {
 
 void GameState::update_entity_gold(int id, uint16_t gold) {
     std::lock_guard<std::mutex> lock(m);
+    auto entity = entities.find(id);
+    if (entity != entities.end() && static_cast<int>(gold) != entity->second.gold) {
+        player_do_money_exchange = true;
+    }
     entities[id].gold = static_cast<int>(gold);
 }
 
