@@ -42,7 +42,6 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
         game_state.update_entity_gold(my_id, static_cast<uint16_t>(response.gold));
     };
 
-    // chequear si es compatible con el planteamiento de la logica de negocio con npc's!!
     domain_handlers[INTERACT] = [this](const ServerResponseDTO& response) {
         if (response.action == LOOT) {
             game_state.update_inventory(my_id, response.items);

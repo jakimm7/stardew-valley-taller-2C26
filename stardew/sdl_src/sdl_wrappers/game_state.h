@@ -25,7 +25,17 @@ private:
 
     std::string direction_to_state(uint8_t direction);
 
+    // Flags para los sonidos de daño
+    bool player_took_damage_flag = false;
+    bool enemy_took_damage_flag = false;
+
 public:
+    // Metodos para el sound player
+    bool did_player_take_damage();
+    bool did_enemy_take_damage();
+    void clear_player_damage_flag();
+    void clear_enemy_damage_flag();
+
     void update_entity(int id, int x, int y, uint8_t direction);
 
     void update_entity_energy(int id, uint8_t energy);

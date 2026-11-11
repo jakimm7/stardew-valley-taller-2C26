@@ -25,6 +25,23 @@ std::string GameState::direction_to_state(uint8_t direction) {
     }
 }
 
+bool GameState::did_player_take_damage() {
+    std::lock_guard<std::mutex> lock(m);
+    return player_took_damage_flag;
+}
+bool GameState::did_enemy_take_damage() {
+    std::lock_guard<std::mutex> lock(m);
+    return enemy_took_damage_flag;
+}
+void GameState::clear_player_damage_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    player_took_damage_flag = false;
+}
+void GameState::clear_enemy_damage_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    enemy_took_damage_flag = false;
+}
+
 void GameState::update_entity(int id, int x, int y, uint8_t direction) {
     std::lock_guard<std::mutex> lock(m);
     entities[id].x = x;
@@ -77,6 +94,18 @@ void GameState::pass_out_entity(int id) {
 void GameState::update_entity_stats(int id, uint16_t hp, uint16_t energy, uint16_t gold,
                                     bool unconscious) {
     std::lock_guard<std::mutex> lock(m);
+
+    if (entities.find(id) != entities.end()) {
+        int hp_viejo = entities[id].hp;
+        if (static_cast<int>(hp) < hp_viejo) {
+            if (entities[id].type == ENTITY_TYPE_PLAYER) {
+                player_took_damage_flag = true;
+            } else if (entities[id].type == ENTITY_TYPE_MONSTER) {
+                enemy_took_damage_flag = true;
+            }
+        }
+    }
+
     entities[id].hp = static_cast<int>(hp);
     entities[id].energy = static_cast<int>(energy);
     entities[id].gold = static_cast<int>(gold);
@@ -88,8 +117,7 @@ void GameState::update_entity_stats(int id, uint16_t hp, uint16_t energy, uint16
 
 void GameState::add_chat_message(const std::string& message) {
     std::lock_guard<std::mutex> lock(m);
-    chat_messages.push_back(
-            ChatMessage{message, std::chrono::steady_clock::now()});
+    chat_messages.push_back(ChatMessage{message, std::chrono::steady_clock::now()});
     if (chat_messages.size() > 3)
         chat_messages.erase(chat_messages.begin());
 }
@@ -106,8 +134,7 @@ std::vector<std::string> GameState::get_chat_messages() {
 
     std::vector<std::string> messages;
     messages.reserve(chat_messages.size());
-    for (const ChatMessage& message: chat_messages)
-        messages.push_back(message.text);
+    for (const ChatMessage& message: chat_messages) messages.push_back(message.text);
     return messages;
 }
 
@@ -214,6 +241,10 @@ void GameState::update_entities(const std::vector<EntityDTO>& changed) {
     std::lock_guard<std::mutex> lock(m);
     for (const auto& entity: changed) {
         EntityRender& current = entities[render_id_for(entity)];
+        if (entity.type == ENTITY_TYPE_MONSTER && current.type == ENTITY_TYPE_MONSTER &&
+            static_cast<int>(entity.hp) < current.hp) {
+            enemy_took_damage_flag = true;
+        }
         // ENTITY_UPDATE viaja sin skin: se conserva la que llego en el snapshot
         std::vector<SkinLayerDTO> skin = std::move(current.skin);
         current = to_render(entity, direction_to_state(entity.direction));

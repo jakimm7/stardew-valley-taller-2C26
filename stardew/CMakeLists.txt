@@ -46,6 +46,7 @@ if(TALLER_CLIENT)
     set(SDL2MIXER_MOD OFF CACHE BOOL "" FORCE)
     set(SDL2MIXER_OPUS OFF CACHE BOOL "" FORCE)
     set(SDL2MIXER_WAVPACK OFF CACHE BOOL "" FORCE)
+    set(SDL2PP_WITH_MIXER ON CACHE BOOL "Enable SDL2_mixer support" FORCE)
     set(SDL2PP_WITH_TTF ON CACHE BOOL "" FORCE)
     FetchContent_MakeAvailable(SDL2 SDL2_image SDL2_mixer SDL2_ttf libSDL2pp)
 
@@ -65,7 +66,7 @@ if(TALLER_CLIENT)
     target_include_directories(taller_client PRIVATE ${libSDL2pp_SOURCE_DIR})
     target_include_directories(taller_client PRIVATE ${SDL2_ttf_SOURCE_DIR})
     target_link_libraries(taller_client taller_common SDL2pp::SDL2pp
-            SDL2_image::SDL2_image Qt${QT_VERSION_MAJOR}::Widgets)
+            SDL2_image::SDL2_image Qt${QT_VERSION_MAJOR}::Widgets SDL2_mixer::SDL2_mixer ) 
     set_target_properties(taller_client PROPERTIES OUTPUT_NAME taller_cliente AUTOMOC ON)
 endif()
 

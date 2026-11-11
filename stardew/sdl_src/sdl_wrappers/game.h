@@ -10,6 +10,8 @@
 #include "../../client_src/network/client_sender.h"
 #include "../../common_src/dtos.h"
 #include "../../common_src/queue.h"
+#include "../audio/sound_manager.h"
+#include "../audio/sound_player.h"
 #include "../renders/camera_renderer.h"
 #include "../renders/inventory_renderer.h"
 #include "../renders/shop_renderer.h"
@@ -19,6 +21,7 @@
 #include "input_handler.h"
 #include "output_handler.h"
 #include "texture_manager.h"
+
 
 class Game {
 private:
@@ -46,6 +49,9 @@ private:
     InputHandler input_handler;
     OutputHandler output_handler;
     SDL_Cursor* my_cursor = nullptr;
+
+    SoundManager sound_manager;
+    SoundPlayer sound_player;
 
     void render_game();
     void close_everything();
