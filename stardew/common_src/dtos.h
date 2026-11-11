@@ -3,6 +3,7 @@
 
 #include <chrono>
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -136,6 +137,11 @@ struct MerchantDialog {
 struct ChatMessage {
     std::string text;
     std::chrono::steady_clock::time_point created_at;
+};
+
+struct SoundTrigger {
+    std::function<bool()> check_and_clear_condition;
+    std::string sound_id;
 };
 
 #endif

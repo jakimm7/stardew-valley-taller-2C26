@@ -26,6 +26,7 @@ private:
     std::string direction_to_state(uint8_t direction);
 
     // Flags para los sonidos de daño
+    // DESPUES PINTARIA HACER UN DTO
     bool player_took_damage_flag = false;
     bool enemy_took_damage_flag = false;
     bool player_do_money_exchange = false;

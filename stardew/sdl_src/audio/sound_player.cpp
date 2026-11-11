@@ -1,19 +1,40 @@
 #include "sound_player.h"
 
-SoundPlayer::SoundPlayer(SoundManager& sound_manager, GameState& game_state):
-        sound_manager(sound_manager), game_state(game_state) {}
+SoundPlayer::SoundPlayer(SoundManager& sound_manager, GameState& game_stat):
+        sound_manager(sound_manager), game_state(game_stat) {
+
+    triggers.push_back({[this]() {
+                            if (game_state.did_player_take_damage()) {
+                                game_state.clear_player_damage_flag();
+                                return true;
+                            }
+                            return false;
+                        },
+                        "player_damage"});
+
+    triggers.push_back({[this]() {
+                            if (game_state.did_enemy_take_damage()) {
+                                game_state.clear_enemy_damage_flag();
+                                return true;
+                            }
+                            return false;
+                        },
+                        "enemy_damage"});
+
+    triggers.push_back({[this]() {
+                            if (game_state.did_player_exchange_money()) {
+                                game_state.clear_money_exchange_flag();
+                                return true;
+                            }
+                            return false;
+                        },
+                        "money"});
+}
 
 void SoundPlayer::update() {
-    if (game_state.did_player_take_damage()) {
-        sound_manager.play_sound("player_damage");
-        game_state.clear_player_damage_flag();
-    }
-    if (game_state.did_enemy_take_damage()) {
-        sound_manager.play_sound("enemy_damage");
-        game_state.clear_enemy_damage_flag();
-    }
-    if (game_state.did_player_exchange_money()) {
-        sound_manager.play_sound("money");
-        game_state.clear_money_exchange_flag();
+    for (const auto& trigger: triggers) {
+        if (trigger.check_and_clear_condition()) {
+            sound_manager.play_sound(trigger.sound_id);
+        }
     }
 }
