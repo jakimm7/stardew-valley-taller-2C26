@@ -49,6 +49,8 @@ private:
     InputHandler input_handler;
     OutputHandler output_handler;
     SDL_Cursor* my_cursor = nullptr;
+    bool menu_open = false;
+    bool return_to_lobby = false;
 
     SoundManager sound_manager;
     SoundPlayer sound_player;
@@ -60,7 +62,7 @@ public:
     explicit Game(int id_jugador, ClientProtocol& protocol);
     ~Game();
 
-    void execute();
+    bool execute();
 };
 
 #endif

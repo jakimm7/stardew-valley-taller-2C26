@@ -260,6 +260,26 @@ constexpr char PATH_SILVER[] = "assets/img/Caverns/Mining/iron.png";
 constexpr char PATH_MILK[] = "assets/img/Farm/Animals/milk.png";
 constexpr char PATH_EGG[] = "assets/img/Farm/Animals/egg.png";
 
+// Ventana de pausa
+constexpr int MENU_DIALOG_X = MERCHANT_DIALOG_X;
+constexpr int MENU_DIALOG_Y = MERCHANT_DIALOG_Y;
+constexpr int MENU_DIALOG_WIDTH = MERCHANT_DIALOG_WIDTH;
+constexpr int MENU_DIALOG_HEIGHT = MERCHANT_DIALOG_HEIGHT;
+constexpr int MENU_OPTION_WIDTH = 500;
+constexpr int MENU_OPTION_HEIGHT = 38;
+constexpr int MENU_OPTION_X = MENU_DIALOG_X + (MENU_DIALOG_WIDTH - MENU_OPTION_WIDTH) / 2;
+constexpr int MENU_OPTION_Y = MENU_DIALOG_Y + 105;
+constexpr int MENU_OPTION_GAP = 12;
+constexpr int CODE_PADDING = 315;
+constexpr char RETURN_GAME[] = "Reanudar juego";
+constexpr char MAKE_MULTIPLAYER[] = "Hacer multijugador";
+constexpr char BACK_TO_LOBBY[] = "Volver al lobby";
+constexpr char EXIT_GAME[] = "Salir al escritorio";
+constexpr char PAUSE[] = "Pausa";
+constexpr int PAUSE_PADDING = 24;
+constexpr int PAUSE_SIZE = 26;
+constexpr int PAUSE_POS_Y = MENU_DIALOG_Y + PAUSE_PADDING;
+constexpr char MULTIPLAYER_CODE[] = "Codigo multiplayer: ";
 }  // namespace SDL_Constants
 
 #endif  // SDL_CONSTANTS_H

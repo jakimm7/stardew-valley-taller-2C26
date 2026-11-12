@@ -14,20 +14,28 @@ private:
     Queue<OperationDTO>& outgoing_queue;
     std::atomic<bool>& is_running;
     GameState& game_state;
+    bool& menu_open;
+    bool& return_to_lobby;
     bool writing_chat = false;
     std::string chat_text;
 
     void handle_keydown(const SDL_Event& event);
+
     void handle_clicking_npc(const SDL_Event& event);
+    void handle_clicking_menu(const SDL_Event& event);
+
     void handle_mouse_click(const SDL_Event& event);
+
     void handle_chat_typing(const SDL_Event& event);
     void send_chat_message();
     void open_chat(const std::string& initial_text);
     void close_chat();
+
     void pick_up_nearest_loot();
 
 public:
     InputHandler(int id, Queue<OperationDTO>& queue, std::atomic<bool>& running_flag,
-                 GameState& game_state);
+                 GameState& game_state, bool& menu_open, bool& return_to_lobby);
+
     void poll_events();
 };

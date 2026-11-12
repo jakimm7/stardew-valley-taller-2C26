@@ -278,6 +278,16 @@ std::vector<LootDTO> GameState::get_loot() {
     return loot;
 }
 
+void GameState::set_multiplayer_code(const std::string& code) {
+    std::lock_guard<std::mutex> lock(m);
+    multiplayer_code = code;
+}
+
+std::string GameState::get_multiplayer_code() {
+    std::lock_guard<std::mutex> lock(m);
+    return multiplayer_code;
+}
+
 void GameState::update_world(const std::vector<EntityDTO>& world) {
     std::lock_guard<std::mutex> lock(m);
     entities.clear();
