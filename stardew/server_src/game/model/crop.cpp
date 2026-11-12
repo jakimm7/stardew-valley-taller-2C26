@@ -34,6 +34,16 @@ uint16_t Crop::harvest_item() const { return harvest; }
 
 bool Crop::is_mature() const { return days_grown >= days_to_mature; }
 
+uint8_t Crop::growth_state() const {
+    if (days_grown < days_to_mature / 2){
+        return CROP_STATE_SPROUT;
+    } else if (days_grown < days_to_mature){
+        return CROP_STATE_GROWING;
+    } else {
+        return CROP_STATE_MATURE;
+    }
+}
+
 std::optional<Crop> Crop::from_save(uint16_t seed_type, uint16_t days_grown, bool watered,
                                     const CropsConfig& config) {
     std::optional<Crop> crop = from_seed(seed_type, config);

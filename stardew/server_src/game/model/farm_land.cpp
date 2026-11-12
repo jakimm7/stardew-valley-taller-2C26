@@ -34,10 +34,10 @@ std::vector<EntityDTO> FarmLand::to_entity_dtos() const {
         ent.pos_y = static_cast<uint16_t>(tile_y * TILE_SIZE);
         if (crop) {
             ent.kind = static_cast<uint8_t>(crop->seed_type());
-            ent.state = crop->is_mature() ? CROP_STATE_MATURE : CROP_STATE_GROWING;
+            ent.state = crop->growth_state();
         } else {
             ent.kind = ITEM_NONE;
-            ent.state = CROP_STATE_GROWING;
+            ent.state = CROP_STATE_SPROUT;
         }
         entities.push_back(ent);
     }

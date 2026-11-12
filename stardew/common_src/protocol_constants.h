@@ -65,8 +65,9 @@ constexpr uint8_t ENTITY_STATE_UNCONSCIOUS = 1;
 constexpr uint8_t ENTITY_STATE_SLEEPING = 2;
 
 // Estado del cultivo en una entidad ENTITY_TYPE_SOIL (la semilla plantada va en `kind`)
-constexpr uint8_t CROP_STATE_GROWING = 0;
-constexpr uint8_t CROP_STATE_MATURE = 1;
+constexpr uint8_t CROP_STATE_SPROUT = 0;
+constexpr uint8_t CROP_STATE_GROWING = 1;
+constexpr uint8_t CROP_STATE_MATURE = 2;
 
 // Acciones del dominio SERVER_IMPULSE
 constexpr uint8_t TIME_UPDATE = 0;

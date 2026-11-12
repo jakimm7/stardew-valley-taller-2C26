@@ -25,6 +25,7 @@ public:
     uint16_t seed_type() const;
     uint16_t harvest_item() const;
     bool is_mature() const;
+    uint8_t growth_state() const;
 
     // Riego: dura hasta el proximo dia. Devuelve false si ya estaba regado o ya esta maduro.
     bool water();
