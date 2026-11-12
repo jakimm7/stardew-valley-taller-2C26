@@ -16,8 +16,13 @@ using namespace Protocol_constants;
 using namespace SDL_Constants;
 
 InputHandler::InputHandler(int id, Queue<OperationDTO>& queue, std::atomic<bool>& running_flag,
-                           GameState& state):
-        my_id(id), outgoing_queue(queue), is_running(running_flag), game_state(state) {
+                           GameState& state, bool& menu_open_flag, bool& return_to_lobby_flag):
+        my_id(id),
+        outgoing_queue(queue),
+        is_running(running_flag),
+        game_state(state),
+        menu_open(menu_open_flag),
+        return_to_lobby(return_to_lobby_flag) {
     // SDL arranca con el ingreso de texto activado: lo apagamos hasta que se abra el chat,
     // asi las teclas no generan SDL_TEXTINPUT que handle_keydown leeria como teclas.
     SDL_StopTextInput();
@@ -112,7 +117,6 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
             {SDLK_F3, OperationDTO{.domain = MAP, .action = HOME}},
             {SDLK_F4, OperationDTO{.domain = MAP, .action = CAVE}},
             {SDLK_q, OperationDTO{.domain = INTERACT, .action = BED}},
-            {SDLK_m, OperationDTO{.domain = SETTINGS, .action = MULTIPLAYER}},
             {SDLK_j, OperationDTO{.domain = DECREASE_HP,
                                   .action = DECREASE_HP_ACT,
                                   .target_id = static_cast<uint16_t>(my_id)}},
@@ -130,9 +134,28 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
         return;
     }
 
+    if (menu_open) {
+        if (event.key.keysym.sym == SDLK_ESCAPE || event.key.keysym.sym == SDLK_1) {
+            menu_open = false;
+        } else if (event.key.keysym.sym == SDLK_2) {
+            outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = MULTIPLAYER});
+        } else if (event.key.keysym.sym == SDLK_3) {
+            return_to_lobby = true;
+            is_running = false;
+        } else if (event.key.keysym.sym == SDLK_4) {
+            is_running = false;
+        }
+        return;
+    }
+
     if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE &&
         game_state.get_merchant_dialog()) {
         game_state.close_merchant();
+        return;
+    }
+
+    if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE) {
+        menu_open = true;
         return;
     }
 
@@ -206,7 +229,33 @@ void InputHandler::handle_clicking_npc(const SDL_Event& event) {
     }
 }
 
+void InputHandler::handle_clicking_menu(const SDL_Event& event) {
+    for (int option = 0; option < 4; ++option) {
+        const int option_y = MENU_OPTION_Y + option * (MENU_OPTION_HEIGHT + MENU_OPTION_GAP);
+        if (event.button.x < MENU_OPTION_X || event.button.x > MENU_OPTION_X + MENU_OPTION_WIDTH ||
+            event.button.y < option_y || event.button.y > option_y + MENU_OPTION_HEIGHT)
+            continue;
+
+        if (option == 0) {
+            menu_open = false;
+        } else if (option == 1) {
+            outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = MULTIPLAYER});
+        } else if (option == 2) {
+            return_to_lobby = true;
+            is_running = false;
+        } else {
+            is_running = false;
+        }
+        return;
+    }
+}
+
 void InputHandler::handle_mouse_click(const SDL_Event& event) {
+    if (menu_open) {
+        handle_clicking_menu(event);
+        return;
+    }
+
     handle_clicking_npc(event);
 
     auto entities = game_state.get_copy();

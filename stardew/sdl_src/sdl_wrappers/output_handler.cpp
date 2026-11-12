@@ -137,6 +137,7 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
 
 void OutputHandler::set_title(const ServerResponseDTO& response) const {
     std::cout << "Codigo multiplayer: " << response.join_code << std::endl;
+    game_state.set_multiplayer_code(response.join_code);
     window.SetTitle("Cliente Multijugador - Jugador " + std::to_string(my_id) +
                     " - Codigo: " + response.join_code);
 }

@@ -21,6 +21,7 @@ private:
     std::unordered_map<int, std::vector<InventorySlotDTO>> players_inventories;
     std::optional<MerchantDialog> merchant_dialog;
     std::vector<LootDTO> loot;  // loot del piso de la zona actual
+    std::string multiplayer_code;
     std::mutex m;
 
     std::string direction_to_state(uint8_t direction);
@@ -79,6 +80,9 @@ public:
     // Loot del piso: LOOT_UPDATE trae siempre el de toda la zona, asi que se reemplaza entero
     void set_loot(const std::vector<LootDTO>& zone_loot);
     std::vector<LootDTO> get_loot();
+
+    void set_multiplayer_code(const std::string& code);
+    std::string get_multiplayer_code();
 };
 
 #endif

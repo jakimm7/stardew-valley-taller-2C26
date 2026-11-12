@@ -26,11 +26,11 @@ Game::Game(int id_jugador, ClientProtocol& protocol):
         camera_renderer(renderer, texture_manager, game_state, id_jugador),
         inventory_renderer(my_id, renderer, texture_manager, game_state),
         shop_renderer(renderer, game_state),
-        ui_renderer(my_id, renderer, texture_manager, game_state),
+        ui_renderer(my_id, renderer, texture_manager, game_state, menu_open),
         protocol(protocol),
         sender(protocol, outgoing),
         receiver(protocol, incoming),
-        input_handler(my_id, outgoing, running, game_state),
+        input_handler(my_id, outgoing, running, game_state, menu_open, return_to_lobby),
         output_handler(id_jugador, window, running, incoming, game_state),
         sound_manager(),
         sound_player(sound_manager, game_state) {
@@ -70,7 +70,7 @@ void Game::render_game() {
     renderer.Present();
 }
 
-void Game::execute() {
+bool Game::execute() {
     sender.start();
     receiver.start();
 
@@ -82,6 +82,7 @@ void Game::execute() {
     }
 
     close_everything();
+    return return_to_lobby;
 }
 
 Game::~Game() {
