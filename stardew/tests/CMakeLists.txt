@@ -1,6 +1,23 @@
+# Los .cpp de common_src NO van aca: ya estan en taller_common, que se linkea desde el CMakeLists raiz.
 target_sources(taller_tests
         PRIVATE
-        # .cpp files
+        # Tests
+        test_connection.cpp
+        session_admin_test.cpp
+        # Protocolo del servidor
+        ../server_src/network/server_deserializer.cpp
+        ../server_src/network/server_protocol.cpp
+        ../server_src/network/server_serializer.cpp
+        # Protocolo del cliente
+        ../client_src/network/client_deserializer.cpp
+        ../client_src/network/client_protocol.cpp
+        ../client_src/network/client_serializer.cpp
         PUBLIC
-        # .h files
-)
+        test_connection.h
+        ../server_src/network/server_deserializer.h
+        ../server_src/network/server_protocol.h
+        ../server_src/network/server_serializer.h
+        ../client_src/network/client_deserializer.h
+        ../client_src/network/client_protocol.h
+        ../client_src/network/client_serializer.h
+        )
