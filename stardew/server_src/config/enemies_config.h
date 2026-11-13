@@ -8,9 +8,21 @@ struct EnemyStats {
     uint16_t damage;
 };
 
+// Movimiento de los enemigos ([enemies] en server.toml). Velocidades en px por tick.
+struct EnemyMovementConfig {
+    float wander_speed;         // velocidad deambulando
+    float wander_radius;        // cuanto se aleja de su spawn al deambular
+    int wander_min_wait_ticks;  // pausa minima entre paseos
+    int wander_max_wait_ticks;  // pausa maxima entre paseos
+    float chase_radius;         // a cuantos px detecta a un jugador
+    float chase_speed;          // velocidad persiguiendo
+    float chase_stop_ratio;     // frena a attack_range * ratio del jugador (0 a 1)
+};
+
 struct EnemiesConfig {
     uint16_t attack_range;
     uint16_t attack_cooldown_ticks;
+    EnemyMovementConfig movement;
     double gold_drop_chance;
     uint16_t min_gold_drop;
     uint16_t max_gold_drop;

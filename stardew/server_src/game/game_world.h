@@ -44,7 +44,7 @@ private:
     void enemies_attack(int ticks);
 
     void reward_kill(Player& killer, const Enemy& enemy);
-
+    const Player* chase_target(const Enemy& enemy) const;
     void use_tool(Player& player, uint16_t tool_type, ServerResponseDTO& response);
     void attack_enemy(Player& player, ServerResponseDTO& response);
     void till_soil(Player& player, ServerResponseDTO& response);

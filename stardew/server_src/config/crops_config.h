@@ -9,6 +9,8 @@ struct CropsConfig {
     uint16_t spring_onion_days;
     uint16_t potato_days;
     uint16_t pumpkin_days;
+    // Fraccion del crecimiento (0 a 1) que el cultivo se ve como brote antes de pasar a intermedio
+    double sprout_ratio;
 };
 
 #endif

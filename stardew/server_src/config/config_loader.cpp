@@ -204,11 +204,34 @@ double load_chance(const toml::node_view<const toml::node>& section, const char*
     return chance;
 }
 
+float load_positive(const toml::node_view<const toml::node>& section, const char* key) {
+    const double value = require<double>(section, key);
+    if (value <= 0.0)
+        throw std::runtime_error(std::string("config: ") + key + " debe ser mayor a 0");
+    return static_cast<float>(value);
+}
+
+EnemyMovementConfig load_enemy_movement(const toml::node_view<const toml::node>& section) {
+    EnemyMovementConfig cfg{};
+    cfg.wander_speed = load_positive(section, "wander_speed");
+    cfg.wander_radius = load_positive(section, "wander_radius");
+    cfg.wander_min_wait_ticks = require<int>(section, "wander_min_wait_ticks");
+    cfg.wander_max_wait_ticks = require<int>(section, "wander_max_wait_ticks");
+    if (cfg.wander_min_wait_ticks < 0 || cfg.wander_min_wait_ticks > cfg.wander_max_wait_ticks)
+        throw std::runtime_error(
+                "config: wander_min_wait_ticks debe ser >= 0 y <= wander_max_wait_ticks");
+    cfg.chase_radius = load_positive(section, "chase_radius");
+    cfg.chase_speed = load_positive(section, "chase_speed");
+    cfg.chase_stop_ratio = static_cast<float>(load_chance(section, "chase_stop_ratio"));
+    return cfg;
+}
+
 EnemiesConfig ConfigLoader::load_enemies() const {
     auto section = data["enemies"];
     EnemiesConfig cfg{};
     cfg.attack_range = require<uint16_t>(section, "attack_range");
     cfg.attack_cooldown_ticks = require<uint16_t>(section, "attack_cooldown_ticks");
+    cfg.movement = load_enemy_movement(section);
     cfg.gold_drop_chance = load_chance(section, "gold_drop_chance");
     cfg.min_gold_drop = require<uint16_t>(section, "min_gold_drop");
     cfg.max_gold_drop = require<uint16_t>(section, "max_gold_drop");
@@ -237,5 +260,6 @@ CropsConfig ConfigLoader::load_crops() const {
     cfg.spring_onion_days = load_crop_days(section, "spring_onion_days");
     cfg.potato_days = load_crop_days(section, "potato_days");
     cfg.pumpkin_days = load_crop_days(section, "pumpkin_days");
+    cfg.sprout_ratio = load_chance(section, "sprout_ratio");
     return cfg;
 }

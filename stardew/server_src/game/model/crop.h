@@ -12,9 +12,10 @@ private:
     uint16_t harvest;
     uint16_t days_grown;
     uint16_t days_to_mature;
+    uint16_t sprout_days;  // dias que se ve como brote antes de pasar a intermedio
     bool watered;
 
-    Crop(uint16_t seed, uint16_t harvest, uint16_t days_to_mature);
+    Crop(uint16_t seed, uint16_t harvest, uint16_t days_to_mature, double sprout_ratio);
 
 public:
     static std::optional<Crop> from_seed(uint16_t seed_type, const CropsConfig& config);

@@ -1,6 +1,7 @@
 #include "game_world.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 
 #include "../../common_src/map_constants.h"
@@ -216,8 +217,19 @@ ServerResponseDTO GameWorld::build_player_chat(uint16_t sender_id, const Operati
 }
 
 void GameWorld::update(int ticks_to_advance) {
-    for (auto& enemy: enemies)
-        enemy->wander(ticks_to_advance, rng);
+    // Frena antes del rango de ataque (que es por eje) para quedar seguro dentro
+    const EnemyMovementConfig& movement = config.enemies.movement;
+    const float stop_distance = config.enemies.attack_range * movement.chase_stop_ratio;
+    for (auto& enemy: enemies) {
+        // Solo persiguen los que pegan cuerpo a cuerpo (la calavera no)
+        const Player* target =
+                melee_damage(enemy->get_kind()) > 0 ? chase_target(*enemy) : nullptr;
+        if (target)
+            enemy->chase(target->get_x(), target->get_y(), ticks_to_advance, stop_distance,
+                         movement);
+        else
+            enemy->wander(ticks_to_advance, rng, movement);
+    }
     enemies_attack(ticks_to_advance);
 
     new_day_started = false;
@@ -722,4 +734,21 @@ void GameWorld::plant_seed(Player& player, uint16_t slot, uint16_t seed_type,
     zone_changed = true;
     response.status = STATUS_OK;
     response.message = "Plantaste " + item_name(seed_type);
+}
+
+const Player* GameWorld::chase_target(const Enemy& enemy) const {
+    const Player* target = nullptr;
+    float best_distance = config.enemies.movement.chase_radius;
+    for (const auto& [id, player]: players) {
+        if (player.get_zone() != enemy.get_zone() || player.is_unconscious() ||
+            player.is_sleeping_right_now())
+            continue;
+        const float distance = std::hypot(float(player.get_x()) - enemy.get_x(),
+                                          float(player.get_y()) - enemy.get_y());
+        if (distance <= best_distance) {
+            best_distance = distance;
+            target = &player;
+        }
+    }
+    return target;
 }

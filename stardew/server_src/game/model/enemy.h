@@ -6,6 +6,7 @@
 #include <optional>
 #include <random>
 
+#include "../../config/enemies_config.h"
 #include "item.h"
 
 class Enemy {
@@ -29,7 +30,10 @@ public:
     EntityDTO to_entity_dto() const;
     bool move_towards(float tx, float ty, float step);
     void set_position(float x, float y);
-    void wander(int ticks, std::mt19937& rng);
+    void wander(int ticks, std::mt19937& rng, const EnemyMovementConfig& cfg);
+    // Camina hacia el jugador (px, py) y frena a `stop_distance` de el.
+    void chase(uint16_t px, uint16_t py, int ticks, float stop_distance,
+               const EnemyMovementConfig& cfg);
     uint8_t get_zone() const;
     uint16_t get_x() const;
     uint16_t get_y() const;

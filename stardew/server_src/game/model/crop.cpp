@@ -6,23 +6,24 @@
 
 using namespace Protocol_constants;
 
-Crop::Crop(uint16_t seed, uint16_t harvest, uint16_t days_to_mature):
+Crop::Crop(uint16_t seed, uint16_t harvest, uint16_t days_to_mature, double sprout_ratio):
         seed(seed),
         harvest(harvest),
         days_grown(0),
         days_to_mature(days_to_mature),
+        sprout_days(static_cast<uint16_t>(days_to_mature * sprout_ratio)),
         watered(false) {}
 
 std::optional<Crop> Crop::from_seed(uint16_t seed_type, const CropsConfig& config) {
     switch (seed_type) {
         case ITEM_STRAWBERRY_SEED:
-            return Crop(seed_type, ITEM_STRAWBERRY, config.strawberry_days);
+            return Crop(seed_type, ITEM_STRAWBERRY, config.strawberry_days, config.sprout_ratio);
         case ITEM_SPRING_ONION_SEED:
-            return Crop(seed_type, ITEM_SPRING_ONION, config.spring_onion_days);
+            return Crop(seed_type, ITEM_SPRING_ONION, config.spring_onion_days, config.sprout_ratio);
         case ITEM_POTATO_SEED:
-            return Crop(seed_type, ITEM_POTATO, config.potato_days);
+            return Crop(seed_type, ITEM_POTATO, config.potato_days, config.sprout_ratio);
         case ITEM_PUMPKIN_SEED:
-            return Crop(seed_type, ITEM_PUMPKIN, config.pumpkin_days);
+            return Crop(seed_type, ITEM_PUMPKIN, config.pumpkin_days, config.sprout_ratio);
         default:
             return std::nullopt;
     }
@@ -35,7 +36,7 @@ uint16_t Crop::harvest_item() const { return harvest; }
 bool Crop::is_mature() const { return days_grown >= days_to_mature; }
 
 uint8_t Crop::growth_state() const {
-    if (days_grown < days_to_mature / 2){
+    if (days_grown < sprout_days){
         return CROP_STATE_SPROUT;
     } else if (days_grown < days_to_mature){
         return CROP_STATE_GROWING;
