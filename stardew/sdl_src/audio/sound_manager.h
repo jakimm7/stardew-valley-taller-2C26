@@ -12,6 +12,7 @@
 class SoundManager {
 private:
     std::unordered_map<std::string, std::shared_ptr<SDL2pp::Chunk>> sounds;
+    std::unordered_map<std::string, int> playing_channels;
     SDL2pp::Mixer mixer;
 
 public:
@@ -20,6 +21,7 @@ public:
 
     void load_sound(const std::string& id, const std::string& path);
     void play_sound(const std::string& id);
+    void stop_sound(const std::string& id);
 };
 
 #endif

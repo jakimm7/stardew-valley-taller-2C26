@@ -35,6 +35,16 @@ void SoundPlayer::update() {
     for (const auto& trigger: triggers) {
         if (trigger.check_and_clear_condition()) {
             sound_manager.play_sound(trigger.sound_id);
+            if (trigger.sound_id == "menu")
+                menu_sound_playing = true;
         }
+    }
+
+    if (game_state.is_menu_active() && !menu_sound_playing) {
+        sound_manager.play_sound("menu");
+        menu_sound_playing = true;
+    } else if (menu_sound_playing && !game_state.is_menu_active()) {
+        sound_manager.stop_sound("menu");
+        menu_sound_playing = false;
     }
 }
