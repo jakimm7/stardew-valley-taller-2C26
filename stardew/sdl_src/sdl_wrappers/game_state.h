@@ -33,6 +33,7 @@ private:
     bool player_do_money_exchange = false;
     bool open_menu = false;
     bool menu_active = false;
+    bool player_water_flag = false;
 
 public:
     // Metodos para el sound player
@@ -41,12 +42,15 @@ public:
     bool did_player_exchange_money();
     bool is_menu_open();
     bool is_menu_active();
+    bool did_player_water();
+    void set_water_flag();
     void set_menu_open_flag();
     void close_menu();
     void clear_player_damage_flag();
     void clear_enemy_damage_flag();
     void clear_money_exchange_flag();
     void clear_menu_open_flag();
+    void clear_water_flag();
 
     void update_entity_position(int id, int x, int y, uint8_t direction);
 

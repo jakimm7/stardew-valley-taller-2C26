@@ -29,6 +29,15 @@ SoundPlayer::SoundPlayer(SoundManager& sound_manager, GameState& game_stat):
                             return false;
                         },
                         "money"});
+
+    triggers.push_back({[this]() {
+                            if (game_state.did_player_water()) {
+                                game_state.clear_water_flag();
+                                return true;
+                            }
+                            return false;
+                        },
+                        "water"});
 }
 
 void SoundPlayer::update() {

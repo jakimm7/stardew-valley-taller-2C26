@@ -112,28 +112,29 @@ void CameraRenderer::render_soil(const EntityRender& soil, const SDL2pp::Rect& c
         render_crop(soil, x, y);
 }
 
-// Provisorio hasta tener sprites: un cuadrado del color del cultivo, chico mientras crece
-// y grande cuando esta listo para cosechar.
 void CameraRenderer::render_crop(const EntityRender& soil, int x, int y) {
-    const SDL_Color color = crop_color(soil.kind);
-    const int size = soil.state == CROP_STATE_MATURE ? CROP_MATURE_SIZE : CROP_GROWING_SIZE;
-    const int offset = (TILE_SIZE - size) / 2;  // centrado en la baldosa
-    renderer.SetDrawColor(color.r, color.g, color.b, 255);
-    renderer.FillRect(SDL2pp::Rect(x + offset, y + offset, size, size));
+    const int source_x = soil.state == CROP_STATE_SPROUT  ? CROP_STAGE_SPROUT_X :
+                         soil.state == CROP_STATE_GROWING ? CROP_STAGE_GROWING_X :
+                         soil.kind == ITEM_POTATO_SEED    ? CROP_STAGE_MATURE_POTATO_X :
+                                                            CROP_STAGE_MATURE_X;
+    const int source_y = crop_row(soil.kind) * CROP_SPRITE_HEIGHT;
+    auto crops = texture_manager.get_texture(PATH_CROPS);
+    renderer.Copy(*crops, SDL2pp::Rect(source_x, source_y, CROP_SPRITE_WIDTH, CROP_SPRITE_HEIGHT),
+                  SDL2pp::Rect(x, y - 10, TILE_SIZE, TILE_SIZE));
 }
 
-SDL_Color CameraRenderer::crop_color(uint8_t seed) const {
+int CameraRenderer::crop_row(uint8_t seed) const {
     switch (seed) {
         case ITEM_STRAWBERRY_SEED:
-            return {200, 40, 60, 255};  // rojo
+            return 0;
         case ITEM_SPRING_ONION_SEED:
-            return {140, 210, 90, 255};  // verde claro
+            return 1;
         case ITEM_POTATO_SEED:
-            return {200, 170, 90, 255};  // marron claro
+            return 2;
         case ITEM_PUMPKIN_SEED:
-            return {240, 140, 30, 255};  // naranja
+            return 3;
         default:
-            return {60, 160, 60, 255};  // verde generico
+            return 0;
     }
 }
 

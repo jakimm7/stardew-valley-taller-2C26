@@ -48,6 +48,16 @@ bool GameState::is_menu_active() {
     return menu_active;
 }
 
+bool GameState::did_player_water() {
+    std::lock_guard<std::mutex> lock(m);
+    return player_water_flag;
+}
+
+void GameState::set_water_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    player_water_flag = true;
+}
+
 void GameState::set_menu_open_flag() {
     std::lock_guard<std::mutex> lock(m);
     open_menu = true;
@@ -78,6 +88,11 @@ void GameState::clear_money_exchange_flag() {
 void GameState::clear_menu_open_flag() {
     std::lock_guard<std::mutex> lock(m);
     open_menu = false;
+}
+
+void GameState::clear_water_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    player_water_flag = false;
 }
 
 void GameState::update_entity_position(int id, int x, int y, uint8_t direction) {

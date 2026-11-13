@@ -39,8 +39,7 @@ ItemTexture TextureManager::get_item_texture(uint16_t item_id) {
         case ITEM_POTATO_SEED:
         case ITEM_PUMPKIN_SEED:
             path = PATH_CROPS;
-            source = SDL2pp::Rect(114, 18 + (item_id - ITEM_STRAWBERRY_SEED) * 32,
-                                  12,
+            source = SDL2pp::Rect(114, 18 + (item_id - ITEM_STRAWBERRY_SEED) * 32, 12,
                                   item_id == ITEM_POTATO_SEED ? 14 : 13);
             has_source_rect = true;
             break;
@@ -49,7 +48,8 @@ ItemTexture TextureManager::get_item_texture(uint16_t item_id) {
         case ITEM_POTATO:
         case ITEM_PUMPKIN:
             path = PATH_CROPS;
-            source = SDL2pp::Rect(128, 16 + (item_id - ITEM_STRAWBERRY) * 32, 16, 16);
+            source = SDL2pp::Rect(CROP_HARVEST_FRUIT_X,
+                                  16 + (item_id - ITEM_STRAWBERRY) * CROP_SPRITE_HEIGHT, 16, 16);
             has_source_rect = true;
             break;
         case ITEM_COAL:

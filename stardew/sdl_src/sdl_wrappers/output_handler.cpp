@@ -82,6 +82,8 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
 
         if (response.action == INVENTORY) {
             game_state.update_inventory(my_id, response.items);
+            if (response.status == STATUS_OK && response.message == "Regaste el cultivo")
+                game_state.set_water_flag();
             if (!response.message.empty())
                 game_state.add_chat_message(response.message);
             return;
