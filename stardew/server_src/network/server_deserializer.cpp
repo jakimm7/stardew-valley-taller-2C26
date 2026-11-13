@@ -206,7 +206,7 @@ Settings_SD::Settings_SD(Protocol& protocol): ServerDeserializer(protocol) {
             return operationDTO;
         };
     }
-    for (uint8_t action: {MULTIPLAYER, EXIT_GAME}) {
+    for (uint8_t action: {MULTIPLAYER, EXIT_GAME, PAUSE_GAME, RESUME_GAME}) {
         this->actionDispatcher[action] = [action]() {
             return OperationDTO{.domain = SETTINGS, .action = action};
         };

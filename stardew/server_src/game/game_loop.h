@@ -19,6 +19,7 @@ private:
     ChatRouter chat_router;
     int ticks_per_second;
     GameSaver& saver;
+    bool paused = false;
 
     void process_pending_commands();
     void handle_operation(const PlayerOperation& operation);

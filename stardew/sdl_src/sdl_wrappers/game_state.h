@@ -31,15 +31,22 @@ private:
     bool player_took_damage_flag = false;
     bool enemy_took_damage_flag = false;
     bool player_do_money_exchange = false;
+    bool open_menu = false;
+    bool menu_active = false;
 
 public:
     // Metodos para el sound player
     bool did_player_take_damage();
     bool did_enemy_take_damage();
     bool did_player_exchange_money();
+    bool is_menu_open();
+    bool is_menu_active();
+    void set_menu_open_flag();
+    void close_menu();
     void clear_player_damage_flag();
     void clear_enemy_damage_flag();
     void clear_money_exchange_flag();
+    void clear_menu_open_flag();
 
     void update_entity_position(int id, int x, int y, uint8_t direction);
 

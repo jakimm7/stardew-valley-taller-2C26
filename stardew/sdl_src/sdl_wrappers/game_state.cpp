@@ -38,6 +38,28 @@ bool GameState::did_player_exchange_money() {
     return player_do_money_exchange;
 }
 
+bool GameState::is_menu_open() {
+    std::lock_guard<std::mutex> lock(m);
+    return open_menu;
+}
+
+bool GameState::is_menu_active() {
+    std::lock_guard<std::mutex> lock(m);
+    return menu_active;
+}
+
+void GameState::set_menu_open_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    open_menu = true;
+    menu_active = true;
+}
+
+void GameState::close_menu() {
+    std::lock_guard<std::mutex> lock(m);
+    open_menu = false;
+    menu_active = false;
+}
+
 void GameState::clear_player_damage_flag() {
     std::lock_guard<std::mutex> lock(m);
     player_took_damage_flag = false;
@@ -51,6 +73,11 @@ void GameState::clear_enemy_damage_flag() {
 void GameState::clear_money_exchange_flag() {
     std::lock_guard<std::mutex> lock(m);
     player_do_money_exchange = false;
+}
+
+void GameState::clear_menu_open_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    open_menu = false;
 }
 
 void GameState::update_entity_position(int id, int x, int y, uint8_t direction) {

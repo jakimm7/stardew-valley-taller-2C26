@@ -21,6 +21,13 @@ ReceiverHandler::ReceiverHandler(GamesManager& games, Queue<ServerResponseDTO>& 
         send_settings_response(EXIT_GAME, 0);
     };
 
+    settings_actions[PAUSE_GAME] = [this](const OperationDTO& operation) {
+        session->push_command(PlayerOperation{player_id, operation});
+    };
+    settings_actions[RESUME_GAME] = [this](const OperationDTO& operation) {
+        session->push_command(PlayerOperation{player_id, operation});
+    };
+
     for (uint8_t action: {SOUND_CONTROL, MUSIC_CONTROL}) {
         settings_actions[action] = [this, action](const OperationDTO& operation) {
             send_settings_response(action, operation.sub_action);

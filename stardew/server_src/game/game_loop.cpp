@@ -29,7 +29,8 @@ void GameLoop::run() {
     try {
         while (should_keep_running()) {
             process_pending_commands();
-            update_game_state(ticks_to_advance);
+            if (!paused)
+                update_game_state(ticks_to_advance);
             ticks_to_advance = 1;
 
             auto elapsed = steady_clock::now() - actual_time;
@@ -74,6 +75,16 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
     if (dto.domain == SETTINGS && dto.action == MULTIPLAYER) {
         saver.set_multiplayer(true);
         saver.save(world.build_save());
+        return;
+    }
+
+    if (dto.domain == SETTINGS && dto.action == PAUSE_GAME) {
+        paused = true;
+        return;
+    }
+
+    if (dto.domain == SETTINGS && dto.action == RESUME_GAME) {
+        paused = false;
         return;
     }
 
@@ -225,7 +236,7 @@ void GameLoop::update_game_state(int ticks_to_advance) {
     ServerResponseDTO enemies = world.build_enemy_update(CAVE);
     if (!enemies.entities.empty())
         send_to_zone(CAVE, enemies);
-        
+
     if (world.is_minute_10_multiple() || world.is_new_day())
         clients_manager.broadcast(world.build_time_change());
 

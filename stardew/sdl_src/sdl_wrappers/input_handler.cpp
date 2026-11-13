@@ -135,15 +135,11 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
     }
 
     if (menu_open) {
-        if (event.key.keysym.sym == SDLK_ESCAPE || event.key.keysym.sym == SDLK_1) {
+        if (event.key.keysym.sym == SDLK_ESCAPE) {
             menu_open = false;
-        } else if (event.key.keysym.sym == SDLK_2) {
-            outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = MULTIPLAYER});
-        } else if (event.key.keysym.sym == SDLK_3) {
-            return_to_lobby = true;
-            is_running = false;
-        } else if (event.key.keysym.sym == SDLK_4) {
-            is_running = false;
+            game_state.close_menu();
+            game_state.clear_menu_open_flag();
+            outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
         }
         return;
     }
@@ -156,6 +152,8 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
 
     if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE) {
         menu_open = true;
+        game_state.set_menu_open_flag();
+        outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = PAUSE_GAME});
         return;
     }
 
@@ -238,12 +236,18 @@ void InputHandler::handle_clicking_menu(const SDL_Event& event) {
 
         if (option == 0) {
             menu_open = false;
+            game_state.close_menu();
+            outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
         } else if (option == 1) {
             outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = MULTIPLAYER});
         } else if (option == 2) {
+            game_state.close_menu();
+            outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
             return_to_lobby = true;
             is_running = false;
         } else {
+            game_state.close_menu();
+            outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
             is_running = false;
         }
         return;
