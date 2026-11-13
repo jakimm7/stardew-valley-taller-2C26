@@ -3,6 +3,7 @@
 
 #include <vector>
 
+#include <SDL2pp/Font.hh>
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../../common_src/dtos.h"
@@ -17,8 +18,12 @@ private:
     SDL2pp::Renderer& renderer;
     TextureManager& texture_manager;
     GameState& game_state;
+    mutable SDL2pp::Font quantity_font;
 
     void render_inventory_bar() const;
+
+    void render_item_quantity(const std::vector<InventorySlotDTO> slots, size_t i, int slot_x,
+                              int slot_y);
     void render_inventory_items();
 
 public:
