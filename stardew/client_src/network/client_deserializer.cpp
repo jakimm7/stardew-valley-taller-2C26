@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "../../common_src/protocol_constants.h"
+#include "../../common_src/map_types.h"
 
 using namespace Protocol_constants;
 
@@ -61,7 +62,8 @@ Movement_CD::Movement_CD(Protocol& protocol): ClientDeserializer(protocol) {
 }
 
 Map_CD::Map_CD(Protocol& protocol): ClientDeserializer(protocol) {
-    for (uint8_t place: {FARM, COMMUNITY_CENTER, MARKET, CAVE, HOME}) {
+    for (int zone = 0; zone < MAX_ZONES; zone++) {
+        const auto place = static_cast<uint8_t>(zone);
         this->actionDispatcher[place] = [this, place]() {
             ServerResponseDTO responseDTO;
             responseDTO.domain = MAP;

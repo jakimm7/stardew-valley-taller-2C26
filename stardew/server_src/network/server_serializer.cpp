@@ -3,6 +3,7 @@
 #include <vector>
 
 #include "../../common_src/protocol_constants.h"
+#include "../../common_src/map_types.h"
 
 using namespace Protocol_constants;
 
@@ -47,8 +48,8 @@ Movement_SS::Movement_SS(Protocol& protocol): ServerSerializer(protocol) {
 }
 
 Map_SS::Map_SS(Protocol& protocol): ServerSerializer(protocol) {
-    for (uint8_t action: {FARM, COMMUNITY_CENTER, MARKET, CAVE, HOME}) {
-        actionDispatcher[action] = [this](const ServerResponseDTO& dto) {
+    for (int zone = 0; zone < MAX_ZONES; zone++) {
+        actionDispatcher[static_cast<uint8_t>(zone)] = [this](const ServerResponseDTO& dto) {
             this->protocol.send_uint16(dto.hp);
             this->protocol.send_uint16(dto.energy);
             this->protocol.send_uint16(dto.gold);

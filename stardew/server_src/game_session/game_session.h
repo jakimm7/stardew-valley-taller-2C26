@@ -14,6 +14,7 @@
 #include "../../common_src/world_map.h"
 #include "../config/game_config.h"
 #include "../game/game_loop.h"
+#include "../game/zone_layout.h"
 
 #include "clients_manager.h"
 
@@ -22,6 +23,7 @@ struct ServerMap {
     std::string name;
     std::string data;
     WorldMap world;
+    ZoneLayout zones;
 };
 
 struct Member {

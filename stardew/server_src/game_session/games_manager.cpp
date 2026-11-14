@@ -46,8 +46,9 @@ void GamesManager::load_maps() {
         try {
             WorldMap world = WorldMapIO::load_from_string(content.str());
             std::string map_name = world.get_name();
+            ZoneLayout zones(world);
             maps.push_back(ServerMap{path.filename().string(), std::move(map_name), content.str(),
-                                     std::move(world)});
+                                     std::move(world), zones});
         } catch (const std::exception& e) {
             std::cerr << "Se ignora el mapa " << path << ": " << e.what() << "\n";
         }
