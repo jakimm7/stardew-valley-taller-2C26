@@ -163,10 +163,8 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
 }
 
 void GameLoop::handle_faint(uint16_t player_id) {
-    const uint8_t previous_zone = world.return_player_to_farm(player_id);
     clients_manager.send_to(player_id, world.build_stats_update(player_id));
-    send_zone_snapshots(previous_zone);
-    send_zone_snapshots(FARM);
+    send_zone_snapshots(world.get_player_zone(player_id));
     clients_manager.broadcast(world.build_rest_notice(player_id));
 }
 
