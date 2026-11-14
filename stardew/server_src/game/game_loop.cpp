@@ -8,10 +8,10 @@
 using namespace Protocol_constants;
 
 GameLoop::GameLoop(Queue<PlayerOperation>& queue, ClientsManager& monitor, const GameConfig& cfg,
-                   GameSaver& saver):
+                   GameSaver& saver, const WorldMap& map):
         command_queue(queue),
         clients_manager(monitor),
-        world(cfg),
+        world(cfg, map),
         ticks_per_second(cfg.server.ticks_per_second),
         saver(saver) {}
 

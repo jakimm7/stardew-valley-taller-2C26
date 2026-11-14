@@ -36,7 +36,7 @@ private:
 
 public:
     GameLoop(Queue<PlayerOperation>& queue, ClientsManager& monitor, const GameConfig& cfg,
-             GameSaver& saver);
+             GameSaver& saver, const WorldMap& map);
     void load_save(const WorldSave& save);
     void run() override;
 };

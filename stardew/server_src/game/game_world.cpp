@@ -15,8 +15,9 @@
 using namespace Protocol_constants;
 using namespace MapConstants;
 
-GameWorld::GameWorld(const GameConfig& cfg):
+GameWorld::GameWorld(const GameConfig& cfg, const WorldMap& map):
         config(cfg),
+        map(map),
         rng(std::random_device{}()),
         house(HOME, cfg.house.beds, cfg.house.bed_width, cfg.house.bed_height),
         clock(cfg.server.ticks_per_second, cfg.day.real_minutes_per_day),
