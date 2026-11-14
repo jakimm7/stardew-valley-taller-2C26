@@ -48,11 +48,6 @@ struct SaveHeader {
     bool multiplayer;
 };
 
-// Version del formato del .sav: subirla cada vez que cambia lo que se escribe.
-// 2: tierra arada con su cultivo (semilla, dias que crecio y si esta regado).
-// 3: el mapa se guarda por nombre de archivo (en maps/) en vez de por map_id.
-constexpr uint8_t SAVE_VERSION = 3;
-
 constexpr char SAVES_DIR[] = "saves";
 constexpr char SAVE_EXTENSION[] = ".sav";
 
@@ -76,8 +71,6 @@ private:
     static void write_string(std::ofstream& out, const std::string& str);
     static std::string read_string(std::ifstream& in);
     static SaveHeader read_header_from(std::ifstream& in);
-    // Lee la version al principio del archivo; false (con aviso) si no es la actual.
-    static bool read_version(std::ifstream& in, const std::string& path);
 
 public:
     explicit GameSaver(const SaveHeader& header);

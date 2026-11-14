@@ -245,11 +245,9 @@ void GameWorld::update(int ticks_to_advance) {
     }
 
     if (clock.is_day_over() || all_players_ready()) {
-        // Se calcula antes de restaurar, porque restore_players_stats les devuelve vida.
-        std::unordered_set<uint16_t> fainted = unconscious_players();
         restore_players_stats();
         clock.start_new_day();
-        wake_up_players(fainted);
+        wake_up_players();
         restock_merchants();  // los comerciantes rotan lo que ofrecen
         farm_land.advance_day();  // crecen los cultivos regados y se secan todos
         new_day_started = true;
@@ -333,15 +331,6 @@ ServerResponseDTO GameWorld::build_stats_update(uint16_t player_id) const {
     return players.at(player_id).build_stats_dto();
 }
 
-uint8_t GameWorld::return_player_to_farm(uint16_t player_id) {
-    Player& player = players.at(player_id);
-    const uint8_t previous_zone = player.get_zone();
-    // No se restaura nada aca: queda desmayado hasta que empiece el dia nuevo
-    // (restore_players_stats le devuelve la mitad y wake_up_players lo deja en la granja).
-    player.change_zone(FARM, config.player.zone_spawn_x, config.player.zone_spawn_y);
-    return previous_zone;
-}
-
 bool GameWorld::is_player_unconscious(uint16_t player_id) const {
     return players.at(player_id).is_unconscious();
 }
@@ -355,19 +344,8 @@ void GameWorld::restore_players_stats() {
     }
 }
 
-std::unordered_set<uint16_t> GameWorld::unconscious_players() const {
-    std::unordered_set<uint16_t> ids;
-    for (const auto& [id, player]: players) {
-        if (player.is_unconscious())
-            ids.insert(id);
-    }
-    return ids;
-}
-
-void GameWorld::wake_up_players(const std::unordered_set<uint16_t>& fainted) {
+void GameWorld::wake_up_players() {
     for (auto& [id, player]: players) {
-        if (fainted.contains(id))
-            continue;  // los desmayados se despiertan en la granja, donde quedaron
         const Bed& bed = house.get_bed(id);
         player.change_zone(house.get_zone(), bed.get_x(), bed.get_y());
     }
