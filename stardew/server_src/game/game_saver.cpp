@@ -19,18 +19,9 @@ SaveHeader GameSaver::read_header_from(std::ifstream& in) {
     return header;
 }
 
-bool GameSaver::read_version(std::ifstream& in, const std::string& path) {
-    const uint8_t version = read_value<uint8_t>(in);
-    if (in && version == SAVE_VERSION)
-        return true;
-    std::cerr << "El guardado " << path << " es de otra version del formato (se esperaba la "
-              << static_cast<int>(SAVE_VERSION) << "): se ignora\n";
-    return false;
-}
-
 std::optional<SaveHeader> GameSaver::read_header(const std::string& path) {
     std::ifstream in(path, std::ios::binary);
-    if (!in || !read_version(in, path))
+    if (!in)
         return std::nullopt;
     SaveHeader header = read_header_from(in);
     if (!in)
@@ -65,7 +56,6 @@ void GameSaver::save(const WorldSave& state) {
             return;
         }
 
-        write_value<uint8_t>(out, SAVE_VERSION);
         write_string(out, header.join_code);
         write_string(out, header.name);
         write_string(out, header.map_file);
@@ -127,9 +117,6 @@ void GameSaver::save(const WorldSave& state) {
 std::optional<WorldSave> GameSaver::load() const {
     std::ifstream in(path, std::ios::binary);
     if (!in)
-        return std::nullopt;
-
-    if (!read_version(in, path))
         return std::nullopt;
 
     WorldSave state;
