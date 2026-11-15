@@ -72,32 +72,15 @@ Map_CS::Map_CS(Protocol& protocol): ClientSerializer(protocol) {
 }
 
 Interact_CS::Interact_CS(Protocol& protocol): ClientSerializer(protocol) {
-    // for (uint8_t action: {PLAYER, CROP}) {
-    //     actionDispatcher[action] = [this](const OperationDTO& operationDTO) {
-    //         send_3_bytes(operationDTO.sub_action, operationDTO.target_id);
-    //     };
-    // }
+    // actionDispatcher[PLAYER] = [this](const OperationDTO& operationDTO) {
+    //     send_3_bytes(operationDTO.sub_action, operationDTO.target_id);
+    // };
 
     // actionDispatcher[CHEST] = [this](const OperationDTO& operationDTO) {
     //     // guardar/agarrar, SLOT de origen (inventario si se guarda, cofre si se agarra)
     //     send_3_bytes(operationDTO.sub_action, operationDTO.target_id);
     //     this->protocol.send_uint16(operationDTO.sub_target_id);  // CHEST_ID
     //     this->protocol.send_uint8(operationDTO.moved_quantity);
-    // };
-
-    // SubDispatcher parcel_actions;
-    // parcel_actions[CULTIVATE] = [this](const OperationDTO& operationDTO) {
-    //     // SLOT del inventario donde esta la semilla
-    //     this->protocol.send_uint16(operationDTO.sub_target_id);
-    // };
-    // parcel_actions[TILL] = [](const OperationDTO&) {};
-    //
-    // actionDispatcher[PARCEL] = [this, parcel_actions = std::move(parcel_actions)](
-    //                                    const OperationDTO& operationDTO) {
-    //     // CULTIVATE/TILL, PARCEL_ID
-    //     send_3_bytes(operationDTO.sub_action, operationDTO.target_id);
-    //     dispatch_sub_action(parcel_actions, operationDTO,
-    //                         "Acción para interactuar con parcela invalida");
     // };
 
     SubDispatcher inventory_actions;

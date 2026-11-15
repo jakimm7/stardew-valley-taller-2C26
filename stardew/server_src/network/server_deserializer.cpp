@@ -98,33 +98,13 @@ Interact_SD::Interact_SD(Protocol& protocol): ServerDeserializer(protocol) {
         return operationDTO;
     };
 
-    for (uint8_t entity: {PLAYER, CROP}) {
-        this->actionDispatcher[entity] = [this, entity]() {
-            OperationDTO operationDTO;
-            operationDTO.domain = INTERACT;
-            operationDTO.action = entity;
-            // PLAYER: aceptar/rechazar regalo; CROP: regar/cosechar
-            operationDTO.sub_action = this->protocol.receive_uint8();
-            operationDTO.target_id = this->protocol.receive_uint16();  // PLAYER_ID o CROP_ID
-            return operationDTO;
-        };
-    }
-
-    SubDispatcher parcel_actions;
-    parcel_actions[CULTIVATE] = [this](OperationDTO& operationDTO) {
-        // SLOT del inventario donde esta la semilla
-        operationDTO.sub_target_id = this->protocol.receive_uint16();
-    };
-    parcel_actions[TILL] = [](OperationDTO&) {};
-
-    this->actionDispatcher[PARCEL] = [this, parcel_actions = std::move(parcel_actions)]() {
+    this->actionDispatcher[PLAYER] = [this]() {
         OperationDTO operationDTO;
         operationDTO.domain = INTERACT;
-        operationDTO.action = PARCEL;
-        operationDTO.sub_action = this->protocol.receive_uint8();  // CULTIVATE o TILL
-        operationDTO.target_id = this->protocol.receive_uint16();  // PARCEL_ID
-        dispatch_sub_action(parcel_actions, operationDTO,
-                            "Acción para interactuar con parcela invalida");
+        operationDTO.action = PLAYER;
+        // PLAYER: aceptar/rechazar regalo; CROP: regar/cosechar
+        operationDTO.sub_action = this->protocol.receive_uint8();
+        operationDTO.target_id = this->protocol.receive_uint16();  // PLAYER_ID o CROP_ID
         return operationDTO;
     };
 

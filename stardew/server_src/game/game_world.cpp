@@ -607,7 +607,7 @@ void GameWorld::attack_enemy(Player& player, ServerResponseDTO& response) {
 
     if (std::erase_if(enemies, [](const auto& enemy) { return enemy->is_dead(); }) > 0)
         zone_changed = true;
-    player.spend_energy(config.player.sword_energy_cost);
+    player.decrease_hp(config.player.sword_hp_cost);  // pelear cuesta vida, no energia
     response.status = STATUS_OK;
 }
 
