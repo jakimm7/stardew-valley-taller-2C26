@@ -19,11 +19,13 @@ private:
     int wait_ticks; // cuanto le falta para moverse;
     uint8_t direction;
     uint16_t hp;
+    uint16_t damage;
     bool moved;  // true si cambio desde el ultimo ENTITY_UPDATE
     int attack_cooldown;
 
 public:
-    Enemy(uint16_t id, uint8_t kind, uint8_t zone, uint16_t x, uint16_t y, uint16_t hp);
+    Enemy(uint16_t id, uint8_t kind, uint8_t zone, uint16_t x, uint16_t y,
+          const EnemyStats& stats);
     virtual ~Enemy() = default;
 
     EntityDTO to_entity_dto() const;
@@ -38,8 +40,8 @@ public:
     bool is_near(uint16_t px, uint16_t py, uint16_t range) const;
     void take_damage(uint16_t damage);
     bool is_dead() const;
-    bool is_killable() const;
-    uint8_t get_kind() const;
+    virtual bool is_killable() const;
+    virtual uint16_t melee_damage() const;
     void cool_down(int ticks);
     bool can_attack() const;
     void start_attack_cooldown(int ticks);
