@@ -11,10 +11,20 @@
 #include "../../common_src/dtos.h"
 #include "../../common_src/player_operation.h"
 #include "../../common_src/queue.h"
+#include "../../common_src/world_map.h"
 #include "../config/game_config.h"
 #include "../game/game_loop.h"
+#include "../game/zone_layout.h"
 
 #include "clients_manager.h"
+
+struct ServerMap {
+    std::string file;
+    std::string name;
+    std::string data;
+    WorldMap world;
+    ZoneLayout zones;
+};
 
 struct Member {
     std::vector<SkinLayerDTO> skin;
@@ -32,6 +42,7 @@ private:
     const uint16_t game_id;
     const std::string name;
     const uint8_t map_id;
+    const ServerMap& map;
     const std::string join_code;
     const uint8_t max_players;
 
@@ -49,7 +60,8 @@ private:
 
 public:
     GameSession(uint16_t game_id, const std::string& name, uint8_t map_id,
-                const std::string& join_code, bool multiplayer, const GameConfig& cfg);
+                const ServerMap& map, const std::string& join_code, bool multiplayer,
+                const GameConfig& cfg);
 
     GameSession(const GameSession&) = delete;
     GameSession& operator=(const GameSession&) = delete;
@@ -65,6 +77,11 @@ public:
     const std::string& get_join_code() const { return join_code; }
     uint16_t get_id() const { return game_id; }
     GameInfoDTO get_info(const std::string& player_name);
+
+    bool has_connected_players();
+    SaveHeader get_header();
+    uint8_t get_map_id() const { return map_id; }
+    std::map<std::string, std::vector<SkinLayerDTO>> get_member_skins();
 
     ~GameSession();
 };

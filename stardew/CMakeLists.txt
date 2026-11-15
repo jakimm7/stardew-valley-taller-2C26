@@ -17,6 +17,17 @@ option(TALLER_SERVER "Enable / disable server program." ON)
 option(TALLER_EDITOR "Enable / disable editor program." ON)
 option(TALLER_MAKE_WARNINGS_AS_ERRORS "Enable / disable warnings as errors." ON)
 
+include(FetchContent)
+
+FetchContent_Declare(
+        tomlplusplus
+        GIT_REPOSITORY https://github.com/marzer/tomlplusplus.git
+        GIT_TAG        v3.4.0
+        GIT_SHALLOW    TRUE
+)
+FetchContent_MakeAvailable(tomlplusplus)
+
+# Los archivos de taller_common se listan en common_src/CMakeLists.txt
 add_library(taller_common STATIC)
 add_subdirectory(common_src)
 
@@ -25,7 +36,6 @@ set_project_warnings(taller_common ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
 target_include_directories(taller_common PUBLIC common_src)
 
 if(TALLER_CLIENT)
-    include(FetchContent)
     FetchContent_Declare(SDL2 GIT_REPOSITORY https://github.com/libsdl-org/SDL.git GIT_TAG release-2.30.8 GIT_SHALLOW TRUE)
     FetchContent_Declare(SDL2_image GIT_REPOSITORY https://github.com/libsdl-org/SDL_image.git GIT_TAG release-2.8.2 GIT_SHALLOW TRUE)
     FetchContent_Declare(SDL2_mixer GIT_REPOSITORY https://github.com/libsdl-org/SDL_mixer.git GIT_TAG release-2.8.0 GIT_SHALLOW TRUE)
@@ -36,6 +46,7 @@ if(TALLER_CLIENT)
     set(SDL2MIXER_MOD OFF CACHE BOOL "" FORCE)
     set(SDL2MIXER_OPUS OFF CACHE BOOL "" FORCE)
     set(SDL2MIXER_WAVPACK OFF CACHE BOOL "" FORCE)
+    set(SDL2PP_WITH_MIXER ON CACHE BOOL "Enable SDL2_mixer support" FORCE)
     set(SDL2PP_WITH_TTF ON CACHE BOOL "" FORCE)
     FetchContent_MakeAvailable(SDL2 SDL2_image SDL2_mixer SDL2_ttf libSDL2pp)
 
@@ -55,15 +66,11 @@ if(TALLER_CLIENT)
     target_include_directories(taller_client PRIVATE ${libSDL2pp_SOURCE_DIR})
     target_include_directories(taller_client PRIVATE ${SDL2_ttf_SOURCE_DIR})
     target_link_libraries(taller_client taller_common SDL2pp::SDL2pp
-                          SDL2_image::SDL2_image Qt${QT_VERSION_MAJOR}::Widgets)
+            SDL2_image::SDL2_image Qt${QT_VERSION_MAJOR}::Widgets SDL2_mixer::SDL2_mixer ) 
     set_target_properties(taller_client PROPERTIES OUTPUT_NAME taller_cliente AUTOMOC ON)
 endif()
 
 if(TALLER_SERVER)
-    include(FetchContent)
-    FetchContent_Declare(tomlplusplus GIT_REPOSITORY https://github.com/marzer/tomlplusplus.git GIT_TAG v3.4.0 GIT_SHALLOW TRUE)
-    FetchContent_MakeAvailable(tomlplusplus)
-
     add_executable(taller_server)
     add_dependencies(taller_server taller_common)
     add_subdirectory(server_src)
@@ -71,18 +78,22 @@ if(TALLER_SERVER)
     target_link_libraries(taller_server taller_common tomlplusplus::tomlplusplus)
 endif()
 
-if(TALLER_TEST)
-    include(FetchContent)
+if(TALLER_EDITOR)
+    add_subdirectory(editor)
+    set_project_warnings(taller_editor ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
+endif()
+
+if(TALLER_TESTS)
     FetchContent_Declare(googletest URL https://github.com/google/googletest/archive/03597a01ee50ed33e9dfd640b249b4be3799d395.zip)
     set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
     FetchContent_MakeAvailable(googletest)
     include(GoogleTest)
 
-    add_executable(taller_test)
-    add_dependencies(taller_test taller_common)
-    target_include_directories(taller_test PUBLIC common_src)
+    add_executable(taller_tests)
+    add_dependencies(taller_tests taller_common)
+    target_include_directories(taller_tests PUBLIC common_src)
     add_subdirectory(tests)
-    set_project_warnings(taller_test ${TALLER_MAKE_WARNINGS_AS_ERRORS} TRUE)
-    target_include_directories(taller_test PUBLIC ${gtest_SOURCE_DIR}/include ${gmock_SOURCE_DIR}/include)
-    target_link_libraries(taller_test taller_common GTest::gtest_main)
+    set_project_warnings(taller_tests ${TALLER_MAKE_WARNINGS_AS_ERRORS} TRUE)
+    target_include_directories(taller_tests PUBLIC ${gtest_SOURCE_DIR}/include ${gmock_SOURCE_DIR}/include)
+    target_link_libraries(taller_tests taller_common GTest::gtest_main)
 endif()

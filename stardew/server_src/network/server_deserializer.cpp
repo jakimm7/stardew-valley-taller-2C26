@@ -78,7 +78,7 @@ Movement_SD::Movement_SD(Protocol& protocol): ServerDeserializer(protocol) {
 }
 
 Map_SD::Map_SD(Protocol& protocol): ServerDeserializer(protocol) {
-    for (uint8_t place: {FARM, COMMUNITY_CENTER, MARKET, CAVE, HOME}) {
+    for (uint8_t place: {GO_FARM, GO_MARKET, GO_HOME, GO_MINE}) {
         this->actionDispatcher[place] = [place]() {
             return OperationDTO{.domain = MAP, .action = place};
         };
@@ -206,7 +206,7 @@ Settings_SD::Settings_SD(Protocol& protocol): ServerDeserializer(protocol) {
             return operationDTO;
         };
     }
-    for (uint8_t action: {MULTIPLAYER, EXIT_GAME}) {
+    for (uint8_t action: {MULTIPLAYER, EXIT_GAME, PAUSE_GAME, RESUME_GAME}) {
         this->actionDispatcher[action] = [action]() {
             return OperationDTO{.domain = SETTINGS, .action = action};
         };

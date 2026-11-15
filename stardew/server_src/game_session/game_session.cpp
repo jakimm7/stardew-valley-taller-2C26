@@ -4,16 +4,18 @@
 using namespace Protocol_constants;
 
 GameSession::GameSession(uint16_t game_id, const std::string& name, uint8_t map_id,
-                         const std::string& join_code, bool multiplayer, const GameConfig& cfg):
+                         const ServerMap& map, const std::string& join_code,
+                         bool multiplayer, const GameConfig& cfg):
         game_id(game_id),
         name(name),
         map_id(map_id),
+        map(map),
         join_code(join_code),
         max_players(cfg.server.max_players),
         multiplayer(multiplayer),
         next_player_id(0),
-        saver(SaveHeader{join_code, name, map_id, multiplayer}),
-        loop(commands, clients, cfg, saver) {
+        saver(SaveHeader{join_code, name, map.file, multiplayer}),
+        loop(commands, clients, cfg, saver, map.world, map.zones) {
     if (std::optional<WorldSave> save = saver.load()) {
         for (const PlayerSave& player: save->players)
             members[player.name] = Member{player.skin, std::nullopt};
@@ -64,6 +66,7 @@ JoinResult GameSession::add_player(const std::string& player_name, std::vector<S
     response.target_id = game_id;
     response.map_id = map_id;
     response.skin = skin;
+    response.map_data = map.data;
     client_queue.push(response);
 
     clients.add_client_queue(player_id, client_queue);
@@ -126,6 +129,24 @@ GameInfoDTO GameSession::get_info(const std::string& player_name) {
             .skin = player_skin,
             .is_multiplayer = multiplayer,
     };
+}
+
+bool GameSession::has_connected_players() {
+    std::lock_guard<std::mutex> lock(mutex);
+    return connected_count() > 0;
+}
+
+SaveHeader GameSession::get_header() {
+    std::lock_guard<std::mutex> lock(mutex);
+    return SaveHeader{join_code, name, map.file, multiplayer};
+}
+
+std::map<std::string, std::vector<SkinLayerDTO>> GameSession::get_member_skins() {
+    std::lock_guard<std::mutex> lock(mutex);
+    std::map<std::string, std::vector<SkinLayerDTO>> skins;
+    for (const auto& [player_name, member]: members)
+        skins[player_name] = member.skin;
+    return skins;
 }
 
 GameSession::~GameSession() {

@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "../../common_src/dtos.h"
+#include "../../common_src/world_map.h"
 #include "../config/game_config.h"
 #include "model/farm_land.h"
 #include "model/house.h"
@@ -19,11 +20,14 @@
 #include "model/loot.h"
 
 #include "game_clock.h"
+#include "zone_layout.h"
 #include "player.h"
 
 class GameWorld {
 private:
     const GameConfig& config;
+    const WorldMap& map;
+    const ZoneLayout& zones;
     std::mt19937 rng;  // generador random para el oro
     std::map<uint16_t, Player> players;
     std::map<std::string, PlayerSave> offline_players;
@@ -40,17 +44,21 @@ private:
     FarmLand farm_land;
     bool zone_changed;
     bool loot_changed;
-    uint16_t melee_damage(uint8_t kind) const;
     void enemies_attack(int ticks);
 
     void reward_kill(Player& killer, const Enemy& enemy);
-
+    const Player* chase_target(const Enemy& enemy) const;
     void use_tool(Player& player, uint16_t tool_type, ServerResponseDTO& response);
     void attack_enemy(Player& player, ServerResponseDTO& response);
     void till_soil(Player& player, ServerResponseDTO& response);
+    void plant_seed(Player& player, uint16_t slot, uint16_t seed_type, ServerResponseDTO& response);
+    void water_crop(Player& player, ServerResponseDTO& response);
+    bool try_harvest(Player& player, ServerResponseDTO& response);
+    std::optional<std::pair<uint16_t, uint16_t>> farm_tile_in_front(
+            const Player& player, ServerResponseDTO& response) const;
 
 public:
-    explicit GameWorld(const GameConfig& cfg);
+    GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayout& zones);
 
     void add_player(uint16_t player_id, const std::string& name, std::vector<SkinLayerDTO> skin);
     void remove_player(uint16_t player_id);
@@ -89,7 +97,6 @@ public:
     const std::unordered_set<uint16_t>& get_hurt_players() const;
     ServerResponseDTO build_rest_notice(uint16_t player_id) const;
     std::vector<ServerResponseDTO> build_night_faint_notices() const;
-    uint8_t return_player_to_farm(uint16_t player_id);
 
     void update(int ticks_to_advance);
     bool is_minute_10_multiple() const;
@@ -97,9 +104,7 @@ public:
     bool is_player_unconscious(uint16_t player_id) const;
     bool all_players_ready() const;
     void restore_players_stats();
-    std::unordered_set<uint16_t> unconscious_players() const;
-    // Lleva a cada jugador a su cama, salvo a los desmayados (quedan en la granja).
-    void wake_up_players(const std::unordered_set<uint16_t>& fainted);
+    void wake_up_players();
     bool is_new_day() const;
     bool is_player_sleeping(uint16_t player_id) const;
 

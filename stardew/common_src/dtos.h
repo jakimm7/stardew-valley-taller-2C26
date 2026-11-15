@@ -1,7 +1,9 @@
 #ifndef DTOS_H
 #define DTOS_H
 
+#include <chrono>
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -101,8 +103,9 @@ struct ServerResponseDTO {
     std::vector<MapInfoDTO> maps = {};
     std::vector<GameInfoDTO> games = {};
     std::vector<InventorySlotDTO> items = {};
-    std::vector<LootDTO> loot = {};  // SERVER_IMPULSE/LOOT_UPDATE: todo el loot de la zona
+    std::vector<LootDTO> loot = {};       // SERVER_IMPULSE/LOOT_UPDATE: todo el loot de la zona
     std::vector<SkinLayerDTO> skin = {};  // muchas capas (layer) de skin hacen a la skin
+    std::string map_data = "";            // SESSION_ADMIN: TOML del mapa de la partida
 };
 
 struct EntityRender {
@@ -120,6 +123,8 @@ struct EntityRender {
     int gold;
     std::string direction;
     uint8_t state;
+    std::vector<SkinLayerDTO>
+            skin;  // solo jugadores; viaja en el snapshot MAP, no en ENTITY_UPDATE
 };
 
 struct MerchantDialog {
@@ -127,6 +132,16 @@ struct MerchantDialog {
     std::string name;
     std::string greeting;
     std::vector<std::string> commands;
+};
+
+struct ChatMessage {
+    std::string text;
+    std::chrono::steady_clock::time_point created_at;
+};
+
+struct SoundTrigger {
+    std::function<bool()> check_and_clear_condition;
+    std::string sound_id;
 };
 
 #endif

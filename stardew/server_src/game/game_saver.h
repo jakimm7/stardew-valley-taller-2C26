@@ -29,18 +29,22 @@ struct LootSave {
 struct TileSave {
     uint16_t x;
     uint16_t y;
+    uint16_t seed = 0;        // semilla plantada; ITEM_NONE (0) si la tierra esta vacia
+    uint16_t days_grown = 0;  // dias que ya crecio
+    bool watered = false;     // si se rego hoy
 };
 
 struct WorldSave {
     uint16_t day;
     std::vector<PlayerSave> players;
     std::vector<TileSave> tilled_tiles;
+    std::vector<LootSave> loot;
 };
 
 struct SaveHeader {
     std::string join_code;
     std::string name;
-    uint8_t map_id;
+    std::string map_file;
     bool multiplayer;
 };
 

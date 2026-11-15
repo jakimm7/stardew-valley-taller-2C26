@@ -33,8 +33,8 @@ private:
     std::optional<JoinedGame> create_game(const OperationDTO& operation);
     std::optional<JoinedGame> join_game(const OperationDTO& operation);
     std::optional<JoinedGame> load_game(const OperationDTO& operation);
-    std::optional<JoinedGame> enter(GameSession& game, uint8_t action,
-                                    const std::vector<SkinLayerDTO>& skin);
+    // Si entro, devuelve la sesion y su player_id; si no, responde el error.
+    std::optional<JoinedGame> joined_or_fail(uint8_t action, const EnterResult& entered);
     std::optional<JoinedGame> list_maps();
     std::optional<JoinedGame> list_games();
 

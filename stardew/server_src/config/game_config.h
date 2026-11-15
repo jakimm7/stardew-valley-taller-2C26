@@ -1,6 +1,7 @@
 #ifndef GAME_CONFIG_H
 #define GAME_CONFIG_H
 
+#include "crops_config.h"
 #include "day_config.h"
 #include "enemies_config.h"
 #include "house_config.h"
@@ -19,6 +20,7 @@ struct GameConfig {
     PricesConfig prices;
     ShopConfig shop;
     EnemiesConfig enemies;
+    CropsConfig crops;
 };
 
 #endif

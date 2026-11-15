@@ -17,6 +17,7 @@ struct PlayerConfig {
     uint16_t sword_range;
     uint16_t sword_energy_cost;
     uint16_t shovel_energy_cost;
+    uint16_t watering_energy_cost;
     uint16_t loot_pickup_range;
 };
 

@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "../../common_src/protocol_constants.h"
+#include "../../common_src/map_types.h"
 
 using namespace Protocol_constants;
 
@@ -28,6 +29,7 @@ SessionAdmin_CD::SessionAdmin_CD(Protocol& protocol): ClientDeserializer(protoco
             responseDTO.map_id = this->protocol.receive_uint8();
             responseDTO.message = this->protocol.receive_string();
             responseDTO.skin = this->dto_codec.receive_skin();
+            responseDTO.map_data = this->protocol.receive_long_string();
             return responseDTO;
         };
     }
@@ -60,7 +62,8 @@ Movement_CD::Movement_CD(Protocol& protocol): ClientDeserializer(protocol) {
 }
 
 Map_CD::Map_CD(Protocol& protocol): ClientDeserializer(protocol) {
-    for (uint8_t place: {FARM, COMMUNITY_CENTER, MARKET, CAVE, HOME}) {
+    for (int zone = 0; zone < MAX_ZONES; zone++) {
+        const auto place = static_cast<uint8_t>(zone);
         this->actionDispatcher[place] = [this, place]() {
             ServerResponseDTO responseDTO;
             responseDTO.domain = MAP;
@@ -157,6 +160,7 @@ Interact_CD::Interact_CD(Protocol& protocol): ClientDeserializer(protocol) {
             responseDTO.pos_y = this->protocol.receive_uint16();
         }
         responseDTO.items = this->dto_codec.receive_items();
+        responseDTO.message = this->protocol.receive_string();
         return responseDTO;
     };
 

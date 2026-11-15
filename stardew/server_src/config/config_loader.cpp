@@ -27,7 +27,8 @@ GameConfig ConfigLoader::load() const {
                    .npcs = load_npcs(),
                    .prices = load_prices(),
                    .shop = load_shop(),
-                   .enemies = load_enemies()};
+                   .enemies = load_enemies(),
+                   .crops = load_crops()};
 
     if (cfg.house.beds.size() < cfg.server.max_players)
         throw std::runtime_error("config: house.beds debe tener al menos max_players camas");
@@ -40,19 +41,10 @@ ServerConfig ConfigLoader::load_server() const {
     cfg.ticks_per_second = require<int>(section, "ticks_per_second");
     cfg.max_players = require<uint8_t>(section, "max_players");
 
-    if (const toml::array* map_names = section["maps"].as_array()) {
-        for (const auto& map_name: *map_names) {
-            if (auto name = map_name.value<std::string>())
-                cfg.maps.push_back(*name);
-        }
-    }
-
     if (cfg.ticks_per_second <= 0)
         throw std::runtime_error("config: server.ticks_per_second debe ser mayor a 0");
     if (cfg.max_players == 0)
         throw std::runtime_error("config: server.max_players debe ser mayor a 0");
-    if (cfg.maps.empty())
-        throw std::runtime_error("config: server.maps debe tener al menos un mapa");
     return cfg;
 }
 
@@ -72,6 +64,7 @@ PlayerConfig ConfigLoader::load_player() const {
     cfg.sword_range = require<uint16_t>(section, "sword_range");
     cfg.sword_energy_cost = require<uint16_t>(section, "sword_energy_cost");
     cfg.shovel_energy_cost = require<uint16_t>(section, "shovel_energy_cost");
+    cfg.watering_energy_cost = require<uint16_t>(section, "watering_energy_cost");
     cfg.loot_pickup_range = require<uint16_t>(section, "loot_pickup_range");
 
     if (cfg.initial_hp == 0 || cfg.initial_energy == 0)
@@ -211,11 +204,34 @@ double load_chance(const toml::node_view<const toml::node>& section, const char*
     return chance;
 }
 
+float load_positive(const toml::node_view<const toml::node>& section, const char* key) {
+    const double value = require<double>(section, key);
+    if (value <= 0.0)
+        throw std::runtime_error(std::string("config: ") + key + " debe ser mayor a 0");
+    return static_cast<float>(value);
+}
+
+EnemyMovementConfig load_enemy_movement(const toml::node_view<const toml::node>& section) {
+    EnemyMovementConfig cfg{};
+    cfg.wander_speed = load_positive(section, "wander_speed");
+    cfg.wander_radius = load_positive(section, "wander_radius");
+    cfg.wander_min_wait_ticks = require<int>(section, "wander_min_wait_ticks");
+    cfg.wander_max_wait_ticks = require<int>(section, "wander_max_wait_ticks");
+    if (cfg.wander_min_wait_ticks < 0 || cfg.wander_min_wait_ticks > cfg.wander_max_wait_ticks)
+        throw std::runtime_error(
+                "config: wander_min_wait_ticks debe ser >= 0 y <= wander_max_wait_ticks");
+    cfg.chase_radius = load_positive(section, "chase_radius");
+    cfg.chase_speed = load_positive(section, "chase_speed");
+    cfg.chase_stop_ratio = static_cast<float>(load_chance(section, "chase_stop_ratio"));
+    return cfg;
+}
+
 EnemiesConfig ConfigLoader::load_enemies() const {
     auto section = data["enemies"];
     EnemiesConfig cfg{};
     cfg.attack_range = require<uint16_t>(section, "attack_range");
     cfg.attack_cooldown_ticks = require<uint16_t>(section, "attack_cooldown_ticks");
+    cfg.movement = load_enemy_movement(section);
     cfg.gold_drop_chance = load_chance(section, "gold_drop_chance");
     cfg.min_gold_drop = require<uint16_t>(section, "min_gold_drop");
     cfg.max_gold_drop = require<uint16_t>(section, "max_gold_drop");
@@ -227,5 +243,23 @@ EnemiesConfig ConfigLoader::load_enemies() const {
     cfg.vampire_female = load_enemy(section["vampire_female"]);
     cfg.vampire_male = load_enemy(section["vampire_male"]);
     cfg.skull_flame_damage = require<uint16_t>(section["skull"], "flame_damage");
+    return cfg;
+}
+
+uint16_t load_crop_days(const toml::node_view<const toml::node>& section, const char* key) {
+    const uint16_t days = require<uint16_t>(section, key);
+    if (days == 0)
+        throw std::runtime_error(std::string("config: ") + key + " debe ser mayor a 0");
+    return days;
+}
+
+CropsConfig ConfigLoader::load_crops() const {
+    auto section = data["crops"];
+    CropsConfig cfg{};
+    cfg.strawberry_days = load_crop_days(section, "strawberry_days");
+    cfg.spring_onion_days = load_crop_days(section, "spring_onion_days");
+    cfg.potato_days = load_crop_days(section, "potato_days");
+    cfg.pumpkin_days = load_crop_days(section, "pumpkin_days");
+    cfg.sprout_ratio = load_chance(section, "sprout_ratio");
     return cfg;
 }

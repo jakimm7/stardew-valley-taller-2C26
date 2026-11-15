@@ -1,7 +1,6 @@
 [server]
 ticks_per_second = 30
 max_players = 4
-maps = ["Pelican Town"]
 
 [player]
 initial_hp = 100
@@ -17,6 +16,7 @@ sword_damage = 15
 sword_range = 48
 sword_energy_cost = 2
 shovel_energy_cost = 2
+watering_energy_cost = 1
 loot_pickup_range = 48
 
 [house]
@@ -87,6 +87,14 @@ buys = ["carbon", "lapislazuli", "plata", "oro"]
 [enemies]
 attack_range = 24
 attack_cooldown_ticks = 30
+# Movimiento (velocidades en px por tick; a 30 ticks/s, 1.0 = 30 px/s)
+wander_speed = 1.0           # velocidad deambulando
+wander_radius = 64.0         # cuanto se aleja de su spawn al deambular
+wander_min_wait_ticks = 30   # pausa minima entre paseos (1 s)
+wander_max_wait_ticks = 90   # pausa maxima entre paseos (3 s)
+chase_radius = 120.0         # a cuantos px detecta y persigue a un jugador
+chase_speed = 1.5            # velocidad persiguiendo
+chase_stop_ratio = 0.75      # frena a attack_range * ratio del jugador (entre 0 y 1)
 gold_drop_chance = 0.5
 min_gold_drop = 5
 max_gold_drop = 20
@@ -95,3 +103,10 @@ orc = { hp = 60, damage = 10, silver_drop_chance = 0.2 }
 vampire_female = { hp = 80, damage = 8 }
 vampire_male = { hp = 100, damage = 15 }
 skull = { flame_damage = 10 }
+
+[crops]
+strawberry_days = 4
+spring_onion_days = 2
+potato_days = 3
+pumpkin_days = 6
+sprout_ratio = 0.5  # fraccion del crecimiento que se ve como brote (entre 0 y 1)

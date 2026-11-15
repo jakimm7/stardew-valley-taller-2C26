@@ -1,11 +1,13 @@
 #include "game_world.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 
 #include "../../common_src/map_constants.h"
 #include "../../common_src/protocol_constants.h"
 #include "model/enemies/orc.h"
+#include "model/enemies/skeleton.h"
 #include "model/item.h"
 #include "model/npcs/clint.h"
 #include "model/npcs/marnie.h"
@@ -14,10 +16,12 @@
 using namespace Protocol_constants;
 using namespace MapConstants;
 
-GameWorld::GameWorld(const GameConfig& cfg):
+GameWorld::GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayout& zones):
         config(cfg),
+        map(map),
+        zones(zones),
         rng(std::random_device{}()),
-        house(HOME, cfg.house.beds, cfg.house.bed_width, cfg.house.bed_height),
+        house(zones.get_home(), cfg.house.beds, cfg.house.bed_width, cfg.house.bed_height),
         clock(cfg.server.ticks_per_second, cfg.day.real_minutes_per_day),
         minute_is_10_multiple(false),
         new_day_started(false),
@@ -32,17 +36,17 @@ GameWorld::GameWorld(const GameConfig& cfg):
     npcs.push_back(std::make_unique<Robin>(NPC_ROBIN, cfg.npcs.robin.x, cfg.npcs.robin.y,
                                          cfg.shop.robin, cfg.prices));
     restock_merchants();
-    enemies.push_back(std::make_unique<Enemy>(0, MONSTER_SKELETON, CAVE, 200, 200,
-                                              cfg.enemies.skeleton.hp));
-    enemies.push_back(std::make_unique<Orc>(1, CAVE, 300, 200, cfg.enemies.orc.hp,
-                                            cfg.enemies.orc_silver_drop_chance));
+    enemies.push_back(std::make_unique<Skeleton>(0, zones.get_mine_levels().front(), 200, 200,
+                                                 cfg.enemies.skeleton));
+    enemies.push_back(std::make_unique<Orc>(1, zones.get_mine_levels().front(), 300, 200,
+                                            cfg.enemies.orc, cfg.enemies.orc_silver_drop_chance));
 }
 
 void GameWorld::add_player(uint16_t player_id, const std::string& name,
                            std::vector<SkinLayerDTO> skin) {
     auto saved = offline_players.find(name);
     if (saved != offline_players.end()) {
-        players.emplace(player_id, Player(player_id, saved->second, FARM, config.player.spawn_x,
+        players.emplace(player_id, Player(player_id, saved->second, zones.get_farm(), config.player.spawn_x,
                                           config.player.spawn_y, config.player.initial_hp,
                                           config.player.initial_energy));
         offline_players.erase(saved);
@@ -50,7 +54,7 @@ void GameWorld::add_player(uint16_t player_id, const std::string& name,
         std::uniform_int_distribution<uint16_t> gold_dist(config.player.min_initial_gold,
                                                           config.player.max_initial_gold);
         uint16_t initial_gold = gold_dist(rng);
-        players.emplace(player_id, Player(player_id, name, FARM, config.player.spawn_x,
+        players.emplace(player_id, Player(player_id, name, zones.get_farm(), config.player.spawn_x,
                                           config.player.spawn_y, config.player.initial_hp,
                                           config.player.initial_energy, initial_gold, skin));
     }
@@ -141,7 +145,7 @@ void GameWorld::restock_merchants() {
 
 ServerResponseDTO GameWorld::talk_to_npc(uint16_t player_id, uint16_t npc_id) const {
     const Player& player = players.at(player_id);
-    if (npc_id < npcs.size() && player.get_zone() == MARKET &&
+    if (npc_id < npcs.size() && player.get_zone() == zones.get_market() &&
         npcs[npc_id]->is_near(player.get_x(), player.get_y(), config.npcs.interact_range))
         return npcs[npc_id]->build_greeting_dto();
 
@@ -155,7 +159,7 @@ ServerResponseDTO GameWorld::talk_to_npc(uint16_t player_id, uint16_t npc_id) co
 
 ServerResponseDTO GameWorld::send_npc_command(uint16_t player_id, const OperationDTO& dto) {
     Player& player = players.at(player_id);
-    if (dto.target_id < npcs.size() && player.get_zone() == MARKET &&
+    if (dto.target_id < npcs.size() && player.get_zone() == zones.get_market() &&
         npcs[dto.target_id]->is_near(player.get_x(), player.get_y(), config.npcs.interact_range))
         return npcs[dto.target_id]->handle_command(player, dto.message);
 
@@ -189,14 +193,14 @@ ServerResponseDTO GameWorld::build_zone_snapshot(uint16_t player_id) const {
     if (enemy->get_zone() == player.get_zone())
         dto.entities.push_back(enemy->to_entity_dto());
     }
-    if (player.get_zone() == MARKET) {
+    if (player.get_zone() == zones.get_market()) {
         for (const auto& npc: npcs) dto.entities.push_back(npc->to_entity_dto());
     }
     if (player.get_zone() == house.get_zone()) {
         for (const auto& [owner_id, bed]: house.get_beds())
             dto.entities.push_back(bed.to_entity_dto());
     }
-    if (player.get_zone() == FARM) {
+    if (player.get_zone() == zones.get_farm()) {
         for (const EntityDTO& soil: farm_land.to_entity_dtos())
             dto.entities.push_back(soil);
     }
@@ -216,8 +220,19 @@ ServerResponseDTO GameWorld::build_player_chat(uint16_t sender_id, const Operati
 }
 
 void GameWorld::update(int ticks_to_advance) {
-    for (auto& enemy: enemies)
-        enemy->wander(ticks_to_advance, rng);
+    // Frena antes del rango de ataque (que es por eje) para quedar seguro dentro
+    const EnemyMovementConfig& movement = config.enemies.movement;
+    const float stop_distance = config.enemies.attack_range * movement.chase_stop_ratio;
+    for (auto& enemy: enemies) {
+        // Solo persiguen los que pegan cuerpo a cuerpo (la calavera no)
+        const Player* target =
+                enemy->melee_damage() > 0 ? chase_target(*enemy) : nullptr;
+        if (target)
+            enemy->chase(target->get_x(), target->get_y(), ticks_to_advance, stop_distance,
+                         movement);
+        else
+            enemy->wander(ticks_to_advance, rng, movement);
+    }
     enemies_attack(ticks_to_advance);
 
     new_day_started = false;
@@ -233,12 +248,11 @@ void GameWorld::update(int ticks_to_advance) {
     }
 
     if (clock.is_day_over() || all_players_ready()) {
-        // Se calcula antes de restaurar, porque restore_players_stats les devuelve vida.
-        std::unordered_set<uint16_t> fainted = unconscious_players();
         restore_players_stats();
         clock.start_new_day();
-        wake_up_players(fainted);
+        wake_up_players();
         restock_merchants();  // los comerciantes rotan lo que ofrecen
+        farm_land.advance_day();  // crecen los cultivos regados y se secan todos
         new_day_started = true;
     }
 
@@ -282,26 +296,11 @@ bool GameWorld::has_loot_changed() const { return loot_changed; }
 
 const std::unordered_set<uint16_t>& GameWorld::get_hurt_players() const { return hurt_players; }
 
-uint16_t GameWorld::melee_damage(uint8_t kind) const {
-    switch (kind) {
-        case MONSTER_SKELETON:
-            return config.enemies.skeleton.damage;
-        case MONSTER_ORC:
-            return config.enemies.orc.damage;
-        case MONSTER_VAMPIRE_FEMALE:
-            return config.enemies.vampire_female.damage;
-        case MONSTER_VAMPIRE_MALE:
-            return config.enemies.vampire_male.damage;
-        default:
-            return 0;
-    }
-}
-
 void GameWorld::enemies_attack(int ticks) {
     hurt_players.clear();
     for (auto& enemy: enemies) {
         enemy->cool_down(ticks);
-        const uint16_t damage = melee_damage(enemy->get_kind());
+        const uint16_t damage = enemy->melee_damage();
         if (damage == 0 || !enemy->can_attack())
             continue;
         for (auto& [id, player]: players) {
@@ -320,15 +319,6 @@ ServerResponseDTO GameWorld::build_stats_update(uint16_t player_id) const {
     return players.at(player_id).build_stats_dto();
 }
 
-uint8_t GameWorld::return_player_to_farm(uint16_t player_id) {
-    Player& player = players.at(player_id);
-    const uint8_t previous_zone = player.get_zone();
-    // No se restaura nada aca: queda desmayado hasta que empiece el dia nuevo
-    // (restore_players_stats le devuelve la mitad y wake_up_players lo deja en la granja).
-    player.change_zone(FARM, config.player.zone_spawn_x, config.player.zone_spawn_y);
-    return previous_zone;
-}
-
 bool GameWorld::is_player_unconscious(uint16_t player_id) const {
     return players.at(player_id).is_unconscious();
 }
@@ -342,19 +332,8 @@ void GameWorld::restore_players_stats() {
     }
 }
 
-std::unordered_set<uint16_t> GameWorld::unconscious_players() const {
-    std::unordered_set<uint16_t> ids;
-    for (const auto& [id, player]: players) {
-        if (player.is_unconscious())
-            ids.insert(id);
-    }
-    return ids;
-}
-
-void GameWorld::wake_up_players(const std::unordered_set<uint16_t>& fainted) {
+void GameWorld::wake_up_players() {
     for (auto& [id, player]: players) {
-        if (fainted.contains(id))
-            continue;  // los desmayados se despiertan en la granja, donde quedaron
         const Bed& bed = house.get_bed(id);
         player.change_zone(house.get_zone(), bed.get_x(), bed.get_y());
     }
@@ -492,12 +471,25 @@ WorldSave GameWorld::build_save() const {
         save.players.push_back(player);
     }
     save.tilled_tiles = farm_land.to_save();
+    for (const LootDrop& drop: loot) {
+        save.loot.push_back(LootSave{.zone = drop.zone,
+                                     .x = drop.pos_x,
+                                     .y = drop.pos_y,
+                                     .item_type = drop.item.type,
+                                     .quality = drop.item.quality,
+                                     .quantity = drop.item.quantity});
+    }
     return save;
 }
 
 void GameWorld::load_save(const WorldSave& save) {
     clock.set_day(save.day);
-    farm_land.load(save.tilled_tiles);
+    farm_land.load(save.tilled_tiles, config.crops);
+    loot.clear();
+    for (const LootSave& drop: save.loot) {
+        drop_item(drop.zone, drop.x, drop.y,
+                  Item{.type = drop.item_type, .quality = drop.quality, .quantity = drop.quantity});
+    }
     offline_players.clear();
     for (const PlayerSave& player: save.players) {
         offline_players[player.name] = player;
@@ -521,11 +513,20 @@ ServerResponseDTO GameWorld::use_item(uint16_t player_id, uint16_t slot) {
         return response;
     }
 
+    // Si hay un cultivo maduro adelante, usar cualquier item lo cosecha
+    if (try_harvest(player, response)) {
+        response.items = inventory.to_dto();
+        return response;
+    }
+
     const Item item = *inventory.get(slot);
     using enum ItemCategory;
     switch (item_category(item.type)) {
         case TOOL:
             use_tool(player, item.type, response);
+            break;
+        case SEED:
+            plant_seed(player, slot, item.type, response);
             break;
         default:
             response.status = STATUS_ERROR;
@@ -544,6 +545,9 @@ void GameWorld::use_tool(Player& player, uint16_t tool_type, ServerResponseDTO& 
             break;
         case ITEM_SHOVEL:
             till_soil(player, response);
+            break;
+        case ITEM_WATERING_CAN:
+            water_crop(player, response);
             break;
         default:
             response.status = STATUS_ERROR;
@@ -594,21 +598,29 @@ void GameWorld::attack_enemy(Player& player, ServerResponseDTO& response) {
     response.status = STATUS_OK;
 }
 
-void GameWorld::till_soil(Player& player, ServerResponseDTO& response) {
+std::optional<std::pair<uint16_t, uint16_t>> GameWorld::farm_tile_in_front(
+        const Player& player, ServerResponseDTO& response) const {
     response.status = STATUS_ERROR;
-    if (player.get_zone() != FARM) {
+    if (player.get_zone() != zones.get_farm()) {
         response.message = "Solo se puede tratar la tierra en la granja";
-        return;
+        return std::nullopt;
     }
 
     const auto [tile_x, tile_y] = player.facing_tile();
     if (tile_x < 0 || tile_y < 0 || tile_x >= MAP_WIDTH / TILE_SIZE ||
         tile_y >= MAP_HEIGHT / TILE_SIZE) {
         response.message = "No se puede tratar la tierra ahi";
-        return;
+        return std::nullopt;
     }
+    return std::pair{static_cast<uint16_t>(tile_x), static_cast<uint16_t>(tile_y)};
+}
 
-    if (!farm_land.till(static_cast<uint16_t>(tile_x), static_cast<uint16_t>(tile_y))) {
+void GameWorld::till_soil(Player& player, ServerResponseDTO& response) {
+    const auto tile = farm_tile_in_front(player, response);
+    if (!tile)
+        return;
+
+    if (!farm_land.till(tile->first, tile->second)) {
         response.message = "Esa tierra ya esta tratada";
         return;
     }
@@ -616,4 +628,93 @@ void GameWorld::till_soil(Player& player, ServerResponseDTO& response) {
     player.spend_energy(config.player.shovel_energy_cost);
     zone_changed = true;
     response.status = STATUS_OK;
+    response.message = "Araste la tierra";
+}
+
+// Riega el cultivo de adelante: el proximo dia va a crecer.
+void GameWorld::water_crop(Player& player, ServerResponseDTO& response) {
+    const auto tile = farm_tile_in_front(player, response);
+    if (!tile)
+        return;
+
+    if (!farm_land.water(tile->first, tile->second)) {
+        response.message = "No hay nada para regar ahi";
+        return;
+    }
+    player.spend_energy(config.player.watering_energy_cost);
+    response.status = STATUS_OK;
+    response.message = "Regaste el cultivo";
+}
+
+// Si el jugador tiene un cultivo maduro adelante, lo cosecha y devuelve true.
+// Devuelve false si no hay nada para cosechar, para que el item haga su accion normal.
+bool GameWorld::try_harvest(Player& player, ServerResponseDTO& response) {
+    if (player.get_zone() != zones.get_farm())
+        return false;
+    const auto [tile_x, tile_y] = player.facing_tile();
+    if (tile_x < 0 || tile_y < 0)
+        return false;
+    const auto tx = static_cast<uint16_t>(tile_x);
+    const auto ty = static_cast<uint16_t>(tile_y);
+
+    const std::optional<uint16_t> harvest = farm_land.mature_harvest(tx, ty);
+    if (!harvest)
+        return false;
+
+    // Solo se saca de la tierra si entro en el inventario
+    if (player.get_inventory().add(*harvest, QUALITY_BASE, 1) > 0) {
+        response.status = STATUS_ERROR;
+        response.message = "No tenes lugar en el inventario";
+        return true;
+    }
+    farm_land.clear_crop(tx, ty);
+    zone_changed = true;  // la parcela vuelve a verse vacia
+    response.status = STATUS_OK;
+    response.message = "Cosechaste " + item_name(*harvest);
+    return true;
+}
+
+void GameWorld::plant_seed(Player& player, uint16_t slot, uint16_t seed_type,
+                           ServerResponseDTO& response) {
+    const auto tile = farm_tile_in_front(player, response);
+    if (!tile)
+        return;
+
+    if (!farm_land.is_tilled(tile->first, tile->second)) {
+        response.message = "Primero hay que arar la tierra";
+        return;
+    }
+
+    const std::optional<Crop> crop = Crop::from_seed(seed_type, config.crops);
+    if (!crop) {
+        response.message = "Item no usable";
+        return;
+    }
+
+    if (!farm_land.plant(tile->first, tile->second, *crop)) {
+        response.message = "Ya hay algo plantado";
+        return;
+    }
+
+    player.get_inventory().remove(slot, 1);
+    zone_changed = true;
+    response.status = STATUS_OK;
+    response.message = "Plantaste " + item_name(seed_type);
+}
+
+const Player* GameWorld::chase_target(const Enemy& enemy) const {
+    const Player* target = nullptr;
+    float best_distance = config.enemies.movement.chase_radius;
+    for (const auto& [id, player]: players) {
+        if (player.get_zone() != enemy.get_zone() || player.is_unconscious() ||
+            player.is_sleeping_right_now())
+            continue;
+        const float distance = std::hypot(float(player.get_x()) - enemy.get_x(),
+                                          float(player.get_y()) - enemy.get_y());
+        if (distance <= best_distance) {
+            best_distance = distance;
+            target = &player;
+        }
+    }
+    return target;
 }

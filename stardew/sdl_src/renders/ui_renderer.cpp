@@ -1,6 +1,7 @@
 #include "ui_renderer.h"
 
 #include <algorithm>
+#include <array>
 #include <optional>
 #include <string>
 
@@ -11,15 +12,17 @@
 using namespace SDL_Constants;
 
 UIRenderer::UIRenderer(int id, SDL2pp::Renderer& renderer, TextureManager& texture_manager,
-                       GameState& game_state):
+                       GameState& game_state, bool& menu_open):
         my_id(id),
         renderer(renderer),
         clock_font(CHAT_FONT_PATH, CLOCK_FONT_SIZE),
         texture_manager(texture_manager),
-        game_state(game_state) {
+        game_state(game_state),
+        menu_open(menu_open) {
     texture_manager.get_texture(EMPTY_BARS);
     texture_manager.get_texture(BARS);
     texture_manager.get_texture(CLOCK);
+    texture_manager.get_texture(CLOCK_HAND);
 };
 
 void UIRenderer::cutting_calc(int current_value, int max_value, int source_height, int source_x,
@@ -73,6 +76,30 @@ void UIRenderer::render_ui_health_bar() const {
         return;
     cutting_calc(player->second.hp, player->second.max_hp, SOURCE_HEIGHT_HP, SOURCE_X_HP,
                  SOURCE_Y_HP, FRAME_SOURCE_WIDTH_HP, SOURCE_WIDTH_HP, FRAME_SOURCE_HEIGHT_HP);
+}
+
+void UIRenderer::render_entity_gold() const {
+    auto entities = game_state.get_copy();
+    auto player = entities.find(my_id);
+    if (player == entities.end())
+        return;
+
+    std::string gold_text = std::to_string(player->second.gold);
+    if (gold_text.size() > CLOCK_GOLD_SLOTS)
+        gold_text = gold_text.substr(gold_text.size() - CLOCK_GOLD_SLOTS);
+
+    for (size_t digit_index = 0; digit_index < gold_text.size(); ++digit_index) {
+        const char digit = gold_text[gold_text.size() - 1 - digit_index];
+        SDL2pp::Texture digit_texture(
+                renderer, clock_font.RenderText_Solid(std::string(1, digit), TEXT_COLOR_CLOCK));
+        const int slot_index = CLOCK_GOLD_SLOTS - 1 - static_cast<int>(digit_index);
+        const int slot_x =
+                POS_X_CLOCK + CLOCK_GOLD_FIRST_SLOT_X + slot_index * CLOCK_GOLD_SLOT_WIDTH;
+        const int digit_x = slot_x + (CLOCK_GOLD_SLOT_WIDTH - digit_texture.GetWidth()) / 2;
+        SDL2pp::Rect dst_rect(digit_x, POS_Y_CLOCK + CLOCK_GOLD_TEXT_OFFSET_Y,
+                              digit_texture.GetWidth(), digit_texture.GetHeight());
+        renderer.Copy(digit_texture, SDL2pp::NullOpt, dst_rect);
+    }
 }
 
 std::string UIRenderer::calc_time_text() const {
@@ -142,18 +169,18 @@ void UIRenderer::render_ui_clock() const {
     render_hand();
 }
 
-// Ultimo mensaje abajo y, si estas escribiendo, el borrador justo arriba.
+// El borrador queda abajo y los mensajes se apilan por encima, creciendo hacia arriba.
 void UIRenderer::render_chat() const {
     int bottom_y = CHAT_BOTTOM_Y;
 
-    const std::string message = game_state.get_chat_message();
-    if (!message.empty())
-        bottom_y = render_chat_box(message, bottom_y) - CHAT_LINE_GAP;
-
-    // Siempre lleva "> " y "_", asi nunca es un texto vacio (el render de SDL_ttf falla con largo 0)
     const std::optional<std::string> draft = game_state.get_chat_draft();
     if (draft)
-        render_chat_box("> " + *draft + "_", bottom_y);
+        bottom_y = render_chat_box("> " + *draft + "_", bottom_y) - CHAT_LINE_GAP;
+
+    const std::vector<std::string> messages = game_state.get_chat_messages();
+    for (auto message = messages.rbegin(); message != messages.rend(); ++message) {
+        bottom_y = render_chat_box(*message, bottom_y) - CHAT_LINE_GAP;
+    }
 }
 
 // Dibuja el texto con fondo, cortado en varias lineas si no entra en CHAT_MAX_WIDTH, apoyado
@@ -177,28 +204,52 @@ int UIRenderer::render_chat_box(const std::string& text, int bottom_y) const {
     return bg_rect.y;
 }
 
-void UIRenderer::render_entity_gold() const {
-    auto entities = game_state.get_copy();
-    auto player = entities.find(my_id);
-    if (player == entities.end())
-        return;
+void UIRenderer::render_menu_background() const {
+    renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
+    renderer.SetDrawColor(31, 24, 30, 235);
+    renderer.FillRect(
+            SDL2pp::Rect(MENU_DIALOG_X, MENU_DIALOG_Y, MENU_DIALOG_WIDTH, MENU_DIALOG_HEIGHT));
+    renderer.SetDrawColor(236, 190, 96, 255);
+    renderer.DrawRect(
+            SDL2pp::Rect(MENU_DIALOG_X, MENU_DIALOG_Y, MENU_DIALOG_WIDTH, MENU_DIALOG_HEIGHT));
+}
 
-    std::string gold_text = std::to_string(player->second.gold);
-    if (gold_text.size() > CLOCK_GOLD_SLOTS)
-        gold_text = gold_text.substr(gold_text.size() - CLOCK_GOLD_SLOTS);
-
-    for (size_t digit_index = 0; digit_index < gold_text.size(); ++digit_index) {
-        const char digit = gold_text[gold_text.size() - 1 - digit_index];
-        SDL2pp::Texture digit_texture(
-                renderer, clock_font.RenderText_Solid(std::string(1, digit), TEXT_COLOR_CLOCK));
-        const int slot_index = CLOCK_GOLD_SLOTS - 1 - static_cast<int>(digit_index);
-        const int slot_x =
-                POS_X_CLOCK + CLOCK_GOLD_FIRST_SLOT_X + slot_index * CLOCK_GOLD_SLOT_WIDTH;
-        const int digit_x = slot_x + (CLOCK_GOLD_SLOT_WIDTH - digit_texture.GetWidth()) / 2;
-        SDL2pp::Rect dst_rect(digit_x, POS_Y_CLOCK + CLOCK_GOLD_TEXT_OFFSET_Y,
-                              digit_texture.GetWidth(), digit_texture.GetHeight());
-        renderer.Copy(digit_texture, SDL2pp::NullOpt, dst_rect);
+void UIRenderer::render_menu_options() const {
+    const std::array<std::string, 4> options = {RETURN_GAME, MAKE_MULTIPLAYER, BACK_TO_LOBBY,
+                                                EXIT_GAME};
+    for (size_t index = 0; index < options.size(); ++index) {
+        const int option_y =
+                MENU_OPTION_Y + static_cast<int>(index) * (MENU_OPTION_HEIGHT + MENU_OPTION_GAP);
+        renderer.SetDrawColor(74, 56, 61, 255);
+        renderer.FillRect(
+                SDL2pp::Rect(MENU_OPTION_X, option_y, MENU_OPTION_WIDTH, MENU_OPTION_HEIGHT));
+        SDL2pp::Font font(CHAT_FONT_PATH, CLOCK_FONT_SIZE);
+        SDL2pp::Texture option(renderer, font.RenderText_Blended(options[index], TEXT_COLOR));
+        const int option_x = MENU_OPTION_X + (MENU_OPTION_WIDTH - option.GetWidth()) / 2;
+        renderer.Copy(option, SDL2pp::NullOpt,
+                      SDL2pp::Rect(option_x, option_y + 5, option.GetWidth(), option.GetHeight()));
     }
+}
+
+void UIRenderer::render_menu() const {
+    render_menu_background();
+
+    auto draw_centered_text = [this](const std::string& text, int y, int size, SDL_Color color) {
+        SDL2pp::Font font(CHAT_FONT_PATH, size);
+        SDL2pp::Texture texture(renderer, font.RenderText_Blended(text, color));
+        const int x = MENU_DIALOG_X + (MENU_DIALOG_WIDTH - texture.GetWidth()) / 2;
+        renderer.Copy(texture, SDL2pp::NullOpt,
+                      SDL2pp::Rect(x, y, texture.GetWidth(), texture.GetHeight()));
+    };
+
+    render_menu_options();
+
+    draw_centered_text(PAUSE, PAUSE_POS_Y, PAUSE_SIZE, TITLE_COLOR);
+
+    const std::string code = game_state.get_multiplayer_code();
+    if (!code.empty())
+        draw_centered_text(MULTIPLAYER_CODE + code, MENU_DIALOG_Y + CODE_PADDING, CLOCK_FONT_SIZE,
+                           TITLE_COLOR);
 }
 
 void UIRenderer::render() {
@@ -208,4 +259,6 @@ void UIRenderer::render() {
     render_ui_health_bar();
     render_entity_gold();
     render_chat();
+    if (menu_open)
+        render_menu();
 }

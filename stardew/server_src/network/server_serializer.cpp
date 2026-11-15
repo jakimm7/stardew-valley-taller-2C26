@@ -3,6 +3,7 @@
 #include <vector>
 
 #include "../../common_src/protocol_constants.h"
+#include "../../common_src/map_types.h"
 
 using namespace Protocol_constants;
 
@@ -22,6 +23,7 @@ SessionAdmin_SS::SessionAdmin_SS(Protocol& protocol): ServerSerializer(protocol)
             this->protocol.send_uint8(dto.map_id);
             this->protocol.send_string(dto.message);
             this->dto_codec.send_skin(dto.skin);
+            this->protocol.send_long_string(dto.map_data);
         };
     }
 
@@ -46,8 +48,8 @@ Movement_SS::Movement_SS(Protocol& protocol): ServerSerializer(protocol) {
 }
 
 Map_SS::Map_SS(Protocol& protocol): ServerSerializer(protocol) {
-    for (uint8_t action: {FARM, COMMUNITY_CENTER, MARKET, CAVE, HOME}) {
-        actionDispatcher[action] = [this](const ServerResponseDTO& dto) {
+    for (int zone = 0; zone < MAX_ZONES; zone++) {
+        actionDispatcher[static_cast<uint8_t>(zone)] = [this](const ServerResponseDTO& dto) {
             this->protocol.send_uint16(dto.hp);
             this->protocol.send_uint16(dto.energy);
             this->protocol.send_uint16(dto.gold);
@@ -73,6 +75,7 @@ Interact_SS::Interact_SS(Protocol& protocol): ServerSerializer(protocol) {
             this->protocol.send_uint16(dto.pos_y);
         }
         this->dto_codec.send_items(dto.items);
+        this->protocol.send_string(dto.message);
     };
 
     actionDispatcher[BED] = [this](const ServerResponseDTO& dto) {

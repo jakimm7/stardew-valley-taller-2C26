@@ -66,7 +66,7 @@ Movement_CS::Movement_CS(Protocol& protocol): ClientSerializer(protocol) {
 }
 
 Map_CS::Map_CS(Protocol& protocol): ClientSerializer(protocol) {
-    for (uint8_t action: {FARM, COMMUNITY_CENTER, MARKET, CAVE, HOME}) {
+    for (uint8_t action: {GO_FARM, GO_MARKET, GO_HOME, GO_MINE}) {
         actionDispatcher[action] = [](const OperationDTO&) {};
     }
 }
@@ -154,7 +154,7 @@ Settings_CS::Settings_CS(Protocol& protocol): ClientSerializer(protocol) {
         };
     }
 
-    for (uint8_t action: {MULTIPLAYER, EXIT_GAME}) {
+    for (uint8_t action: {MULTIPLAYER, EXIT_GAME, PAUSE_GAME, RESUME_GAME}) {
         actionDispatcher[action] = [](const OperationDTO&) {};
     }
 }

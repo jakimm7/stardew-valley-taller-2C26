@@ -1,8 +1,82 @@
 #include "texture_manager.h"
 
+#include <iostream>
+
 #include <SDL2/SDL_image.h>
 
+#include "../../common_src/protocol_constants.h"
+#include "../sdl_constants.h"
+using namespace Protocol_constants;
+using namespace SDL_Constants;
+
 TextureManager::TextureManager(SDL2pp::Renderer& renderer): renderer(renderer) {}
+
+ItemTexture TextureManager::get_item_texture(uint16_t item_id) {
+
+    std::string path;
+    SDL2pp::Rect source;
+    bool has_source_rect = false;
+
+    switch (item_id) {
+        case ITEM_PICKAXE:
+        case ITEM_WATERING_CAN:
+        case ITEM_SHOVEL:
+        case ITEM_SWORD:
+            path = PATH_TOOL + std::to_string(item_id) + ".png";
+            break;
+        case ITEM_BED:
+            path = PATH_BED;
+            source = SDL2pp::Rect(0, 1024, 32, 64);
+            has_source_rect = true;
+            break;
+        case ITEM_CHEST:
+            path = PATH_CHEST;
+            source = SDL2pp::Rect(8, 3, 16, 14);
+            has_source_rect = true;
+            break;
+        case ITEM_STRAWBERRY_SEED:
+        case ITEM_SPRING_ONION_SEED:
+        case ITEM_POTATO_SEED:
+        case ITEM_PUMPKIN_SEED:
+            path = PATH_CROPS;
+            source = SDL2pp::Rect(114, 18 + (item_id - ITEM_STRAWBERRY_SEED) * 32, 12,
+                                  item_id == ITEM_POTATO_SEED ? 14 : 13);
+            has_source_rect = true;
+            break;
+        case ITEM_STRAWBERRY:
+        case ITEM_SPRING_ONION:
+        case ITEM_POTATO:
+        case ITEM_PUMPKIN:
+            path = PATH_CROPS;
+            source = SDL2pp::Rect(CROP_HARVEST_FRUIT_X,
+                                  16 + (item_id - ITEM_STRAWBERRY) * CROP_SPRITE_HEIGHT, 16, 16);
+            has_source_rect = true;
+            break;
+        case ITEM_COAL:
+            path = PATH_COAL;
+            break;
+        case ITEM_LAPISLAZULI:
+            path = PATH_LAPISLAZULI;
+            break;
+        case ITEM_SILVER:
+            path = PATH_SILVER;
+            break;
+        case ITEM_GOLD_ORE:
+            path = PATH_GOLD;
+            break;
+        case ITEM_MILK:
+            path = PATH_MILK;
+            break;
+        case ITEM_EGG:
+            path = PATH_EGG;
+            break;
+        default:
+            path = PATH_TOOL + std::to_string(item_id) + ".png";
+            break;
+    }
+
+    return {get_texture(path), source, has_source_rect};
+}
 
 std::shared_ptr<SDL2pp::Texture> TextureManager::get_texture(const std::string& path) {
     auto it = textures.find(path);
@@ -10,7 +84,8 @@ std::shared_ptr<SDL2pp::Texture> TextureManager::get_texture(const std::string& 
         return it->second;
     }
 
-    auto surface = std::make_shared<SDL2pp::Surface>(IMG_Load(path.c_str()));
+    SDL_Surface* loaded = IMG_Load(path.c_str());
+    auto surface = std::make_shared<SDL2pp::Surface>(loaded);
     auto nueva_textura = std::make_shared<SDL2pp::Texture>(renderer, *surface);
 
     textures[path] = nueva_textura;

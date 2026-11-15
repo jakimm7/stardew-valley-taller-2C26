@@ -9,6 +9,12 @@ target_sources(taller_common
         socket.cpp
         protocol.cpp
         dto_codec.cpp
+        world_map_io.cpp
+        map_types.cpp
+        zone.cpp
+        world_map.cpp
+        toml_read.cpp
+        tile_catalog.cpp
         # TODO: Aca agregamos los .cpp que vayamos haciendo
     PUBLIC
         liberror.h
@@ -25,6 +31,12 @@ target_sources(taller_common
         player_operation.h
         dto_codec.h
         responses_msg.h
+        world_map.h
+        tile_catalog.h
+        world_map_io.h
+        map_types.h
+        zone.h
+        toml_read.h
         # TODO: Aca agregamos cada .h nuevo
 
 )
@@ -34,4 +46,4 @@ set_source_files_properties(
         TARGET_DIRECTORY taller_common
         PROPERTIES COMPILE_OPTIONS "-Wno-suggest-override")
 
-target_link_libraries(taller_common PUBLIC Threads::Threads)
+target_link_libraries(taller_common PUBLIC Threads::Threads tomlplusplus::tomlplusplus)

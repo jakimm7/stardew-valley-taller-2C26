@@ -10,6 +10,7 @@
 
 #include "../../common_src/protocol_constants.h"
 #include "../../common_src/socket.h"
+#include "../../common_src/world_map_io.h"
 
 using namespace Protocol_constants;
 
@@ -64,6 +65,8 @@ std::unique_ptr<ClientProtocol> lobby_backend::releaseProtocol() {
     return std::move(protocol);
 }
 
+WorldMap lobby_backend::takeWorldMap() { return std::move(world_map); }
+
 void lobby_backend::notifyExitClient() {
     if (isConnected()) {
         try {
@@ -98,6 +101,7 @@ JoinResults lobby_backend::to_join_results(const ServerResponseDTO& reply) {
         result.player_id = reply.actor_id;
         result.map_id = reply.map_id;
         result.skin = reply.skin;
+        world_map = WorldMapIO::load_from_string(reply.map_data);
     }
     return result;
 }

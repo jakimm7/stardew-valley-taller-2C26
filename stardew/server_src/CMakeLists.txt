@@ -7,6 +7,7 @@ target_sources(taller_server PRIVATE
         game/ChatRouter.cpp
         game/game_clock.cpp
         game/game_saver.cpp
+        game/zone_layout.cpp
         game/player.cpp
         game/model/house.cpp
         game/model/inventory.cpp
@@ -19,7 +20,10 @@ target_sources(taller_server PRIVATE
         game/model/furniture/bed.cpp
         game/model/enemy.cpp
         game/model/enemies/orc.cpp
+        game/model/enemies/skeleton.cpp
+        game/model/enemies/skull.cpp
         game/model/farm_land.cpp
+        game/model/crop.cpp
         game_session/clients_manager.cpp
         game_session/game_session.cpp
         game_session/games_manager.cpp

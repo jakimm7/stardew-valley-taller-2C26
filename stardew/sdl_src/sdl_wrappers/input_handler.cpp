@@ -16,11 +16,24 @@ using namespace Protocol_constants;
 using namespace SDL_Constants;
 
 InputHandler::InputHandler(int id, Queue<OperationDTO>& queue, std::atomic<bool>& running_flag,
-                           GameState& state):
-        my_id(id), outgoing_queue(queue), is_running(running_flag), game_state(state) {
+                           GameState& state, bool& menu_open_flag, bool& return_to_lobby_flag):
+        my_id(id),
+        outgoing_queue(queue),
+        is_running(running_flag),
+        game_state(state),
+        menu_open(menu_open_flag),
+        return_to_lobby(return_to_lobby_flag) {
     // SDL arranca con el ingreso de texto activado: lo apagamos hasta que se abra el chat,
     // asi las teclas no generan SDL_TEXTINPUT que handle_keydown leeria como teclas.
     SDL_StopTextInput();
+}
+
+// Abre el chat; `initial_text` queda escrito para que el jugador siga desde ahi.
+void InputHandler::open_chat(const std::string& initial_text) {
+    writing_chat = true;
+    chat_text = initial_text;
+    game_state.set_chat_draft(chat_text);
+    SDL_StartTextInput();
 }
 
 void InputHandler::close_chat() {
@@ -63,6 +76,32 @@ void InputHandler::handle_chat_typing(const SDL_Event& event) {
     }
 }
 
+// Pide levantar el drop mas cercano; el servidor valida que estes en rango.
+void InputHandler::pick_up_nearest_loot() {
+    const auto entities = game_state.get_copy();
+    auto me = entities.find(my_id);
+    if (me == entities.end())
+        return;
+
+    const LootDTO* nearest = nullptr;
+    long best_distance = 0;
+    const std::vector<LootDTO> loot = game_state.get_loot();
+    for (const LootDTO& drop: loot) {
+        const long dx = drop.pos_x - me->second.x;
+        const long dy = drop.pos_y - me->second.y;
+        const long distance = dx * dx + dy * dy;  // al cuadrado: alcanza para comparar
+        if (nearest == nullptr || distance < best_distance) {
+            nearest = &drop;
+            best_distance = distance;
+        }
+    }
+    if (nearest == nullptr)
+        return;  // no hay nada en el piso de esta zona
+
+    outgoing_queue.push(
+            OperationDTO{.domain = INTERACT, .action = LOOT, .target_id = nearest->loot_id});
+}
+
 void InputHandler::handle_keydown(const SDL_Event& event) {
     static const std::unordered_map<SDL_Keycode, OperationDTO> key_bindings = {
             {SDLK_d, OperationDTO{.domain = MOVEMENT, .action = RIGHT}},
@@ -73,12 +112,11 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
             {SDLK_UP, OperationDTO{.domain = MOVEMENT, .action = UP}},
             {SDLK_s, OperationDTO{.domain = MOVEMENT, .action = DOWN}},
             {SDLK_DOWN, OperationDTO{.domain = MOVEMENT, .action = DOWN}},
-            {SDLK_F1, OperationDTO{.domain = MAP, .action = FARM}},
-            {SDLK_F2, OperationDTO{.domain = MAP, .action = MARKET}},
-            {SDLK_F3, OperationDTO{.domain = MAP, .action = HOME}},
-            {SDLK_F4, OperationDTO{.domain = MAP, .action = CAVE}},
+            {SDLK_F1, OperationDTO{.domain = MAP, .action = GO_FARM}},
+            {SDLK_F2, OperationDTO{.domain = MAP, .action = GO_MARKET}},
+            {SDLK_F3, OperationDTO{.domain = MAP, .action = GO_HOME}},
+            {SDLK_F4, OperationDTO{.domain = MAP, .action = GO_MINE}},
             {SDLK_q, OperationDTO{.domain = INTERACT, .action = BED}},
-            {SDLK_m, OperationDTO{.domain = SETTINGS, .action = MULTIPLAYER}},
             {SDLK_j, OperationDTO{.domain = DECREASE_HP,
                                   .action = DECREASE_HP_ACT,
                                   .target_id = static_cast<uint16_t>(my_id)}},
@@ -96,16 +134,31 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
         return;
     }
 
+    if (menu_open) {
+        if (event.key.keysym.sym == SDLK_ESCAPE) {
+            menu_open = false;
+            game_state.close_menu();
+            game_state.clear_menu_open_flag();
+            outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
+        }
+        return;
+    }
+
     if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE &&
         game_state.get_merchant_dialog()) {
         game_state.close_merchant();
         return;
     }
 
+    if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE) {
+        menu_open = true;
+        game_state.set_menu_open_flag();
+        outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = PAUSE_GAME});
+        return;
+    }
+
     if (event.key.keysym.sym == SDLK_RETURN) {
-        writing_chat = true;
-        game_state.set_chat_draft("");
-        SDL_StartTextInput();
+        open_chat("");
         return;
     }
 
@@ -115,16 +168,24 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
         return;
     }
 
+    // Logica para levantar el item del piso mas cercano con la tecla E
+    if (event.key.keysym.sym == SDLK_e) {
+        pick_up_nearest_loot();
+        return;
+    }
+
     // Logica para usar el item seleccionado del inventario con la tecla espacio
     if (event.key.keysym.sym == SDLK_SPACE) {
         const auto inventory = game_state.get_player_inventory(my_id);
         const size_t selected_slot = game_state.get_selected_inventory_slot();
         if (selected_slot < inventory.size() && inventory[selected_slot].item_id != ITEM_NONE) {
+
             outgoing_queue.push(OperationDTO{.domain = INTERACT,
                                              .action = INVENTORY,
                                              .sub_action = OBJECT,
                                              .target_id = static_cast<uint16_t>(selected_slot)});
         }
+
         return;
     }
 
@@ -150,7 +211,15 @@ void InputHandler::handle_clicking_npc(const SDL_Event& event) {
                 event.button.x <= MERCHANT_DIALOG_COMMAND_X + MERCHANT_DIALOG_COMMAND_WIDTH &&
                 event.button.y >= command_y &&
                 event.button.y <= command_y + MERCHANT_DIALOG_COMMAND_HEIGHT) {
-                const auto operation = chatParser::parse(merchant->commands[index], merchant->id);
+                const std::string& command = merchant->commands[index];
+                // Si el comando tiene parametros ("/comprar <producto> <cantidad>"), se abre el
+                // chat con el comando escrito para que el jugador complete el resto.
+                const size_t first_param = command.find('<');
+                if (first_param != std::string::npos) {
+                    open_chat(command.substr(0, first_param));
+                    return;
+                }
+                const auto operation = chatParser::parse(command, merchant->id);
                 if (operation)
                     outgoing_queue.push(*operation);
                 return;
@@ -160,7 +229,39 @@ void InputHandler::handle_clicking_npc(const SDL_Event& event) {
     }
 }
 
+void InputHandler::handle_clicking_menu(const SDL_Event& event) {
+    for (int option = 0; option < 4; ++option) {
+        const int option_y = MENU_OPTION_Y + option * (MENU_OPTION_HEIGHT + MENU_OPTION_GAP);
+        if (event.button.x < MENU_OPTION_X || event.button.x > MENU_OPTION_X + MENU_OPTION_WIDTH ||
+            event.button.y < option_y || event.button.y > option_y + MENU_OPTION_HEIGHT)
+            continue;
+
+        if (option == 0) {
+            menu_open = false;
+            game_state.close_menu();
+            outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
+        } else if (option == 1) {
+            outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = MULTIPLAYER});
+        } else if (option == 2) {
+            game_state.close_menu();
+            outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
+            return_to_lobby = true;
+            is_running = false;
+        } else {
+            game_state.close_menu();
+            outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
+            is_running = false;
+        }
+        return;
+    }
+}
+
 void InputHandler::handle_mouse_click(const SDL_Event& event) {
+    if (menu_open) {
+        handle_clicking_menu(event);
+        return;
+    }
+
     handle_clicking_npc(event);
 
     auto entities = game_state.get_copy();

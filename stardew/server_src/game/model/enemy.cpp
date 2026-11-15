@@ -7,15 +7,6 @@
 using namespace MapConstants;
 using namespace Protocol_constants;
 
-namespace {
-// Provisorio: despues pasan al TOML
-constexpr float WANDER_SPEED = 1.0f;      // px por tick (30 px/s)
-constexpr float WANDER_RADIUS = 64.0f;    // cuanto se aleja de su spawn
-constexpr int WANDER_MIN_WAIT_TICKS = 30;  // 1 segundo
-constexpr int WANDER_MAX_WAIT_TICKS = 90;  // 3 segundos
-}  // namespace
-
-
 Enemy::Enemy(uint16_t id, uint8_t kind, uint8_t zone, uint16_t x, uint16_t y,
              const EnemyStats& stats):
         id(id),
@@ -85,20 +76,35 @@ void Enemy::set_position(float new_x, float new_y) {
     y = new_y;
 }
 
-void Enemy::wander(int ticks, std::mt19937& rng) {
+void Enemy::wander(int ticks, std::mt19937& rng, const EnemyMovementConfig& cfg) {
     if (wait_ticks > 0) {
         wait_ticks -= ticks;
         return;
     }
-    if (move_towards(target_x, target_y, WANDER_SPEED * ticks)) {
-        std::uniform_int_distribution<int> wait(WANDER_MIN_WAIT_TICKS, WANDER_MAX_WAIT_TICKS);
-        std::uniform_real_distribution<float> offset(-WANDER_RADIUS, WANDER_RADIUS);
+    if (move_towards(target_x, target_y, cfg.wander_speed * ticks)) {
+        std::uniform_int_distribution<int> wait(cfg.wander_min_wait_ticks, cfg.wander_max_wait_ticks);
+        std::uniform_real_distribution<float> offset(-cfg.wander_radius, cfg.wander_radius);
         wait_ticks = wait(rng);
         target_x = std::clamp(spawn_x + offset(rng), 0.0f, float(MAX_POS_X));
         target_y = std::clamp(spawn_y + offset(rng), 0.0f, float(MAX_POS_Y));
     }
 }
 
+void Enemy::chase(uint16_t px, uint16_t py, int ticks, float stop_distance,
+                  const EnemyMovementConfig& cfg) {
+    wait_ticks = 0;
+    target_x = spawn_x;
+    target_y = spawn_y;
+
+    const float dx = px - x;
+    const float dy = py - y;
+    const float distance = std::hypot(dx, dy);
+    if (distance <= stop_distance) {
+        direction = std::abs(dx) > std::abs(dy) ? (dx > 0 ? RIGHT : LEFT) : (dy > 0 ? DOWN : UP);
+        return;
+    }
+    move_towards(px, py, std::min(cfg.chase_speed * ticks, distance - stop_distance));
+}
 
 EntityDTO Enemy::to_entity_dto() const {
     EntityDTO ent{};

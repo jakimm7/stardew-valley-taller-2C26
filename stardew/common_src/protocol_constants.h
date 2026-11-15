@@ -35,12 +35,11 @@ constexpr uint8_t DOWN = 1;
 constexpr uint8_t RIGHT = 2;
 constexpr uint8_t LEFT = 3;
 
-// Acciones del domimio de MAP
-constexpr uint8_t FARM = 0;
-constexpr uint8_t COMMUNITY_CENTER = 1;
-constexpr uint8_t MARKET = 2;
-constexpr uint8_t CAVE = 3;
-constexpr uint8_t HOME = 4;
+// Acciones del dominio de MAP
+constexpr uint8_t GO_FARM = 0;
+constexpr uint8_t GO_MARKET = 1;
+constexpr uint8_t GO_HOME = 2;
+constexpr uint8_t GO_MINE = 3;
 
 // Tipos y estados de EntityDTO
 constexpr uint8_t ENTITY_TYPE_PLAYER = 0;
@@ -63,6 +62,11 @@ constexpr uint16_t NPC_ROBIN = 3;
 constexpr uint8_t ENTITY_STATE_IDLE = 0;
 constexpr uint8_t ENTITY_STATE_UNCONSCIOUS = 1;
 constexpr uint8_t ENTITY_STATE_SLEEPING = 2;
+
+// Estado del cultivo en una entidad ENTITY_TYPE_SOIL (la semilla plantada va en `kind`)
+constexpr uint8_t CROP_STATE_SPROUT = 0;
+constexpr uint8_t CROP_STATE_GROWING = 1;
+constexpr uint8_t CROP_STATE_MATURE = 2;
 
 // Acciones del dominio SERVER_IMPULSE
 constexpr uint8_t TIME_UPDATE = 0;
@@ -101,6 +105,8 @@ constexpr uint8_t SOUND_CONTROL = 0;
 constexpr uint8_t MUSIC_CONTROL = 1;
 constexpr uint8_t MULTIPLAYER = 2;
 constexpr uint8_t EXIT_GAME = 3;
+constexpr uint8_t PAUSE_GAME = 4;
+constexpr uint8_t RESUME_GAME = 5;
 
 // Tipos de objetos en inventario
 constexpr uint8_t OBJECT = 0;

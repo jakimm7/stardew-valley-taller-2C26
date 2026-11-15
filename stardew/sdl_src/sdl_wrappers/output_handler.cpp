@@ -21,7 +21,7 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
 
 
     domain_handlers[MOVEMENT] = [this](const ServerResponseDTO& response) {
-        game_state.update_entity(my_id, response.pos_x, response.pos_y, response.action);
+        game_state.update_entity_position(my_id, response.pos_x, response.pos_y, response.action);
     };
 
     domain_handlers[SETTINGS] = [this](const ServerResponseDTO& response) {
@@ -42,8 +42,13 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
         game_state.update_entity_gold(my_id, static_cast<uint16_t>(response.gold));
     };
 
-    // chequear si es compatible con el planteamiento de la logica de negocio con npc's!!
     domain_handlers[INTERACT] = [this](const ServerResponseDTO& response) {
+        if (response.action == LOOT) {
+            game_state.update_inventory(my_id, response.items);
+            if (response.status != STATUS_OK)
+                game_state.add_chat_message("No se pudo levantar: estas lejos o no tenes lugar");
+            return;
+        }
         if (response.action == MERCHANT) {
             if (!response.sender_name.empty()) {
                 const std::string marker = " Comandos:";
@@ -75,6 +80,14 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
             return;
         }
 
+        if (response.action == INVENTORY) {
+            game_state.update_inventory(my_id, response.items);
+            if (response.status == STATUS_OK && response.message == "Regaste el cultivo")
+                game_state.set_water_flag();
+            if (!response.message.empty())
+                game_state.add_chat_message(response.message);
+            return;
+        }
         if (response.action != BED)
             return;
 
@@ -96,6 +109,8 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
             }
         } else if (response.action == ENTITY_UPDATE) {
             game_state.update_entities(response.entities);
+        } else if (response.action == LOOT_UPDATE) {
+            game_state.set_loot(response.loot);
         } else if (response.action == CHAT_UPDATE) {
             game_state.add_chat_message(response.sender_name + ": " + response.message);
         }
@@ -124,6 +139,7 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
 
 void OutputHandler::set_title(const ServerResponseDTO& response) const {
     std::cout << "Codigo multiplayer: " << response.join_code << std::endl;
+    game_state.set_multiplayer_code(response.join_code);
     window.SetTitle("Cliente Multijugador - Jugador " + std::to_string(my_id) +
                     " - Codigo: " + response.join_code);
 }

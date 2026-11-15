@@ -14,19 +14,45 @@ class GameState {
 private:
     std::unordered_map<int, EntityRender> entities;
     GameTime time;
-    std::string chat_message;
-    std::optional<std::string>
-            chat_draft;  // lo que se esta escribiendo; nullopt si el chat esta cerrado
+    std::vector<ChatMessage> chat_messages;
+    std::optional<std::string> chat_draft;
     bool waiting_for_day = false;
     size_t selected_inventory_slot = 0;
     std::unordered_map<int, std::vector<InventorySlotDTO>> players_inventories;
     std::optional<MerchantDialog> merchant_dialog;
+    std::vector<LootDTO> loot;  // loot del piso de la zona actual
+    std::string multiplayer_code;
     std::mutex m;
 
     std::string direction_to_state(uint8_t direction);
 
+    // Flags para los sonidos de daño
+    // DESPUES PINTARIA HACER UN DTO
+    bool player_took_damage_flag = false;
+    bool enemy_took_damage_flag = false;
+    bool player_do_money_exchange = false;
+    bool open_menu = false;
+    bool menu_active = false;
+    bool player_water_flag = false;
+
 public:
-    void update_entity(int id, int x, int y, uint8_t direction);
+    // Metodos para el sound player
+    bool did_player_take_damage();
+    bool did_enemy_take_damage();
+    bool did_player_exchange_money();
+    bool is_menu_open();
+    bool is_menu_active();
+    bool did_player_water();
+    void set_water_flag();
+    void set_menu_open_flag();
+    void close_menu();
+    void clear_player_damage_flag();
+    void clear_enemy_damage_flag();
+    void clear_money_exchange_flag();
+    void clear_menu_open_flag();
+    void clear_water_flag();
+
+    void update_entity_position(int id, int x, int y, uint8_t direction);
 
     void update_entity_energy(int id, uint8_t energy);
     void update_entity_health(int id, uint8_t health);
@@ -41,7 +67,7 @@ public:
     void update_entity_stats(int id, uint16_t hp, uint16_t energy, uint16_t gold, bool unconscious);
 
     void add_chat_message(const std::string& message);
-    std::string get_chat_message();
+    std::vector<std::string> get_chat_messages();
 
     // Texto que el jugador esta escribiendo, para dibujarlo mientras tipea
     void set_chat_draft(std::optional<std::string> draft);
@@ -59,9 +85,15 @@ public:
     void set_selected_inventory_slot(size_t slot);
     size_t get_selected_inventory_slot();
 
-
     void update_entities(const std::vector<EntityDTO>& changed);
     void update_world(const std::vector<EntityDTO>& world);
+
+    // Loot del piso: LOOT_UPDATE trae siempre el de toda la zona, asi que se reemplaza entero
+    void set_loot(const std::vector<LootDTO>& zone_loot);
+    std::vector<LootDTO> get_loot();
+
+    void set_multiplayer_code(const std::string& code);
+    std::string get_multiplayer_code();
 };
 
 #endif

@@ -1,42 +1,14 @@
-#include <QApplication>
-#include <cstdint>
 #include <exception>
 #include <iostream>
-#include <memory>
 
-#include "../sdl_src/sdl_wrappers/game.h"
-#include "lobby/lobby_backend.h"
-#include "lobby/lobby_window.h"
+#include "client.h"
 
 int main(int argc, char* argv[]) {
-    QApplication app(argc, argv);
-
-    lobby_backend backend;
-    lobby_window window(backend);
-    bool entered_game = false;
-    uint16_t player_id = 0;
-    QObject::connect(&window, &lobby_window::gameStarted, &window,
-                     [&](uint16_t, uint16_t id, uint8_t) {
-                         entered_game = true;
-                         player_id = id;
-                         window.close();
-                     });
-    window.show();
-
-    int qt_exit_code = app.exec();
-
-    if (!entered_game) {
-        backend.notifyExitClient();
-        return qt_exit_code;
-    }
-    std::unique_ptr<ClientProtocol> protocol = backend.releaseProtocol();
-
     try {
-        Game game(player_id, *protocol);
-        game.execute();
+        Client client(argc, argv);
+        return client.run();
     } catch (const std::exception& error) {
         std::cerr << "Error del cliente: " << error.what() << '\n';
         return 1;
     }
-    return 0;
 }

@@ -10,6 +10,7 @@ target_sources(taller_client PRIVATE
         lobby/SkinRender.cpp
         lobby/character_customizer_widget.cpp
         main.cpp
+        client.cpp
         ../sdl_src/sdl_wrappers/game.cpp
         ../sdl_src/sdl_wrappers/game_state.cpp
         ../sdl_src/sdl_wrappers/texture_manager.cpp
@@ -19,6 +20,8 @@ target_sources(taller_client PRIVATE
         ../sdl_src/renders/shop_renderer.cpp
         ../sdl_src/sdl_wrappers/input_handler.cpp
         ../sdl_src/sdl_wrappers/output_handler.cpp
+        ../sdl_src/audio/sound_manager.cpp
+        ../sdl_src/audio/sound_player.cpp
         PUBLIC
         network/client_deserializer.h
         network/client_protocol.h
@@ -30,6 +33,7 @@ target_sources(taller_client PRIVATE
         lobby/lobby_backend.h
         lobby/SkinRender.h
         lobby/character_customizer_widget.h
+        client.h
         ../sdl_src/renders/ui_renderer.h
         ../sdl_src/sdl_wrappers/game.h
         ../sdl_src/sdl_wrappers/game_state.h
@@ -40,4 +44,6 @@ target_sources(taller_client PRIVATE
         ../sdl_src/sdl_wrappers/output_handler.h
         ../sdl_src/renders/inventory_renderer.h
         ../sdl_src/renders/shop_renderer.h
+        ../sdl_src/audio/sound_manager.h
+        ../sdl_src/audio/sound_player.h
 )

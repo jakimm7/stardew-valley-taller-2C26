@@ -1,5 +1,7 @@
 #include "game_state.h"
 
+#include <algorithm>
+#include <chrono>
 #include <utility>
 
 #include "../../common_src/protocol_constants.h"
@@ -23,7 +25,77 @@ std::string GameState::direction_to_state(uint8_t direction) {
     }
 }
 
-void GameState::update_entity(int id, int x, int y, uint8_t direction) {
+bool GameState::did_player_take_damage() {
+    std::lock_guard<std::mutex> lock(m);
+    return player_took_damage_flag;
+}
+bool GameState::did_enemy_take_damage() {
+    std::lock_guard<std::mutex> lock(m);
+    return enemy_took_damage_flag;
+}
+bool GameState::did_player_exchange_money() {
+    std::lock_guard<std::mutex> lock(m);
+    return player_do_money_exchange;
+}
+
+bool GameState::is_menu_open() {
+    std::lock_guard<std::mutex> lock(m);
+    return open_menu;
+}
+
+bool GameState::is_menu_active() {
+    std::lock_guard<std::mutex> lock(m);
+    return menu_active;
+}
+
+bool GameState::did_player_water() {
+    std::lock_guard<std::mutex> lock(m);
+    return player_water_flag;
+}
+
+void GameState::set_water_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    player_water_flag = true;
+}
+
+void GameState::set_menu_open_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    open_menu = true;
+    menu_active = true;
+}
+
+void GameState::close_menu() {
+    std::lock_guard<std::mutex> lock(m);
+    open_menu = false;
+    menu_active = false;
+}
+
+void GameState::clear_player_damage_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    player_took_damage_flag = false;
+}
+
+void GameState::clear_enemy_damage_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    enemy_took_damage_flag = false;
+}
+
+void GameState::clear_money_exchange_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    player_do_money_exchange = false;
+}
+
+void GameState::clear_menu_open_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    open_menu = false;
+}
+
+void GameState::clear_water_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    player_water_flag = false;
+}
+
+void GameState::update_entity_position(int id, int x, int y, uint8_t direction) {
     std::lock_guard<std::mutex> lock(m);
     entities[id].x = x;
     entities[id].y = y;
@@ -42,6 +114,10 @@ void GameState::update_entity_energy(int id, uint8_t energy) {
 
 void GameState::update_entity_gold(int id, uint16_t gold) {
     std::lock_guard<std::mutex> lock(m);
+    auto entity = entities.find(id);
+    if (entity != entities.end() && static_cast<int>(gold) != entity->second.gold) {
+        player_do_money_exchange = true;
+    }
     entities[id].gold = static_cast<int>(gold);
 }
 
@@ -75,6 +151,18 @@ void GameState::pass_out_entity(int id) {
 void GameState::update_entity_stats(int id, uint16_t hp, uint16_t energy, uint16_t gold,
                                     bool unconscious) {
     std::lock_guard<std::mutex> lock(m);
+
+    if (entities.find(id) != entities.end()) {
+        int hp_viejo = entities[id].hp;
+        if (static_cast<int>(hp) < hp_viejo) {
+            if (entities[id].type == ENTITY_TYPE_PLAYER) {
+                player_took_damage_flag = true;
+            } else if (entities[id].type == ENTITY_TYPE_MONSTER) {
+                enemy_took_damage_flag = true;
+            }
+        }
+    }
+
     entities[id].hp = static_cast<int>(hp);
     entities[id].energy = static_cast<int>(energy);
     entities[id].gold = static_cast<int>(gold);
@@ -86,12 +174,25 @@ void GameState::update_entity_stats(int id, uint16_t hp, uint16_t energy, uint16
 
 void GameState::add_chat_message(const std::string& message) {
     std::lock_guard<std::mutex> lock(m);
-    chat_message = message;
+    chat_messages.push_back(ChatMessage{message, std::chrono::steady_clock::now()});
+    if (chat_messages.size() > 3)
+        chat_messages.erase(chat_messages.begin());
 }
 
-std::string GameState::get_chat_message() {
+std::vector<std::string> GameState::get_chat_messages() {
     std::lock_guard<std::mutex> lock(m);
-    return chat_message;
+    const auto now = std::chrono::steady_clock::now();
+    chat_messages.erase(std::remove_if(chat_messages.begin(), chat_messages.end(),
+                                       [now](const ChatMessage& message) {
+                                           return now - message.created_at >=
+                                                  std::chrono::seconds(5);
+                                       }),
+                        chat_messages.end());
+
+    std::vector<std::string> messages;
+    messages.reserve(chat_messages.size());
+    for (const ChatMessage& message: chat_messages) messages.push_back(message.text);
+    return messages;
 }
 
 void GameState::set_chat_draft(std::optional<std::string> draft) {
@@ -189,13 +290,44 @@ static EntityRender to_render(const EntityDTO& entity, const std::string& direct
     render.gold = static_cast<int>(entity.gold);
     render.direction = direction;
     render.state = entity.state;
+    render.skin = entity.skin;
     return render;
 }
 
 void GameState::update_entities(const std::vector<EntityDTO>& changed) {
     std::lock_guard<std::mutex> lock(m);
-    for (const auto& entity: changed)
-        entities[render_id_for(entity)] = to_render(entity, direction_to_state(entity.direction));
+    for (const auto& entity: changed) {
+        EntityRender& current = entities[render_id_for(entity)];
+        if (entity.type == ENTITY_TYPE_MONSTER && current.type == ENTITY_TYPE_MONSTER &&
+            static_cast<int>(entity.hp) < current.hp) {
+            enemy_took_damage_flag = true;
+        }
+        // ENTITY_UPDATE viaja sin skin: se conserva la que llego en el snapshot
+        std::vector<SkinLayerDTO> skin = std::move(current.skin);
+        current = to_render(entity, direction_to_state(entity.direction));
+        if (current.skin.empty())
+            current.skin = std::move(skin);
+    }
+}
+
+void GameState::set_loot(const std::vector<LootDTO>& zone_loot) {
+    std::lock_guard<std::mutex> lock(m);
+    loot = zone_loot;
+}
+
+std::vector<LootDTO> GameState::get_loot() {
+    std::lock_guard<std::mutex> lock(m);
+    return loot;
+}
+
+void GameState::set_multiplayer_code(const std::string& code) {
+    std::lock_guard<std::mutex> lock(m);
+    multiplayer_code = code;
+}
+
+std::string GameState::get_multiplayer_code() {
+    std::lock_guard<std::mutex> lock(m);
+    return multiplayer_code;
 }
 
 void GameState::update_world(const std::vector<EntityDTO>& world) {

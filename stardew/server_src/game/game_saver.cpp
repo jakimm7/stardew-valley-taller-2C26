@@ -14,7 +14,7 @@ SaveHeader GameSaver::read_header_from(std::ifstream& in) {
     SaveHeader header;
     header.join_code = read_string(in);
     header.name = read_string(in);
-    header.map_id = read_value<uint8_t>(in);
+    header.map_file = read_string(in);
     header.multiplayer = read_value<uint8_t>(in) != 0;
     return header;
 }
@@ -58,7 +58,7 @@ void GameSaver::save(const WorldSave& state) {
 
         write_string(out, header.join_code);
         write_string(out, header.name);
-        write_value<uint8_t>(out, header.map_id);
+        write_string(out, header.map_file);
         write_value<uint8_t>(out, header.multiplayer ? 1 : 0);
         write_value<uint16_t>(out, state.day);
         write_value<uint16_t>(out, static_cast<uint16_t>(state.players.size()));
@@ -87,6 +87,19 @@ void GameSaver::save(const WorldSave& state) {
         for (const TileSave& tile: state.tilled_tiles) {
             write_value<uint16_t>(out, tile.x);
             write_value<uint16_t>(out, tile.y);
+            write_value<uint16_t>(out, tile.seed);
+            write_value<uint16_t>(out, tile.days_grown);
+            write_value<uint8_t>(out, tile.watered ? 1 : 0);
+        }
+
+        write_value<uint16_t>(out, static_cast<uint16_t>(state.loot.size()));
+        for (const LootSave& drop: state.loot) {
+            write_value<uint8_t>(out, drop.zone);
+            write_value<uint16_t>(out, drop.x);
+            write_value<uint16_t>(out, drop.y);
+            write_value<uint16_t>(out, drop.item_type);
+            write_value<uint8_t>(out, drop.quality);
+            write_value<uint8_t>(out, drop.quantity);
         }
 
         if (!out) {
@@ -97,7 +110,8 @@ void GameSaver::save(const WorldSave& state) {
     std::filesystem::rename(tmp_path, path);
 
     std::cout << "Guardado dia " << state.day << " en " << path << ": " << state.players.size()
-              << " jugadores, " << state.tilled_tiles.size() << " tiles tratados\n";
+              << " jugadores, " << state.tilled_tiles.size() << " tiles tratados, "
+              << state.loot.size() << " items en el piso\n";
 }
 
 std::optional<WorldSave> GameSaver::load() const {
@@ -142,7 +156,22 @@ std::optional<WorldSave> GameSaver::load() const {
         TileSave tile;
         tile.x = read_value<uint16_t>(in);
         tile.y = read_value<uint16_t>(in);
+        tile.seed = read_value<uint16_t>(in);
+        tile.days_grown = read_value<uint16_t>(in);
+        tile.watered = read_value<uint8_t>(in) != 0;
         state.tilled_tiles.push_back(tile);
+    }
+
+    uint16_t loot_count = read_value<uint16_t>(in);
+    for (uint16_t i = 0; i < loot_count; i++) {
+        LootSave drop;
+        drop.zone = read_value<uint8_t>(in);
+        drop.x = read_value<uint16_t>(in);
+        drop.y = read_value<uint16_t>(in);
+        drop.item_type = read_value<uint16_t>(in);
+        drop.quality = read_value<uint8_t>(in);
+        drop.quantity = read_value<uint8_t>(in);
+        state.loot.push_back(drop);
     }
 
     if (!in) {

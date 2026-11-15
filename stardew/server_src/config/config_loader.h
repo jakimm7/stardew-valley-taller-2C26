@@ -19,6 +19,7 @@ private:
     PricesConfig load_prices() const;
     ShopConfig load_shop() const;
     EnemiesConfig load_enemies() const;
+    CropsConfig load_crops() const;
 
 public:
     explicit ConfigLoader(const std::string& path);

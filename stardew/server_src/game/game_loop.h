@@ -1,6 +1,8 @@
 #ifndef GAME_LOOP_H
 #define GAME_LOOP_H
 
+#include <map>
+
 #include "../../common_src/player_operation.h"
 #include "../../common_src/queue.h"
 #include "../../common_src/thread.h"
@@ -10,15 +12,19 @@
 #include "ChatRouter.h"
 #include "game_saver.h"
 #include "game_world.h"
+#include "zone_layout.h"
 
 class GameLoop: public Thread {
 private:
     Queue<PlayerOperation>& command_queue;
     ClientsManager& clients_manager;
+    const ZoneLayout& zones;
+    const std::map<uint8_t, uint8_t> zone_shortcuts;
     GameWorld world;
     ChatRouter chat_router;
     int ticks_per_second;
     GameSaver& saver;
+    bool paused = false;
 
     void process_pending_commands();
     void handle_operation(const PlayerOperation& operation);
@@ -35,7 +41,7 @@ private:
 
 public:
     GameLoop(Queue<PlayerOperation>& queue, ClientsManager& monitor, const GameConfig& cfg,
-             GameSaver& saver);
+             GameSaver& saver, const WorldMap& map, const ZoneLayout& zones);
     void load_save(const WorldSave& save);
     void run() override;
 };

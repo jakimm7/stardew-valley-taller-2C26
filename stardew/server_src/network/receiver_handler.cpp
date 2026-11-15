@@ -9,6 +9,7 @@
 using namespace Protocol_constants;
 
 ReceiverHandler::ReceiverHandler(GamesManager& games, Queue<ServerResponseDTO>& responses_queue):
+        games(games),
         responses_queue(responses_queue),
         lobby(games, responses_queue),
         session(nullptr),
@@ -18,6 +19,13 @@ ReceiverHandler::ReceiverHandler(GamesManager& games, Queue<ServerResponseDTO>& 
     settings_actions[EXIT_GAME] = [this](const OperationDTO&) {
         leave_game();
         send_settings_response(EXIT_GAME, 0);
+    };
+
+    settings_actions[PAUSE_GAME] = [this](const OperationDTO& operation) {
+        session->push_command(PlayerOperation{player_id, operation});
+    };
+    settings_actions[RESUME_GAME] = [this](const OperationDTO& operation) {
+        session->push_command(PlayerOperation{player_id, operation});
     };
 
     for (uint8_t action: {SOUND_CONTROL, MUSIC_CONTROL}) {
@@ -82,6 +90,8 @@ void ReceiverHandler::send_settings_response(uint8_t action, uint8_t sub_action)
 }
 
 void ReceiverHandler::leave_game() {
+    const uint16_t game_id = session->get_id();
     session->remove_player(player_id);
     session = nullptr;
+    games.release_if_empty(game_id);
 }

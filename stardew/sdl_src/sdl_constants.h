@@ -24,6 +24,10 @@ constexpr uint8_t SOIL_COLOR_R = 110;
 constexpr uint8_t SOIL_COLOR_G = 70;
 constexpr uint8_t SOIL_COLOR_B = 40;
 
+// Cultivos sobre la tierra arada: un cuadrado centrado en la baldosa
+constexpr int CROP_GROWING_SIZE = 10;  // creciendo: chico
+constexpr int CROP_MATURE_SIZE = 22;   // maduro: casi toda la baldosa
+
 // Hojas de sprites de los NPC: 4 columnas x 6 filas.
 constexpr char CLINT_PATH[] = "assets/img/Market/NPCs/NPC_Clint.png";
 constexpr char MARNIE_PATH[] = "assets/img/Market/NPCs/NPC_Marnie.png";
@@ -36,6 +40,46 @@ constexpr int SPRITE_FRAME_HEIGHT = 32;
 constexpr int SPRITE_DRAW_WIDTH = 31;
 constexpr int SPRITE_DRAW_HEIGHT = 62;
 constexpr int SPRITE_DRAW_OFFSET_Y = 0;
+
+// Jugadores: hoja del granjero (cuerpo base, sin la skin elegida en el lobby).
+// Cuadros de 16x32; fila 0 mirando abajo, 1 a la derecha, 2 arriba (izquierda = derecha espejada).
+// Los brazos son otra capa, 6 cuadros (96 px) a la derecha del cuerpo.
+constexpr char FARMER_BASE_PATH[] =
+        "assets/img/Characters/StardewValley/StardewValley_Character_Farmer Base.png";
+constexpr int FARMER_ROW_DOWN = 0;
+constexpr int FARMER_ROW_RIGHT = 1;
+constexpr int FARMER_ROW_UP = 2;
+constexpr int FARMER_ARMS_OFFSET_X = 96;
+
+// Hojas de la skin (las mismas que usa el lobby en SkinRender). Cada capa tiene su orden de filas:
+//   cuerpo y pantalon: abajo, derecha, arriba (izquierda = derecha espejada), cuadros de 16x32
+//   remera: abajo, derecha, izquierda, arriba, cuadros de 8x8
+//   pelo: abajo, derecha, arriba (izquierda = derecha espejada), cuadros de 16x32
+//   accesorio: abajo, derecha (izquierda espejada; de espaldas no se ve), cuadros de 16x16
+//   sombrero: abajo, derecha, izquierda, arriba, cuadros de 20x20
+constexpr char SKIN_PANTS_PATH[] =
+        "assets/img/Characters/StardewValley/StardewValley_Character_Pants.png";
+constexpr char SKIN_SHIRTS_PATH[] =
+        "assets/img/Characters/StardewValley/StardewValley_Character_Shirts.png";
+constexpr char SKIN_ACCESSORIES_PATH[] =
+        "assets/img/Characters/StardewValley/StardewValley_Character_Accessories.png";
+constexpr char SKIN_HAIR_PATH[] =
+        "assets/img/Characters/StardewValley/StardewValley_Character_Hairstyles.png";
+constexpr char SKIN_HATS_PATH[] =
+        "assets/img/Characters/StardewValley/StardewValley_Character_Hats.png";
+constexpr int SKIN_BODY_BLOCK_W = 288;  // cada tono de piel ocupa un bloque de 288x672
+constexpr int SKIN_BODY_BLOCK_H = 672;
+constexpr int SKIN_BODY_COLS = 4;
+constexpr int SKIN_PANTS_BLOCK_W = 192;  // cada pantalon ocupa un bloque de 192x672
+constexpr int SKIN_PANTS_BLOCK_H = 672;
+constexpr int SKIN_PANTS_COLS = 10;
+constexpr int SKIN_SHIRT_COLS = 16;
+constexpr int SKIN_ACCESSORY_COLS = 8;
+constexpr int SKIN_HAIR_COLS = 8;
+constexpr int SKIN_HAT_COLS = 12;
+
+// Loot del piso: el sprite del item, achicado
+constexpr int LOOT_DRAW_SIZE = 16;
 
 // Ruta de la fuente
 constexpr char CHAT_FONT_PATH[] = "assets/fonts/chat_font.ttf";
@@ -141,8 +185,9 @@ constexpr int CHAT_PADDING = 100;
 constexpr int POS_Y_CHAT = WINDOW_HEIGHT - CHAT_PADDING;
 constexpr SDL_Color CHAT_COLOUR = {255, 255, 255, 255};
 constexpr int CHAT_BACKGROUND_PADDING = 6;
-constexpr int CHAT_BOTTOM_Y = POS_Y_CHAT + 30;  // base del ultimo mensaje: el chat crece hacia arriba
-constexpr int CHAT_LINE_GAP = 4;                // separacion entre el mensaje y el borrador
+constexpr int CHAT_BOTTOM_Y =
+        POS_Y_CHAT + 30;          // base del ultimo mensaje: el chat crece hacia arriba
+constexpr int CHAT_LINE_GAP = 4;  // separacion entre el mensaje y el borrador
 constexpr int CHAT_MAX_WIDTH = WINDOW_WIDTH - 2 * POS_X_CHAT;  // ancho maximo antes de cortar
 
 // Ventana de interacción con comerciantes
@@ -178,6 +223,72 @@ constexpr int INVENTORY_PADDING_Y = 13;
 constexpr int SLOT_Y = POS_Y_INVENTORY_BAR + INVENTORY_PADDING_Y - 7;
 constexpr int SLOT_SIZE = INVENTORY_SLOT_SIZE + 3;
 constexpr int BORDER_WIDTH = 3;
+
+// Cantidad de vida de cada enemigo
+constexpr int ORC_HP = 60;
+constexpr int VAMPIRE_FEMALE_HP = 80;
+constexpr int VAMPIRE_MALE_HP = 100;
+constexpr int SKELETON_HP = 40;
+constexpr int SKELETON_SKULL_HP = 40;
+
+// Proporciones para la barra de vida del enemigo
+constexpr float ENEMY_HEALTH_BAR_GREEN_RATIO = 0.75f;
+constexpr float ENEMY_HEALTH_BAR_YELLOW_RATIO = 0.50f;
+constexpr float ENEMY_HEALTH_BAR_ORANGE_RATIO = 0.25f;
+
+// Colores para la barra de vida del enemigo
+constexpr SDL_Color ENEMY_HEALTH_BAR_GREEN = {50, 190, 60, 255};
+constexpr SDL_Color ENEMY_HEALTH_BAR_YELLOW = {245, 215, 45, 255};
+constexpr SDL_Color ENEMY_HEALTH_BAR_ORANGE = {245, 145, 35, 255};
+constexpr SDL_Color ENEMY_HEALTH_BAR_RED = {220, 45, 40, 255};
+
+// Mobs: se dibuja el primer cuadro de su hoja al doble de tamano, como el jugador.
+constexpr int ENEMY_DRAW_SCALE = 3;
+constexpr int ENEMY_HEALTH_BAR_WIDTH = 42;
+constexpr int ENEMY_HEALTH_BAR_HEIGHT = 5;
+constexpr int ENEMY_HEALTH_BAR_OFFSET = 7;
+
+// Rutas de los items
+constexpr char PATH_TOOL[] = "assets/img/Tools/item_";
+constexpr char PATH_BED[] = "assets/img/Farm/Environment/Tilesets_Furniture.png";
+constexpr char PATH_CHEST[] = "assets/img/Misc/chest.png";
+constexpr char PATH_CROPS[] = "assets/img/Farm/Crops/Spring Crops.png";
+constexpr int CROP_SPRITE_WIDTH = 16;
+constexpr int CROP_SPRITE_HEIGHT = 32;
+constexpr int CROP_GROWTH_COLUMNS = 7;
+constexpr int CROP_HARVEST_X = CROP_GROWTH_COLUMNS * CROP_SPRITE_WIDTH;
+constexpr int CROP_HARVEST_FRUIT_X = CROP_HARVEST_X + CROP_SPRITE_WIDTH;
+constexpr int CROP_STAGE_SPROUT_X = 0;
+constexpr int CROP_STAGE_GROWING_X = 3 * CROP_SPRITE_WIDTH;
+constexpr int CROP_STAGE_MATURE_X = 5 * CROP_SPRITE_WIDTH;
+constexpr int CROP_STAGE_MATURE_POTATO_X = 6 * CROP_SPRITE_WIDTH;
+constexpr char PATH_COAL[] = "assets/img/Caverns/Mining/coal.png";
+constexpr char PATH_LAPISLAZULI[] = "assets/img/Caverns/Mining/lapisalazuli.png";
+constexpr char PATH_GOLD[] = "assets/img/Caverns/Mining/gold.png";
+constexpr char PATH_SILVER[] = "assets/img/Caverns/Mining/iron.png";
+constexpr char PATH_MILK[] = "assets/img/Farm/Animals/milk.png";
+constexpr char PATH_EGG[] = "assets/img/Farm/Animals/egg.png";
+
+// Ventana de pausa
+constexpr int MENU_DIALOG_X = MERCHANT_DIALOG_X;
+constexpr int MENU_DIALOG_Y = MERCHANT_DIALOG_Y;
+constexpr int MENU_DIALOG_WIDTH = MERCHANT_DIALOG_WIDTH;
+constexpr int MENU_DIALOG_HEIGHT = MERCHANT_DIALOG_HEIGHT;
+constexpr int MENU_OPTION_WIDTH = 500;
+constexpr int MENU_OPTION_HEIGHT = 38;
+constexpr int MENU_OPTION_X = MENU_DIALOG_X + (MENU_DIALOG_WIDTH - MENU_OPTION_WIDTH) / 2;
+constexpr int MENU_OPTION_Y = MENU_DIALOG_Y + 105;
+constexpr int MENU_OPTION_GAP = 12;
+constexpr int CODE_PADDING = 315;
+constexpr char RETURN_GAME[] = "Reanudar juego";
+constexpr char MAKE_MULTIPLAYER[] = "Hacer multijugador";
+constexpr char BACK_TO_LOBBY[] = "Volver al lobby";
+constexpr char EXIT_GAME[] = "Salir al escritorio";
+constexpr char PAUSE[] = "Pausa";
+constexpr int PAUSE_PADDING = 24;
+constexpr int PAUSE_SIZE = 26;
+constexpr int PAUSE_POS_Y = MENU_DIALOG_Y + PAUSE_PADDING;
+constexpr char MULTIPLAYER_CODE[] = "Codigo multiplayer: ";
 }  // namespace SDL_Constants
 
 #endif  // SDL_CONSTANTS_H
