@@ -20,6 +20,8 @@ private:
     ShopConfig load_shop() const;
     EnemiesConfig load_enemies() const;
     CropsConfig load_crops() const;
+    ChestsConfig load_chests() const;
+    StorageChestsConfig load_storage_chests() const;
 
 public:
     explicit ConfigLoader(const std::string& path);

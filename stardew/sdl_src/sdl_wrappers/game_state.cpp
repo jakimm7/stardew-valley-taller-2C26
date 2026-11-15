@@ -240,6 +240,8 @@ static int render_id_for(const EntityDTO& entity) {
             return MONSTER_RENDER_ID_OFFSET + entity.entity_id;
         case ENTITY_TYPE_SOIL:
             return SOIL_RENDER_ID_OFFSET + entity.entity_id;
+        case ENTITY_TYPE_CHEST:
+            return CHEST_RENDER_ID_OFFSET + entity.entity_id;
         default:
             return static_cast<int>(entity.entity_id);
     }

@@ -17,6 +17,7 @@
 #include "model/npc.h"
 #include "model/enemy.h"
 #include "model/loot.h"
+#include "model/storage_chest.h"
 
 #include "game_clock.h"
 #include "player.h"
@@ -32,6 +33,8 @@ private:
     std::vector<std::unique_ptr<Enemy>> enemies;
     std::vector<LootDrop> loot;  // items tirados en el piso, de todas las zonas
     uint16_t next_loot_id = 0;
+    std::vector<StorageChest> chests;  // cofres para guardar items, colocados en la granja
+    uint16_t next_chest_id = 0;
     GameClock clock;
     bool minute_is_10_multiple;
     bool new_day_started;
@@ -53,6 +56,9 @@ private:
     bool try_harvest(Player& player, ServerResponseDTO& response);
     std::optional<std::pair<uint16_t, uint16_t>> farm_tile_in_front(
             const Player& player, ServerResponseDTO& response) const;
+    // Coloca el cofre del slot en la baldosa de adelante (solo en la granja).
+    void place_chest(Player& player, uint16_t slot, ServerResponseDTO& response);
+    StorageChest* chest_at_tile(uint16_t tile_x, uint16_t tile_y);
 
 public:
     explicit GameWorld(const GameConfig& cfg);
@@ -71,6 +77,8 @@ public:
     ServerResponseDTO player_sleep(uint16_t player_id);
     // Cada comerciante sortea lo que ofrece hoy.
     void restock_merchants();
+    // Saca los cofres de oro que quedaron en la cueva y pone chests.per_day nuevos al azar.
+    void restock_chests();
     ServerResponseDTO talk_to_npc(uint16_t player_id, uint16_t npc_id) const;
     ServerResponseDTO send_npc_command(uint16_t player_id, const OperationDTO& dto);
 
@@ -83,6 +91,8 @@ public:
     // SERVER_IMPULSE/LOOT_UPDATE con todo el loot de la zona.
     ServerResponseDTO build_loot_update(uint8_t zone) const;
     // El jugador agarra un drop: responde INTERACT/LOOT con el inventario actualizado.
+    // Levanta un item del piso. Si es un cofre de oro de la cueva, lo abre: da oro y
+    // response.message dice cuanto (el GameLoop se lo avisa al jugador por el chat).
     ServerResponseDTO pick_up_loot(uint16_t player_id, uint16_t loot_id);
     // ENTITY_UPDATE con un jugador, para los demas de su zona (sin skin).
     ServerResponseDTO build_player_update(uint16_t player_id) const;
@@ -112,6 +122,8 @@ public:
     void load_save(const WorldSave& save);
 
     ServerResponseDTO use_item(uint16_t player_id, uint16_t slot_id);
+    // INTERACT/CHEST: ver, guardar o sacar items de un cofre que el jugador tiene cerca.
+    ServerResponseDTO chest_action(uint16_t player_id, const OperationDTO& dto);
 };
 
 #endif

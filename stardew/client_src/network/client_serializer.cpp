@@ -76,12 +76,12 @@ Interact_CS::Interact_CS(Protocol& protocol): ClientSerializer(protocol) {
     //     send_3_bytes(operationDTO.sub_action, operationDTO.target_id);
     // };
 
-    // actionDispatcher[CHEST] = [this](const OperationDTO& operationDTO) {
-    //     // guardar/agarrar, SLOT de origen (inventario si se guarda, cofre si se agarra)
-    //     send_3_bytes(operationDTO.sub_action, operationDTO.target_id);
-    //     this->protocol.send_uint16(operationDTO.sub_target_id);  // CHEST_ID
-    //     this->protocol.send_uint8(operationDTO.moved_quantity);
-    // };
+    actionDispatcher[CHEST] = [this](const OperationDTO& operationDTO) {
+        // CHEST_OPEN/STORE/TAKE, SLOT de origen (inventario si se guarda, cofre si se saca)
+        send_3_bytes(operationDTO.sub_action, operationDTO.target_id);
+        this->protocol.send_uint16(operationDTO.sub_target_id);  // CHEST_ID
+        this->protocol.send_uint8(operationDTO.moved_quantity);  // 0 = todo el slot
+    };
 
     SubDispatcher inventory_actions;
     inventory_actions[OBJECT] = [](const OperationDTO&) {};

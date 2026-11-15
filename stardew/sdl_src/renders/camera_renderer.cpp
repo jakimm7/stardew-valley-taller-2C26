@@ -373,6 +373,18 @@ void CameraRenderer::render() {
         if (entity.type == ENTITY_TYPE_BED)
             render_bed(entity, camera);
 
+    // Cofres colocados en la granja: mismo sprite que el cofre del inventario, del tamaño de una baldosa
+    for (const auto& [id, entity]: entities) {
+        if (entity.type != ENTITY_TYPE_CHEST)
+            continue;
+        const ItemTexture chest = texture_manager.get_item_texture(ITEM_CHEST);
+        chest.texture->SetColorMod(255, 255, 255);
+        renderer.Copy(*chest.texture,
+                      chest.has_source_rect ? SDL2pp::Optional<SDL2pp::Rect>(chest.source)
+                                            : SDL2pp::NullOpt,
+                      SDL2pp::Rect(entity.x - camera.x, entity.y - camera.y, TILE_SIZE, TILE_SIZE));
+    }
+
     render_loot(camera);  // arriba del suelo y las camas, abajo de los personajes
 
     for (const auto& [id, entity]: entities) {

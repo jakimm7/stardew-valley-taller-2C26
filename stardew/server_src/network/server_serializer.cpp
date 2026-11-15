@@ -77,6 +77,15 @@ Interact_SS::Interact_SS(Protocol& protocol): ServerSerializer(protocol) {
         this->protocol.send_string(dto.message);
     };
 
+    actionDispatcher[CHEST] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_uint8(dto.status);
+        this->protocol.send_uint8(dto.sub_action);       // CHEST_OPEN/STORE/TAKE
+        this->protocol.send_uint16(dto.target_id);       // CHEST_ID
+        this->dto_codec.send_items(dto.chest_items);    // contenido del cofre
+        this->dto_codec.send_items(dto.items);          // inventario del jugador
+        this->protocol.send_string(dto.message);
+    };
+
     actionDispatcher[BED] = [this](const ServerResponseDTO& dto) {
         this->protocol.send_uint8(dto.status);
         this->protocol.send_string(dto.message);

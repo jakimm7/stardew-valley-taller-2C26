@@ -48,6 +48,7 @@ constexpr uint8_t ENTITY_TYPE_BED = 1;
 constexpr uint8_t ENTITY_TYPE_NPC = 2;
 constexpr uint8_t ENTITY_TYPE_MONSTER = 3;
 constexpr uint8_t ENTITY_TYPE_SOIL = 4;
+constexpr uint8_t ENTITY_TYPE_CHEST = 5;  // cofre para guardar items, colocado en la granja
 
 // Clases de monstruo: viajan en EntityDTO.kind, solo con ENTITY_TYPE_MONSTER
 constexpr uint8_t MONSTER_SKELETON = 0;
@@ -89,6 +90,11 @@ constexpr uint8_t COW = 7;
 constexpr uint8_t MINE = 8;
 constexpr uint8_t BED = 9;
 constexpr uint8_t LOOT = 10;
+
+// Sub-acciones de INTERACT/CHEST
+constexpr uint8_t CHEST_OPEN = 0;   // ver el contenido del cofre
+constexpr uint8_t CHEST_STORE = 1;  // guardar: del slot del inventario al cofre
+constexpr uint8_t CHEST_TAKE = 2;   // sacar: del slot del cofre al inventario
 
 // Targets del dominio de CHAT
 constexpr uint8_t MERCHANT_CHAT = 0;

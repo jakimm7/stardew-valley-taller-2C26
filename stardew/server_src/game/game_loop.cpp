@@ -191,12 +191,24 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
         case MERCHANT:
             clients_manager.send_to(player_id, world.talk_to_npc(player_id, dto.target_id));
             break;
+        case CHEST:
+            clients_manager.send_to(player_id, world.chest_action(player_id, dto));
+            break;
         case LOOT: {
             ServerResponseDTO response = world.pick_up_loot(player_id, dto.target_id);
             clients_manager.send_to(player_id, response);
-            if (response.status == STATUS_OK) {  // el item cambio o desaparecio: aviso a la zona
+            if (response.status == STATUS_OK) {
                 const uint8_t zone = world.get_player_zone(player_id);
                 send_to_zone(zone, world.build_loot_update(zone));
+            }
+            if (!response.message.empty()) {
+                clients_manager.send_to(player_id, world.build_stats_update(player_id));
+                clients_manager.send_to(player_id,
+                                        ServerResponseDTO{.domain = SERVER_IMPULSE,
+                                                          .action = CHAT_UPDATE,
+                                                          .sub_action = PUBLIC_CHAT,
+                                                          .sender_name = "Cofre",
+                                                          .message = response.message});
             }
             break;
         }
