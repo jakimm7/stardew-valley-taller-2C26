@@ -1,0 +1,38 @@
+#ifndef LEVEL_SPAWNER_H
+#define LEVEL_SPAWNER_H
+
+#include <cstdint>
+#include <functional>
+#include <memory>
+#include <optional>
+#include <random>
+#include <utility>
+#include <vector>
+
+#include "../../common_src/zone.h"
+#include "../config/enemies_config.h"
+#include "model/enemy.h"
+
+class LevelSpawner {
+private:
+    using EnemyFactory =
+            std::function<std::unique_ptr<Enemy>(uint16_t id, uint8_t zone, uint16_t x, uint16_t y)>;
+
+    struct SpawnRule {
+        SpawnCount count;
+        EnemyFactory create;
+    };
+
+    std::vector<SpawnRule> rules;
+
+    static std::optional<std::pair<uint16_t, uint16_t>> random_free_position(const Zone& level,
+                                                                             std::mt19937& rng);
+
+public:
+    explicit LevelSpawner(const EnemiesConfig& cfg);
+
+    void populate(const Zone& level, uint8_t zone, int depth, uint16_t& next_id, std::mt19937& rng,
+                  std::vector<std::unique_ptr<Enemy>>& enemies) const;
+};
+
+#endif

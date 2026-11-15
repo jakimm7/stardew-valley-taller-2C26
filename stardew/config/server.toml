@@ -104,6 +104,10 @@ vampire_female = { hp = 80, damage = 8 }
 vampire_male = { hp = 100, damage = 15 }
 skull = { flame_damage = 10 }
 
+[enemies.spawn]
+skeleton = { base = 2, per_level = 1 }
+orc = { base = 0, per_level = 1 }
+
 [crops]
 strawberry_days = 4
 spring_onion_days = 2

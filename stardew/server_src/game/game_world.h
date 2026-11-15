@@ -5,6 +5,7 @@
 #include <map>
 #include <memory>
 #include <random>
+#include <set>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -20,6 +21,7 @@
 #include "model/loot.h"
 
 #include "game_clock.h"
+#include "level_spawner.h"
 #include "zone_layout.h"
 #include "player.h"
 
@@ -34,6 +36,9 @@ private:
     House house;
     std::vector<std::unique_ptr<NPC>> npcs;
     std::vector<std::unique_ptr<Enemy>> enemies;
+    LevelSpawner spawner;
+    uint16_t next_enemy_id = 0;
+    std::set<uint8_t> populated_levels;
     std::vector<LootDrop> loot;  // items tirados en el piso, de todas las zonas
     uint16_t next_loot_id = 0;
     GameClock clock;
@@ -45,6 +50,7 @@ private:
     bool zone_changed;
     bool loot_changed;
     void enemies_attack(int ticks);
+    void refresh_mine_levels();
 
     void reward_kill(Player& killer, const Enemy& enemy);
     const Player* chase_target(const Enemy& enemy) const;

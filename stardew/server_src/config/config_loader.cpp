@@ -226,6 +226,11 @@ EnemyMovementConfig load_enemy_movement(const toml::node_view<const toml::node>&
     return cfg;
 }
 
+SpawnCount load_spawn_count(const toml::node_view<const toml::node>& section) {
+    return SpawnCount{.base = require<uint16_t>(section, "base"),
+                      .per_level = require<uint16_t>(section, "per_level")};
+}
+
 EnemiesConfig ConfigLoader::load_enemies() const {
     auto section = data["enemies"];
     EnemiesConfig cfg{};
@@ -243,6 +248,8 @@ EnemiesConfig ConfigLoader::load_enemies() const {
     cfg.vampire_female = load_enemy(section["vampire_female"]);
     cfg.vampire_male = load_enemy(section["vampire_male"]);
     cfg.skull_flame_damage = require<uint16_t>(section["skull"], "flame_damage");
+    cfg.spawn.skeleton = load_spawn_count(section["spawn"]["skeleton"]);
+    cfg.spawn.orc = load_spawn_count(section["spawn"]["orc"]);
     return cfg;
 }
 

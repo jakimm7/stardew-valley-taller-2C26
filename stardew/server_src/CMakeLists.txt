@@ -8,6 +8,7 @@ target_sources(taller_server PRIVATE
         game/game_clock.cpp
         game/game_saver.cpp
         game/zone_layout.cpp
+        game/level_spawner.cpp
         game/player.cpp
         game/model/house.cpp
         game/model/inventory.cpp

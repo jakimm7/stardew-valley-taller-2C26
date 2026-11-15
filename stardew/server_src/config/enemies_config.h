@@ -19,6 +19,16 @@ struct EnemyMovementConfig {
     float chase_stop_ratio;     // frena a attack_range * ratio del jugador (0 a 1)
 };
 
+struct SpawnCount {
+    uint16_t base;
+    uint16_t per_level;
+};
+
+struct EnemySpawnConfig {
+    SpawnCount skeleton;
+    SpawnCount orc;
+};
+
 struct EnemiesConfig {
     uint16_t attack_range;
     uint16_t attack_cooldown_ticks;
@@ -32,6 +42,7 @@ struct EnemiesConfig {
     EnemyStats vampire_female;
     EnemyStats vampire_male;
     uint16_t skull_flame_damage;
+    EnemySpawnConfig spawn;
 };
 
 #endif

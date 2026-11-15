@@ -6,8 +6,6 @@
 
 #include "../../common_src/map_constants.h"
 #include "../../common_src/protocol_constants.h"
-#include "model/enemies/orc.h"
-#include "model/enemies/skeleton.h"
 #include "model/item.h"
 #include "model/npcs/clint.h"
 #include "model/npcs/marnie.h"
@@ -22,6 +20,7 @@ GameWorld::GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayou
         zones(zones),
         rng(std::random_device{}()),
         house(zones.get_home(), cfg.house.beds, cfg.house.bed_width, cfg.house.bed_height),
+        spawner(cfg.enemies),
         clock(cfg.server.ticks_per_second, cfg.day.real_minutes_per_day),
         minute_is_10_multiple(false),
         new_day_started(false),
@@ -36,10 +35,6 @@ GameWorld::GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayou
     npcs.push_back(std::make_unique<Robin>(NPC_ROBIN, cfg.npcs.robin.x, cfg.npcs.robin.y,
                                          cfg.shop.robin, cfg.prices));
     restock_merchants();
-    enemies.push_back(std::make_unique<Skeleton>(0, zones.get_mine_levels().front(), 200, 200,
-                                                 cfg.enemies.skeleton));
-    enemies.push_back(std::make_unique<Orc>(1, zones.get_mine_levels().front(), 300, 200,
-                                            cfg.enemies.orc, cfg.enemies.orc_silver_drop_chance));
 }
 
 void GameWorld::add_player(uint16_t player_id, const std::string& name,
@@ -66,6 +61,7 @@ void GameWorld::remove_player(uint16_t player_id) {
     offline_players[player.get_name()] = player.to_save();
     players.erase(player_id);
     house.free_bed(player_id);
+    refresh_mine_levels();
 }
 
 bool GameWorld::has_player(uint16_t player_id) const { return players.contains(player_id); }
@@ -125,6 +121,22 @@ ServerResponseDTO GameWorld::increase_player_gold(uint16_t player_id, uint16_t a
 void GameWorld::change_zone(uint16_t player_id, uint8_t new_zone) {
     Player& player = players.at(player_id);
     player.change_zone(new_zone, config.player.zone_spawn_x, config.player.zone_spawn_y);
+    refresh_mine_levels();
+}
+
+void GameWorld::refresh_mine_levels() {
+    const std::vector<uint8_t>& levels = zones.get_mine_levels();
+    for (size_t depth = 0; depth < levels.size(); depth++) {
+        const uint8_t zone = levels[depth];
+        const bool occupied = !players_in_zone(zone).empty();
+        if (occupied && !populated_levels.contains(zone)) {
+            spawner.populate(map.get_zone(zone), zone, static_cast<int>(depth), next_enemy_id, rng,
+                             enemies);
+            populated_levels.insert(zone);
+        } else if (!occupied && populated_levels.erase(zone) > 0) {
+            std::erase_if(enemies, [zone](const auto& enemy) { return enemy->get_zone() == zone; });
+        }
+    }
 }
 
 ServerResponseDTO GameWorld::player_sleep(uint16_t player_id) {
@@ -337,6 +349,7 @@ void GameWorld::wake_up_players() {
         const Bed& bed = house.get_bed(id);
         player.change_zone(house.get_zone(), bed.get_x(), bed.get_y());
     }
+    refresh_mine_levels();
 }
 
 bool GameWorld::is_player_sleeping(uint16_t player_id) const {
