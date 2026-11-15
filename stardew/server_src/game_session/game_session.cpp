@@ -15,7 +15,7 @@ GameSession::GameSession(uint16_t game_id, const std::string& name, uint8_t map_
         multiplayer(multiplayer),
         next_player_id(0),
         saver(SaveHeader{join_code, name, map.file, multiplayer}),
-        loop(commands, clients, cfg, saver) {
+        loop(commands, clients, cfg, saver, map.world, map.zones) {
     if (std::optional<WorldSave> save = saver.load()) {
         for (const PlayerSave& player: save->players)
             members[player.name] = Member{player.skin, std::nullopt};

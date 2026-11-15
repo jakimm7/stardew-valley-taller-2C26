@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "../../common_src/dtos.h"
+#include "../../common_src/world_map.h"
 #include "../config/game_config.h"
 #include "model/farm_land.h"
 #include "model/house.h"
@@ -19,11 +20,14 @@
 #include "model/loot.h"
 
 #include "game_clock.h"
+#include "zone_layout.h"
 #include "player.h"
 
 class GameWorld {
 private:
     const GameConfig& config;
+    const WorldMap& map;
+    const ZoneLayout& zones;
     std::mt19937 rng;  // generador random para el oro
     std::map<uint16_t, Player> players;
     std::map<std::string, PlayerSave> offline_players;
@@ -40,7 +44,6 @@ private:
     FarmLand farm_land;
     bool zone_changed;
     bool loot_changed;
-    uint16_t melee_damage(uint8_t kind) const;
     void enemies_attack(int ticks);
 
     void reward_kill(Player& killer, const Enemy& enemy);
@@ -55,7 +58,7 @@ private:
             const Player& player, ServerResponseDTO& response) const;
 
 public:
-    explicit GameWorld(const GameConfig& cfg);
+    GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayout& zones);
 
     void add_player(uint16_t player_id, const std::string& name, std::vector<SkinLayerDTO> skin);
     void remove_player(uint16_t player_id);

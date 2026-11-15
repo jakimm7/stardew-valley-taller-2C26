@@ -8,10 +8,15 @@
 using namespace Protocol_constants;
 
 GameLoop::GameLoop(Queue<PlayerOperation>& queue, ClientsManager& monitor, const GameConfig& cfg,
-                   GameSaver& saver):
+                   GameSaver& saver, const WorldMap& map, const ZoneLayout& zones):
         command_queue(queue),
         clients_manager(monitor),
-        world(cfg),
+        zones(zones),
+        zone_shortcuts({{GO_FARM, zones.get_farm()},
+                        {GO_MARKET, zones.get_market()},
+                        {GO_HOME, zones.get_home()},
+                        {GO_MINE, zones.get_mine_levels().front()}}),
+        world(cfg, map, zones),
         ticks_per_second(cfg.server.ticks_per_second),
         saver(saver) {}
 
@@ -105,10 +110,13 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
             break;
         }
         case MAP: {
+            auto shortcut = zone_shortcuts.find(dto.action);
+            if (shortcut == zone_shortcuts.end())
+                break;
             uint8_t old_zone = world.get_player_zone(player_id);
-            world.change_zone(player_id, dto.action);
+            world.change_zone(player_id, shortcut->second);
             send_zone_snapshots(old_zone);
-            send_zone_snapshots(dto.action);
+            send_zone_snapshots(shortcut->second);
             break;
         }
         case INTERACT:
@@ -183,7 +191,7 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
             bool was_sleeping = world.is_player_sleeping(player_id);
             clients_manager.send_to(player_id, world.player_sleep(player_id));
             if (!was_sleeping && world.is_player_sleeping(player_id)) {
-                send_zone_snapshots(HOME);
+                send_zone_snapshots(zones.get_home());
                 clients_manager.broadcast(world.build_rest_notice(player_id));
             }
             break;
@@ -231,9 +239,11 @@ void GameLoop::update_game_state(int ticks_to_advance) {
             clients_manager.send_to(player_id, world.build_stats_update(player_id));
     }
 
-    ServerResponseDTO enemies = world.build_enemy_update(CAVE);
-    if (!enemies.entities.empty())
-        send_to_zone(CAVE, enemies);
+    for (uint8_t mine: zones.get_mine_levels()) {
+        ServerResponseDTO enemies = world.build_enemy_update(mine);
+        if (!enemies.entities.empty())
+            send_to_zone(mine, enemies);
+    }
 
     if (world.is_minute_10_multiple() || world.is_new_day())
         clients_manager.broadcast(world.build_time_change());
@@ -251,7 +261,7 @@ void GameLoop::handle_new_day() {
         clients_manager.send_to(stats.actor_id, stats);
     }
 
-    for (uint8_t zone: {FARM, COMMUNITY_CENTER, MARKET, CAVE, HOME}) {
+    for (uint8_t zone = 0; zone < zones.count(); zone++) {
         send_zone_snapshots(zone);
     }
 }

@@ -11,8 +11,10 @@
 #include "../../common_src/dtos.h"
 #include "../../common_src/player_operation.h"
 #include "../../common_src/queue.h"
+#include "../../common_src/world_map.h"
 #include "../config/game_config.h"
 #include "../game/game_loop.h"
+#include "../game/zone_layout.h"
 
 #include "clients_manager.h"
 
@@ -20,6 +22,8 @@ struct ServerMap {
     std::string file;
     std::string name;
     std::string data;
+    WorldMap world;
+    ZoneLayout zones;
 };
 
 struct Member {

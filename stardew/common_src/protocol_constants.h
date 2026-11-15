@@ -35,12 +35,11 @@ constexpr uint8_t DOWN = 1;
 constexpr uint8_t RIGHT = 2;
 constexpr uint8_t LEFT = 3;
 
-// Acciones del domimio de MAP
-constexpr uint8_t FARM = 0;
-constexpr uint8_t COMMUNITY_CENTER = 1;
-constexpr uint8_t MARKET = 2;
-constexpr uint8_t CAVE = 3;
-constexpr uint8_t HOME = 4;
+// Acciones del dominio de MAP
+constexpr uint8_t GO_FARM = 0;
+constexpr uint8_t GO_MARKET = 1;
+constexpr uint8_t GO_HOME = 2;
+constexpr uint8_t GO_MINE = 3;
 
 // Tipos y estados de EntityDTO
 constexpr uint8_t ENTITY_TYPE_PLAYER = 0;
