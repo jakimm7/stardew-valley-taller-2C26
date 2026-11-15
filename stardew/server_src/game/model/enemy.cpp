@@ -7,7 +7,8 @@
 using namespace MapConstants;
 using namespace Protocol_constants;
 
-Enemy::Enemy(uint16_t id, uint8_t kind, uint8_t zone, uint16_t x, uint16_t y, uint16_t hp):
+Enemy::Enemy(uint16_t id, uint8_t kind, uint8_t zone, uint16_t x, uint16_t y,
+             const EnemyStats& stats):
         id(id),
         kind(kind),
         zone(zone),
@@ -19,7 +20,8 @@ Enemy::Enemy(uint16_t id, uint8_t kind, uint8_t zone, uint16_t x, uint16_t y, ui
         target_y(y),
         wait_ticks(0),
         direction(DOWN),
-        hp(hp),
+        hp(stats.hp),
+        damage(stats.damage),
         moved(false),
         attack_cooldown(0) {}
 
@@ -40,9 +42,9 @@ void Enemy::take_damage(uint16_t damage) {
 
 bool Enemy::is_dead() const { return this->hp == 0; }
 
-bool Enemy::is_killable() const { return this->kind != MONSTER_SKULL; }
+bool Enemy::is_killable() const { return true; }
 
-uint8_t Enemy::get_kind() const { return this->kind; }
+uint16_t Enemy::melee_damage() const { return this->damage; }
 
 void Enemy::cool_down(int ticks) { this->attack_cooldown = std::max(0, this->attack_cooldown - ticks); }
 
