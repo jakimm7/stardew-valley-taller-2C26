@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cmath>
 #include <string>
 #include <vector>
@@ -14,6 +15,11 @@ using namespace Protocol_constants;
 using namespace SDL_Constants;
 
 namespace {
+bool is_damage_flash_active(const EntityRender& entity) {
+    return entity.damaged_at != std::chrono::steady_clock::time_point{} &&
+           std::chrono::steady_clock::now() - entity.damaged_at < std::chrono::milliseconds(250);
+}
+
 // Recorte del primer cuadro de cada hoja de mob (solo la parte con dibujo, sin el margen).
 struct EnemySprite {
     const char* path;
@@ -186,6 +192,10 @@ void CameraRenderer::render_player(const EntityRender& player, int id, const SDL
     }
     if (player.state == ENTITY_STATE_UNCONSCIOUS || player.state == ENTITY_STATE_SLEEPING)
         tint_r = tint_g = tint_b = 150;
+    if (is_damage_flash_active(player)) {
+        tint_r = 255;
+        tint_g = tint_b = 30;
+    }
 
     const bool up = player.direction == UP_MOVEMENT_STR;
     const bool left = player.direction == LEFT_MOVEMENT_STR;
@@ -285,7 +295,8 @@ void CameraRenderer::render_enemy(const EntityRender& enemy, const SDL2pp::Rect&
     auto textura = texture_manager.get_texture(sprite.path);
     const int max_hp = max_hp_for_enemy(enemy.kind);
     const float health_ratio = std::clamp(static_cast<float>(enemy.hp) / max_hp, 0.0f, 1.0f);
-    textura->SetColorMod(255, 255, 255);
+    const Uint8 tint = is_damage_flash_active(enemy) ? 30 : 255;
+    textura->SetColorMod(255, tint, tint);
 
     SDL2pp::Rect src(sprite.x, sprite.y, sprite.width, sprite.height);
     SDL2pp::Rect dst(enemy.x - camera.x, enemy.y - camera.y, sprite.width * ENEMY_DRAW_SCALE,
@@ -373,15 +384,16 @@ void CameraRenderer::render() {
         if (entity.type == ENTITY_TYPE_BED)
             render_bed(entity, camera);
 
-    // Cofres colocados en la granja: mismo sprite que el cofre del inventario, del tamaño de una baldosa
+    // Cofres colocados en la granja: mismo sprite que el cofre del inventario, del tamaño de una
+    // baldosa
     for (const auto& [id, entity]: entities) {
         if (entity.type != ENTITY_TYPE_CHEST)
             continue;
         const ItemTexture chest = texture_manager.get_item_texture(ITEM_CHEST);
         chest.texture->SetColorMod(255, 255, 255);
         renderer.Copy(*chest.texture,
-                      chest.has_source_rect ? SDL2pp::Optional<SDL2pp::Rect>(chest.source)
-                                            : SDL2pp::NullOpt,
+                      chest.has_source_rect ? SDL2pp::Optional<SDL2pp::Rect>(chest.source) :
+                                              SDL2pp::NullOpt,
                       SDL2pp::Rect(entity.x - camera.x, entity.y - camera.y, TILE_SIZE, TILE_SIZE));
     }
 
