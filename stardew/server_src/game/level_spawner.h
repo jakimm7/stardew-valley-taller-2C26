@@ -15,8 +15,8 @@
 
 class LevelSpawner {
 private:
-    using EnemyFactory =
-            std::function<std::unique_ptr<Enemy>(uint16_t id, uint8_t zone, uint16_t x, uint16_t y)>;
+    using EnemyFactory = std::function<void(uint16_t& next_id, uint8_t zone, uint16_t x, uint16_t y,
+                                            std::vector<std::unique_ptr<Enemy>>& enemies)>;
 
     struct SpawnRule {
         SpawnCount count;

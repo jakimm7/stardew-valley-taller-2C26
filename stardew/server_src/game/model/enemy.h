@@ -24,6 +24,9 @@ private:
     bool moved;  // true si cambio desde el ultimo ENTITY_UPDATE
     int attack_cooldown;
 
+protected:
+    virtual void on_death();
+
 public:
     Enemy(uint16_t id, uint8_t kind, uint8_t zone, uint16_t x, uint16_t y,
           const EnemyStats& stats);
@@ -46,6 +49,7 @@ public:
     bool is_dead() const;
     virtual bool is_killable() const;
     virtual uint16_t melee_damage() const;
+    virtual float speed_factor() const;
     void cool_down(int ticks);
     bool can_attack() const;
     void start_attack_cooldown(int ticks);

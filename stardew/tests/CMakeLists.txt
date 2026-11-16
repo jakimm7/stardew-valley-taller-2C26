@@ -5,6 +5,12 @@ target_sources(taller_tests
         test_connection.cpp
         session_admin_test.cpp
         chest_test.cpp
+        vampire_test.cpp
+        ../server_src/game/model/enemy.cpp
+        ../server_src/game/model/item.cpp
+        ../server_src/game/model/enemies/vampire.cpp
+        ../server_src/game/model/enemies/vampire_female.cpp
+        ../server_src/game/model/enemies/vampire_male.cpp
         # Protocolo del servidor
         ../server_src/network/server_deserializer.cpp
         ../server_src/network/server_protocol.cpp

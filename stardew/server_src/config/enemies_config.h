@@ -27,6 +27,7 @@ struct SpawnCount {
 struct EnemySpawnConfig {
     SpawnCount skeleton;
     SpawnCount orc;
+    SpawnCount vampires;
 };
 
 struct EnemiesConfig {
@@ -41,6 +42,8 @@ struct EnemiesConfig {
     double orc_silver_drop_chance;
     EnemyStats vampire_female;
     EnemyStats vampire_male;
+    float vampire_female_speed_factor;
+    float vampire_frenzy_multiplier;
     uint16_t skull_flame_damage;
     EnemySpawnConfig spawn;
 };

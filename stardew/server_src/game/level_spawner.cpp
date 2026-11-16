@@ -5,6 +5,8 @@
 #include "../../common_src/map_constants.h"
 #include "model/enemies/orc.h"
 #include "model/enemies/skeleton.h"
+#include "model/enemies/vampire_female.h"
+#include "model/enemies/vampire_male.h"
 
 using namespace MapConstants;
 
@@ -13,12 +15,27 @@ constexpr int MAX_TILE_TRIES = 100;
 }
 
 LevelSpawner::LevelSpawner(const EnemiesConfig& cfg) {
-    rules.push_back({cfg.spawn.skeleton, [&cfg](uint16_t id, uint8_t zone, uint16_t x, uint16_t y) {
-                         return std::make_unique<Skeleton>(id, zone, x, y, cfg.skeleton);
+    rules.push_back({cfg.spawn.skeleton, [&cfg](uint16_t& next_id, uint8_t zone, uint16_t x,
+                                                uint16_t y, auto& enemies) {
+                         enemies.push_back(
+                                 std::make_unique<Skeleton>(next_id++, zone, x, y, cfg.skeleton));
                      }});
-    rules.push_back({cfg.spawn.orc, [&cfg](uint16_t id, uint8_t zone, uint16_t x, uint16_t y) {
-                         return std::make_unique<Orc>(id, zone, x, y, cfg.orc,
-                                                      cfg.orc_silver_drop_chance);
+    rules.push_back({cfg.spawn.orc, [&cfg](uint16_t& next_id, uint8_t zone, uint16_t x, uint16_t y,
+                                           auto& enemies) {
+                         enemies.push_back(std::make_unique<Orc>(next_id++, zone, x, y, cfg.orc,
+                                                                 cfg.orc_silver_drop_chance));
+                     }});
+    rules.push_back({cfg.spawn.vampires, [&cfg](uint16_t& next_id, uint8_t zone, uint16_t x,
+                                                uint16_t y, auto& enemies) {
+                         auto female = std::make_unique<VampireFemale>(
+                                 next_id++, zone, x, y, cfg.vampire_female,
+                                 cfg.vampire_female_speed_factor, cfg.vampire_frenzy_multiplier);
+                         auto male = std::make_unique<VampireMale>(next_id++, zone, x, y,
+                                                                   cfg.vampire_male,
+                                                                   cfg.vampire_frenzy_multiplier);
+                         female->pair_with(*male);
+                         enemies.push_back(std::move(female));
+                         enemies.push_back(std::move(male));
                      }});
 }
 
@@ -42,7 +59,7 @@ void LevelSpawner::populate(const Zone& level, uint8_t zone, int depth, uint16_t
         const int amount = rule.count.base + rule.count.per_level * depth;
         for (int i = 0; i < amount; i++) {
             if (auto position = random_free_position(level, rng))
-                enemies.push_back(rule.create(next_id++, zone, position->first, position->second));
+                rule.create(next_id, zone, position->first, position->second, enemies);
         }
     }
 }

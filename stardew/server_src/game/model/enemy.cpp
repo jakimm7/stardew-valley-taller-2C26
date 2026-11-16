@@ -36,15 +36,23 @@ bool Enemy::is_near(uint16_t px, uint16_t py, uint16_t range) const {
 }
 
 void Enemy::take_damage(uint16_t damage) {
+    if (is_dead())
+        return;
     this->hp = damage >= this->hp ? 0 : this->hp - damage;
     this->moved = true;
+    if (is_dead())
+        on_death();
 }
+
+void Enemy::on_death() {}
 
 bool Enemy::is_dead() const { return this->hp == 0; }
 
 bool Enemy::is_killable() const { return true; }
 
 uint16_t Enemy::melee_damage() const { return this->damage; }
+
+float Enemy::speed_factor() const { return 1.0f; }
 
 void Enemy::cool_down(int ticks) { this->attack_cooldown = std::max(0, this->attack_cooldown - ticks); }
 
@@ -81,7 +89,7 @@ void Enemy::wander(int ticks, std::mt19937& rng, const EnemyMovementConfig& cfg)
         wait_ticks -= ticks;
         return;
     }
-    if (move_towards(target_x, target_y, cfg.wander_speed * ticks)) {
+    if (move_towards(target_x, target_y, cfg.wander_speed * speed_factor() * ticks)) {
         std::uniform_int_distribution<int> wait(cfg.wander_min_wait_ticks, cfg.wander_max_wait_ticks);
         std::uniform_real_distribution<float> offset(-cfg.wander_radius, cfg.wander_radius);
         wait_ticks = wait(rng);
@@ -103,7 +111,7 @@ void Enemy::chase(uint16_t px, uint16_t py, int ticks, float stop_distance,
         direction = std::abs(dx) > std::abs(dy) ? (dx > 0 ? RIGHT : LEFT) : (dy > 0 ? DOWN : UP);
         return;
     }
-    move_towards(px, py, std::min(cfg.chase_speed * ticks, distance - stop_distance));
+    move_towards(px, py, std::min(cfg.chase_speed * speed_factor() * ticks, distance - stop_distance));
 }
 
 EntityDTO Enemy::to_entity_dto() const {
