@@ -4,6 +4,8 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../../common_src/dtos.h"
+#include "../../common_src/tile_catalog.h"
+#include "../../common_src/world_map.h"
 #include "../sdl_wrappers/game_state.h"
 #include "../sdl_wrappers/texture_manager.h"
 
@@ -15,13 +17,16 @@ private:
     TextureManager& texture_manager;
     GameState& game_state;
     int my_id;
+    const WorldMap& world_map;
+    TileCatalog catalog;
 
     int render_direction(std::string direction) const;
     const char* texture_path_for_entity(const EntityRender& entity) const;
     void set_color_entity(int id, SDL2pp::Texture& texture, EntityRender entity) const;
 
-    void render_background(SDL2pp::Renderer& renderer, TextureManager& texture_manager,
-                           const SDL2pp::Rect& camera) const;
+    void draw_tile(uint16_t tile_id, const SDL2pp::Rect& destination);
+    void render_map(const Zone& zone, const SDL2pp::Rect& camera);
+    void render_map_entities(const Zone& zone, const SDL2pp::Rect& camera);
 
     void render_bed(const EntityRender& bed, const SDL2pp::Rect& camera);
     void render_soil(const EntityRender& soil, const SDL2pp::Rect& camera);
@@ -40,7 +45,7 @@ private:
 
 public:
     CameraRenderer(SDL2pp::Renderer& renderer, TextureManager& texture_manager,
-                   GameState& game_state, int id);
+                   GameState& game_state, int id, const WorldMap& world_map);
     ~CameraRenderer() = default;
 
     void render() override;

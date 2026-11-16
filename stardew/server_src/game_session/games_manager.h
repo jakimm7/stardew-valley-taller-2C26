@@ -2,6 +2,7 @@
 #define GAMES_MANAGER_H
 
 #include <cstdint>
+#include <deque>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -26,19 +27,19 @@ struct StoredGame {
 };
 
 struct EnterResult {
-    GameSession* session = nullptr;   // nullptr si no pudo entrar
+    GameSession* session = nullptr;  // nullptr si no pudo entrar
     uint16_t player_id = 0;
     std::string error;
 };
 
 class GamesManager {
 private:
-    std::mutex mutex;
+    mutable std::mutex mutex;
     const GameConfig& config;
     std::mt19937 rng;
     std::map<uint16_t, std::unique_ptr<GameSession>> games;
     std::map<uint16_t, StoredGame> stored_games;
-    std::vector<ServerMap> maps;
+    std::deque<ServerMap> maps;
     uint16_t next_game_id;
 
     std::string generate_join_code();
@@ -64,7 +65,7 @@ public:
 
     bool is_valid_map(uint8_t map_id) const;
 
-    std::vector<MapInfoDTO> list_maps() const;
+    std::vector<MapInfoDTO> list_maps();
     std::vector<GameInfoDTO> list_games(const std::string& player_name);
 
     // Buscan o crean la partida y meten al jugador sin soltar el mutex, para que

@@ -27,13 +27,13 @@ GameWorld::GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayou
         zone_changed(false),
         loot_changed(false) {
     npcs.push_back(std::make_unique<Marnie>(NPC_MARNIE, cfg.npcs.marnie.x, cfg.npcs.marnie.y,
-                                         cfg.shop.marnie, cfg.prices));
+                                            cfg.shop.marnie, cfg.prices));
     npcs.push_back(std::make_unique<Clint>(NPC_CLINT, cfg.npcs.clint.x, cfg.npcs.clint.y,
-                                         cfg.shop.clint, cfg.prices));
+                                           cfg.shop.clint, cfg.prices));
     npcs.push_back(std::make_unique<Pierre>(NPC_PIERRE, cfg.npcs.pierre.x, cfg.npcs.pierre.y,
-                                         cfg.shop.pierre, cfg.prices));
+                                            cfg.shop.pierre, cfg.prices));
     npcs.push_back(std::make_unique<Robin>(NPC_ROBIN, cfg.npcs.robin.x, cfg.npcs.robin.y,
-                                         cfg.shop.robin, cfg.prices));
+                                           cfg.shop.robin, cfg.prices));
     restock_merchants();
     restock_chests();
 }
@@ -42,9 +42,9 @@ void GameWorld::add_player(uint16_t player_id, const std::string& name,
                            std::vector<SkinLayerDTO> skin) {
     auto saved = offline_players.find(name);
     if (saved != offline_players.end()) {
-        players.emplace(player_id, Player(player_id, saved->second, zones.get_farm(), config.player.spawn_x,
-                                          config.player.spawn_y, config.player.initial_hp,
-                                          config.player.initial_energy));
+        players.emplace(player_id, Player(player_id, saved->second, zones.get_farm(),
+                                          config.player.spawn_x, config.player.spawn_y,
+                                          config.player.initial_hp, config.player.initial_energy));
         offline_players.erase(saved);
     } else {
         std::uniform_int_distribution<uint16_t> gold_dist(config.player.min_initial_gold,
@@ -54,6 +54,8 @@ void GameWorld::add_player(uint16_t player_id, const std::string& name,
                                           config.player.spawn_y, config.player.initial_hp,
                                           config.player.initial_energy, initial_gold, skin));
     }
+    const Zone& farm = map.get_zone(zones.get_farm());
+    players.at(player_id).clamp_position(farm.get_cols() * TILE_SIZE, farm.get_rows() * TILE_SIZE);
     house.assign_bed(player_id);
 }
 
@@ -83,6 +85,8 @@ std::vector<uint16_t> GameWorld::players_in_zone(uint8_t zone) const {
 ServerResponseDTO GameWorld::move_player(uint16_t player_id, uint8_t direction) {
     Player& player = players.at(player_id);
     player.move(direction, config.player.player_step);
+    const Zone& zone = map.get_zone(player.get_zone());
+    player.clamp_position(zone.get_cols() * TILE_SIZE, zone.get_rows() * TILE_SIZE);
     return player.build_movement_dto();
 }
 
@@ -122,6 +126,8 @@ ServerResponseDTO GameWorld::increase_player_gold(uint16_t player_id, uint16_t a
 void GameWorld::change_zone(uint16_t player_id, uint8_t new_zone) {
     Player& player = players.at(player_id);
     player.change_zone(new_zone, config.player.zone_spawn_x, config.player.zone_spawn_y);
+    const Zone& zone = map.get_zone(new_zone);
+    player.clamp_position(zone.get_cols() * TILE_SIZE, zone.get_rows() * TILE_SIZE);
     refresh_mine_levels();
 }
 
@@ -204,8 +210,8 @@ ServerResponseDTO GameWorld::build_zone_snapshot(uint16_t player_id) const {
             dto.entities.push_back(other.to_entity_dto());
     }
     for (const auto& enemy: enemies) {
-    if (enemy->get_zone() == player.get_zone())
-        dto.entities.push_back(enemy->to_entity_dto());
+        if (enemy->get_zone() == player.get_zone())
+            dto.entities.push_back(enemy->to_entity_dto());
     }
     if (player.get_zone() == zones.get_market()) {
         for (const auto& npc: npcs) dto.entities.push_back(npc->to_entity_dto());
@@ -215,10 +221,8 @@ ServerResponseDTO GameWorld::build_zone_snapshot(uint16_t player_id) const {
             dto.entities.push_back(bed.to_entity_dto());
     }
     if (player.get_zone() == zones.get_farm()) {
-        for (const EntityDTO& soil: farm_land.to_entity_dtos())
-            dto.entities.push_back(soil);
-        for (const StorageChest& chest: chests)
-            dto.entities.push_back(chest.to_entity_dto());
+        for (const EntityDTO& soil: farm_land.to_entity_dtos()) dto.entities.push_back(soil);
+        for (const StorageChest& chest: chests) dto.entities.push_back(chest.to_entity_dto());
     }
     return dto;
 }
@@ -241,8 +245,7 @@ void GameWorld::update(int ticks_to_advance) {
     const float stop_distance = config.enemies.attack_range * movement.chase_stop_ratio;
     for (auto& enemy: enemies) {
         // Solo persiguen los que pegan cuerpo a cuerpo (la calavera no)
-        const Player* target =
-                enemy->melee_damage() > 0 ? chase_target(*enemy) : nullptr;
+        const Player* target = enemy->melee_damage() > 0 ? chase_target(*enemy) : nullptr;
         if (target)
             enemy->chase(target->get_x(), target->get_y(), ticks_to_advance, stop_distance,
                          movement);
@@ -351,9 +354,11 @@ void GameWorld::restore_players_stats() {
 }
 
 void GameWorld::wake_up_players() {
+    const Zone& home = map.get_zone(house.get_zone());
     for (auto& [id, player]: players) {
         const Bed& bed = house.get_bed(id);
         player.change_zone(house.get_zone(), bed.get_x(), bed.get_y());
+        player.clamp_position(home.get_cols() * TILE_SIZE, home.get_rows() * TILE_SIZE);
     }
     refresh_mine_levels();
 }
@@ -408,7 +413,8 @@ ServerResponseDTO GameWorld::build_player_update(uint16_t player_id) const {
 }
 
 void GameWorld::drop_item(uint8_t zone, uint16_t x, uint16_t y, const Item& item) {
-    loot.push_back(LootDrop{.id = next_loot_id++, .zone = zone, .pos_x = x, .pos_y = y, .item = item});
+    loot.push_back(
+            LootDrop{.id = next_loot_id++, .zone = zone, .pos_x = x, .pos_y = y, .item = item});
 }
 
 ServerResponseDTO GameWorld::build_loot_update(uint8_t zone) const {
@@ -429,7 +435,8 @@ void GameWorld::restock_chests() {
     std::uniform_int_distribution<uint16_t> x(config.chests.min_x, config.chests.max_x);
     std::uniform_int_distribution<uint16_t> y(config.chests.min_y, config.chests.max_y);
     for (uint16_t i = 0; i < config.chests.per_day; i++)
-        drop_item(zones.get_mine_levels().front(), x(rng), y(rng), Item{.type = ITEM_CHEST, .quality = QUALITY_BASE, .quantity = 1});
+        drop_item(zones.get_mine_levels().front(), x(rng), y(rng),
+                  Item{.type = ITEM_CHEST, .quality = QUALITY_BASE, .quantity = 1});
     loot_changed = true;
 }
 
@@ -448,7 +455,8 @@ ServerResponseDTO GameWorld::pick_up_loot(uint16_t player_id, uint16_t loot_id) 
     const bool reachable = drop != loot.end() && drop->zone == player.get_zone() &&
                            std::abs(drop->pos_x - player.get_x()) <= range &&
                            std::abs(drop->pos_y - player.get_y()) <= range;
-    if (reachable && drop->zone == zones.get_mine_levels().front() && drop->item.type == ITEM_CHEST) {
+    if (reachable && drop->zone == zones.get_mine_levels().front() &&
+        drop->item.type == ITEM_CHEST) {
         std::uniform_int_distribution<uint16_t> gold(config.chests.min_gold,
                                                      config.chests.max_gold);
         const uint16_t amount = gold(rng);
@@ -517,9 +525,8 @@ WorldSave GameWorld::build_save() const {
                                      .quantity = drop.item.quantity});
     }
     for (const StorageChest& chest: chests) {
-        save.chests.push_back(ChestSave{.x = chest.get_x(),
-                                        .y = chest.get_y(),
-                                        .items = chest.get_inventory().to_dto()});
+        save.chests.push_back(ChestSave{
+                .x = chest.get_x(), .y = chest.get_y(), .items = chest.get_inventory().to_dto()});
     }
     return save;
 }
@@ -539,8 +546,8 @@ void GameWorld::load_save(const WorldSave& save) {
     chests.clear();
     next_chest_id = 0;
     for (const ChestSave& saved: save.chests) {
-        StorageChest& chest = chests.emplace_back(next_chest_id++, saved.x, saved.y,
-                                                  config.storage_chests.slots);
+        StorageChest& chest =
+                chests.emplace_back(next_chest_id++, saved.x, saved.y, config.storage_chests.slots);
         Inventory& inventory = chest.get_inventory();
         for (size_t i = 0; i < saved.items.size() && i < inventory.capacity(); i++) {
             const InventorySlotDTO& slot = saved.items[i];
@@ -622,8 +629,9 @@ void GameWorld::use_tool(Player& player, uint16_t tool_type, ServerResponseDTO& 
 }
 
 void GameWorld::reward_kill(Player& killer, const Enemy& enemy) {
-    std::bernoulli_distribution drops_gold(config.enemies.gold_drop_chance); // éxito (q dropee) = config.enemies.gold_drop_chance
-    if (drops_gold(rng)) {                                                // fracaso ( q no dropee) = 1 - config.enemies.gold_drop_chance
+    std::bernoulli_distribution drops_gold(
+            config.enemies.gold_drop_chance);  // éxito (q dropee) = config.enemies.gold_drop_chance
+    if (drops_gold(rng)) {  // fracaso ( q no dropee) = 1 - config.enemies.gold_drop_chance
         std::uniform_int_distribution<uint16_t> amount(config.enemies.min_gold_drop,
                                                        config.enemies.max_gold_drop);
         killer.add_gold(amount(rng));
@@ -670,8 +678,8 @@ bool GameWorld::has_hurt_player_near(const Enemy& enemy) const {
 }
 
 void GameWorld::attack_enemy(Player& player, ServerResponseDTO& response) {
-    const uint16_t damage = player.is_badly_hurt() ? config.player.sword_damage / 2
-                                                   : config.player.sword_damage;
+    const uint16_t damage =
+            player.is_badly_hurt() ? config.player.sword_damage / 2 : config.player.sword_damage;
     bool hit = false;
     for (auto& enemy: enemies) {
         if (enemy->is_killable() && enemy->get_zone() == player.get_zone() &&

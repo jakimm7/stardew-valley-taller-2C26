@@ -1,5 +1,7 @@
 #include "player.h"
 
+#include <algorithm>
+
 #include "../../common_src/map_constants.h"
 #include "../../common_src/protocol_constants.h"
 #include "model/game_constants.h"
@@ -108,11 +110,11 @@ void Player::move(uint8_t new_direction, uint16_t step) {
                 pos_y -= step;
             break;
         case DOWN:
-            if (step <= MAX_POS_Y && pos_y <= MAX_POS_Y - step)
+            if (pos_y <= UINT16_MAX - step)
                 pos_y += step;
             break;
         case RIGHT:
-            if (step <= MAX_POS_X && pos_x <= MAX_POS_X - step)
+            if (pos_x <= UINT16_MAX - step)
                 pos_x += step;
             break;
         case LEFT:
@@ -122,6 +124,13 @@ void Player::move(uint8_t new_direction, uint16_t step) {
         default:
             break;
     }
+}
+
+void Player::clamp_position(int zone_width, int zone_height) {
+    const int max_x = std::clamp(zone_width - PLAYER_WIDTH, 0, static_cast<int>(UINT16_MAX));
+    const int max_y = std::clamp(zone_height - PLAYER_HEIGHT, 0, static_cast<int>(UINT16_MAX));
+    pos_x = static_cast<uint16_t>(std::min(static_cast<int>(pos_x), max_x));
+    pos_y = static_cast<uint16_t>(std::min(static_cast<int>(pos_y), max_y));
 }
 
 void Player::change_zone(uint8_t new_zone, uint16_t spawn_x, uint16_t spawn_y) {

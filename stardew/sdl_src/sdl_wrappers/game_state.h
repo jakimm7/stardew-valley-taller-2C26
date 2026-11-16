@@ -14,6 +14,7 @@ class GameState {
 private:
     std::unordered_map<int, EntityRender> entities;
     GameTime time;
+    uint8_t current_zone = 0;
     std::vector<ChatMessage> chat_messages;
     std::optional<std::string> chat_draft;
     bool waiting_for_day = false;
@@ -71,6 +72,8 @@ public:
     void set_waiting_for_day(bool waiting);
     bool is_waiting_for_day();
     GameTime get_time();
+    void set_current_zone(uint8_t zone);
+    uint8_t get_current_zone();
     void pass_out_entity(int id);
 
     void update_entity_stats(int id, uint16_t hp, uint16_t energy, uint16_t gold, bool unconscious);

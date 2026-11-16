@@ -168,6 +168,16 @@ GameTime GameState::get_time() {
     return time;
 }
 
+void GameState::set_current_zone(uint8_t zone) {
+    std::lock_guard<std::mutex> lock(m);
+    current_zone = zone;
+}
+
+uint8_t GameState::get_current_zone() {
+    std::lock_guard<std::mutex> lock(m);
+    return current_zone;
+}
+
 void GameState::pass_out_entity(int id) {
     std::lock_guard<std::mutex> lock(m);
     entities[id].state = ENTITY_STATE_UNCONSCIOUS;

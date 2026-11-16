@@ -60,7 +60,7 @@ private:
     void close_everything();
 
 public:
-    explicit Game(int id_jugador, ClientProtocol& protocol);
+    explicit Game(int id_jugador, ClientProtocol& protocol, const WorldMap& world_map);
     ~Game();
 
     bool execute();

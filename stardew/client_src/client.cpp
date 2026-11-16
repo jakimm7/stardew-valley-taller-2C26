@@ -2,8 +2,7 @@
 
 #include "../sdl_src/sdl_wrappers/game.h"
 
-Client::Client(int argc, char* argv[]):
-        qt_app(argc, argv) {}
+Client::Client(int argc, char* argv[]): qt_app(argc, argv) {}
 
 
 int Client::run() {
@@ -33,7 +32,7 @@ int Client::run() {
                   << " zonas)\n";
 
         try {
-            Game game(player_id, *protocol);
+            Game game(player_id, *protocol, world_map);
             if (!game.execute())
                 return 0;
         } catch (const std::exception& error) {

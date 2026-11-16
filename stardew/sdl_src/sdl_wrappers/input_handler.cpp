@@ -17,12 +17,13 @@ using namespace Protocol_constants;
 using namespace SDL_Constants;
 
 InputHandler::InputHandler(int id, Queue<OperationDTO>& queue, std::atomic<bool>& running_flag,
-                           GameState& state, bool& menu_open_flag, bool& chest_open_flag,
-                           bool& return_to_lobby_flag):
+                           GameState& state, const WorldMap& map, bool& menu_open_flag,
+                           bool& chest_open_flag, bool& return_to_lobby_flag):
         my_id(id),
         outgoing_queue(queue),
         is_running(running_flag),
         game_state(state),
+        world_map(map),
         menu_open(menu_open_flag),
         chest_open(chest_open_flag),
         return_to_lobby(return_to_lobby_flag) {
@@ -322,8 +323,15 @@ void InputHandler::handle_mouse_click(const SDL_Event& event) {
     const int logical_height = static_cast<int>(WINDOW_HEIGHT / CAMERA_ZOOM);
     int camera_x = player->second.x + SPRITE_DRAW_WIDTH / 2 - logical_width / 2;
     int camera_y = player->second.y + SPRITE_DRAW_HEIGHT / 2 - logical_height / 2;
-    camera_x = std::max(0, std::min(camera_x, MapConstants::MAP_WIDTH - logical_width));
-    camera_y = std::max(0, std::min(camera_y, MapConstants::MAP_HEIGHT - logical_height));
+    const size_t zone_index = game_state.get_current_zone();
+    const Zone* zone =
+            zone_index < world_map.zone_count() ? &world_map.get_zone(zone_index) : nullptr;
+    const int zone_width =
+            zone ? zone->get_cols() * MapConstants::TILE_SIZE : MapConstants::MAP_WIDTH;
+    const int zone_height =
+            zone ? zone->get_rows() * MapConstants::TILE_SIZE : MapConstants::MAP_HEIGHT;
+    camera_x = std::clamp(camera_x, 0, std::max(0, zone_width - logical_width));
+    camera_y = std::clamp(camera_y, 0, std::max(0, zone_height - logical_height));
 
     const int world_x = static_cast<int>(event.button.x / CAMERA_ZOOM) + camera_x;
     const int world_y = static_cast<int>(event.button.y / CAMERA_ZOOM) + camera_y;
