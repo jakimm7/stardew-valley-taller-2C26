@@ -15,6 +15,7 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
         incoming(incoming),
         game_state(game_State) {
     domain_handlers[MAP] = [this](const ServerResponseDTO& response) {
+        game_state.set_current_zone(response.action);
         game_state.update_world(response.entities);
         game_state.update_inventory(my_id, response.items);
     };

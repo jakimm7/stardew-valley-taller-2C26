@@ -124,6 +124,7 @@ struct EntityRender {
     int gold;
     std::string direction;
     uint8_t state;
+    std::chrono::steady_clock::time_point damaged_at{};
     std::vector<SkinLayerDTO>
             skin;  // solo jugadores; viaja en el snapshot MAP, no en ENTITY_UPDATE
 };

@@ -5,6 +5,7 @@
 
 #include "../../common_src/dtos.h"
 #include "../../common_src/queue.h"
+#include "../../common_src/world_map.h"
 
 #include "game_state.h"
 
@@ -14,6 +15,7 @@ private:
     Queue<OperationDTO>& outgoing_queue;
     std::atomic<bool>& is_running;
     GameState& game_state;
+    const WorldMap& world_map;
     bool& menu_open;
     bool& chest_open;
     bool& return_to_lobby;
@@ -37,7 +39,8 @@ private:
 
 public:
     InputHandler(int id, Queue<OperationDTO>& queue, std::atomic<bool>& running_flag,
-                 GameState& game_state, bool& menu_open, bool& chest_open, bool& return_to_lobby);
+                 GameState& game_state, const WorldMap& world_map, bool& menu_open,
+                 bool& chest_open, bool& return_to_lobby);
 
     void poll_events();
 };

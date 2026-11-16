@@ -213,12 +213,11 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
             }
             if (!response.message.empty()) {
                 clients_manager.send_to(player_id, world.build_stats_update(player_id));
-                clients_manager.send_to(player_id,
-                                        ServerResponseDTO{.domain = SERVER_IMPULSE,
-                                                          .action = CHAT_UPDATE,
-                                                          .sub_action = PUBLIC_CHAT,
-                                                          .sender_name = "Cofre",
-                                                          .message = response.message});
+                clients_manager.send_to(player_id, ServerResponseDTO{.domain = SERVER_IMPULSE,
+                                                                     .action = CHAT_UPDATE,
+                                                                     .sub_action = PUBLIC_CHAT,
+                                                                     .sender_name = "Cofre",
+                                                                     .message = response.message});
             }
             break;
         }
@@ -226,6 +225,7 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
             clients_manager.send_to(player_id, world.use_item(player_id, dto.target_id));
             clients_manager.send_to(player_id, world.build_stats_update(player_id));
             const uint8_t zone = world.get_player_zone(player_id);
+            send_to_zone_except(zone, player_id, world.build_player_update(player_id));
             if (world.has_zone_changed())
                 send_zone_snapshots(zone);
             if (world.has_loot_changed())
@@ -249,8 +249,11 @@ void GameLoop::update_game_state(int ticks_to_advance) {
     for (uint16_t player_id: world.get_hurt_players()) {
         if (world.is_player_unconscious(player_id))
             handle_faint(player_id);
-        else
+        else {
             clients_manager.send_to(player_id, world.build_stats_update(player_id));
+            send_to_zone_except(world.get_player_zone(player_id), player_id,
+                                world.build_player_update(player_id));
+        }
     }
 
     for (uint8_t mine: zones.get_mine_levels()) {

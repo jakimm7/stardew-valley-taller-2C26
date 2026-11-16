@@ -12,7 +12,7 @@
 using namespace Protocol_constants;
 using namespace SDL_Constants;
 
-Game::Game(int id_jugador, ClientProtocol& protocol):
+Game::Game(int id_jugador, ClientProtocol& protocol, const WorldMap& world_map):
         my_id(id_jugador),
         running(true),
         sdl(SDL_INIT_VIDEO),
@@ -23,14 +23,15 @@ Game::Game(int id_jugador, ClientProtocol& protocol):
         renderer(window, -1, SDL_RENDERER_PRESENTVSYNC),
         texture_manager(renderer),
         game_state(),
-        camera_renderer(renderer, texture_manager, game_state, id_jugador),
+        camera_renderer(renderer, texture_manager, game_state, id_jugador, world_map),
         inventory_renderer(my_id, renderer, texture_manager, game_state),
         shop_renderer(renderer, game_state),
         ui_renderer(my_id, renderer, texture_manager, game_state, menu_open),
         protocol(protocol),
         sender(protocol, outgoing),
         receiver(protocol, incoming),
-        input_handler(my_id, outgoing, running, game_state, menu_open, chest_open, return_to_lobby),
+        input_handler(my_id, outgoing, running, game_state, world_map, menu_open, chest_open,
+                      return_to_lobby),
         output_handler(id_jugador, window, running, incoming, game_state),
         sound_manager(),
         sound_player(sound_manager, game_state) {
@@ -59,6 +60,7 @@ void Game::close_everything() {
 }
 
 void Game::render_game() {
+    renderer.SetDrawColor(0, 0, 0, 255);
     renderer.Clear();
     for (IRenderer* r: renderers) {
         r->render();

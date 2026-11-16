@@ -126,6 +126,9 @@ void GameState::update_entity_position(int id, int x, int y, uint8_t direction) 
 
 void GameState::update_entity_health(int id, uint8_t health) {
     std::lock_guard<std::mutex> lock(m);
+    auto entity = entities.find(id);
+    if (entity != entities.end() && static_cast<int>(health) < entity->second.hp)
+        entity->second.damaged_at = std::chrono::steady_clock::now();
     entities[id].hp = static_cast<int>(health);
 }
 
@@ -165,6 +168,16 @@ GameTime GameState::get_time() {
     return time;
 }
 
+void GameState::set_current_zone(uint8_t zone) {
+    std::lock_guard<std::mutex> lock(m);
+    current_zone = zone;
+}
+
+uint8_t GameState::get_current_zone() {
+    std::lock_guard<std::mutex> lock(m);
+    return current_zone;
+}
+
 void GameState::pass_out_entity(int id) {
     std::lock_guard<std::mutex> lock(m);
     entities[id].state = ENTITY_STATE_UNCONSCIOUS;
@@ -177,6 +190,7 @@ void GameState::update_entity_stats(int id, uint16_t hp, uint16_t energy, uint16
     if (entities.find(id) != entities.end()) {
         int hp_viejo = entities[id].hp;
         if (static_cast<int>(hp) < hp_viejo) {
+            entities[id].damaged_at = std::chrono::steady_clock::now();
             if (entities[id].type == ENTITY_TYPE_PLAYER) {
                 player_took_damage_flag = true;
             } else if (entities[id].type == ENTITY_TYPE_MONSTER) {
@@ -354,14 +368,23 @@ static EntityRender to_render(const EntityDTO& entity, const std::string& direct
 void GameState::update_entities(const std::vector<EntityDTO>& changed) {
     std::lock_guard<std::mutex> lock(m);
     for (const auto& entity: changed) {
-        EntityRender& current = entities[render_id_for(entity)];
-        if (entity.type == ENTITY_TYPE_MONSTER && current.type == ENTITY_TYPE_MONSTER &&
-            static_cast<int>(entity.hp) < current.hp) {
-            enemy_took_damage_flag = true;
+        const int render_id = render_id_for(entity);
+        auto existing = entities.find(render_id);
+        auto damaged_at = std::chrono::steady_clock::time_point{};
+        if (existing != entities.end() && existing->second.type == entity.type) {
+            damaged_at = existing->second.damaged_at;
+            if ((entity.type == ENTITY_TYPE_MONSTER || entity.type == ENTITY_TYPE_PLAYER) &&
+                static_cast<int>(entity.hp) < existing->second.hp) {
+                damaged_at = std::chrono::steady_clock::now();
+                if (entity.type == ENTITY_TYPE_MONSTER)
+                    enemy_took_damage_flag = true;
+            }
         }
+        EntityRender& current = entities[render_id];
         // ENTITY_UPDATE viaja sin skin: se conserva la que llego en el snapshot
         std::vector<SkinLayerDTO> skin = std::move(current.skin);
         current = to_render(entity, direction_to_state(entity.direction));
+        current.damaged_at = damaged_at;
         if (current.skin.empty())
             current.skin = std::move(skin);
     }
@@ -389,7 +412,18 @@ std::string GameState::get_multiplayer_code() {
 
 void GameState::update_world(const std::vector<EntityDTO>& world) {
     std::lock_guard<std::mutex> lock(m);
-    entities.clear();
-    for (const auto& entity: world)
-        entities[render_id_for(entity)] = to_render(entity, direction_to_state(entity.direction));
+    std::unordered_map<int, EntityRender> updated;
+    for (const auto& entity: world) {
+        const int render_id = render_id_for(entity);
+        EntityRender render = to_render(entity, direction_to_state(entity.direction));
+        auto existing = entities.find(render_id);
+        if (existing != entities.end() && existing->second.type == entity.type) {
+            render.damaged_at = existing->second.damaged_at;
+            if ((entity.type == ENTITY_TYPE_MONSTER || entity.type == ENTITY_TYPE_PLAYER) &&
+                render.hp < existing->second.hp)
+                render.damaged_at = std::chrono::steady_clock::now();
+        }
+        updated.emplace(render_id, std::move(render));
+    }
+    entities = std::move(updated);
 }
