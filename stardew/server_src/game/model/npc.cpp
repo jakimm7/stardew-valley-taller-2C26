@@ -72,11 +72,16 @@ ServerResponseDTO NPC::handle_command(Player& player, const std::string& command
     bool ok = false;
     if (action == "consultar_catalogo") {
         message = catalog_text();
+        const std::string extra = other_catalog();
+        if (!extra.empty())
+            message += " | " + extra;
         ok = true;
     } else if (action == "comprar") {
-        ok = buy(player, item_word, quantity, message);
+        const std::optional<bool> other = buy_other(player, item_word, quantity, message);
+        ok = other ? *other : buy(player, item_word, quantity, message);
     } else if (action == "vender") {
-        ok = sell(player, item_word, quantity, message);
+        const std::optional<bool> other = sell_other(player, item_word, quantity, message);
+        ok = other ? *other : sell(player, item_word, quantity, message);
     } else {
         message = "Comando no reconocido: /" + command;
     }
@@ -189,3 +194,13 @@ bool NPC::sell(Player& player, const std::string& item_word, int quantity, std::
               std::to_string(earned) + " de oro";
     return true;
 }
+
+std::optional<bool> NPC::buy_other(Player&, const std::string&, int, std::string&) {
+    return std::nullopt;
+}
+
+std::optional<bool> NPC::sell_other(Player&, const std::string&, int, std::string&) {
+    return std::nullopt;
+}
+
+std::string NPC::other_catalog() const { return ""; }

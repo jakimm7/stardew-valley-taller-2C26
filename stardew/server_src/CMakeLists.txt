@@ -28,6 +28,10 @@ target_sources(taller_server PRIVATE
         game/model/enemies/vampire_male.cpp
         game/model/farm_land.cpp
         game/model/storage_chest.cpp
+        game/model/animal.cpp
+        game/model/animal_farm.cpp
+        game/model/animals/cow.cpp
+        game/model/animals/chicken.cpp
         game/model/crop.cpp
         game_session/clients_manager.cpp
         game_session/game_session.cpp

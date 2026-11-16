@@ -48,6 +48,7 @@ constexpr uint8_t ENTITY_TYPE_NPC = 2;
 constexpr uint8_t ENTITY_TYPE_MONSTER = 3;
 constexpr uint8_t ENTITY_TYPE_SOIL = 4;
 constexpr uint8_t ENTITY_TYPE_CHEST = 5;  // cofre para guardar items, colocado en la granja
+constexpr uint8_t ENTITY_TYPE_ANIMAL = 6;  // vaca o gallina de la granja (que animal va en `kind`)
 
 // Clases de monstruo: viajan en EntityDTO.kind, solo con ENTITY_TYPE_MONSTER
 constexpr uint8_t MONSTER_SKELETON = 0;
@@ -68,6 +69,13 @@ constexpr uint8_t ENTITY_STATE_SLEEPING = 2;
 constexpr uint8_t CROP_STATE_SPROUT = 0;
 constexpr uint8_t CROP_STATE_GROWING = 1;
 constexpr uint8_t CROP_STATE_MATURE = 2;
+
+// Animales de la granja: viajan en EntityDTO.kind, solo con ENTITY_TYPE_ANIMAL
+constexpr uint8_t ANIMAL_COW = 0;
+constexpr uint8_t ANIMAL_CHICKEN = 1;
+// Estado de un animal en EntityDTO.state
+constexpr uint8_t ANIMAL_STATE_IDLE = 0;
+constexpr uint8_t ANIMAL_STATE_READY = 1;  // vaca lista para ordenar
 
 // Acciones del dominio SERVER_IMPULSE
 constexpr uint8_t TIME_UPDATE = 0;

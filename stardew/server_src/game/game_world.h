@@ -20,6 +20,7 @@
 #include "model/enemy.h"
 #include "model/loot.h"
 #include "model/storage_chest.h"
+#include "model/animal_farm.h"
 
 #include "game_clock.h"
 #include "level_spawner.h"
@@ -51,6 +52,8 @@ private:
     std::vector<std::string> fainted_at_night;
     std::unordered_set<uint16_t> hurt_players;
     FarmLand farm_land;
+    AnimalFarm animals;           // vacas y gallinas de la granja
+    uint16_t cows_ready_today = 0;  // para avisar por el chat al empezar el dia
     bool zone_changed;
     bool loot_changed;
     void enemies_attack(int ticks);
@@ -67,6 +70,8 @@ private:
     void plant_seed(Player& player, uint16_t slot, uint16_t seed_type, ServerResponseDTO& response);
     void water_crop(Player& player, ServerResponseDTO& response);
     bool try_harvest(Player& player, ServerResponseDTO& response);
+    // Si hay una vaca lista en la baldosa de adelante, la ordena y devuelve true.
+    bool try_milk(Player& player, ServerResponseDTO& response);
     std::optional<std::pair<uint16_t, uint16_t>> farm_tile_in_front(
             const Player& player, ServerResponseDTO& response) const;
     // Coloca el cofre del slot en la baldosa de adelante (solo en la granja).
@@ -117,6 +122,13 @@ public:
     const std::unordered_set<uint16_t>& get_hurt_players() const;
     ServerResponseDTO build_rest_notice(uint16_t player_id) const;
     std::vector<ServerResponseDTO> build_night_faint_notices() const;
+    // CHAT_UPDATE para todos si al empezar el dia quedaron vacas listas para ordenar.
+    std::vector<ServerResponseDTO> build_animal_notices() const;
+    // ENTITY_UPDATE con los animales que se movieron o cambiaron (vacio si ninguno).
+    ServerResponseDTO build_animal_update();
+    // true (una vez) si se compraron o vendieron animales: hay que mandar el snapshot de la granja.
+    bool take_animals_changed();
+    uint8_t get_farm_zone() const;
 
     void update(int ticks_to_advance);
     bool is_minute_10_multiple() const;

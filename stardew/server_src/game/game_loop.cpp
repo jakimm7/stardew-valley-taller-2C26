@@ -153,6 +153,8 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
                 }
             } else if (dto.action == MERCHANT_CHAT) {
                 clients_manager.send_to(player_id, world.send_npc_command(player_id, dto));
+                if (world.take_animals_changed())  // compro o vendio animales a Marnie
+                    send_zone_snapshots(world.get_farm_zone());
             }
             break;
         case SETTINGS:
@@ -257,6 +259,10 @@ void GameLoop::update_game_state(int ticks_to_advance) {
             send_to_zone(mine, enemies);
     }
 
+    ServerResponseDTO animals = world.build_animal_update();
+    if (!animals.entities.empty())
+        send_to_zone(world.get_farm_zone(), animals);
+
     if (world.is_minute_10_multiple() || world.is_new_day())
         clients_manager.broadcast(world.build_time_change());
 
@@ -267,6 +273,9 @@ void GameLoop::update_game_state(int ticks_to_advance) {
 void GameLoop::handle_new_day() {
     saver.save(world.build_save());
     for (const ServerResponseDTO& notice: world.build_night_faint_notices()) {
+        clients_manager.broadcast(notice);
+    }
+    for (const ServerResponseDTO& notice: world.build_animal_notices()) {
         clients_manager.broadcast(notice);
     }
     for (const ServerResponseDTO& stats: world.build_stats_updates()) {

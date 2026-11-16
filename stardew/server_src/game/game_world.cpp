@@ -24,10 +24,11 @@ GameWorld::GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayou
         clock(cfg.server.ticks_per_second, cfg.day.real_minutes_per_day),
         minute_is_10_multiple(false),
         new_day_started(false),
+        animals(cfg.animals, map.get_zone(zones.get_farm())),
         zone_changed(false),
         loot_changed(false) {
     npcs.push_back(std::make_unique<Marnie>(NPC_MARNIE, cfg.npcs.marnie.x, cfg.npcs.marnie.y,
-                                         cfg.shop.marnie, cfg.prices));
+                                         cfg.shop.marnie, cfg.prices, animals, rng));
     npcs.push_back(std::make_unique<Clint>(NPC_CLINT, cfg.npcs.clint.x, cfg.npcs.clint.y,
                                          cfg.shop.clint, cfg.prices));
     npcs.push_back(std::make_unique<Pierre>(NPC_PIERRE, cfg.npcs.pierre.x, cfg.npcs.pierre.y,
@@ -219,6 +220,8 @@ ServerResponseDTO GameWorld::build_zone_snapshot(uint16_t player_id) const {
             dto.entities.push_back(soil);
         for (const StorageChest& chest: chests)
             dto.entities.push_back(chest.to_entity_dto());
+        for (const EntityDTO& animal: animals.to_entity_dtos())
+            dto.entities.push_back(animal);
     }
     return dto;
 }
@@ -251,6 +254,7 @@ void GameWorld::update(int ticks_to_advance) {
     }
     enemies_attack(ticks_to_advance);
     revive_fallen(ticks_to_advance);
+    animals.update(ticks_to_advance, rng);
 
     new_day_started = false;
     fainted_at_night.clear();
@@ -271,6 +275,11 @@ void GameWorld::update(int ticks_to_advance) {
         restock_merchants();
         restock_chests();
         farm_land.advance_day();
+        const AnimalsDayResult animals_day = animals.advance_day();
+        for (const auto& [egg_x, egg_y]: animals_day.eggs)  // la gallina deja el huevo al lado
+            drop_item(zones.get_farm(), egg_x, egg_y,
+                      Item{.type = ITEM_EGG, .quality = QUALITY_BASE, .quantity = 1});
+        cows_ready_today = animals_day.cows_ready;
         new_day_started = true;
     }
 
@@ -521,6 +530,7 @@ WorldSave GameWorld::build_save() const {
                                         .y = chest.get_y(),
                                         .items = chest.get_inventory().to_dto()});
     }
+    save.animals = animals.to_save();
     return save;
 }
 
@@ -536,6 +546,7 @@ void GameWorld::load_save(const WorldSave& save) {
             return d.zone == zones.get_mine_levels().front() && d.item.type == ITEM_CHEST;
         }))
         restock_chests();
+    animals.load(save.animals);
     chests.clear();
     next_chest_id = 0;
     for (const ChestSave& saved: save.chests) {
@@ -575,6 +586,11 @@ ServerResponseDTO GameWorld::use_item(uint16_t player_id, uint16_t slot) {
 
     // Si hay un cultivo maduro adelante, usar cualquier item lo cosecha
     if (try_harvest(player, response)) {
+        response.items = inventory.to_dto();
+        return response;
+    }
+    // Igual con una vaca lista para ordenar
+    if (try_milk(player, response)) {
         response.items = inventory.to_dto();
         return response;
     }
@@ -903,3 +919,54 @@ ServerResponseDTO GameWorld::chest_action(uint16_t player_id, const OperationDTO
     response.items = player_inventory.to_dto();
     return response;
 }
+
+bool GameWorld::try_milk(Player& player, ServerResponseDTO& response) {
+    if (player.get_zone() != zones.get_farm())
+        return false;
+    const auto [tile_x, tile_y] = player.facing_tile();
+    const int center_x = tile_x * TILE_SIZE + TILE_SIZE / 2;
+    const int center_y = tile_y * TILE_SIZE + TILE_SIZE / 2;
+    Animal* cow = animals.ready_cow_near(center_x, center_y, config.animals.milk_range);
+    if (!cow)
+        return false;  // no hay vaca lista adelante: el item hace lo de siempre
+
+    if (player.get_inventory().add(ITEM_MILK, QUALITY_BASE, 1) > 0) {
+        response.status = STATUS_ERROR;
+        response.message = "No tenes lugar en el inventario";
+        return true;
+    }
+    cow->collect();
+    player.spend_energy(config.animals.milking_energy_cost);
+    zone_changed = true;  // la vaca deja de verse lista
+    response.status = STATUS_OK;
+    response.message = "Sacaste leche de la vaca";
+    return true;
+}
+
+std::vector<ServerResponseDTO> GameWorld::build_animal_notices() const {
+    std::vector<ServerResponseDTO> notices;
+    if (cows_ready_today == 0)
+        return notices;
+    ServerResponseDTO notice{};
+    notice.domain = SERVER_IMPULSE;
+    notice.action = CHAT_UPDATE;
+    notice.sub_action = PUBLIC_CHAT;
+    notice.sender_name = "Granja";
+    notice.message = cows_ready_today == 1 ?
+                             "Hay una vaca lista para ordenar" :
+                             "Hay " + std::to_string(cows_ready_today) + " vacas listas para ordenar";
+    notices.push_back(notice);
+    return notices;
+}
+
+ServerResponseDTO GameWorld::build_animal_update() {
+    ServerResponseDTO dto{};
+    dto.domain = SERVER_IMPULSE;
+    dto.action = ENTITY_UPDATE;
+    dto.entities = animals.take_moved();
+    return dto;
+}
+
+bool GameWorld::take_animals_changed() { return animals.take_changed(); }
+
+uint8_t GameWorld::get_farm_zone() const { return zones.get_farm(); }

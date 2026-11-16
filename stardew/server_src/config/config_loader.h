@@ -22,6 +22,7 @@ private:
     CropsConfig load_crops() const;
     ChestsConfig load_chests() const;
     StorageChestsConfig load_storage_chests() const;
+    AnimalsConfig load_animals() const;
 
 public:
     explicit ConfigLoader(const std::string& path);

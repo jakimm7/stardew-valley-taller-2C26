@@ -31,7 +31,8 @@ GameConfig ConfigLoader::load() const {
                    .enemies = load_enemies(),
                    .crops = load_crops(),
                    .chests = load_chests(),
-                   .storage_chests = load_storage_chests()};
+                   .storage_chests = load_storage_chests(),
+                   .animals = load_animals()};
 
     if (cfg.house.beds.size() < cfg.server.max_players)
         throw std::runtime_error("config: house.beds debe tener al menos max_players camas");
@@ -306,5 +307,24 @@ StorageChestsConfig ConfigLoader::load_storage_chests() const {
     if (cfg.slots == 0)
         throw std::runtime_error("config: storage_chests.slots debe ser mayor a 0");
     cfg.interact_range = require<uint16_t>(section, "interact_range");
+    return cfg;
+}
+
+AnimalsConfig ConfigLoader::load_animals() const {
+    auto section = data["animals"];
+    AnimalsConfig cfg{};
+    cfg.cow_max = require<uint16_t>(section, "cow_max");
+    cfg.chicken_max = require<uint16_t>(section, "chicken_max");
+    cfg.cow_days_per_product = load_crop_days(section, "cow_days_per_product");
+    cfg.chicken_days_per_product = load_crop_days(section, "chicken_days_per_product");
+    cfg.milking_energy_cost = require<uint16_t>(section, "milking_energy_cost");
+    cfg.milk_range = require<uint16_t>(section, "milk_range");
+    cfg.wander_speed = load_positive(section, "wander_speed");
+    cfg.wander_radius = load_positive(section, "wander_radius");
+    cfg.wander_min_wait_ticks = require<int>(section, "wander_min_wait_ticks");
+    cfg.wander_max_wait_ticks = require<int>(section, "wander_max_wait_ticks");
+    if (cfg.wander_min_wait_ticks < 0 || cfg.wander_min_wait_ticks > cfg.wander_max_wait_ticks)
+        throw std::runtime_error(
+                "config: animals.wander_min_wait_ticks debe ser >= 0 y <= wander_max_wait_ticks");
     return cfg;
 }

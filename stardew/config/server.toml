@@ -135,3 +135,17 @@ max_y = 500
 [storage_chests]
 slots = 30            # cuantos items distintos entran en un cofre
 interact_range = 48   # a cuantos px del cofre hay que estar para usarlo
+
+# Animales de la granja: se compran y venden a Marnie (/comprar vacas 2, /vender gallina 1).
+# Los precios del animal y de sus productos estan en [prices] (cow, chicken, milk, egg).
+[animals]
+cow_max = 5
+chicken_max = 10
+cow_days_per_product = 2       # la vaca queda lista para ordenar cada 2 dias
+chicken_days_per_product = 1   # la gallina pone un huevo (en el piso) cada dia
+milking_energy_cost = 2
+milk_range = 32                # la vaca tiene que estar en la baldosa de adelante (px de tolerancia)
+wander_speed = 0.5             # px por tick
+wander_radius = 64.0           # cuanto se alejan de donde aparecieron
+wander_min_wait_ticks = 60
+wander_max_wait_ticks = 180

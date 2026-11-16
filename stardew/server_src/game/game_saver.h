@@ -41,12 +41,22 @@ struct ChestSave {
     std::vector<InventorySlotDTO> items;
 };
 
+// Animal de la granja: que es, donde esta y como va su producto.
+struct AnimalSave {
+    uint8_t kind;
+    uint16_t x;
+    uint16_t y;
+    uint16_t days_since_product;
+    bool product_ready;
+};
+
 struct WorldSave {
     uint16_t day;
     std::vector<PlayerSave> players;
     std::vector<TileSave> tilled_tiles;
     std::vector<LootSave> loot;
     std::vector<ChestSave> chests;
+    std::vector<AnimalSave> animals;
 };
 
 struct SaveHeader {

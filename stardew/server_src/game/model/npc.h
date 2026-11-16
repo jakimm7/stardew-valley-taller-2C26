@@ -2,6 +2,7 @@
 #define __NPC_H__
 
 #include <cstdint>
+#include <optional>
 #include <random>
 #include <string>
 #include <vector>
@@ -26,6 +27,17 @@ private:
     std::string catalog_text() const;
     bool buy(Player& player, const std::string& item_word, int quantity, std::string& message);
     bool sell(Player& player, const std::string& item_word, int quantity, std::string& message);
+
+protected:
+    // Para comerciantes que ademas venden cosas que no son items (Marnie: animales).
+    // Devuelven nullopt si la palabra no es de ellos, y se sigue con la compra/venta de items;
+    // si no, true/false segun si salio bien, con el detalle en `message`.
+    virtual std::optional<bool> buy_other(Player& player, const std::string& word, int quantity,
+                                          std::string& message);
+    virtual std::optional<bool> sell_other(Player& player, const std::string& word, int quantity,
+                                           std::string& message);
+    // Texto extra para /consultar_catalogo (vacio si no tiene).
+    virtual std::string other_catalog() const;
 
 public:
     NPC(uint16_t id, const std::string& name, uint16_t x, uint16_t y, const std::string& greeting,

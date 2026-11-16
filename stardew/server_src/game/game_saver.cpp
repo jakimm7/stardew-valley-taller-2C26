@@ -115,6 +115,16 @@ void GameSaver::save(const WorldSave& state) {
             }
         }
 
+        // Los animales van despues de los cofres (un save sin animales termina antes)
+        write_value<uint16_t>(out, static_cast<uint16_t>(state.animals.size()));
+        for (const AnimalSave& animal: state.animals) {
+            write_value<uint8_t>(out, animal.kind);
+            write_value<uint16_t>(out, animal.x);
+            write_value<uint16_t>(out, animal.y);
+            write_value<uint16_t>(out, animal.days_since_product);
+            write_value<uint8_t>(out, animal.product_ready ? 1 : 0);
+        }
+
         if (!out) {
             std::cerr << "Error escribiendo " << tmp_path << "\n";
             return;
@@ -124,7 +134,7 @@ void GameSaver::save(const WorldSave& state) {
 
     std::cout << "Guardado dia " << state.day << " en " << path << ": " << state.players.size()
               << " jugadores, " << state.tilled_tiles.size() << " tiles tratados, "
-              << state.loot.size() << " items en el piso, " << state.chests.size() << " cofres\n";
+              << state.loot.size() << " items en el piso, " << state.chests.size() << " cofres, " << state.animals.size() << " animales\n";
 }
 
 std::optional<WorldSave> GameSaver::load() const {
@@ -203,6 +213,19 @@ std::optional<WorldSave> GameSaver::load() const {
             chest.items.push_back(slot);
         }
         state.chests.push_back(chest);
+    }
+
+    // Save de antes de los animales: el archivo termina aca y no hay animales
+    const bool has_animals = in && in.peek() != std::ifstream::traits_type::eof();
+    const uint16_t animals_count = has_animals ? read_value<uint16_t>(in) : 0;
+    for (uint16_t i = 0; i < animals_count; i++) {
+        AnimalSave animal;
+        animal.kind = read_value<uint8_t>(in);
+        animal.x = read_value<uint16_t>(in);
+        animal.y = read_value<uint16_t>(in);
+        animal.days_since_product = read_value<uint16_t>(in);
+        animal.product_ready = read_value<uint8_t>(in) != 0;
+        state.animals.push_back(animal);
     }
 
     if (!in) {
