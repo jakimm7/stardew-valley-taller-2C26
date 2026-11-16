@@ -39,6 +39,7 @@ private:
 
     SDL_Color calc_enemy_health_bar(const float health_ratio);
     void render_enemy(const EntityRender& enemy, const SDL2pp::Rect& camera);
+    void render_animal(const EntityRender& animal, const SDL2pp::Rect& camera);
 
     void render_loot(const SDL2pp::Rect& camera);
     void render_selected_item(const EntityRender& player, const SDL2pp::Rect& camera);

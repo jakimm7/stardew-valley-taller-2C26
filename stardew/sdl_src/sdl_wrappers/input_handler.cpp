@@ -188,10 +188,8 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
 
     // Logica para usar el item seleccionado del inventario con la tecla espacio
     if (event.key.keysym.sym == SDLK_SPACE) {
-        const auto inventory = game_state.get_player_inventory(my_id);
         const size_t selected_slot = game_state.get_selected_inventory_slot();
-        if (selected_slot < inventory.size() && inventory[selected_slot].item_id != ITEM_NONE) {
-
+        if (selected_slot < INVENTORY_SLOT_COUNT) {
             outgoing_queue.push(OperationDTO{.domain = INTERACT,
                                              .action = INVENTORY,
                                              .sub_action = OBJECT,

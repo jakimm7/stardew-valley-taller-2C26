@@ -286,6 +286,12 @@ constexpr char PATH_GOLD[] = "assets/img/Caverns/Mining/gold.png";
 constexpr char PATH_SILVER[] = "assets/img/Caverns/Mining/iron.png";
 constexpr char PATH_MILK[] = "assets/img/Farm/Animals/milk.png";
 constexpr char PATH_EGG[] = "assets/img/Farm/Animals/egg.png";
+constexpr char PATH_COW[] = "assets/img/Farm/Animals/Female Cow Brown.png";
+constexpr char PATH_CHICKEN[] = "assets/img/Farm/Animals/Chicken Blonde Green.png";
+constexpr int COW_FRAME_SIZE = 32;
+constexpr int CHICKEN_FRAME_SIZE = 16;
+constexpr int ANIMAL_DRAW_SCALE = 2;
+constexpr int ANIMAL_READY_MARKER_SIZE = 16;
 
 // Ventana de pausa
 constexpr int MENU_DIALOG_X = MERCHANT_DIALOG_X;
