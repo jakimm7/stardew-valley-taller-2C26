@@ -114,3 +114,20 @@ spring_onion_days = 2
 potato_days = 3
 pumpkin_days = 6
 sprout_ratio = 0.5  # fraccion del crecimiento que se ve como brote (entre 0 y 1)
+
+# Cofres con oro en la mazmorra (cueva). Se abren con la tecla E, como levantar un item.
+# Cada dia nuevo desaparecen los que no se abrieron y aparecen per_day nuevos al azar en el area.
+[chests]
+per_day = 3
+min_gold = 20
+max_gold = 60
+min_x = 100     # area de la cueva donde pueden aparecer (px)
+max_x = 600
+min_y = 100
+max_y = 500
+
+# Cofres para guardar items: se compran a Robin y se colocan en la granja usandolos (Espacio).
+# Los items del mismo tipo y calidad se apilan hasta 50 unidades por lugar.
+[storage_chests]
+slots = 30            # cuantos items distintos entran en un cofre
+interact_range = 48   # a cuantos px del cofre hay que estar para usarlo

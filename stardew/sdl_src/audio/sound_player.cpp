@@ -38,6 +38,15 @@ SoundPlayer::SoundPlayer(SoundManager& sound_manager, GameState& game_stat):
                             return false;
                         },
                         "water"});
+
+    triggers.push_back({[this]() {
+                            if (game_state.did_player_click()) {
+                                game_state.clear_click_flag();
+                                return true;
+                            }
+                            return false;
+                        },
+                        "click"});
 }
 
 void SoundPlayer::update() {
@@ -55,5 +64,13 @@ void SoundPlayer::update() {
     } else if (menu_sound_playing && !game_state.is_menu_active()) {
         sound_manager.stop_sound("menu");
         menu_sound_playing = false;
+    }
+
+    if (game_state.is_chest_active() && !chest_sound_playing) {
+        sound_manager.play_sound("open_chest");
+        chest_sound_playing = true;
+    } else if (chest_sound_playing && !game_state.is_chest_active()) {
+        sound_manager.play_sound("close_chest");
+        chest_sound_playing = false;
     }
 }

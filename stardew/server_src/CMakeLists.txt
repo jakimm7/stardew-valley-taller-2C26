@@ -24,6 +24,7 @@ target_sources(taller_server PRIVATE
         game/model/enemies/skeleton.cpp
         game/model/enemies/skull.cpp
         game/model/farm_land.cpp
+        game/model/storage_chest.cpp
         game/model/crop.cpp
         game_session/clients_manager.cpp
         game_session/game_session.cpp

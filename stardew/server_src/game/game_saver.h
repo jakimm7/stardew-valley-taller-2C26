@@ -34,11 +34,19 @@ struct TileSave {
     bool watered = false;     // si se rego hoy
 };
 
+// Cofre colocado en la granja con lo que tiene adentro (un elemento por slot, vacios incluidos).
+struct ChestSave {
+    uint16_t x;
+    uint16_t y;
+    std::vector<InventorySlotDTO> items;
+};
+
 struct WorldSave {
     uint16_t day;
     std::vector<PlayerSave> players;
     std::vector<TileSave> tilled_tiles;
     std::vector<LootSave> loot;
+    std::vector<ChestSave> chests;
 };
 
 struct SaveHeader {

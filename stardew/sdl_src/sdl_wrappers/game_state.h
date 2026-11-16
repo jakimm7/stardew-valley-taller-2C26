@@ -21,6 +21,9 @@ private:
     std::unordered_map<int, std::vector<InventorySlotDTO>> players_inventories;
     std::optional<MerchantDialog> merchant_dialog;
     std::vector<LootDTO> loot;  // loot del piso de la zona actual
+    bool chest_open = false;
+    uint16_t open_chest_id = 0;
+    std::vector<InventorySlotDTO> chest_inventory;
     std::string multiplayer_code;
     std::mutex m;
 
@@ -34,15 +37,19 @@ private:
     bool open_menu = false;
     bool menu_active = false;
     bool player_water_flag = false;
+    bool chest_active = false;
+    bool player_click = false;
 
 public:
     // Metodos para el sound player
     bool did_player_take_damage();
     bool did_enemy_take_damage();
     bool did_player_exchange_money();
+    bool did_player_click();
     bool is_menu_open();
     bool is_menu_active();
     bool did_player_water();
+    bool is_chest_active();
     void set_water_flag();
     void set_menu_open_flag();
     void close_menu();
@@ -51,6 +58,8 @@ public:
     void clear_money_exchange_flag();
     void clear_menu_open_flag();
     void clear_water_flag();
+    void set_click_flag();
+    void clear_click_flag();
 
     void update_entity_position(int id, int x, int y, uint8_t direction);
 
@@ -82,6 +91,11 @@ public:
 
     std::vector<InventorySlotDTO> get_player_inventory(int player_id);
     void update_inventory(int player_id, const std::vector<InventorySlotDTO>& new_inventory);
+    void open_chest(uint16_t chest_id, const std::vector<InventorySlotDTO>& items);
+    void close_chest();
+    bool is_chest_open();
+    uint16_t get_open_chest_id();
+    std::vector<InventorySlotDTO> get_chest_inventory();
     void set_selected_inventory_slot(size_t slot);
     size_t get_selected_inventory_slot();
 

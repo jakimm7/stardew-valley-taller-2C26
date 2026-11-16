@@ -50,6 +50,7 @@ private:
     OutputHandler output_handler;
     SDL_Cursor* my_cursor = nullptr;
     bool menu_open = false;
+    bool chest_open = false;
     bool return_to_lobby = false;
 
     SoundManager sound_manager;

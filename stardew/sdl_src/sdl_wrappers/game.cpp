@@ -30,7 +30,7 @@ Game::Game(int id_jugador, ClientProtocol& protocol):
         protocol(protocol),
         sender(protocol, outgoing),
         receiver(protocol, incoming),
-        input_handler(my_id, outgoing, running, game_state, menu_open, return_to_lobby),
+        input_handler(my_id, outgoing, running, game_state, menu_open, chest_open, return_to_lobby),
         output_handler(id_jugador, window, running, incoming, game_state),
         sound_manager(),
         sound_player(sound_manager, game_state) {
@@ -39,12 +39,6 @@ Game::Game(int id_jugador, ClientProtocol& protocol):
     renderers.push_back(&ui_renderer);
     renderers.push_back(&inventory_renderer);
     renderers.push_back(&shop_renderer);
-
-    sound_manager.load_sound("player_damage", "assets/sfx/ow.wav");
-    sound_manager.load_sound("enemy_damage", "assets/sfx/hitEnemy.wav");
-    sound_manager.load_sound("money", "assets/sfx/coins.wav");
-    sound_manager.load_sound("water", "assets/sfx/wateringCan.wav");
-    sound_manager.load_sound("menu", "assets/music/menu.wav");
 
     SDL_Surface* cursor_surface = IMG_Load(NORMAL_CURSOR_PATH);
     if (cursor_surface != nullptr) {

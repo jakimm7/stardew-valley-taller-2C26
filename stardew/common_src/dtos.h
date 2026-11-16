@@ -103,6 +103,7 @@ struct ServerResponseDTO {
     std::vector<MapInfoDTO> maps = {};
     std::vector<GameInfoDTO> games = {};
     std::vector<InventorySlotDTO> items = {};
+    std::vector<InventorySlotDTO> chest_items = {};  // INTERACT/CHEST: contenido del cofre
     std::vector<LootDTO> loot = {};       // SERVER_IMPULSE/LOOT_UPDATE: todo el loot de la zona
     std::vector<SkinLayerDTO> skin = {};  // muchas capas (layer) de skin hacen a la skin
     std::string map_data = "";            // SESSION_ADMIN: TOML del mapa de la partida

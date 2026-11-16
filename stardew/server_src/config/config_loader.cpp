@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <string>
 
+#include "../../common_src/map_constants.h"
 #include "../game/model/item.h"
 
 // helper usado para evitar hardcodear valores si el .toml está mal, ya que toml++
@@ -28,7 +29,9 @@ GameConfig ConfigLoader::load() const {
                    .prices = load_prices(),
                    .shop = load_shop(),
                    .enemies = load_enemies(),
-                   .crops = load_crops()};
+                   .crops = load_crops(),
+                   .chests = load_chests(),
+                   .storage_chests = load_storage_chests()};
 
     if (cfg.house.beds.size() < cfg.server.max_players)
         throw std::runtime_error("config: house.beds debe tener al menos max_players camas");
@@ -268,5 +271,33 @@ CropsConfig ConfigLoader::load_crops() const {
     cfg.potato_days = load_crop_days(section, "potato_days");
     cfg.pumpkin_days = load_crop_days(section, "pumpkin_days");
     cfg.sprout_ratio = load_chance(section, "sprout_ratio");
+    return cfg;
+}
+
+ChestsConfig ConfigLoader::load_chests() const {
+    auto section = data["chests"];
+    ChestsConfig cfg{};
+    cfg.per_day = require<uint16_t>(section, "per_day");
+    cfg.min_gold = require<uint16_t>(section, "min_gold");
+    cfg.max_gold = require<uint16_t>(section, "max_gold");
+    if (cfg.min_gold > cfg.max_gold)
+        throw std::runtime_error("config: chests.min_gold no puede ser mayor a chests.max_gold");
+    cfg.min_x = require<uint16_t>(section, "min_x");
+    cfg.max_x = require<uint16_t>(section, "max_x");
+    cfg.min_y = require<uint16_t>(section, "min_y");
+    cfg.max_y = require<uint16_t>(section, "max_y");
+    if (cfg.min_x > cfg.max_x || cfg.max_x > MapConstants::MAX_POS_X || cfg.min_y > cfg.max_y ||
+        cfg.max_y > MapConstants::MAX_POS_Y)
+        throw std::runtime_error("config: el area de chests esta fuera del mapa o invertida");
+    return cfg;
+}
+
+StorageChestsConfig ConfigLoader::load_storage_chests() const {
+    auto section = data["storage_chests"];
+    StorageChestsConfig cfg{};
+    cfg.slots = require<uint16_t>(section, "slots");
+    if (cfg.slots == 0)
+        throw std::runtime_error("config: storage_chests.slots debe ser mayor a 0");
+    cfg.interact_range = require<uint16_t>(section, "interact_range");
     return cfg;
 }

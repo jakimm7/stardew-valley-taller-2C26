@@ -102,6 +102,19 @@ void GameSaver::save(const WorldSave& state) {
             write_value<uint8_t>(out, drop.quantity);
         }
 
+        // Los cofres van al final: un save de antes de los cofres simplemente termina antes
+        write_value<uint16_t>(out, static_cast<uint16_t>(state.chests.size()));
+        for (const ChestSave& chest: state.chests) {
+            write_value<uint16_t>(out, chest.x);
+            write_value<uint16_t>(out, chest.y);
+            write_value<uint16_t>(out, static_cast<uint16_t>(chest.items.size()));
+            for (const InventorySlotDTO& slot: chest.items) {
+                write_value<uint16_t>(out, slot.item_id);
+                write_value<uint8_t>(out, slot.quality);
+                write_value<uint8_t>(out, slot.quantity);
+            }
+        }
+
         if (!out) {
             std::cerr << "Error escribiendo " << tmp_path << "\n";
             return;
@@ -111,7 +124,7 @@ void GameSaver::save(const WorldSave& state) {
 
     std::cout << "Guardado dia " << state.day << " en " << path << ": " << state.players.size()
               << " jugadores, " << state.tilled_tiles.size() << " tiles tratados, "
-              << state.loot.size() << " items en el piso\n";
+              << state.loot.size() << " items en el piso, " << state.chests.size() << " cofres\n";
 }
 
 std::optional<WorldSave> GameSaver::load() const {
@@ -172,6 +185,24 @@ std::optional<WorldSave> GameSaver::load() const {
         drop.quality = read_value<uint8_t>(in);
         drop.quantity = read_value<uint8_t>(in);
         state.loot.push_back(drop);
+    }
+
+    // Save de antes de los cofres: el archivo termina aca y no hay cofres
+    const bool has_chests = in && in.peek() != std::ifstream::traits_type::eof();
+    const uint16_t chests_count = has_chests ? read_value<uint16_t>(in) : 0;
+    for (uint16_t i = 0; i < chests_count; i++) {
+        ChestSave chest;
+        chest.x = read_value<uint16_t>(in);
+        chest.y = read_value<uint16_t>(in);
+        uint16_t slots_count = read_value<uint16_t>(in);
+        for (uint16_t j = 0; j < slots_count; j++) {
+            InventorySlotDTO slot;
+            slot.item_id = read_value<uint16_t>(in);
+            slot.quality = read_value<uint8_t>(in);
+            slot.quantity = read_value<uint8_t>(in);
+            chest.items.push_back(slot);
+        }
+        state.chests.push_back(chest);
     }
 
     if (!in) {

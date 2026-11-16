@@ -19,6 +19,7 @@ constexpr int NPC_RENDER_ID_OFFSET = 1000;
 constexpr int BED_RENDER_ID_OFFSET = 2000;
 constexpr int MONSTER_RENDER_ID_OFFSET = 3000;
 constexpr int SOIL_RENDER_ID_OFFSET = 4000;
+constexpr int CHEST_RENDER_ID_OFFSET = 5000;
 
 constexpr uint8_t SOIL_COLOR_R = 110;
 constexpr uint8_t SOIL_COLOR_G = 70;
@@ -181,7 +182,7 @@ constexpr int POS_Y_HAND_CLOCK = 40;
 
 // Recorte para el chat
 constexpr int POS_X_CHAT = 20;
-constexpr int CHAT_PADDING = 100;
+constexpr int CHAT_PADDING = 110;
 constexpr int POS_Y_CHAT = WINDOW_HEIGHT - CHAT_PADDING;
 constexpr SDL_Color CHAT_COLOUR = {255, 255, 255, 255};
 constexpr int CHAT_BACKGROUND_PADDING = 6;
@@ -210,6 +211,7 @@ constexpr char NORMAL_CURSOR_PATH[] = "assets/img/Cursor/normal.png";
 
 // Recorte para la barra de inventario
 constexpr char INVENTORY_BAR[] = "assets/img/Inventory/inventory_bar.png";
+constexpr char CHEST_INVENTORY[] = "assets/img/Inventory/chest_inventory.png";
 constexpr int INVENTORY_BAR_WIDTH = 400;
 constexpr int INVENTORY_BAR_HEIGHT = 50;
 constexpr int INVENTORY_BAR_PADDING = 20;
@@ -223,6 +225,21 @@ constexpr int INVENTORY_PADDING_Y = 13;
 constexpr int SLOT_Y = POS_Y_INVENTORY_BAR + INVENTORY_PADDING_Y - 7;
 constexpr int SLOT_SIZE = INVENTORY_SLOT_SIZE + 3;
 constexpr int BORDER_WIDTH = 3;
+
+// Recorte para la ventana de cofre
+constexpr int CHEST_PANEL_WIDTH = 1010;
+constexpr int CHEST_PANEL_HEIGHT = 402;
+constexpr int CHEST_PANEL_X = WINDOW_WIDTH / 2 - CHEST_PANEL_WIDTH / 2;
+constexpr int CHEST_PANEL_Y = WINDOW_HEIGHT / 2 - CHEST_PANEL_HEIGHT / 2 + 40;
+constexpr size_t CHEST_SLOT_COUNT = 30;
+constexpr size_t CHEST_COLUMNS = 10;
+constexpr int CHEST_SLOT_X = CHEST_PANEL_X + 49;
+constexpr int CHEST_SLOT_Y = CHEST_PANEL_Y + 75;
+constexpr int CHEST_SLOT_STEP_X = 91;
+constexpr int CHEST_SLOT_STEP_Y = 100;
+constexpr int CHEST_SLOT_WIDTH = 86;
+constexpr int CHEST_SLOT_HEIGHT = 86;
+constexpr int CHEST_ITEM_SIZE = 42;
 
 // Cantidad de vida de cada enemigo
 constexpr int ORC_HP = 60;

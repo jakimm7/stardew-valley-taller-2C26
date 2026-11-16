@@ -4,6 +4,7 @@ target_sources(taller_tests
         # Tests
         test_connection.cpp
         session_admin_test.cpp
+        chest_test.cpp
         # Protocolo del servidor
         ../server_src/network/server_deserializer.cpp
         ../server_src/network/server_protocol.cpp

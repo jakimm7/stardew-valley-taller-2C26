@@ -35,6 +35,7 @@ GameWorld::GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayou
     npcs.push_back(std::make_unique<Robin>(NPC_ROBIN, cfg.npcs.robin.x, cfg.npcs.robin.y,
                                          cfg.shop.robin, cfg.prices));
     restock_merchants();
+    restock_chests();
 }
 
 void GameWorld::add_player(uint16_t player_id, const std::string& name,
@@ -215,6 +216,8 @@ ServerResponseDTO GameWorld::build_zone_snapshot(uint16_t player_id) const {
     if (player.get_zone() == zones.get_farm()) {
         for (const EntityDTO& soil: farm_land.to_entity_dtos())
             dto.entities.push_back(soil);
+        for (const StorageChest& chest: chests)
+            dto.entities.push_back(chest.to_entity_dto());
     }
     return dto;
 }
@@ -263,8 +266,9 @@ void GameWorld::update(int ticks_to_advance) {
         restore_players_stats();
         clock.start_new_day();
         wake_up_players();
-        restock_merchants();  // los comerciantes rotan lo que ofrecen
-        farm_land.advance_day();  // crecen los cultivos regados y se secan todos
+        restock_merchants();
+        restock_chests();
+        farm_land.advance_day();
         new_day_started = true;
     }
 
@@ -416,6 +420,17 @@ ServerResponseDTO GameWorld::build_loot_update(uint8_t zone) const {
     return dto;
 }
 
+void GameWorld::restock_chests() {
+    std::erase_if(loot, [this](const LootDrop& d) {
+        return d.zone == zones.get_mine_levels().front() && d.item.type == ITEM_CHEST;
+    });
+    std::uniform_int_distribution<uint16_t> x(config.chests.min_x, config.chests.max_x);
+    std::uniform_int_distribution<uint16_t> y(config.chests.min_y, config.chests.max_y);
+    for (uint16_t i = 0; i < config.chests.per_day; i++)
+        drop_item(zones.get_mine_levels().front(), x(rng), y(rng), Item{.type = ITEM_CHEST, .quality = QUALITY_BASE, .quantity = 1});
+    loot_changed = true;
+}
+
 ServerResponseDTO GameWorld::pick_up_loot(uint16_t player_id, uint16_t loot_id) {
     Player& player = players.at(player_id);
 
@@ -431,8 +446,15 @@ ServerResponseDTO GameWorld::pick_up_loot(uint16_t player_id, uint16_t loot_id) 
     const bool reachable = drop != loot.end() && drop->zone == player.get_zone() &&
                            std::abs(drop->pos_x - player.get_x()) <= range &&
                            std::abs(drop->pos_y - player.get_y()) <= range;
-    if (reachable) {
-        // add devuelve lo que no entro: si el inventario se llena, el resto queda en el piso
+    if (reachable && drop->zone == zones.get_mine_levels().front() && drop->item.type == ITEM_CHEST) {
+        std::uniform_int_distribution<uint16_t> gold(config.chests.min_gold,
+                                                     config.chests.max_gold);
+        const uint16_t amount = gold(rng);
+        player.add_gold(amount);
+        loot.erase(drop);
+        response.status = STATUS_OK;
+        response.message = "Abriste un cofre: +" + std::to_string(amount) + " de oro";
+    } else if (reachable) {
         const uint8_t left = player.get_inventory().add(drop->item.type, drop->item.quality,
                                                         drop->item.quantity);
         if (left < drop->item.quantity) {
@@ -492,6 +514,11 @@ WorldSave GameWorld::build_save() const {
                                      .quality = drop.item.quality,
                                      .quantity = drop.item.quantity});
     }
+    for (const StorageChest& chest: chests) {
+        save.chests.push_back(ChestSave{.x = chest.get_x(),
+                                        .y = chest.get_y(),
+                                        .items = chest.get_inventory().to_dto()});
+    }
     return save;
 }
 
@@ -502,6 +529,24 @@ void GameWorld::load_save(const WorldSave& save) {
     for (const LootSave& drop: save.loot) {
         drop_item(drop.zone, drop.x, drop.y,
                   Item{.type = drop.item_type, .quality = drop.quality, .quantity = drop.quantity});
+    }
+    if (std::none_of(loot.begin(), loot.end(), [this](const LootDrop& d) {
+            return d.zone == zones.get_mine_levels().front() && d.item.type == ITEM_CHEST;
+        }))
+        restock_chests();
+    chests.clear();
+    next_chest_id = 0;
+    for (const ChestSave& saved: save.chests) {
+        StorageChest& chest = chests.emplace_back(next_chest_id++, saved.x, saved.y,
+                                                  config.storage_chests.slots);
+        Inventory& inventory = chest.get_inventory();
+        for (size_t i = 0; i < saved.items.size() && i < inventory.capacity(); i++) {
+            const InventorySlotDTO& slot = saved.items[i];
+            if (slot.item_id != ITEM_NONE && slot.quantity > 0)
+                inventory.set(i, Item{.type = slot.item_id,
+                                      .quality = slot.quality,
+                                      .quantity = slot.quantity});
+        }
     }
     offline_players.clear();
     for (const PlayerSave& player: save.players) {
@@ -533,6 +578,11 @@ ServerResponseDTO GameWorld::use_item(uint16_t player_id, uint16_t slot) {
     }
 
     const Item item = *inventory.get(slot);
+    if (item.type == ITEM_CHEST) {
+        place_chest(player, slot, response);
+        response.items = inventory.to_dto();
+        return response;
+    }
     using enum ItemCategory;
     switch (item_category(item.type)) {
         case TOOL:
@@ -633,6 +683,10 @@ void GameWorld::till_soil(Player& player, ServerResponseDTO& response) {
     if (!tile)
         return;
 
+    if (chest_at_tile(tile->first, tile->second)) {
+        response.message = "Ahi hay un cofre";
+        return;
+    }
     if (!farm_land.till(tile->first, tile->second)) {
         response.message = "Esa tierra ya esta tratada";
         return;
@@ -730,4 +784,87 @@ const Player* GameWorld::chase_target(const Enemy& enemy) const {
         }
     }
     return target;
+}
+
+StorageChest* GameWorld::chest_at_tile(uint16_t tile_x, uint16_t tile_y) {
+    for (StorageChest& chest: chests) {
+        if (chest.get_x() == tile_x * TILE_SIZE && chest.get_y() == tile_y * TILE_SIZE)
+            return &chest;
+    }
+    return nullptr;
+}
+
+void GameWorld::place_chest(Player& player, uint16_t slot, ServerResponseDTO& response) {
+    response.status = STATUS_ERROR;
+    if (player.get_zone() != zones.get_farm()) {
+        response.message = "Los cofres solo se pueden colocar en la granja";
+        return;
+    }
+    const auto tile = farm_tile_in_front(player, response);
+    if (!tile)
+        return;
+    if (farm_land.is_tilled(tile->first, tile->second)) {
+        response.message = "No se puede colocar un cofre sobre tierra arada";
+        return;
+    }
+    if (chest_at_tile(tile->first, tile->second)) {
+        response.message = "Ahi ya hay un cofre";
+        return;
+    }
+
+    chests.emplace_back(next_chest_id++, static_cast<uint16_t>(tile->first * TILE_SIZE),
+                        static_cast<uint16_t>(tile->second * TILE_SIZE),
+                        config.storage_chests.slots);
+    player.get_inventory().remove(slot, 1);
+    zone_changed = true;
+    response.status = STATUS_OK;
+    response.message = "Colocaste un cofre";
+}
+
+ServerResponseDTO GameWorld::chest_action(uint16_t player_id, const OperationDTO& dto) {
+    Player& player = players.at(player_id);
+    Inventory& player_inventory = player.get_inventory();
+
+    ServerResponseDTO response{};
+    response.domain = INTERACT;
+    response.action = CHEST;
+    response.status = STATUS_ERROR;
+    response.sub_action = dto.sub_action;
+    response.target_id = dto.sub_target_id;
+
+    auto chest = std::find_if(chests.begin(), chests.end(), [&dto](const StorageChest& c) {
+        return c.get_id() == dto.sub_target_id;
+    });
+    if (chest == chests.end() || player.get_zone() != zones.get_farm() ||
+        !chest->is_near(player.get_x(), player.get_y(), config.storage_chests.interact_range)) {
+        response.message = "No hay ningun cofre cerca";
+        response.items = player_inventory.to_dto();
+        return response;
+    }
+
+    Inventory& chest_inventory = chest->get_inventory();
+    std::string error;
+    bool ok = false;
+    switch (dto.sub_action) {
+        case CHEST_OPEN:
+            ok = true;
+            break;
+        case CHEST_STORE:  // target_id = slot del inventario del jugador
+            ok = move_items(player_inventory, dto.target_id, chest_inventory, dto.moved_quantity,
+                            "El cofre esta lleno", error);
+            break;
+        case CHEST_TAKE:  // target_id = slot del cofre
+            ok = move_items(chest_inventory, dto.target_id, player_inventory, dto.moved_quantity,
+                            "No tenes lugar en el inventario", error);
+            break;
+        default:
+            error = "Accion de cofre invalida";
+            break;
+    }
+
+    response.status = ok ? STATUS_OK : STATUS_ERROR;
+    response.message = error;
+    response.chest_items = chest_inventory.to_dto();
+    response.items = player_inventory.to_dto();
+    return response;
 }

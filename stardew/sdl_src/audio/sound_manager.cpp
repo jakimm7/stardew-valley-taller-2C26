@@ -3,7 +3,16 @@
 #include <iostream>
 
 SoundManager::SoundManager():
-        mixer(MIX_DEFAULT_FREQUENCY, MIX_DEFAULT_FORMAT, MIX_DEFAULT_CHANNELS, 4096) {}
+        mixer(MIX_DEFAULT_FREQUENCY, MIX_DEFAULT_FORMAT, MIX_DEFAULT_CHANNELS, 4096) {
+    load_sound("player_damage", "assets/sfx/ow.wav");
+    load_sound("enemy_damage", "assets/sfx/hitEnemy.wav");
+    load_sound("money", "assets/sfx/coins.wav");
+    load_sound("water", "assets/sfx/wateringCan.wav");
+    load_sound("menu", "assets/music/menu.wav");
+    load_sound("open_chest", "assets/sfx/openChest.wav");
+    load_sound("close_chest", "assets/sfx/closeChest.wav");
+    load_sound("click", "assets/sfx/button1.wav");
+}
 
 void SoundManager::load_sound(const std::string& id, const std::string& path) {
     if (sounds.find(id) != sounds.end()) {

@@ -94,18 +94,18 @@ Interact_CD::Interact_CD(Protocol& protocol): ClientDeserializer(protocol) {
     //                              .items = std::move(items)};
     // };
 
-    // this->actionDispatcher[CHEST] = [this]() {
-    //     uint8_t status = this->protocol.receive_uint8();
-    //     uint8_t sub_action = this->protocol.receive_uint8();
-    //     uint16_t chest_id = this->protocol.receive_uint16();
-    //     auto items = this->dto_codec.receive_items();
-    //     return ServerResponseDTO{.domain = INTERACT,
-    //                              .action = CHEST,
-    //                              .status = status,
-    //                              .sub_action = sub_action,
-    //                              .target_id = chest_id,
-    //                              .items = std::move(items)};
-    // };
+    this->actionDispatcher[CHEST] = [this]() {
+        ServerResponseDTO responseDTO;
+        responseDTO.domain = INTERACT;
+        responseDTO.action = CHEST;
+        responseDTO.status = this->protocol.receive_uint8();
+        responseDTO.sub_action = this->protocol.receive_uint8();   // CHEST_OPEN/STORE/TAKE
+        responseDTO.target_id = this->protocol.receive_uint16();   // CHEST_ID
+        responseDTO.chest_items = this->dto_codec.receive_items();  // contenido del cofre
+        responseDTO.items = this->dto_codec.receive_items();        // inventario del jugador
+        responseDTO.message = this->protocol.receive_string();
+        return responseDTO;
+    };
 
     this->actionDispatcher[MERCHANT] = [this]() {
         uint16_t merchant_id = this->protocol.receive_uint16();
