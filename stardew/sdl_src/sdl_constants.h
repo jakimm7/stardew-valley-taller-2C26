@@ -182,7 +182,7 @@ constexpr int POS_Y_HAND_CLOCK = 40;
 
 // Recorte para el chat
 constexpr int POS_X_CHAT = 20;
-constexpr int CHAT_PADDING = 100;
+constexpr int CHAT_PADDING = 110;
 constexpr int POS_Y_CHAT = WINDOW_HEIGHT - CHAT_PADDING;
 constexpr SDL_Color CHAT_COLOUR = {255, 255, 255, 255};
 constexpr int CHAT_BACKGROUND_PADDING = 6;

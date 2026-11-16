@@ -55,6 +55,11 @@ bool GameState::did_player_water() {
     return player_water_flag;
 }
 
+bool GameState::did_player_click() {
+    std::lock_guard<std::mutex> lock(m);
+    return player_click;
+}
+
 void GameState::set_water_flag() {
     std::lock_guard<std::mutex> lock(m);
     player_water_flag = true;
@@ -100,6 +105,16 @@ void GameState::clear_water_flag() {
 bool GameState::is_chest_active() {
     std::lock_guard<std::mutex> lock(m);
     return chest_active;
+}
+
+void GameState::set_click_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    player_click = true;
+}
+
+void GameState::clear_click_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    player_click = false;
 }
 
 void GameState::update_entity_position(int id, int x, int y, uint8_t direction) {

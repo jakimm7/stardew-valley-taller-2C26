@@ -38,6 +38,15 @@ SoundPlayer::SoundPlayer(SoundManager& sound_manager, GameState& game_stat):
                             return false;
                         },
                         "water"});
+
+    triggers.push_back({[this]() {
+                            if (game_state.did_player_click()) {
+                                game_state.clear_click_flag();
+                                return true;
+                            }
+                            return false;
+                        },
+                        "click"});
 }
 
 void SoundPlayer::update() {

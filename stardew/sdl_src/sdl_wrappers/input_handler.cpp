@@ -299,6 +299,8 @@ void InputHandler::handle_clicking_chest(const SDL_Event& event) {
 }
 
 void InputHandler::handle_mouse_click(const SDL_Event& event) {
+    game_state.set_click_flag();
+
     if (menu_open) {
         handle_clicking_menu(event);
         return;

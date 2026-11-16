@@ -38,12 +38,14 @@ private:
     bool menu_active = false;
     bool player_water_flag = false;
     bool chest_active = false;
+    bool player_click = false;
 
 public:
     // Metodos para el sound player
     bool did_player_take_damage();
     bool did_enemy_take_damage();
     bool did_player_exchange_money();
+    bool did_player_click();
     bool is_menu_open();
     bool is_menu_active();
     bool did_player_water();
@@ -56,6 +58,8 @@ public:
     void clear_money_exchange_flag();
     void clear_menu_open_flag();
     void clear_water_flag();
+    void set_click_flag();
+    void clear_click_flag();
 
     void update_entity_position(int id, int x, int y, uint8_t direction);
 
