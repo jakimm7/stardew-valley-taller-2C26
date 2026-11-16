@@ -21,9 +21,12 @@ Enemy::Enemy(uint16_t id, uint8_t kind, uint8_t zone, uint16_t x, uint16_t y,
         wait_ticks(0),
         direction(DOWN),
         hp(stats.hp),
+        max_hp(stats.hp),
         damage(stats.damage),
         moved(false),
-        attack_cooldown(0) {}
+        attack_cooldown(0),
+        revive_ticks_left(0),
+        reviving(false) {}
 
 uint8_t Enemy::get_zone() const { return this->zone; }
 uint16_t Enemy::get_x() const { return static_cast<uint16_t>(std::lround(this->x)); }
@@ -61,6 +64,27 @@ bool Enemy::can_attack() const { return this->attack_cooldown == 0; }
 void Enemy::start_attack_cooldown(int ticks) { this->attack_cooldown = ticks; }
 
 std::optional<Item> Enemy::roll_drop(std::mt19937&) const { return std::nullopt; }
+
+bool Enemy::can_revive() const { return false; }
+
+void Enemy::start_revival(int ticks) {
+    this->reviving = true;
+    this->revive_ticks_left = ticks;
+}
+
+bool Enemy::is_reviving() const { return this->reviving; }
+
+bool Enemy::advance_revival(int ticks) {
+    if (!this->reviving)
+        return false;
+    this->revive_ticks_left -= ticks;
+    if (this->revive_ticks_left > 0)
+        return false;
+    this->reviving = false;
+    this->hp = this->max_hp;
+    this->moved = true;
+    return true;
+}
 
 // Avanza hacia (tx, ty) a lo sumo `step` pixeles. Devuelve true si llego.
 bool Enemy::move_towards(float tx, float ty, float step) {

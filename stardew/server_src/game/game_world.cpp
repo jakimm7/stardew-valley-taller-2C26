@@ -136,6 +136,7 @@ void GameWorld::refresh_mine_levels() {
             populated_levels.insert(zone);
         } else if (!occupied && populated_levels.erase(zone) > 0) {
             std::erase_if(enemies, [zone](const auto& enemy) { return enemy->get_zone() == zone; });
+            std::erase_if(fallen, [zone](const auto& enemy) { return enemy->get_zone() == zone; });
         }
     }
 }
@@ -249,6 +250,7 @@ void GameWorld::update(int ticks_to_advance) {
             enemy->wander(ticks_to_advance, rng, movement);
     }
     enemies_attack(ticks_to_advance);
+    revive_fallen(ticks_to_advance);
 
     new_day_started = false;
     fainted_at_night.clear();
@@ -633,6 +635,40 @@ void GameWorld::reward_kill(Player& killer, const Enemy& enemy) {
     }
 }
 
+void GameWorld::remove_dead_enemies() {
+    auto first_dead = std::stable_partition(enemies.begin(), enemies.end(),
+                                            [](const auto& enemy) { return !enemy->is_dead(); });
+    if (first_dead == enemies.end())
+        return;
+    for (auto it = first_dead; it != enemies.end(); ++it) {
+        if ((*it)->can_revive())
+            fallen.push_back(std::move(*it));
+    }
+    enemies.erase(first_dead, enemies.end());
+    zone_changed = true;
+}
+
+void GameWorld::revive_fallen(int ticks) {
+    for (auto& enemy: fallen) {
+        if (!enemy->is_reviving() && has_hurt_player_near(*enemy))
+            enemy->start_revival(config.enemies.vampire_revive_ticks);
+        if (enemy->advance_revival(ticks)) {
+            enemies.push_back(std::move(enemy));
+            zone_changed = true;
+        }
+    }
+    std::erase(fallen, nullptr);
+}
+
+bool GameWorld::has_hurt_player_near(const Enemy& enemy) const {
+    return std::any_of(players.begin(), players.end(), [this, &enemy](const auto& entry) {
+        const Player& player = entry.second;
+        return player.get_zone() == enemy.get_zone() &&
+               (player.is_badly_hurt() || player.is_unconscious()) &&
+               enemy.is_near(player.get_x(), player.get_y(), config.enemies.vampire_revive_range);
+    });
+}
+
 void GameWorld::attack_enemy(Player& player, ServerResponseDTO& response) {
     const uint16_t damage = player.is_badly_hurt() ? config.player.sword_damage / 2
                                                    : config.player.sword_damage;
@@ -655,8 +691,7 @@ void GameWorld::attack_enemy(Player& player, ServerResponseDTO& response) {
         if (enemy->is_dead())
             reward_kill(player, *enemy);
 
-    if (std::erase_if(enemies, [](const auto& enemy) { return enemy->is_dead(); }) > 0)
-        zone_changed = true;
+    remove_dead_enemies();
     player.decrease_hp(config.player.sword_hp_cost);  // pelear cuesta vida, no energia
     response.status = STATUS_OK;
 }

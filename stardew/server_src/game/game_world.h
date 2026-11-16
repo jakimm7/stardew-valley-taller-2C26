@@ -37,6 +37,7 @@ private:
     House house;
     std::vector<std::unique_ptr<NPC>> npcs;
     std::vector<std::unique_ptr<Enemy>> enemies;
+    std::vector<std::unique_ptr<Enemy>> fallen;
     LevelSpawner spawner;
     uint16_t next_enemy_id = 0;
     std::set<uint8_t> populated_levels;
@@ -56,6 +57,9 @@ private:
     void refresh_mine_levels();
 
     void reward_kill(Player& killer, const Enemy& enemy);
+    void remove_dead_enemies();
+    void revive_fallen(int ticks);
+    bool has_hurt_player_near(const Enemy& enemy) const;
     const Player* chase_target(const Enemy& enemy) const;
     void use_tool(Player& player, uint16_t tool_type, ServerResponseDTO& response);
     void attack_enemy(Player& player, ServerResponseDTO& response);

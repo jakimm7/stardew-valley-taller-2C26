@@ -20,9 +20,12 @@ private:
     int wait_ticks; // cuanto le falta para moverse;
     uint8_t direction;
     uint16_t hp;
+    uint16_t max_hp;
     uint16_t damage;
     bool moved;  // true si cambio desde el ultimo ENTITY_UPDATE
     int attack_cooldown;
+    int revive_ticks_left;
+    bool reviving;
 
 protected:
     virtual void on_death();
@@ -54,6 +57,10 @@ public:
     bool can_attack() const;
     void start_attack_cooldown(int ticks);
     virtual std::optional<Item> roll_drop(std::mt19937& rng) const;
+    virtual bool can_revive() const;
+    void start_revival(int ticks);
+    bool is_reviving() const;
+    bool advance_revival(int ticks);
 };
 
 #endif

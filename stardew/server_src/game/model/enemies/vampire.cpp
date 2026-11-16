@@ -26,3 +26,5 @@ void Vampire::on_death() {
 }
 
 bool Vampire::in_frenzy() const { return frenzy; }
+
+bool Vampire::can_revive() const { return true; }

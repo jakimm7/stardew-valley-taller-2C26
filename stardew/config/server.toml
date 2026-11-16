@@ -103,6 +103,8 @@ orc = { hp = 60, damage = 10, silver_drop_chance = 0.2 }
 vampire_female = { hp = 80, damage = 8, speed_factor = 1.5 }
 vampire_male = { hp = 100, damage = 15 }
 vampire_frenzy_multiplier = 2.0
+vampire_revive_ticks = 150
+vampire_revive_range = 96
 skull = { flame_damage = 10 }
 
 [enemies.spawn]

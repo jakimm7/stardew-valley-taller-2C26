@@ -252,6 +252,10 @@ EnemiesConfig ConfigLoader::load_enemies() const {
     cfg.vampire_male = load_enemy(section["vampire_male"]);
     cfg.vampire_female_speed_factor = load_positive(section["vampire_female"], "speed_factor");
     cfg.vampire_frenzy_multiplier = load_positive(section, "vampire_frenzy_multiplier");
+    cfg.vampire_revive_ticks = require<int>(section, "vampire_revive_ticks");
+    if (cfg.vampire_revive_ticks < 0)
+        throw std::runtime_error("config: vampire_revive_ticks debe ser >= 0");
+    cfg.vampire_revive_range = require<uint16_t>(section, "vampire_revive_range");
     cfg.skull_flame_damage = require<uint16_t>(section["skull"], "flame_damage");
     cfg.spawn.skeleton = load_spawn_count(section["spawn"]["skeleton"]);
     cfg.spawn.orc = load_spawn_count(section["spawn"]["orc"]);

@@ -44,6 +44,8 @@ struct EnemiesConfig {
     EnemyStats vampire_male;
     float vampire_female_speed_factor;
     float vampire_frenzy_multiplier;
+    int vampire_revive_ticks;
+    uint16_t vampire_revive_range;
     uint16_t skull_flame_damage;
     EnemySpawnConfig spawn;
 };

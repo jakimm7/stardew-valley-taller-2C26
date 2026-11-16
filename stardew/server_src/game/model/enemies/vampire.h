@@ -23,6 +23,7 @@ public:
     Vampire(const Vampire&) = delete;
     Vampire& operator=(const Vampire&) = delete;
 
+    bool can_revive() const override;
     void pair_with(Vampire& other);
     bool in_frenzy() const;
 };
