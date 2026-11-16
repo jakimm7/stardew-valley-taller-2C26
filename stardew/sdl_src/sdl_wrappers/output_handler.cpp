@@ -43,6 +43,15 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
     };
 
     domain_handlers[INTERACT] = [this](const ServerResponseDTO& response) {
+        if (response.action == CHEST) {
+            if (response.status == STATUS_OK) {
+                game_state.update_inventory(my_id, response.items);
+                game_state.open_chest(response.target_id, response.chest_items);
+            } else {
+                game_state.add_chat_message(response.message);
+            }
+            return;
+        }
         if (response.action == LOOT) {
             game_state.update_inventory(my_id, response.items);
             if (response.status != STATUS_OK)

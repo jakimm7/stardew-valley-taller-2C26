@@ -15,6 +15,7 @@ private:
     std::atomic<bool>& is_running;
     GameState& game_state;
     bool& menu_open;
+    bool& chest_open;
     bool& return_to_lobby;
     bool writing_chat = false;
     std::string chat_text;
@@ -23,6 +24,7 @@ private:
 
     void handle_clicking_npc(const SDL_Event& event);
     void handle_clicking_menu(const SDL_Event& event);
+    void handle_clicking_chest(const SDL_Event& event);
 
     void handle_mouse_click(const SDL_Event& event);
 
@@ -35,7 +37,7 @@ private:
 
 public:
     InputHandler(int id, Queue<OperationDTO>& queue, std::atomic<bool>& running_flag,
-                 GameState& game_state, bool& menu_open, bool& return_to_lobby);
+                 GameState& game_state, bool& menu_open, bool& chest_open, bool& return_to_lobby);
 
     void poll_events();
 };

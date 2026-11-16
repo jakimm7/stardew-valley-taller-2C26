@@ -29,10 +29,12 @@ bool GameState::did_player_take_damage() {
     std::lock_guard<std::mutex> lock(m);
     return player_took_damage_flag;
 }
+
 bool GameState::did_enemy_take_damage() {
     std::lock_guard<std::mutex> lock(m);
     return enemy_took_damage_flag;
 }
+
 bool GameState::did_player_exchange_money() {
     std::lock_guard<std::mutex> lock(m);
     return player_do_money_exchange;
@@ -93,6 +95,11 @@ void GameState::clear_menu_open_flag() {
 void GameState::clear_water_flag() {
     std::lock_guard<std::mutex> lock(m);
     player_water_flag = false;
+}
+
+bool GameState::is_chest_active() {
+    std::lock_guard<std::mutex> lock(m);
+    return chest_active;
 }
 
 void GameState::update_entity_position(int id, int x, int y, uint8_t direction) {
@@ -263,6 +270,37 @@ void GameState::update_inventory(int player_id,
     std::lock_guard<std::mutex> lock(m);
 
     players_inventories[player_id] = new_inventory;
+}
+
+void GameState::open_chest(uint16_t chest_id, const std::vector<InventorySlotDTO>& items) {
+    std::lock_guard<std::mutex> lock(m);
+    open_chest_id = chest_id;
+    chest_inventory = items;
+    chest_inventory.resize(CHEST_SLOT_COUNT);
+    chest_open = true;
+    chest_active = true;
+}
+
+void GameState::close_chest() {
+    std::lock_guard<std::mutex> lock(m);
+    chest_open = false;
+    chest_active = false;
+    chest_inventory.clear();
+}
+
+bool GameState::is_chest_open() {
+    std::lock_guard<std::mutex> lock(m);
+    return chest_open;
+}
+
+uint16_t GameState::get_open_chest_id() {
+    std::lock_guard<std::mutex> lock(m);
+    return open_chest_id;
+}
+
+std::vector<InventorySlotDTO> GameState::get_chest_inventory() {
+    std::lock_guard<std::mutex> lock(m);
+    return chest_inventory;
 }
 
 void GameState::set_selected_inventory_slot(size_t slot) {

@@ -56,4 +56,12 @@ void SoundPlayer::update() {
         sound_manager.stop_sound("menu");
         menu_sound_playing = false;
     }
+
+    if (game_state.is_chest_active() && !chest_sound_playing) {
+        sound_manager.play_sound("open_chest");
+        chest_sound_playing = true;
+    } else if (chest_sound_playing && !game_state.is_chest_active()) {
+        sound_manager.play_sound("close_chest");
+        chest_sound_playing = false;
+    }
 }

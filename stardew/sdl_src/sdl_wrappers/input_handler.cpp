@@ -1,6 +1,7 @@
 #include "input_handler.h"
 
 #include <algorithm>
+#include <cmath>
 #include <optional>
 #include <unordered_map>
 
@@ -16,12 +17,14 @@ using namespace Protocol_constants;
 using namespace SDL_Constants;
 
 InputHandler::InputHandler(int id, Queue<OperationDTO>& queue, std::atomic<bool>& running_flag,
-                           GameState& state, bool& menu_open_flag, bool& return_to_lobby_flag):
+                           GameState& state, bool& menu_open_flag, bool& chest_open_flag,
+                           bool& return_to_lobby_flag):
         my_id(id),
         outgoing_queue(queue),
         is_running(running_flag),
         game_state(state),
         menu_open(menu_open_flag),
+        chest_open(chest_open_flag),
         return_to_lobby(return_to_lobby_flag) {
     // SDL arranca con el ingreso de texto activado: lo apagamos hasta que se abra el chat,
     // asi las teclas no generan SDL_TEXTINPUT que handle_keydown leeria como teclas.
@@ -144,6 +147,14 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
         return;
     }
 
+    if (chest_open) {
+        if (event.key.keysym.sym == SDLK_ESCAPE) {
+            chest_open = false;
+            game_state.close_chest();
+        }
+        return;
+    }
+
     if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE &&
         game_state.get_merchant_dialog()) {
         game_state.close_merchant();
@@ -256,9 +267,45 @@ void InputHandler::handle_clicking_menu(const SDL_Event& event) {
     }
 }
 
+void InputHandler::handle_clicking_chest(const SDL_Event& event) {
+    const int inventory_x = POS_X_INVENTORY_BAR + INVENTORY_PADDING_X - 15;
+    if (event.button.x >= inventory_x &&
+        event.button.x < inventory_x + static_cast<int>(INVENTORY_SLOT_COUNT) * SLOT_SIZE &&
+        event.button.y >= SLOT_Y && event.button.y < SLOT_Y + SLOT_SIZE) {
+        const size_t slot = static_cast<size_t>((event.button.x - inventory_x) / SLOT_SIZE);
+        outgoing_queue.push(OperationDTO{.domain = INTERACT,
+                                         .action = CHEST,
+                                         .sub_action = CHEST_STORE,
+                                         .target_id = static_cast<uint16_t>(slot),
+                                         .sub_target_id = game_state.get_open_chest_id()});
+        return;
+    }
+
+    if (event.button.x < CHEST_SLOT_X ||
+        event.button.x >= CHEST_SLOT_X + static_cast<int>(CHEST_COLUMNS) * CHEST_SLOT_STEP_X ||
+        event.button.y < CHEST_SLOT_Y ||
+        event.button.y >= CHEST_SLOT_Y + static_cast<int>(CHEST_SLOT_COUNT / CHEST_COLUMNS) *
+                                                 CHEST_SLOT_STEP_Y)
+        return;
+
+    const size_t column = static_cast<size_t>((event.button.x - CHEST_SLOT_X) / CHEST_SLOT_STEP_X);
+    const size_t row = static_cast<size_t>((event.button.y - CHEST_SLOT_Y) / CHEST_SLOT_STEP_Y);
+    const size_t slot = row * CHEST_COLUMNS + column;
+    outgoing_queue.push(OperationDTO{.domain = INTERACT,
+                                     .action = CHEST,
+                                     .sub_action = CHEST_TAKE,
+                                     .target_id = static_cast<uint16_t>(slot),
+                                     .sub_target_id = game_state.get_open_chest_id()});
+}
+
 void InputHandler::handle_mouse_click(const SDL_Event& event) {
     if (menu_open) {
         handle_clicking_menu(event);
+        return;
+    }
+
+    if (chest_open) {
+        handle_clicking_chest(event);
         return;
     }
 
@@ -269,7 +316,6 @@ void InputHandler::handle_mouse_click(const SDL_Event& event) {
     if (player == entities.end())
         return;
 
-    // Logica para determinar si el click del mouse esta sobre un npc
     const int logical_width = static_cast<int>(WINDOW_WIDTH / CAMERA_ZOOM);
     const int logical_height = static_cast<int>(WINDOW_HEIGHT / CAMERA_ZOOM);
     int camera_x = player->second.x + SPRITE_DRAW_WIDTH / 2 - logical_width / 2;
@@ -280,6 +326,24 @@ void InputHandler::handle_mouse_click(const SDL_Event& event) {
     const int world_x = static_cast<int>(event.button.x / CAMERA_ZOOM) + camera_x;
     const int world_y = static_cast<int>(event.button.y / CAMERA_ZOOM) + camera_y;
     for (const auto& [render_id, entity]: entities) {
+        if (entity.type == ENTITY_TYPE_CHEST) {
+            const bool clicked =
+                    world_x >= entity.x && world_x <= entity.x + MapConstants::TILE_SIZE &&
+                    world_y >= entity.y && world_y <= entity.y + MapConstants::TILE_SIZE;
+            const double distance = std::hypot(static_cast<double>(player->second.x - entity.x),
+                                               static_cast<double>(player->second.y - entity.y));
+            if (clicked && distance <= 48.0) {
+                chest_open = true;
+                game_state.open_chest(static_cast<uint16_t>(entity.id), {});
+                outgoing_queue.push(
+                        OperationDTO{.domain = INTERACT,
+                                     .action = CHEST,
+                                     .sub_action = CHEST_OPEN,
+                                     .sub_target_id = static_cast<uint16_t>(entity.id)});
+                return;
+            }
+            continue;
+        }
         if (entity.type != ENTITY_TYPE_NPC)
             continue;
         if (world_x >= entity.x && world_x <= entity.x + SPRITE_DRAW_WIDTH && world_y >= entity.y &&

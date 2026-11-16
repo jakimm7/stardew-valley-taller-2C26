@@ -11,6 +11,7 @@ private:
     GameState& game_state;
     std::vector<SoundTrigger> triggers;
     bool menu_sound_playing = false;
+    bool chest_sound_playing = false;
 
 public:
     SoundPlayer(SoundManager& sound_manager, GameState& game_stat);
