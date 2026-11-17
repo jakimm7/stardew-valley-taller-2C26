@@ -381,6 +381,43 @@ void CameraRenderer::render_enemy(const EntityRender& enemy, const SDL2pp::Rect&
                                    ENEMY_HEALTH_BAR_HEIGHT));
 }
 
+void CameraRenderer::render_animal(const EntityRender& animal, const SDL2pp::Rect& camera) {
+    if (animal.kind != ANIMAL_COW && animal.kind != ANIMAL_CHICKEN)
+        return;
+
+    const bool cow = animal.kind == ANIMAL_COW;
+    const int frame_size = cow ? COW_FRAME_SIZE : CHICKEN_FRAME_SIZE;
+    int row = 0;
+    if (cow) {
+        if (animal.direction == UP_MOVEMENT_STR)
+            row = 2;
+        else if (animal.direction == DOWN_MOVEMENT_STR)
+            row = 1;
+    } else if (animal.direction == RIGHT_MOVEMENT_STR) {
+        row = 1;
+    }
+
+    auto texture = texture_manager.get_texture(cow ? PATH_COW : PATH_CHICKEN);
+    texture->SetColorMod(255, 255, 255);
+    const SDL2pp::Rect source(0, row * frame_size, frame_size, frame_size);
+    const SDL2pp::Rect destination(animal.x - camera.x, animal.y - camera.y,
+                                   frame_size * ANIMAL_DRAW_SCALE, frame_size * ANIMAL_DRAW_SCALE);
+    renderer.Copy(
+            *texture, source, destination, 0.0, SDL2pp::NullOpt,
+            cow && animal.direction == RIGHT_MOVEMENT_STR ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
+
+    if (cow && animal.state == ANIMAL_STATE_READY) {
+        const ItemTexture milk = texture_manager.get_item_texture(ITEM_MILK);
+        milk.texture->SetColorMod(255, 255, 255);
+        const int size = ANIMAL_READY_MARKER_SIZE;
+        renderer.Copy(*milk.texture,
+                      milk.has_source_rect ? SDL2pp::Optional<SDL2pp::Rect>(milk.source) :
+                                             SDL2pp::NullOpt,
+                      SDL2pp::Rect(destination.x + (destination.w - size) / 2,
+                                   destination.y - size - 2, size, size));
+    }
+}
+
 // Items tirados en el piso de la zona, con el mismo sprite que en el inventario.
 void CameraRenderer::render_loot(const SDL2pp::Rect& camera) {
     for (const LootDTO& drop: game_state.get_loot()) {
@@ -474,6 +511,8 @@ void CameraRenderer::render() {
                 render_selected_item(entity, camera);
         } else if (entity.type == ENTITY_TYPE_MONSTER) {
             render_enemy(entity, camera);
+        } else if (entity.type == ENTITY_TYPE_ANIMAL) {
+            render_animal(entity, camera);
         } else if (entity.type == ENTITY_TYPE_NPC) {
             // texture_path_for_entity elige por id: solo vale para los NPC (ids 0 a 3)
             auto textura = texture_manager.get_texture(texture_path_for_entity(entity));

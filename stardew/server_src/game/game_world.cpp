@@ -584,19 +584,26 @@ ServerResponseDTO GameWorld::use_item(uint16_t player_id, uint16_t slot) {
 
     Player& player = players.at(player_id);
     Inventory& inventory = player.get_inventory();
-    if (slot >= inventory.capacity() || !inventory.get(slot)) {
+    if (slot >= inventory.capacity()) {
         response.status = STATUS_ERROR;
         response.message = "Item fuera de rango";
+        response.items = inventory.to_dto();
+        return response;
+    }
+
+    if (try_milk(player, response)) {
+        response.items = inventory.to_dto();
         return response;
     }
 
     // Si hay un cultivo maduro adelante, usar cualquier item lo cosecha
-    if (try_harvest(player, response)) {
+    if (inventory.get(slot) && try_harvest(player, response)) {
         response.items = inventory.to_dto();
         return response;
     }
-    // Igual con una vaca lista para ordenar
-    if (try_milk(player, response)) {
+
+    if (!inventory.get(slot)) {
+        response.status = STATUS_ERROR;
         response.items = inventory.to_dto();
         return response;
     }

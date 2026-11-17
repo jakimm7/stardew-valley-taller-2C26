@@ -15,7 +15,7 @@ std::string animal_name(uint8_t kind, uint16_t amount) {
 
 Marnie::Marnie(uint16_t id, uint16_t x, uint16_t y, const MerchantShop& shop,
                const PricesConfig& prices, AnimalFarm& farm, std::mt19937& rng):
-        NPC(id, "Marnie", x, y, "Hola, querido! Hoy tengo productos frescos de la granja.",
+        NPC(id, "Marnie", x, y, "Hola, querido! Tengo animales para tu granja.",
             {"/consultar_catalogo", "/comprar <producto> <cantidad>",
              "/vender <producto> <cantidad>"},
             shop, prices),

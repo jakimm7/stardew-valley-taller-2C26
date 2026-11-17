@@ -60,6 +60,16 @@ bool GameState::did_player_click() {
     return player_click;
 }
 
+bool GameState::did_player_pickup_item() {
+    std::lock_guard<std::mutex> lock(m);
+    return player_pickup_item;
+}
+
+bool GameState::did_player_milk() {
+    std::lock_guard<std::mutex> lock(m);
+    return player_milk;
+}
+
 void GameState::set_water_flag() {
     std::lock_guard<std::mutex> lock(m);
     player_water_flag = true;
@@ -115,6 +125,26 @@ void GameState::set_click_flag() {
 void GameState::clear_click_flag() {
     std::lock_guard<std::mutex> lock(m);
     player_click = false;
+}
+
+void GameState::set_pickup_item_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    player_pickup_item = true;
+}
+
+void GameState::clear_pickup_item_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    player_pickup_item = false;
+}
+
+void GameState::set_milk_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    player_milk = true;
+}
+
+void GameState::clear_milk_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    player_milk = false;
 }
 
 void GameState::update_entity_position(int id, int x, int y, uint8_t direction) {

@@ -40,6 +40,8 @@ private:
     bool player_water_flag = false;
     bool chest_active = false;
     bool player_click = false;
+    bool player_pickup_item = false;
+    bool player_milk = false;
 
 public:
     // Metodos para el sound player
@@ -47,6 +49,8 @@ public:
     bool did_enemy_take_damage();
     bool did_player_exchange_money();
     bool did_player_click();
+    bool did_player_pickup_item();
+    bool did_player_milk();
     bool is_menu_open();
     bool is_menu_active();
     bool did_player_water();
@@ -61,6 +65,10 @@ public:
     void clear_water_flag();
     void set_click_flag();
     void clear_click_flag();
+    void set_pickup_item_flag();
+    void clear_pickup_item_flag();
+    void set_milk_flag();
+    void clear_milk_flag();
 
     void update_entity_position(int id, int x, int y, uint8_t direction);
 
@@ -72,8 +80,10 @@ public:
     void set_waiting_for_day(bool waiting);
     bool is_waiting_for_day();
     GameTime get_time();
+
     void set_current_zone(uint8_t zone);
     uint8_t get_current_zone();
+
     void pass_out_entity(int id);
 
     void update_entity_stats(int id, uint16_t hp, uint16_t energy, uint16_t gold, bool unconscious);
@@ -94,11 +104,13 @@ public:
 
     std::vector<InventorySlotDTO> get_player_inventory(int player_id);
     void update_inventory(int player_id, const std::vector<InventorySlotDTO>& new_inventory);
+
     void open_chest(uint16_t chest_id, const std::vector<InventorySlotDTO>& items);
     void close_chest();
     bool is_chest_open();
     uint16_t get_open_chest_id();
     std::vector<InventorySlotDTO> get_chest_inventory();
+
     void set_selected_inventory_slot(size_t slot);
     size_t get_selected_inventory_slot();
 

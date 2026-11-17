@@ -61,7 +61,7 @@ chicken = 20
 # `buys` es lo que le compran al jugador, al precio de [prices] segun la calidad.
 [shop.marnie]
 offers_per_day = 1
-sells = [{ item = "leche", price = 45 }, { item = "huevo", price = 6 }]
+sells = []
 buys = ["leche", "huevo"]
 
 [shop.pierre]
@@ -145,7 +145,7 @@ chicken_max = 10
 cow_days_per_product = 2       # la vaca queda lista para ordenar cada 2 dias
 chicken_days_per_product = 1   # la gallina pone un huevo (en el piso) cada dia
 milking_energy_cost = 2
-milk_range = 32                # la vaca tiene que estar en la baldosa de adelante (px de tolerancia)
+milk_range = 64                # la vaca tiene que estar en la baldosa de adelante (px de tolerancia)
 wander_speed = 0.5             # px por tick
 wander_radius = 64.0           # cuanto se alejan de donde aparecieron
 wander_min_wait_ticks = 60
