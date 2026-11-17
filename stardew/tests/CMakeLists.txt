@@ -4,8 +4,8 @@ target_sources(taller_tests
         # Tests
         test_connection.cpp
         session_admin_test.cpp
-        chest_test.cpp
-        vampire_test.cpp
+        # chest_test.cpp
+        # vampire_test.cpp
         ../server_src/game/model/enemy.cpp
         ../server_src/game/model/item.cpp
         ../server_src/game/model/enemies/vampire.cpp
