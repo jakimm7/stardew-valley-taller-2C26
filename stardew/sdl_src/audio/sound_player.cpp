@@ -47,6 +47,23 @@ SoundPlayer::SoundPlayer(SoundManager& sound_manager, GameState& game_stat):
                             return false;
                         },
                         "click"});
+    triggers.push_back({[this]() {
+                            if (game_state.did_player_pickup_item()) {
+                                game_state.clear_pickup_item_flag();
+                                return true;
+                            }
+                            return false;
+                        },
+                        "pickup_item"});
+
+    triggers.push_back({[this]() {
+                            if (game_state.did_player_milk()) {
+                                game_state.clear_milk_flag();
+                                return true;
+                            }
+                            return false;
+                        },
+                        "milk"});
 }
 
 void SoundPlayer::update() {

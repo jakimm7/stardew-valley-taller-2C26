@@ -12,6 +12,8 @@ SoundManager::SoundManager():
     load_sound("open_chest", "assets/sfx/openChest.wav");
     load_sound("close_chest", "assets/sfx/closeChest.wav");
     load_sound("click", "assets/sfx/button1.wav");
+    load_sound("pickup_item", "assets/sfx/itemPickUp.wav");
+    load_sound("milk", "assets/sfx/milking.wav");
 }
 
 void SoundManager::load_sound(const std::string& id, const std::string& path) {

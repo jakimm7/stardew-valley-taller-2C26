@@ -55,7 +55,9 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
         }
         if (response.action == LOOT) {
             game_state.update_inventory(my_id, response.items);
-            if (response.status != STATUS_OK)
+            if (response.status == STATUS_OK)
+                game_state.set_pickup_item_flag();
+            else
                 game_state.add_chat_message("No se pudo levantar: estas lejos o no tenes lugar");
             return;
         }
@@ -94,6 +96,8 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
             game_state.update_inventory(my_id, response.items);
             if (response.status == STATUS_OK && response.message == "Regaste el cultivo")
                 game_state.set_water_flag();
+            if (response.status == STATUS_OK && response.message == "Sacaste leche de la vaca")
+                game_state.set_milk_flag();
             if (!response.message.empty())
                 game_state.add_chat_message(response.message);
             return;

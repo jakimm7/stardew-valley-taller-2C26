@@ -101,7 +101,6 @@ void InputHandler::pick_up_nearest_loot() {
     }
     if (nearest == nullptr)
         return;  // no hay nada en el piso de esta zona
-
     outgoing_queue.push(
             OperationDTO{.domain = INTERACT, .action = LOOT, .target_id = nearest->loot_id});
 }
