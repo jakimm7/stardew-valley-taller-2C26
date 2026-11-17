@@ -31,6 +31,7 @@ private:
     void render_bed(const EntityRender& bed, const SDL2pp::Rect& camera);
     void render_soil(const EntityRender& soil, const SDL2pp::Rect& camera);
     void render_crop(const EntityRender& soil, int x, int y);
+    void render_thirst_marker(int x, int y);
     int crop_row(uint8_t seed) const;
 
     void render_pj(EntityRender entity, int id, SDL2pp::Texture& texture,

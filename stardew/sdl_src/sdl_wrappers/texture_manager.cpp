@@ -1,5 +1,6 @@
 #include "texture_manager.h"
 
+#include <algorithm>
 #include <iostream>
 
 #include <SDL2/SDL_image.h>
@@ -11,7 +12,7 @@ using namespace SDL_Constants;
 
 TextureManager::TextureManager(SDL2pp::Renderer& renderer): renderer(renderer) {}
 
-ItemTexture TextureManager::get_item_texture(uint16_t item_id) {
+ItemTexture TextureManager::get_item_texture(uint16_t item_id, uint8_t quality) {
 
     std::string path;
     SDL2pp::Rect source;
@@ -48,7 +49,8 @@ ItemTexture TextureManager::get_item_texture(uint16_t item_id) {
         case ITEM_POTATO:
         case ITEM_PUMPKIN:
             path = PATH_CROPS;
-            source = SDL2pp::Rect(CROP_HARVEST_FRUIT_X,
+            source = SDL2pp::Rect(CROP_HARVEST_FRUIT_X + std::min<int>(quality, QUALITY_PERFECT) *
+                                                                 CROP_SPRITE_WIDTH,
                                   16 + (item_id - ITEM_STRAWBERRY) * CROP_SPRITE_HEIGHT, 16, 16);
             has_source_rect = true;
             break;

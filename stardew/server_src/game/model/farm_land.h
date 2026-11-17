@@ -32,6 +32,8 @@ public:
     // Al empezar un dia: crecen los regados, los que no se regaron suman un dia seco y se
     // pierde el riego de todos. Devuelve cuantos cultivos se resecaron hoy.
     uint16_t advance_day();
+    // Cultivos que siguen creciendo y todavia hay que regar hoy.
+    uint16_t thirsty_crops() const;
 
     std::vector<EntityDTO> to_entity_dtos() const;
     std::vector<TileSave> to_save() const;

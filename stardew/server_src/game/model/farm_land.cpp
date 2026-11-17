@@ -35,6 +35,7 @@ std::vector<EntityDTO> FarmLand::to_entity_dtos() const {
         if (crop) {
             ent.kind = static_cast<uint8_t>(crop->seed_type());
             ent.state = crop->growth_state();
+            ent.watered = crop->is_watered();
         } else {
             ent.kind = ITEM_NONE;
             ent.state = CROP_STATE_SPROUT;
@@ -104,4 +105,13 @@ uint16_t FarmLand::advance_day() {
             withered++;
     }
     return withered;
+}
+
+uint16_t FarmLand::thirsty_crops() const {
+    uint16_t thirsty = 0;
+    for (const auto& [tile, crop]: tilled_tiles) {
+        if (crop && !crop->is_mature() && !crop->is_withered() && !crop->is_watered())
+            thirsty++;
+    }
+    return thirsty;
 }

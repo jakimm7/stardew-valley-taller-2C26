@@ -277,6 +277,7 @@ void GameWorld::update(int ticks_to_advance) {
         restock_merchants();
         restock_chests();
         crops_withered_today = farm_land.advance_day();
+        crops_thirsty_today = farm_land.thirsty_crops();
         const AnimalsDayResult animals_day = animals.advance_day();
         for (const auto& [egg_x, egg_y]: animals_day.eggs)  // la gallina deja el huevo al lado
             drop_item(zones.get_farm(), egg_x, egg_y,
@@ -774,6 +775,7 @@ void GameWorld::water_crop(Player& player, ServerResponseDTO& response) {
         return;
     }
     player.spend_energy(config.player.watering_energy_cost);
+    zone_changed = true;  // la parcela pasa a verse regada
     response.status = STATUS_OK;
     response.message = "Regaste el cultivo";
 }
@@ -967,15 +969,18 @@ bool GameWorld::try_milk(Player& player, ServerResponseDTO& response) {
 std::vector<ServerResponseDTO> GameWorld::build_farm_notices() const {
     std::vector<std::string> messages;
     if (cows_ready_today > 0)
-        messages.push_back(cows_ready_today == 1 ?
-                                   "Hay una vaca lista para ordenar" :
-                                   "Hay " + std::to_string(cows_ready_today) +
-                                           " vacas listas para ordenar");
+        messages.push_back(cows_ready_today == 1 ? "Hay una vaca lista para ordenar" :
+                                                   "Hay " + std::to_string(cows_ready_today) +
+                                                           " vacas listas para ordenar");
     if (crops_withered_today > 0)
         messages.push_back(crops_withered_today == 1 ?
                                    "Se reseco un cultivo por falta de riego" :
                                    "Se resecaron " + std::to_string(crops_withered_today) +
                                            " cultivos por falta de riego");
+    if (crops_thirsty_today > 0)
+        messages.push_back(crops_thirsty_today == 1 ? "Hay un cultivo que necesita riego" :
+                                                      "Hay " + std::to_string(crops_thirsty_today) +
+                                                              " cultivos que necesitan riego");
 
     std::vector<ServerResponseDTO> notices;
     for (const std::string& message: messages) {

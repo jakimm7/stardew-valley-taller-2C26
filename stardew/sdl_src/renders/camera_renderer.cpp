@@ -115,7 +115,9 @@ void CameraRenderer::render_bed(const EntityRender& bed, const SDL2pp::Rect& cam
 void CameraRenderer::render_soil(const EntityRender& soil, const SDL2pp::Rect& camera) {
     const int x = soil.x - camera.x;
     const int y = soil.y - camera.y;
-    renderer.SetDrawColor(SOIL_COLOR_R, SOIL_COLOR_G, SOIL_COLOR_B);
+    renderer.SetDrawColor(soil.watered ? SOIL_WET_COLOR_R : SOIL_COLOR_R,
+                          soil.watered ? SOIL_WET_COLOR_G : SOIL_COLOR_G,
+                          soil.watered ? SOIL_WET_COLOR_B : SOIL_COLOR_B);
     renderer.FillRect(SDL2pp::Rect(x, y, TILE_SIZE, TILE_SIZE));
 
     if (soil.kind != ITEM_NONE)  // hay una semilla plantada
@@ -123,14 +125,34 @@ void CameraRenderer::render_soil(const EntityRender& soil, const SDL2pp::Rect& c
 }
 
 void CameraRenderer::render_crop(const EntityRender& soil, int x, int y) {
+    const bool withered = soil.state == CROP_STATE_WITHERED;
     const int source_x = soil.state == CROP_STATE_SPROUT  ? CROP_STAGE_SPROUT_X :
                          soil.state == CROP_STATE_GROWING ? CROP_STAGE_GROWING_X :
                          soil.kind == ITEM_POTATO_SEED    ? CROP_STAGE_MATURE_POTATO_X :
                                                             CROP_STAGE_MATURE_X;
     const int source_y = crop_row(soil.kind) * CROP_SPRITE_HEIGHT;
     auto crops = texture_manager.get_texture(PATH_CROPS);
+    // La hoja no trae sprite de cultivo seco: se reutiliza el maduro, apagado
+    if (withered)
+        crops->SetColorMod(140, 105, 70);
+    else
+        crops->SetColorMod(255, 255, 255);
     renderer.Copy(*crops, SDL2pp::Rect(source_x, source_y, CROP_SPRITE_WIDTH, CROP_SPRITE_HEIGHT),
                   SDL2pp::Rect(x, y - 10, TILE_SIZE, TILE_SIZE));
+    crops->SetColorMod(255, 255, 255);
+
+    const bool growing = soil.state == CROP_STATE_SPROUT || soil.state == CROP_STATE_GROWING;
+    if (growing && !soil.watered)
+        render_thirst_marker(x, y);
+}
+
+void CameraRenderer::render_thirst_marker(int x, int y) {
+    auto icon = texture_manager.get_texture(PATH_ALERT_ICON);
+    icon->SetColorMod(255, 255, 255);
+    const int width = ALERT_ICON_WIDTH * ALERT_ICON_SCALE;
+    const int height = ALERT_ICON_HEIGHT * ALERT_ICON_SCALE;
+    renderer.Copy(*icon, SDL2pp::NullOpt,
+                  SDL2pp::Rect(x + (TILE_SIZE - width) / 2, y - 10 - height, width, height));
 }
 
 int CameraRenderer::crop_row(uint8_t seed) const {
@@ -421,7 +443,8 @@ void CameraRenderer::render_animal(const EntityRender& animal, const SDL2pp::Rec
 // Items tirados en el piso de la zona, con el mismo sprite que en el inventario.
 void CameraRenderer::render_loot(const SDL2pp::Rect& camera) {
     for (const LootDTO& drop: game_state.get_loot()) {
-        const ItemTexture item_texture = texture_manager.get_item_texture(drop.item_id);
+        const ItemTexture item_texture =
+                texture_manager.get_item_texture(drop.item_id, drop.quality);
         item_texture.texture->SetColorMod(255, 255, 255);
         renderer.Copy(*item_texture.texture,
                       item_texture.has_source_rect ?

@@ -14,18 +14,18 @@
 #include "../../common_src/dtos.h"
 #include "../../common_src/world_map.h"
 #include "../config/game_config.h"
+#include "model/animal_farm.h"
+#include "model/enemy.h"
 #include "model/farm_land.h"
 #include "model/house.h"
-#include "model/npc.h"
-#include "model/enemy.h"
 #include "model/loot.h"
+#include "model/npc.h"
 #include "model/storage_chest.h"
-#include "model/animal_farm.h"
 
 #include "game_clock.h"
 #include "level_spawner.h"
-#include "zone_layout.h"
 #include "player.h"
+#include "zone_layout.h"
 
 class GameWorld {
 private:
@@ -52,9 +52,10 @@ private:
     std::vector<std::string> fainted_at_night;
     std::unordered_set<uint16_t> hurt_players;
     FarmLand farm_land;
-    AnimalFarm animals;           // vacas y gallinas de la granja
+    AnimalFarm animals;                 // vacas y gallinas de la granja
     uint16_t cows_ready_today = 0;      // para avisar por el chat al empezar el dia
     uint16_t crops_withered_today = 0;  // idem: cultivos que se resecaron anoche
+    uint16_t crops_thirsty_today = 0;   // idem: cultivos que hay que regar hoy
     bool zone_changed;
     bool loot_changed;
     void enemies_attack(int ticks);

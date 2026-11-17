@@ -65,7 +65,8 @@ void InventoryRenderer::render_inventory_items() {
         const int slot_x =
                 POS_X_INVENTORY_BAR + INVENTORY_PADDING_X - 15 + static_cast<int>(i) * SLOT_SIZE;
         const int slot_y = SLOT_Y;
-        const ItemTexture item_texture = texture_manager.get_item_texture(slots[i].item_id);
+        const ItemTexture item_texture =
+                texture_manager.get_item_texture(slots[i].item_id, slots[i].quality);
         int item_width = INVENTORY_ITEM_SIZE;
         int item_height = INVENTORY_ITEM_SIZE;
         if (item_texture.has_source_rect) {
@@ -101,8 +102,8 @@ void InventoryRenderer::render_chest() {
         const int row = static_cast<int>(index / CHEST_COLUMNS);
         const int slot_x = CHEST_SLOT_X + column * CHEST_SLOT_STEP_X;
         const int slot_y = CHEST_SLOT_Y + row * CHEST_SLOT_STEP_Y;
-        const ItemTexture item_texture =
-                texture_manager.get_item_texture(chest_items[index].item_id);
+        const ItemTexture item_texture = texture_manager.get_item_texture(
+                chest_items[index].item_id, chest_items[index].quality);
         int item_width = CHEST_ITEM_SIZE;
         int item_height = CHEST_ITEM_SIZE;
         if (item_texture.has_source_rect) {

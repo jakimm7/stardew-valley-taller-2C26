@@ -391,6 +391,7 @@ static EntityRender to_render(const EntityDTO& entity, const std::string& direct
     render.gold = static_cast<int>(entity.gold);
     render.direction = direction;
     render.state = entity.state;
+    render.watered = entity.watered;
     render.skin = entity.skin;
     return render;
 }

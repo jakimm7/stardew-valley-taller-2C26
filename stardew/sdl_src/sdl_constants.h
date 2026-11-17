@@ -25,6 +25,15 @@ constexpr int ANIMAL_RENDER_ID_OFFSET = 6000;
 constexpr uint8_t SOIL_COLOR_R = 110;
 constexpr uint8_t SOIL_COLOR_G = 70;
 constexpr uint8_t SOIL_COLOR_B = 40;
+// Tierra regada: mas oscura que la seca
+constexpr uint8_t SOIL_WET_COLOR_R = 70;
+constexpr uint8_t SOIL_WET_COLOR_G = 44;
+constexpr uint8_t SOIL_WET_COLOR_B = 28;
+// Aviso sobre el cultivo que hay que regar (la hoja mide 4x9)
+constexpr char PATH_ALERT_ICON[] = "assets/img/Misc/expression_alerted.png";
+constexpr int ALERT_ICON_WIDTH = 4;
+constexpr int ALERT_ICON_HEIGHT = 9;
+constexpr int ALERT_ICON_SCALE = 2;
 
 // Cultivos sobre la tierra arada: un cuadrado centrado en la baldosa
 constexpr int CROP_GROWING_SIZE = 10;  // creciendo: chico
