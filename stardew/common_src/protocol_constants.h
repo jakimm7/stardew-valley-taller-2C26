@@ -69,6 +69,7 @@ constexpr uint8_t ENTITY_STATE_SLEEPING = 2;
 constexpr uint8_t CROP_STATE_SPROUT = 0;
 constexpr uint8_t CROP_STATE_GROWING = 1;
 constexpr uint8_t CROP_STATE_MATURE = 2;
+constexpr uint8_t CROP_STATE_WITHERED = 3;  // se reseco por no regarlo: no crece mas
 
 // Animales de la granja: viajan en EntityDTO.kind, solo con ENTITY_TYPE_ANIMAL
 constexpr uint8_t ANIMAL_COW = 0;

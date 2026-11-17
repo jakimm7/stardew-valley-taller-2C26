@@ -52,6 +52,8 @@ std::vector<TileSave> FarmLand::to_save() const {
             save.seed = crop->seed_type();
             save.days_grown = crop->get_days_grown();
             save.watered = crop->is_watered();
+            save.days_dry = crop->get_days_dry();
+            save.withered = crop->is_withered();
         }
         tiles.push_back(save);
     }
@@ -63,7 +65,8 @@ void FarmLand::load(const std::vector<TileSave>& tiles, const CropsConfig& crops
     for (const TileSave& tile: tiles) {
         std::optional<Crop> crop;
         if (tile.seed != ITEM_NONE)
-            crop = Crop::from_save(tile.seed, tile.days_grown, tile.watered, crops_config);
+            crop = Crop::from_save(tile.seed, tile.days_grown, tile.watered, tile.days_dry,
+                                   tile.withered, crops_config);
         tilled_tiles.emplace(std::pair{tile.x, tile.y}, crop);
     }
 }
@@ -86,9 +89,19 @@ void FarmLand::clear_crop(uint16_t tile_x, uint16_t tile_y) {
         tile->second.reset();
 }
 
-void FarmLand::advance_day() {
+bool FarmLand::clear_withered(uint16_t tile_x, uint16_t tile_y) {
+    auto tile = tilled_tiles.find({tile_x, tile_y});
+    if (tile == tilled_tiles.end() || !tile->second || !tile->second->is_withered())
+        return false;
+    tile->second.reset();
+    return true;
+}
+
+uint16_t FarmLand::advance_day() {
+    uint16_t withered = 0;
     for (auto& [tile, crop]: tilled_tiles) {
-        if (crop)
-            crop->grow_one_day();
+        if (crop && crop->grow_one_day())
+            withered++;
     }
+    return withered;
 }

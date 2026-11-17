@@ -53,7 +53,8 @@ private:
     std::unordered_set<uint16_t> hurt_players;
     FarmLand farm_land;
     AnimalFarm animals;           // vacas y gallinas de la granja
-    uint16_t cows_ready_today = 0;  // para avisar por el chat al empezar el dia
+    uint16_t cows_ready_today = 0;      // para avisar por el chat al empezar el dia
+    uint16_t crops_withered_today = 0;  // idem: cultivos que se resecaron anoche
     bool zone_changed;
     bool loot_changed;
     void enemies_attack(int ticks);
@@ -122,8 +123,8 @@ public:
     const std::unordered_set<uint16_t>& get_hurt_players() const;
     ServerResponseDTO build_rest_notice(uint16_t player_id) const;
     std::vector<ServerResponseDTO> build_night_faint_notices() const;
-    // CHAT_UPDATE para todos si al empezar el dia quedaron vacas listas para ordenar.
-    std::vector<ServerResponseDTO> build_animal_notices() const;
+    // Avisos de la granja al empezar el dia: vacas listas y cultivos resecos.
+    std::vector<ServerResponseDTO> build_farm_notices() const;
     // ENTITY_UPDATE con los animales que se movieron o cambiaron (vacio si ninguno).
     ServerResponseDTO build_animal_update();
     // true (una vez) si se compraron o vendieron animales: hay que mandar el snapshot de la granja.

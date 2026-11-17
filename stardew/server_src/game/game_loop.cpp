@@ -278,7 +278,7 @@ void GameLoop::handle_new_day() {
     for (const ServerResponseDTO& notice: world.build_night_faint_notices()) {
         clients_manager.broadcast(notice);
     }
-    for (const ServerResponseDTO& notice: world.build_animal_notices()) {
+    for (const ServerResponseDTO& notice: world.build_farm_notices()) {
         clients_manager.broadcast(notice);
     }
     for (const ServerResponseDTO& stats: world.build_stats_updates()) {

@@ -276,7 +276,7 @@ void GameWorld::update(int ticks_to_advance) {
         wake_up_players();
         restock_merchants();
         restock_chests();
-        farm_land.advance_day();
+        crops_withered_today = farm_land.advance_day();
         const AnimalsDayResult animals_day = animals.advance_day();
         for (const auto& [egg_x, egg_y]: animals_day.eggs)  // la gallina deja el huevo al lado
             drop_item(zones.get_farm(), egg_x, egg_y,
@@ -782,6 +782,13 @@ bool GameWorld::try_harvest(Player& player, ServerResponseDTO& response) {
     const auto tx = static_cast<uint16_t>(tile_x);
     const auto ty = static_cast<uint16_t>(tile_y);
 
+    if (farm_land.clear_withered(tx, ty)) {  // el cultivo seco no da nada: solo se saca
+        zone_changed = true;
+        response.status = STATUS_OK;
+        response.message = "Sacaste el cultivo reseco";
+        return true;
+    }
+
     const std::optional<uint16_t> harvest = farm_land.mature_harvest(tx, ty);
     if (!harvest)
         return false;
@@ -950,19 +957,29 @@ bool GameWorld::try_milk(Player& player, ServerResponseDTO& response) {
     return true;
 }
 
-std::vector<ServerResponseDTO> GameWorld::build_animal_notices() const {
+std::vector<ServerResponseDTO> GameWorld::build_farm_notices() const {
+    std::vector<std::string> messages;
+    if (cows_ready_today > 0)
+        messages.push_back(cows_ready_today == 1 ?
+                                   "Hay una vaca lista para ordenar" :
+                                   "Hay " + std::to_string(cows_ready_today) +
+                                           " vacas listas para ordenar");
+    if (crops_withered_today > 0)
+        messages.push_back(crops_withered_today == 1 ?
+                                   "Se reseco un cultivo por falta de riego" :
+                                   "Se resecaron " + std::to_string(crops_withered_today) +
+                                           " cultivos por falta de riego");
+
     std::vector<ServerResponseDTO> notices;
-    if (cows_ready_today == 0)
-        return notices;
-    ServerResponseDTO notice{};
-    notice.domain = SERVER_IMPULSE;
-    notice.action = CHAT_UPDATE;
-    notice.sub_action = PUBLIC_CHAT;
-    notice.sender_name = "Granja";
-    notice.message = cows_ready_today == 1 ?
-                             "Hay una vaca lista para ordenar" :
-                             "Hay " + std::to_string(cows_ready_today) + " vacas listas para ordenar";
-    notices.push_back(notice);
+    for (const std::string& message: messages) {
+        ServerResponseDTO notice{};
+        notice.domain = SERVER_IMPULSE;
+        notice.action = CHAT_UPDATE;
+        notice.sub_action = PUBLIC_CHAT;
+        notice.sender_name = "Granja";
+        notice.message = message;
+        notices.push_back(notice);
+    }
     return notices;
 }
 

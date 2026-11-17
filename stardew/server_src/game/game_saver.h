@@ -32,6 +32,8 @@ struct TileSave {
     uint16_t seed = 0;        // semilla plantada; ITEM_NONE (0) si la tierra esta vacia
     uint16_t days_grown = 0;  // dias que ya crecio
     bool watered = false;     // si se rego hoy
+    uint16_t days_dry = 0;    // dias seguidos sin regar (va al final del archivo)
+    bool withered = false;    // si se reseco (va al final del archivo)
 };
 
 // Cofre colocado en la granja con lo que tiene adentro (un elemento por slot, vacios incluidos).

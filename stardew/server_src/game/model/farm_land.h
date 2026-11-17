@@ -27,8 +27,11 @@ public:
     std::optional<uint16_t> mature_harvest(uint16_t tile_x, uint16_t tile_y) const;
     // Saca el cultivo y deja la tierra arada, lista para volver a plantar.
     void clear_crop(uint16_t tile_x, uint16_t tile_y);
-    // Al empezar un dia: crecen los cultivos regados y se secan todos.
-    void advance_day();
+    // Si el cultivo de esa baldosa se reseco, lo saca y devuelve true.
+    bool clear_withered(uint16_t tile_x, uint16_t tile_y);
+    // Al empezar un dia: crecen los regados, los que no se regaron suman un dia seco y se
+    // pierde el riego de todos. Devuelve cuantos cultivos se resecaron hoy.
+    uint16_t advance_day();
 
     std::vector<EntityDTO> to_entity_dtos() const;
     std::vector<TileSave> to_save() const;

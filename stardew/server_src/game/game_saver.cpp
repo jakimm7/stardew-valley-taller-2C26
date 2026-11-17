@@ -125,6 +125,13 @@ void GameSaver::save(const WorldSave& state) {
             write_value<uint8_t>(out, animal.product_ready ? 1 : 0);
         }
 
+        // Sequia de cada tile, en el mismo orden que los tiles (un save de antes termina antes)
+        write_value<uint16_t>(out, static_cast<uint16_t>(state.tilled_tiles.size()));
+        for (const TileSave& tile: state.tilled_tiles) {
+            write_value<uint16_t>(out, tile.days_dry);
+            write_value<uint8_t>(out, tile.withered ? 1 : 0);
+        }
+
         if (!out) {
             std::cerr << "Error escribiendo " << tmp_path << "\n";
             return;
@@ -226,6 +233,18 @@ std::optional<WorldSave> GameSaver::load() const {
         animal.days_since_product = read_value<uint16_t>(in);
         animal.product_ready = read_value<uint8_t>(in) != 0;
         state.animals.push_back(animal);
+    }
+
+    // Save de antes de que los cultivos se resequen: todos arrancan sin dias secos
+    const bool has_dryness = in && in.peek() != std::ifstream::traits_type::eof();
+    const uint16_t dryness_count = has_dryness ? read_value<uint16_t>(in) : 0;
+    for (uint16_t i = 0; i < dryness_count; i++) {
+        const uint16_t days_dry = read_value<uint16_t>(in);
+        const bool withered = read_value<uint8_t>(in) != 0;
+        if (i < state.tilled_tiles.size()) {
+            state.tilled_tiles[i].days_dry = days_dry;
+            state.tilled_tiles[i].withered = withered;
+        }
     }
 
     if (!in) {

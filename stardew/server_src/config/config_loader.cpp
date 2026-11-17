@@ -279,6 +279,7 @@ CropsConfig ConfigLoader::load_crops() const {
     cfg.potato_days = load_crop_days(section, "potato_days");
     cfg.pumpkin_days = load_crop_days(section, "pumpkin_days");
     cfg.sprout_ratio = load_chance(section, "sprout_ratio");
+    cfg.dry_days_to_wither = load_crop_days(section, "dry_days_to_wither");
     return cfg;
 }
 

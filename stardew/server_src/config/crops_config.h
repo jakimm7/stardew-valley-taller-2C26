@@ -11,6 +11,8 @@ struct CropsConfig {
     uint16_t pumpkin_days;
     // Fraccion del crecimiento (0 a 1) que el cultivo se ve como brote antes de pasar a intermedio
     double sprout_ratio;
+    // Dias seguidos sin regar despues de los cuales el cultivo (no maduro) se reseca y muere
+    uint16_t dry_days_to_wither;
 };
 
 #endif
