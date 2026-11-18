@@ -14,6 +14,7 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
         running(running),
         incoming(incoming),
         game_state(game_State) {
+
     domain_handlers[MAP] = [this](const ServerResponseDTO& response) {
         game_state.set_current_zone(response.action);
         game_state.update_world(response.entities);
@@ -53,6 +54,7 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
             }
             return;
         }
+
         if (response.action == LOOT) {
             game_state.update_inventory(my_id, response.items);
             if (response.status == STATUS_OK)
@@ -61,6 +63,7 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
                 game_state.add_chat_message("No se pudo levantar: estas lejos o no tenes lugar");
             return;
         }
+
         if (response.action == MERCHANT) {
             if (!response.sender_name.empty()) {
                 const std::string marker = " Comandos:";
@@ -102,15 +105,16 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
                 game_state.add_chat_message(response.message);
             return;
         }
-        if (response.action != BED)
+
+        if (response.action == BED) {
+            const bool slept = response.status == STATUS_OK;
+            game_state.set_waiting_for_day(slept);
+            game_state.add_chat_message(slept ? "Durmiendo... esperando a los demas" :
+                                                response.message);
             return;
-
-        const bool slept = response.status == STATUS_OK;
-        game_state.set_waiting_for_day(slept);
-        game_state.add_chat_message(slept ? "Durmiendo... esperando a los demas" :
-                                            response.message);
+        }
+        return;
     };
-
 
     domain_handlers[SERVER_IMPULSE] = [this](const ServerResponseDTO& response) {
         if (response.action == TIME_UPDATE) {
@@ -140,6 +144,7 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
 
         if (response.action != PLAYER_CHAT)
             return;
+
         if (response.status != STATUS_OK) {
             game_state.add_chat_message(response.message);
         } else if (response.sub_action == PRIVATE_CHAT) {
@@ -169,7 +174,7 @@ void OutputHandler::process_messages() {
             }
         }
     } catch (const ClosedQueue&) {
-        std::cerr << "El servidor cerro la conexion\n";
+        std::cerr << "El servidor cerro la conexión\n";
         running = false;
     }
 }

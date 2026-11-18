@@ -110,42 +110,4 @@ struct ServerResponseDTO {
     std::string map_data = "";            // SESSION_ADMIN: TOML del mapa de la partida
 };
 
-struct EntityRender {
-    int id;
-    uint8_t type;
-    uint8_t kind;
-    int x;
-    int y;
-    int width;
-    int height;
-    int hp;
-    int energy;
-    int max_hp;
-    int max_energy;
-    int gold;
-    std::string direction;
-    uint8_t state;
-    bool watered = false;
-    std::chrono::steady_clock::time_point damaged_at{};
-    std::vector<SkinLayerDTO>
-            skin;  // solo jugadores; viaja en el snapshot MAP, no en ENTITY_UPDATE
-};
-
-struct MerchantDialog {
-    uint16_t id = 0;
-    std::string name;
-    std::string greeting;
-    std::vector<std::string> commands;
-};
-
-struct ChatMessage {
-    std::string text;
-    std::chrono::steady_clock::time_point created_at;
-};
-
-struct SoundTrigger {
-    std::function<bool()> check_and_clear_condition;
-    std::string sound_id;
-};
-
 #endif

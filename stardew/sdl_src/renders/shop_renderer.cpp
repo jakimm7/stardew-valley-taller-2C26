@@ -39,14 +39,7 @@ void ShopRenderer::render_escape_text() const {
                                close_text.GetWidth(), close_text.GetHeight()));
 }
 
-void ShopRenderer::render_merchant_dialog() const {
-    const auto merchant = game_state.get_merchant_dialog();
-    if (!merchant)
-        return;
-
-    render_background_chat();
-    render_npc_name_and_greeting(merchant);
-
+void ShopRenderer::render_merchant_commands(std::optional<MerchantDialog> merchant) const {
     for (size_t index = 0; index < merchant->commands.size(); ++index) {
         const int command_y = MERCHANT_DIALOG_COMMAND_Y +
                               static_cast<int>(index) * (MERCHANT_DIALOG_COMMAND_HEIGHT +
@@ -61,7 +54,16 @@ void ShopRenderer::render_merchant_dialog() const {
                       SDL2pp::Rect(MERCHANT_DIALOG_COMMAND_X + MERCHANT_DIALOG_PADDING,
                                    command_y + 5, command.GetWidth(), command.GetHeight()));
     }
+}
 
+void ShopRenderer::render_merchant_dialog() const {
+    const auto merchant = game_state.get_merchant_dialog();
+    if (!merchant)
+        return;
+
+    render_background_chat();
+    render_npc_name_and_greeting(merchant);
+    render_merchant_commands(merchant);
     render_escape_text();
 }
 

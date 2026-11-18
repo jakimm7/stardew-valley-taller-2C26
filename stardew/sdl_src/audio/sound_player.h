@@ -8,6 +8,12 @@
 #include "../sdl_wrappers/game_state.h"
 
 #include "sound_manager.h"
+
+struct SoundTrigger {
+    std::function<bool()> check_and_clear_condition;
+    std::string sound_id;
+};
+
 class SoundPlayer {
 private:
     SoundManager& sound_manager;

@@ -8,11 +8,8 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
-struct ItemTexture {
-    std::shared_ptr<SDL2pp::Texture> texture;
-    SDL2pp::Rect source;
-    bool has_source_rect;
-};
+#include "../../common_src/dtos.h"
+#include "../sdl_structs.h"
 
 class TextureManager {
 private:
@@ -22,9 +19,9 @@ private:
 public:
     explicit TextureManager(SDL2pp::Renderer& renderer);
 
-    std::shared_ptr<SDL2pp::Texture> get_texture(const std::string& path);
-    // La calidad solo cambia el sprite de las cosechas (columnas de la hoja, de peor a mejor).
     ItemTexture get_item_texture(uint16_t item_id, uint8_t quality = 0);
+
+    std::shared_ptr<SDL2pp::Texture> get_texture(const std::string& path);
 };
 
 #endif

@@ -8,65 +8,11 @@
 #include <vector>
 
 #include "../../common_src/map_constants.h"
-#include "../../common_src/protocol_constants.h"
 #include "../sdl_constants.h"
+#include "../sdl_structs.h"
+
 using namespace MapConstants;
-using namespace Protocol_constants;
 using namespace SDL_Constants;
-
-namespace {
-bool is_damage_flash_active(const EntityRender& entity) {
-    return entity.damaged_at != std::chrono::steady_clock::time_point{} &&
-           std::chrono::steady_clock::now() - entity.damaged_at < std::chrono::milliseconds(250);
-}
-
-// Recorte del primer cuadro de cada hoja de mob (solo la parte con dibujo, sin el margen).
-struct EnemySprite {
-    const char* path;
-    int x, y, width, height;
-};
-
-EnemySprite sprite_for_enemy(uint8_t kind) {
-    switch (kind) {
-        case MONSTER_ORC:
-            return {"assets/img/Caverns/Enemies/Orcs/Orc_Idle.png", 44, 42, 22, 15};
-        case MONSTER_VAMPIRE_FEMALE:
-        case MONSTER_VAMPIRE_MALE:
-            return {"assets/img/Caverns/Enemies/Vampire/enemies-vampire_idle.png", 7, 13, 12, 16};
-        case MONSTER_SKULL:
-            return {"assets/img/Caverns/Enemies/Skull/Idle/v1/skull_v1_1.png", 0, 0, 16, 16};
-        case MONSTER_SKELETON:
-        default:
-            return {"assets/img/Caverns/Enemies/Skeleton/V1/enemies-skeleton1_idle.png", 7, 14, 15,
-                    15};
-    }
-}
-
-int max_hp_for_enemy(uint8_t kind) {
-    switch (kind) {
-        case MONSTER_ORC:
-            return ORC_HP;
-        case MONSTER_VAMPIRE_FEMALE:
-            return VAMPIRE_FEMALE_HP;
-        case MONSTER_VAMPIRE_MALE:
-            return VAMPIRE_MALE_HP;
-        case MONSTER_SKELETON:
-        case MONSTER_SKULL:
-        default:
-            return SKELETON_SKULL_HP;
-    }
-}
-
-// Pasa la skin del DTO a un custo_id por capa (las capas que no vinieron quedan en 0).
-std::array<uint16_t, SKIN_LAYER_COUNT> skin_ids(const std::vector<SkinLayerDTO>& skin) {
-    std::array<uint16_t, SKIN_LAYER_COUNT> ids{};
-    for (const SkinLayerDTO& layer: skin) {
-        if (layer.layer_id < SKIN_LAYER_COUNT)
-            ids[layer.layer_id] = layer.custo_id;
-    }
-    return ids;
-}
-}  // namespace
 
 CameraRenderer::CameraRenderer(SDL2pp::Renderer& renderer, TextureManager& texture_manager,
                                GameState& game_state, int id, const WorldMap& world_map):
@@ -266,6 +212,21 @@ void CameraRenderer::render_pj(EntityRender entity, int id, SDL2pp::Texture& tex
     renderer.Copy(texture, src_rect, dst_rect);
 }
 
+bool CameraRenderer::is_damage_flash_active(const EntityRender& entity) const {
+    return entity.damaged_at != std::chrono::steady_clock::time_point{} &&
+           std::chrono::steady_clock::now() - entity.damaged_at < std::chrono::milliseconds(250);
+}
+
+std::array<uint16_t, SKIN_LAYER_COUNT> CameraRenderer::skin_ids(
+        const std::vector<SkinLayerDTO>& skin) const {
+    std::array<uint16_t, SKIN_LAYER_COUNT> ids{};
+    for (const SkinLayerDTO& layer: skin) {
+        if (layer.layer_id < SKIN_LAYER_COUNT)
+            ids[layer.layer_id] = layer.custo_id;
+    }
+    return ids;
+}
+
 // Jugador con su skin del lobby: 6 capas superpuestas, mirando hacia su direccion.
 // Los recortes son los mismos que usa SkinRender en el lobby, pero eligiendo la fila de la
 // direccion en vez de dibujar siempre de frente.
@@ -376,6 +337,37 @@ SDL_Color CameraRenderer::calc_enemy_health_bar(const float health_ratio) {
         health_color = ENEMY_HEALTH_BAR_RED;
 
     return health_color;
+}
+
+EnemySprite CameraRenderer::sprite_for_enemy(uint8_t kind) const {
+    switch (kind) {
+        case MONSTER_ORC:
+            return {"assets/img/Caverns/Enemies/Orcs/Orc_Idle.png", 44, 42, 22, 15};
+        case MONSTER_VAMPIRE_FEMALE:
+        case MONSTER_VAMPIRE_MALE:
+            return {"assets/img/Caverns/Enemies/Vampire/enemies-vampire_idle.png", 7, 13, 12, 16};
+        case MONSTER_SKULL:
+            return {"assets/img/Caverns/Enemies/Skull/Idle/v1/skull_v1_1.png", 0, 0, 16, 16};
+        case MONSTER_SKELETON:
+        default:
+            return {"assets/img/Caverns/Enemies/Skeleton/V1/enemies-skeleton1_idle.png", 7, 14, 15,
+                    15};
+    }
+}
+
+int CameraRenderer::max_hp_for_enemy(uint8_t kind) const {
+    switch (kind) {
+        case MONSTER_ORC:
+            return ORC_HP;
+        case MONSTER_VAMPIRE_FEMALE:
+            return VAMPIRE_FEMALE_HP;
+        case MONSTER_VAMPIRE_MALE:
+            return VAMPIRE_MALE_HP;
+        case MONSTER_SKELETON:
+        case MONSTER_SKULL:
+        default:
+            return SKELETON_SKULL_HP;
+    }
 }
 
 void CameraRenderer::render_enemy(const EntityRender& enemy, const SDL2pp::Rect& camera) {

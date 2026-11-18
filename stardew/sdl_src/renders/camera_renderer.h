@@ -4,12 +4,15 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../../common_src/dtos.h"
+#include "../../common_src/protocol_constants.h"
 #include "../../common_src/tile_catalog.h"
 #include "../../common_src/world_map.h"
 #include "../sdl_wrappers/game_state.h"
 #include "../sdl_wrappers/texture_manager.h"
 
 #include "i_renderer.h"
+
+using namespace Protocol_constants;
 
 class CameraRenderer: public IRenderer {
 private:
@@ -36,9 +39,13 @@ private:
 
     void render_pj(EntityRender entity, int id, SDL2pp::Texture& texture,
                    const SDL2pp::Rect& camera);
+    bool is_damage_flash_active(const EntityRender& entity) const;
+    std::array<uint16_t, SKIN_LAYER_COUNT> skin_ids(const std::vector<SkinLayerDTO>& skin) const;
     void render_player(const EntityRender& player, int id, const SDL2pp::Rect& camera);
 
     SDL_Color calc_enemy_health_bar(const float health_ratio);
+    EnemySprite sprite_for_enemy(uint8_t kind) const;
+    int max_hp_for_enemy(uint8_t kind) const;
     void render_enemy(const EntityRender& enemy, const SDL2pp::Rect& camera);
     void render_animal(const EntityRender& animal, const SDL2pp::Rect& camera);
 

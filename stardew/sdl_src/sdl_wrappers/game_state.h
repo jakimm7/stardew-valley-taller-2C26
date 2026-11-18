@@ -9,39 +9,35 @@
 
 #include "../../common_src/dtos.h"
 #include "../../sdl_src/sdl_constants.h"
+#include "../sdl_structs.h"
 
 class GameState {
 private:
+    std::mutex m;
     std::unordered_map<int, EntityRender> entities;
+
     GameTime time;
     uint8_t current_zone = 0;
+    bool waiting_for_day = false;
+
     std::vector<ChatMessage> chat_messages;
     std::optional<std::string> chat_draft;
-    bool waiting_for_day = false;
+    std::optional<MerchantDialog> merchant_dialog;
+
     size_t selected_inventory_slot = 0;
     std::unordered_map<int, std::vector<InventorySlotDTO>> players_inventories;
-    std::optional<MerchantDialog> merchant_dialog;
-    std::vector<LootDTO> loot;  // loot del piso de la zona actual
+    std::vector<LootDTO> loot;
+
     bool chest_open = false;
     uint16_t open_chest_id = 0;
     std::vector<InventorySlotDTO> chest_inventory;
+
     std::string multiplayer_code;
-    std::mutex m;
 
     std::string direction_to_state(uint8_t direction);
 
     // Flags para los sonidos de daño
-    // DESPUES PINTARIA HACER UN DTO
-    bool player_took_damage_flag = false;
-    bool enemy_took_damage_flag = false;
-    bool player_do_money_exchange = false;
-    bool open_menu = false;
-    bool menu_active = false;
-    bool player_water_flag = false;
-    bool chest_active = false;
-    bool player_click = false;
-    bool player_pickup_item = false;
-    bool player_milk = false;
+    SoundChart sound_chart;
 
 public:
     // Metodos para el sound player

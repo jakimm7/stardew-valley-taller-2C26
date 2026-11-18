@@ -25,8 +25,15 @@ private:
     void handle_keydown(const SDL_Event& event);
 
     void handle_clicking_npc(const SDL_Event& event);
+
+    void click_option_menu(int option);
     void handle_clicking_menu(const SDL_Event& event);
-    void handle_clicking_chest(const SDL_Event& event);
+
+    void handle_clicking_chest(int world_x, int world_y, const EntityRender& entity,
+                               const EntityRender& player);
+    void click_inventory_from_chest(const SDL_Event& event, int inventory_x);
+    void click_chest_slot(const SDL_Event& event);
+    void handle_clicking_inventory_chest(const SDL_Event& event);
 
     void handle_mouse_click(const SDL_Event& event);
 

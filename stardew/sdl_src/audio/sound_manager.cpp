@@ -103,7 +103,6 @@ void SoundManager::load_music_config(const std::string& path) {
     }
 }
 
-
 bool SoundManager::play_music(const std::string& id, int loops) {
     auto it = music_tracks.find(id);
     if (it == music_tracks.end())
