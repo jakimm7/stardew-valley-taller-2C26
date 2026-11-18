@@ -15,14 +15,13 @@
 #include "../../common_src/world_map.h"
 #include "../config/game_config.h"
 #include "model/animal_farm.h"
-#include "model/enemy.h"
 #include "model/house.h"
 #include "model/loot.h"
 #include "model/npc.h"
 
 #include "farm.h"
 #include "game_clock.h"
-#include "level_spawner.h"
+#include "mine.h"
 #include "player.h"
 #include "zone_layout.h"
 
@@ -36,18 +35,13 @@ private:
     std::map<std::string, PlayerSave> offline_players;
     House house;
     std::vector<std::unique_ptr<NPC>> npcs;
-    std::vector<std::unique_ptr<Enemy>> enemies;
-    std::vector<std::unique_ptr<Enemy>> fallen;
-    LevelSpawner spawner;
-    uint16_t next_enemy_id = 0;
-    std::set<uint8_t> populated_levels;
+    Mine mine;
     std::vector<LootDrop> loot;  // items tirados en el piso, de todas las zonas
     uint16_t next_loot_id = 0;
     GameClock clock;
     bool minute_is_10_multiple;
     bool new_day_started;
     std::vector<std::string> fainted_at_night;
-    std::unordered_set<uint16_t> hurt_players;
     Farm farm;
     AnimalFarm animals;                 // vacas y gallinas de la granja
     uint16_t cows_ready_today = 0;      // para avisar por el chat al empezar el dia
@@ -55,17 +49,10 @@ private:
     uint16_t crops_thirsty_today = 0;   // idem: cultivos que hay que regar hoy
     bool zone_changed;
     bool loot_changed;
-    void enemies_attack(int ticks);
     void refresh_mine_levels();
     void take_warp(uint16_t player_id);
 
-    void reward_kill(Player& killer, const Enemy& enemy);
-    void remove_dead_enemies();
-    void revive_fallen(int ticks);
-    bool has_hurt_player_near(const Enemy& enemy) const;
-    const Player* chase_target(const Enemy& enemy) const;
     void use_tool(Player& player, uint16_t tool_type, ServerResponseDTO& response);
-    void attack_enemy(Player& player, ServerResponseDTO& response);
     // Si hay una vaca lista en la baldosa de adelante, la ordena y devuelve true.
     bool try_milk(Player& player, ServerResponseDTO& response);
 

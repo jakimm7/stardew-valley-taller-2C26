@@ -20,7 +20,7 @@ GameWorld::GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayou
         zones(zones),
         rng(std::random_device{}()),
         house(zones.get_home(), cfg.house.beds, cfg.house.bed_width, cfg.house.bed_height),
-        spawner(cfg.enemies),
+        mine(cfg, map, zones),
         clock(cfg.server.ticks_per_second, cfg.day.real_minutes_per_day),
         minute_is_10_multiple(false),
         new_day_started(false),
@@ -157,21 +157,7 @@ void GameWorld::change_zone(uint16_t player_id, uint8_t new_zone, uint16_t x, ui
     refresh_mine_levels();
 }
 
-void GameWorld::refresh_mine_levels() {
-    const std::vector<uint8_t>& levels = zones.get_mine_levels();
-    for (size_t depth = 0; depth < levels.size(); depth++) {
-        const uint8_t zone = levels[depth];
-        const bool occupied = !players_in_zone(zone).empty();
-        if (occupied && !populated_levels.contains(zone)) {
-            spawner.populate(map.get_zone(zone), zone, static_cast<int>(depth), next_enemy_id, rng,
-                             enemies);
-            populated_levels.insert(zone);
-        } else if (!occupied && populated_levels.erase(zone) > 0) {
-            std::erase_if(enemies, [zone](const auto& enemy) { return enemy->get_zone() == zone; });
-            std::erase_if(fallen, [zone](const auto& enemy) { return enemy->get_zone() == zone; });
-        }
-    }
-}
+void GameWorld::refresh_mine_levels() { mine.refresh_levels(players, rng); }
 
 ServerResponseDTO GameWorld::player_sleep(uint16_t player_id) {
     Player& player = players.at(player_id);
@@ -235,10 +221,8 @@ ServerResponseDTO GameWorld::build_zone_snapshot(uint16_t player_id) const {
         if (other.get_zone() == player.get_zone())
             dto.entities.push_back(other.to_entity_dto());
     }
-    for (const auto& enemy: enemies) {
-        if (enemy->get_zone() == player.get_zone())
-            dto.entities.push_back(enemy->to_entity_dto());
-    }
+    for (const EntityDTO& enemy: mine.to_entity_dtos(player.get_zone()))
+        dto.entities.push_back(enemy);
     if (player.get_zone() == zones.get_market()) {
         for (const auto& npc: npcs) dto.entities.push_back(npc->to_entity_dto());
     }
@@ -266,20 +250,7 @@ ServerResponseDTO GameWorld::build_player_chat(uint16_t sender_id, const Operati
 }
 
 void GameWorld::update(int ticks_to_advance) {
-    // Frena antes del rango de ataque (que es por eje) para quedar seguro dentro
-    const EnemyMovementConfig& movement = config.enemies.movement;
-    const float stop_distance = config.enemies.attack_range * movement.chase_stop_ratio;
-    for (auto& enemy: enemies) {
-        // Solo persiguen los que pegan cuerpo a cuerpo (la calavera no)
-        const Player* target = enemy->melee_damage() > 0 ? chase_target(*enemy) : nullptr;
-        if (target)
-            enemy->chase(target->get_x(), target->get_y(), ticks_to_advance, stop_distance,
-                         movement);
-        else
-            enemy->wander(ticks_to_advance, rng, movement);
-    }
-    enemies_attack(ticks_to_advance);
-    revive_fallen(ticks_to_advance);
+    mine.update(ticks_to_advance, players, rng);
     animals.update(ticks_to_advance, rng);
 
     new_day_started = false;
@@ -344,29 +315,14 @@ std::vector<ServerResponseDTO> GameWorld::build_stats_updates() const {
     return updates;
 }
 
-bool GameWorld::has_zone_changed() const { return zone_changed || farm.has_changed(); }
+bool GameWorld::has_zone_changed() const {
+    return zone_changed || farm.has_changed() || mine.has_changed();
+}
 
 bool GameWorld::has_loot_changed() const { return loot_changed; }
 
-const std::unordered_set<uint16_t>& GameWorld::get_hurt_players() const { return hurt_players; }
-
-void GameWorld::enemies_attack(int ticks) {
-    hurt_players.clear();
-    for (auto& enemy: enemies) {
-        enemy->cool_down(ticks);
-        const uint16_t damage = enemy->melee_damage();
-        if (damage == 0 || !enemy->can_attack())
-            continue;
-        for (auto& [id, player]: players) {
-            if (player.get_zone() == enemy->get_zone() && !player.is_unconscious() &&
-                enemy->is_near(player.get_x(), player.get_y(), config.enemies.attack_range)) {
-                player.decrease_hp(damage);
-                hurt_players.insert(id);
-                enemy->start_attack_cooldown(config.enemies.attack_cooldown_ticks);
-                break;
-            }
-        }
-    }
+const std::unordered_set<uint16_t>& GameWorld::get_hurt_players() const {
+    return mine.get_hurt_players();
 }
 
 ServerResponseDTO GameWorld::build_stats_update(uint16_t player_id) const {
@@ -513,18 +469,8 @@ ServerResponseDTO GameWorld::pick_up_loot(uint16_t player_id, uint16_t loot_id) 
 }
 
 ServerResponseDTO GameWorld::build_enemy_update(uint8_t zone) {
-    ServerResponseDTO dto{};
-    dto.domain = SERVER_IMPULSE;
-    dto.action = ENTITY_UPDATE;
-    for (auto& enemy: enemies) {
-        if (enemy->get_zone() == zone && enemy->has_moved()) {
-            dto.entities.push_back(enemy->to_entity_dto());
-            enemy->clear_moved();
-        }
-    }
-    return dto;
+    return mine.build_enemy_update(zone);
 }
-
 
 std::vector<ServerResponseDTO> GameWorld::build_night_faint_notices() const {
     std::vector<ServerResponseDTO> notices;
@@ -588,6 +534,7 @@ ServerResponseDTO GameWorld::use_item(uint16_t player_id, uint16_t slot) {
     response.target_id = slot;
     zone_changed = false;
     farm.reset_changed();
+    mine.reset_changed();
     loot_changed = false;
 
     Player& player = players.at(player_id);
@@ -643,7 +590,10 @@ ServerResponseDTO GameWorld::use_item(uint16_t player_id, uint16_t slot) {
 void GameWorld::use_tool(Player& player, uint16_t tool_type, ServerResponseDTO& response) {
     switch (tool_type) {
         case ITEM_SWORD:
-            attack_enemy(player, response);
+            for (const LootDrop& drop: mine.attack(player, rng, response)) {
+                drop_item(drop.zone, drop.pos_x, drop.pos_y, drop.item);
+                loot_changed = true;
+            }
             break;
         case ITEM_SHOVEL:
             farm.till_soil(player, response);
@@ -656,99 +606,6 @@ void GameWorld::use_tool(Player& player, uint16_t tool_type, ServerResponseDTO& 
             response.message = "Todavia no implementado";
             break;
     }
-}
-
-void GameWorld::reward_kill(Player& killer, const Enemy& enemy) {
-    std::bernoulli_distribution drops_gold(
-            config.enemies.gold_drop_chance);  // éxito (q dropee) = config.enemies.gold_drop_chance
-    if (drops_gold(rng)) {  // fracaso ( q no dropee) = 1 - config.enemies.gold_drop_chance
-        std::uniform_int_distribution<uint16_t> amount(config.enemies.min_gold_drop,
-                                                       config.enemies.max_gold_drop);
-        killer.add_gold(amount(rng));
-    }
-
-    if (const std::optional<Item> drop = enemy.roll_drop(rng)) {
-        drop_item(enemy.get_zone(), enemy.get_x(), enemy.get_y(), *drop);
-        loot_changed = true;
-    }
-}
-
-void GameWorld::remove_dead_enemies() {
-    auto first_dead = std::stable_partition(enemies.begin(), enemies.end(),
-                                            [](const auto& enemy) { return !enemy->is_dead(); });
-    if (first_dead == enemies.end())
-        return;
-    for (auto it = first_dead; it != enemies.end(); ++it) {
-        if ((*it)->can_revive())
-            fallen.push_back(std::move(*it));
-    }
-    enemies.erase(first_dead, enemies.end());
-    zone_changed = true;
-}
-
-void GameWorld::revive_fallen(int ticks) {
-    for (auto& enemy: fallen) {
-        if (!enemy->is_reviving() && has_hurt_player_near(*enemy))
-            enemy->start_revival(config.enemies.vampire_revive_ticks);
-        if (enemy->advance_revival(ticks)) {
-            enemies.push_back(std::move(enemy));
-            zone_changed = true;
-        }
-    }
-    std::erase(fallen, nullptr);
-}
-
-bool GameWorld::has_hurt_player_near(const Enemy& enemy) const {
-    return std::any_of(players.begin(), players.end(), [this, &enemy](const auto& entry) {
-        const Player& player = entry.second;
-        return player.get_zone() == enemy.get_zone() &&
-               (player.is_badly_hurt() || player.is_unconscious()) &&
-               enemy.is_near(player.get_x(), player.get_y(), config.enemies.vampire_revive_range);
-    });
-}
-
-void GameWorld::attack_enemy(Player& player, ServerResponseDTO& response) {
-    const uint16_t damage =
-            player.is_badly_hurt() ? config.player.sword_damage / 2 : config.player.sword_damage;
-    bool hit = false;
-    for (auto& enemy: enemies) {
-        if (enemy->is_killable() && enemy->get_zone() == player.get_zone() &&
-            enemy->is_near(player.get_x(), player.get_y(), config.player.sword_range)) {
-            enemy->take_damage(damage);
-            hit = true;
-        }
-    }
-
-    if (!hit) {
-        response.status = STATUS_ERROR;
-        response.message = "No hay ningun enemigo cerca";
-        return;
-    }
-
-    for (const auto& enemy: enemies)
-        if (enemy->is_dead())
-            reward_kill(player, *enemy);
-
-    remove_dead_enemies();
-    player.decrease_hp(config.player.sword_hp_cost);  // pelear cuesta vida, no energia
-    response.status = STATUS_OK;
-}
-
-const Player* GameWorld::chase_target(const Enemy& enemy) const {
-    const Player* target = nullptr;
-    float best_distance = config.enemies.movement.chase_radius;
-    for (const auto& [id, player]: players) {
-        if (player.get_zone() != enemy.get_zone() || player.is_unconscious() ||
-            player.is_sleeping_right_now())
-            continue;
-        const float distance = std::hypot(float(player.get_x()) - enemy.get_x(),
-                                          float(player.get_y()) - enemy.get_y());
-        if (distance <= best_distance) {
-            best_distance = distance;
-            target = &player;
-        }
-    }
-    return target;
 }
 
 ServerResponseDTO GameWorld::chest_action(uint16_t player_id, const OperationDTO& dto) {
