@@ -24,13 +24,15 @@ public:
     ~SoundManager() = default;
 
     void load_sound(const std::string& id, const std::string& path);
-    void load_music(const std::string& id, const std::string& path);
-    void load_music_config(const std::string& path);
     void play_sound(const std::string& id, int loops = 0);
     void stop_sound(const std::string& id);
+
+    void load_music(const std::string& id, const std::string& path);
+    void load_music_config(const std::string& path);
     bool play_music(const std::string& id, int loops = 0);
-    bool is_music_playing() const;
     void stop_music();
+
+    bool is_music_playing() const;
     std::vector<std::string> get_zone_music(const std::string& zone) const;
 };
 

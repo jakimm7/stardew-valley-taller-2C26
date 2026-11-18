@@ -32,6 +32,23 @@ void SoundManager::load_sound(const std::string& id, const std::string& path) {
     }
 }
 
+void SoundManager::play_sound(const std::string& id, int loops) {
+    auto it = sounds.find(id);
+    if (it != sounds.end()) {
+        stop_sound(id);
+        playing_channels[id] = mixer.PlayChannel(-1, *it->second, loops);
+    }
+}
+
+void SoundManager::stop_sound(const std::string& id) {
+    auto channel = playing_channels.find(id);
+    if (channel == playing_channels.end())
+        return;
+
+    mixer.HaltChannel(channel->second);
+    playing_channels.erase(channel);
+}
+
 void SoundManager::load_music(const std::string& id, const std::string& path) {
     if (music_tracks.find(id) != music_tracks.end())
         return;
@@ -86,22 +103,6 @@ void SoundManager::load_music_config(const std::string& path) {
     }
 }
 
-void SoundManager::play_sound(const std::string& id, int loops) {
-    auto it = sounds.find(id);
-    if (it != sounds.end()) {
-        stop_sound(id);
-        playing_channels[id] = mixer.PlayChannel(-1, *it->second, loops);
-    }
-}
-
-void SoundManager::stop_sound(const std::string& id) {
-    auto channel = playing_channels.find(id);
-    if (channel == playing_channels.end())
-        return;
-
-    mixer.HaltChannel(channel->second);
-    playing_channels.erase(channel);
-}
 
 bool SoundManager::play_music(const std::string& id, int loops) {
     auto it = music_tracks.find(id);
