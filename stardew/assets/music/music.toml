@@ -4,6 +4,6 @@ menu = "menu.wav"
 
 [music.zones]
 farm = ["background_music.wav", "spring_day.wav"]
-market = []
-mine = []
+market = ["background_music_market.wav"]
+mine = ["background_music_mine.wav"]
 home = ["background_music_home.wav", "spring_day.wav"]
