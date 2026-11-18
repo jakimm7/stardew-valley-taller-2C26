@@ -34,7 +34,7 @@ Game::Game(int id_jugador, ClientProtocol& protocol, const WorldMap& world_map):
                       return_to_lobby),
         output_handler(id_jugador, window, running, incoming, game_state),
         sound_manager(),
-        sound_player(sound_manager, game_state) {
+        sound_player(sound_manager, game_state, world_map) {
 
     renderers.push_back(&camera_renderer);
     renderers.push_back(&ui_renderer);
