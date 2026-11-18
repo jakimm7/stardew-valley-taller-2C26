@@ -49,21 +49,23 @@ void Farm::till_soil(Player& player, ServerResponseDTO& response) {
 }
 
 // Riega el cultivo de adelante: el proximo dia va a crecer.
-void Farm::water_crop(Player& player, ServerResponseDTO& response) {
+void Farm::water_crop(Player& player, uint16_t minute, ServerResponseDTO& response) {
     const auto tile = tile_in_front(player, response);
     if (!tile)
         return;
 
-    if (!farm_land.water(tile->first, tile->second)) {
+    if (!farm_land.water(tile->first, tile->second, minute)) {
         response.message = "No hay nada para regar ahi";
         return;
     }
     player.spend_energy(config.player.watering_energy_cost);
+    changed = true;  // la parcela pasa a verse regada
     response.status = STATUS_OK;
     response.message = "Regaste el cultivo";
 }
 
-bool Farm::try_harvest(Player& player, ServerResponseDTO& response) {
+bool Farm::try_harvest(Player& player, uint16_t minute, std::mt19937& rng,
+                       ServerResponseDTO& response) {
     if (player.get_zone() != zone)
         return false;
     const auto [tile_x, tile_y] = player.facing_tile();
@@ -72,12 +74,20 @@ bool Farm::try_harvest(Player& player, ServerResponseDTO& response) {
     const auto tx = static_cast<uint16_t>(tile_x);
     const auto ty = static_cast<uint16_t>(tile_y);
 
-    const std::optional<uint16_t> harvest = farm_land.mature_harvest(tx, ty);
+    if (farm_land.clear_withered(tx, ty)) {  // el cultivo seco no da nada: solo se saca
+        changed = true;
+        response.status = STATUS_OK;
+        response.message = "Sacaste el cultivo reseco";
+        return true;
+    }
+
+    const std::optional<Item> harvest =
+            farm_land.mature_harvest(tx, ty, minute, config.crop_quality, rng);
     if (!harvest)
         return false;
 
     // Solo se saca de la tierra si entro en el inventario
-    if (player.get_inventory().add(*harvest, QUALITY_BASE, 1) > 0) {
+    if (player.get_inventory().add(harvest->type, harvest->quality, harvest->quantity) > 0) {
         response.status = STATUS_ERROR;
         response.message = "No tenes lugar en el inventario";
         return true;
@@ -85,7 +95,9 @@ bool Farm::try_harvest(Player& player, ServerResponseDTO& response) {
     farm_land.clear_crop(tx, ty);
     changed = true;  // la parcela vuelve a verse vacia
     response.status = STATUS_OK;
-    response.message = "Cosechaste " + item_name(*harvest);
+    response.message = "Cosechaste " + item_name(harvest->type);
+    if (harvest->quality != QUALITY_BASE)
+        response.message += " (" + quality_name(harvest->quality) + ")";
     return true;
 }
 
@@ -199,7 +211,9 @@ ServerResponseDTO Farm::chest_action(Player& player, const OperationDTO& dto) {
     return response;
 }
 
-void Farm::advance_day() { farm_land.advance_day(); }
+uint16_t Farm::advance_day() { return farm_land.advance_day(); }
+
+uint16_t Farm::thirsty_crops() const { return farm_land.thirsty_crops(); }
 
 std::vector<EntityDTO> Farm::to_entity_dtos() const {
     std::vector<EntityDTO> entities = farm_land.to_entity_dtos();
