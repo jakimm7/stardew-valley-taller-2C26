@@ -55,6 +55,7 @@ milk = 30
 egg = 3
 cow = 80
 chicken = 20
+quality_multipliers = [1.0, 1.25, 2.0, 4.0, 8.0]  # base, buena, excelente, increible, perfecta
 
 # Comerciantes: `sells` es todo lo que pueden vender (item y precio para el jugador);
 # cada dia nuevo ofrecen `offers_per_day` de esos, elegidos al azar.
@@ -119,6 +120,20 @@ potato_days = 3
 pumpkin_days = 6
 sprout_ratio = 0.5  # fraccion del crecimiento que se ve como brote (entre 0 y 1)
 dry_days_to_wither = 2  # dias seguidos sin regar hasta que el cultivo se reseca (los maduros no)
+
+# Calidad de los cultivos al cosecharlos (enunciado: rapidez del riego, de la cosecha y suerte).
+# puntaje = min(1, (water_weight * riego + (1 - water_weight) * cosecha) * suerte), todo entre 0 y 1:
+#   riego   = 1 - retraso promedio del riego / largo del dia (un dia sin regar cuenta el dia entero)
+#   cosecha = 1 - minutos desde que maduro / (harvest_grace_days dias)
+[crop_quality]
+water_weight = 0.6          # peso del riego en el puntaje; el resto es la rapidez de la cosecha
+harvest_grace_days = 2      # esperar esto o mas para cosechar da puntaje de cosecha 0
+luck_min = 0.85             # multiplicador de suerte al azar entre luck_min y luck_max
+luck_max = 1.15
+good = 0.5                  # puntaje minimo para cada calidad
+excellent = 0.7
+incredible = 0.85
+perfect = 0.95
 
 # Cofres con oro en la mazmorra (cueva). Se abren con la tecla E, como levantar un item.
 # Cada dia nuevo desaparecen los que no se abrieron y aparecen per_day nuevos al azar en el area.

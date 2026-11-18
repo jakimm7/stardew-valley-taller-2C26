@@ -23,6 +23,7 @@ struct GameConfig {
     ShopConfig shop;
     EnemiesConfig enemies;
     CropsConfig crops;
+    CropQualityConfig crop_quality;
     ChestsConfig chests;
     StorageChestsConfig storage_chests;
     AnimalsConfig animals;

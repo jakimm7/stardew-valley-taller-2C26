@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <map>
 #include <optional>
+#include <random>
 #include <utility>
 #include <vector>
 
@@ -11,6 +12,7 @@
 #include "../game_saver.h"
 
 #include "crop.h"
+#include "item.h"
 
 class FarmLand {
 private:
@@ -21,10 +23,13 @@ public:
     bool is_tilled(uint16_t tile_x, uint16_t tile_y) const;
     bool plant(uint16_t tile_x, uint16_t tile_y, const Crop& crop);
 
-    // Riega el cultivo de esa baldosa. False si no hay cultivo, ya estaba regado o esta maduro.
-    bool water(uint16_t tile_x, uint16_t tile_y);
-    // Item que da el cultivo de esa baldosa si esta maduro; nullopt si no hay nada para cosechar.
-    std::optional<uint16_t> mature_harvest(uint16_t tile_x, uint16_t tile_y) const;
+    // Riega el cultivo de esa baldosa a `minute` minutos del dia. False si no hay cultivo, ya
+    // estaba regado, esta maduro o reseco.
+    bool water(uint16_t tile_x, uint16_t tile_y, uint16_t minute);
+    // Item (con su calidad) que da el cultivo de esa baldosa si se cosecha ahora, a `minute`
+    // minutos del dia; nullopt si no hay nada maduro para cosechar.
+    std::optional<Item> mature_harvest(uint16_t tile_x, uint16_t tile_y, uint16_t minute,
+                                       const CropQualityConfig& cfg, std::mt19937& rng) const;
     // Saca el cultivo y deja la tierra arada, lista para volver a plantar.
     void clear_crop(uint16_t tile_x, uint16_t tile_y);
     // Si el cultivo de esa baldosa se reseco, lo saca y devuelve true.

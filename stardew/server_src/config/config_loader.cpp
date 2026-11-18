@@ -30,6 +30,7 @@ GameConfig ConfigLoader::load() const {
                    .shop = load_shop(),
                    .enemies = load_enemies(),
                    .crops = load_crops(),
+                   .crop_quality = load_crop_quality(),
                    .chests = load_chests(),
                    .storage_chests = load_storage_chests(),
                    .animals = load_animals()};
@@ -145,6 +146,16 @@ PricesConfig ConfigLoader::load_prices() const {
     cfg.egg = require<uint16_t>(section, "egg");
     cfg.cow = require<uint16_t>(section, "cow");
     cfg.chicken = require<uint16_t>(section, "chicken");
+
+    const toml::array* multipliers = section["quality_multipliers"].as_array();
+    if (!multipliers || multipliers->size() != cfg.quality_multipliers.size())
+        throw std::runtime_error("config: prices.quality_multipliers debe tener 5 valores");
+    for (size_t i = 0; i < cfg.quality_multipliers.size(); i++) {
+        const std::optional<double> value = (*multipliers)[i].value<double>();
+        if (!value || *value <= 0.0)
+            throw std::runtime_error("config: prices.quality_multipliers debe ser positivo");
+        cfg.quality_multipliers[i] = static_cast<float>(*value);
+    }
     return cfg;
 }
 
@@ -280,6 +291,25 @@ CropsConfig ConfigLoader::load_crops() const {
     cfg.pumpkin_days = load_crop_days(section, "pumpkin_days");
     cfg.sprout_ratio = load_chance(section, "sprout_ratio");
     cfg.dry_days_to_wither = load_crop_days(section, "dry_days_to_wither");
+    return cfg;
+}
+
+CropQualityConfig ConfigLoader::load_crop_quality() const {
+    auto section = data["crop_quality"];
+    CropQualityConfig cfg{};
+    cfg.water_weight = load_chance(section, "water_weight");
+    cfg.harvest_grace_days = load_crop_days(section, "harvest_grace_days");
+    cfg.luck_min = load_positive(section, "luck_min");
+    cfg.luck_max = load_positive(section, "luck_max");
+    if (cfg.luck_min > cfg.luck_max)
+        throw std::runtime_error("config: crop_quality.luck_min no puede ser mayor a luck_max");
+    cfg.good = load_chance(section, "good");
+    cfg.excellent = load_chance(section, "excellent");
+    cfg.incredible = load_chance(section, "incredible");
+    cfg.perfect = load_chance(section, "perfect");
+    if (!(cfg.good <= cfg.excellent && cfg.excellent <= cfg.incredible &&
+          cfg.incredible <= cfg.perfect))
+        throw std::runtime_error("config: crop_quality: los umbrales deben ir en orden creciente");
     return cfg;
 }
 

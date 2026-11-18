@@ -132,6 +132,15 @@ void GameSaver::save(const WorldSave& state) {
             write_value<uint8_t>(out, tile.withered ? 1 : 0);
         }
 
+        // Datos para la calidad de cada tile, en el mismo orden (un save de antes termina antes)
+        write_value<uint16_t>(out, static_cast<uint16_t>(state.tilled_tiles.size()));
+        for (const TileSave& tile: state.tilled_tiles) {
+            write_value<uint16_t>(out, tile.watered_at);
+            write_value<uint32_t>(out, tile.water_delay_total);
+            write_value<uint16_t>(out, tile.days_needing_water);
+            write_value<uint16_t>(out, tile.days_waiting_harvest);
+        }
+
         if (!out) {
             std::cerr << "Error escribiendo " << tmp_path << "\n";
             return;
@@ -244,6 +253,23 @@ std::optional<WorldSave> GameSaver::load() const {
         if (i < state.tilled_tiles.size()) {
             state.tilled_tiles[i].days_dry = days_dry;
             state.tilled_tiles[i].withered = withered;
+        }
+    }
+
+    // Save de antes de la calidad: los cultivos cuentan como regados y cosechados a tiempo
+    const bool has_quality = in && in.peek() != std::ifstream::traits_type::eof();
+    const uint16_t quality_count = has_quality ? read_value<uint16_t>(in) : 0;
+    for (uint16_t i = 0; i < quality_count; i++) {
+        const uint16_t watered_at = read_value<uint16_t>(in);
+        const uint32_t water_delay_total = read_value<uint32_t>(in);
+        const uint16_t days_needing_water = read_value<uint16_t>(in);
+        const uint16_t days_waiting_harvest = read_value<uint16_t>(in);
+        if (i < state.tilled_tiles.size()) {
+            TileSave& tile = state.tilled_tiles[i];
+            tile.watered_at = watered_at;
+            tile.water_delay_total = water_delay_total;
+            tile.days_needing_water = days_needing_water;
+            tile.days_waiting_harvest = days_waiting_harvest;
         }
     }
 

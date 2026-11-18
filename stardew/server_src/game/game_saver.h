@@ -34,6 +34,11 @@ struct TileSave {
     bool watered = false;     // si se rego hoy
     uint16_t days_dry = 0;    // dias seguidos sin regar (va al final del archivo)
     bool withered = false;    // si se reseco (va al final del archivo)
+    // Para la calidad al cosechar (tambien al final del archivo)
+    uint16_t watered_at = 0;            // minuto del dia en que se rego hoy
+    uint32_t water_delay_total = 0;     // suma de los retrasos del riego (min)
+    uint16_t days_needing_water = 0;    // dias que pidio agua
+    uint16_t days_waiting_harvest = 0;  // dias que espero maduro sin cosecharse
 };
 
 // Cofre colocado en la granja con lo que tiene adentro (un elemento por slot, vacios incluidos).

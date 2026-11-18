@@ -770,7 +770,7 @@ void GameWorld::water_crop(Player& player, ServerResponseDTO& response) {
     if (!tile)
         return;
 
-    if (!farm_land.water(tile->first, tile->second)) {
+    if (!farm_land.water(tile->first, tile->second, clock.minutes_today())) {
         response.message = "No hay nada para regar ahi";
         return;
     }
@@ -798,12 +798,13 @@ bool GameWorld::try_harvest(Player& player, ServerResponseDTO& response) {
         return true;
     }
 
-    const std::optional<uint16_t> harvest = farm_land.mature_harvest(tx, ty);
+    const std::optional<Item> harvest =
+            farm_land.mature_harvest(tx, ty, clock.minutes_today(), config.crop_quality, rng);
     if (!harvest)
         return false;
 
     // Solo se saca de la tierra si entro en el inventario
-    if (player.get_inventory().add(*harvest, QUALITY_BASE, 1) > 0) {
+    if (player.get_inventory().add(harvest->type, harvest->quality, harvest->quantity) > 0) {
         response.status = STATUS_ERROR;
         response.message = "No tenes lugar en el inventario";
         return true;
@@ -811,7 +812,9 @@ bool GameWorld::try_harvest(Player& player, ServerResponseDTO& response) {
     farm_land.clear_crop(tx, ty);
     zone_changed = true;  // la parcela vuelve a verse vacia
     response.status = STATUS_OK;
-    response.message = "Cosechaste " + item_name(*harvest);
+    response.message = "Cosechaste " + item_name(harvest->type);
+    if (harvest->quality != QUALITY_BASE)
+        response.message += " (" + quality_name(harvest->quality) + ")";
     return true;
 }
 

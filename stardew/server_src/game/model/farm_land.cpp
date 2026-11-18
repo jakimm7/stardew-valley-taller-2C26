@@ -55,6 +55,10 @@ std::vector<TileSave> FarmLand::to_save() const {
             save.watered = crop->is_watered();
             save.days_dry = crop->get_days_dry();
             save.withered = crop->is_withered();
+            save.watered_at = crop->get_watered_at();
+            save.water_delay_total = crop->get_water_delay_total();
+            save.days_needing_water = crop->get_days_needing_water();
+            save.days_waiting_harvest = crop->get_days_waiting_harvest();
         }
         tiles.push_back(save);
     }
@@ -66,22 +70,26 @@ void FarmLand::load(const std::vector<TileSave>& tiles, const CropsConfig& crops
     for (const TileSave& tile: tiles) {
         std::optional<Crop> crop;
         if (tile.seed != ITEM_NONE)
-            crop = Crop::from_save(tile.seed, tile.days_grown, tile.watered, tile.days_dry,
-                                   tile.withered, crops_config);
+            crop = Crop::from_save(tile, crops_config);
         tilled_tiles.emplace(std::pair{tile.x, tile.y}, crop);
     }
 }
 
-bool FarmLand::water(uint16_t tile_x, uint16_t tile_y) {
+bool FarmLand::water(uint16_t tile_x, uint16_t tile_y, uint16_t minute) {
     auto tile = tilled_tiles.find({tile_x, tile_y});
-    return tile != tilled_tiles.end() && tile->second && tile->second->water();
+    return tile != tilled_tiles.end() && tile->second && tile->second->water(minute);
 }
 
-std::optional<uint16_t> FarmLand::mature_harvest(uint16_t tile_x, uint16_t tile_y) const {
+std::optional<Item> FarmLand::mature_harvest(uint16_t tile_x, uint16_t tile_y, uint16_t minute,
+                                             const CropQualityConfig& cfg,
+                                             std::mt19937& rng) const {
     auto tile = tilled_tiles.find({tile_x, tile_y});
     if (tile == tilled_tiles.end() || !tile->second || !tile->second->is_mature())
         return std::nullopt;
-    return tile->second->harvest_item();
+    const Crop& crop = *tile->second;
+    return Item{.type = crop.harvest_item(),
+                .quality = crop.harvest_quality(minute, cfg, rng),
+                .quantity = 1};
 }
 
 void FarmLand::clear_crop(uint16_t tile_x, uint16_t tile_y) {

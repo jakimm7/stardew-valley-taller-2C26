@@ -15,4 +15,16 @@ struct CropsConfig {
     uint16_t dry_days_to_wither;
 };
 
+// Como se calcula la calidad al cosechar ([crop_quality] en server.toml).
+struct CropQualityConfig {
+    double water_weight;          // peso del riego en el puntaje (el resto es la cosecha)
+    uint16_t harvest_grace_days;  // esperar esto o mas para cosechar da puntaje de cosecha 0
+    double luck_min;              // la suerte multiplica el puntaje, al azar en [min, max]
+    double luck_max;
+    double good;                  // puntaje minimo (0 a 1) para cada calidad
+    double excellent;
+    double incredible;
+    double perfect;
+};
+
 #endif
