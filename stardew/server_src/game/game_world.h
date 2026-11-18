@@ -60,6 +60,7 @@ private:
     bool loot_changed;
     void enemies_attack(int ticks);
     void refresh_mine_levels();
+    void take_warp(uint16_t player_id);
 
     void reward_kill(Player& killer, const Enemy& enemy);
     void remove_dead_enemies();
@@ -94,6 +95,7 @@ public:
     ServerResponseDTO decrease_player_energy(uint16_t player_id, uint16_t reason);
     ServerResponseDTO increase_player_gold(uint16_t player_id, uint16_t amount);
     void change_zone(uint16_t player_id, uint8_t new_zone);
+    void change_zone(uint16_t player_id, uint8_t new_zone, uint16_t x, uint16_t y);
     ServerResponseDTO player_sleep(uint16_t player_id);
     // Cada comerciante sortea lo que ofrece hoy.
     void restock_merchants();

@@ -88,7 +88,27 @@ ServerResponseDTO GameWorld::move_player(uint16_t player_id, uint8_t direction) 
     player.move(direction, config.player.player_step);
     const Zone& zone = map.get_zone(player.get_zone());
     player.clamp_position(zone.get_cols() * TILE_SIZE, zone.get_rows() * TILE_SIZE);
+    take_warp(player_id);
     return player.build_movement_dto();
+}
+
+void GameWorld::take_warp(uint16_t player_id) {
+    const Player& player = players.at(player_id);
+    const Zone& zone = map.get_zone(player.get_zone());
+    const int tile_x = (player.get_x() + PLAYER_WIDTH / 2) / TILE_SIZE;
+    const int tile_y = (player.get_y() + PLAYER_HEIGHT - 1) / TILE_SIZE;
+    const std::vector<Warp>& warps = zone.get_warps();
+    auto warp = std::find_if(warps.begin(), warps.end(), [tile_x, tile_y](const Warp& w) {
+        return w.x == tile_x && w.y == tile_y;
+    });
+    if (warp == warps.end())
+        return;
+    const int destination = map.zone_index(warp->to_zone);
+    if (destination == -1)
+        return;
+    change_zone(player_id, static_cast<uint8_t>(destination),
+                static_cast<uint16_t>(warp->to_x * TILE_SIZE),
+                static_cast<uint16_t>(warp->to_y * TILE_SIZE));
 }
 
 ServerResponseDTO GameWorld::decrease_player_hp(uint16_t player_id, uint16_t damage) {
@@ -125,8 +145,12 @@ ServerResponseDTO GameWorld::increase_player_gold(uint16_t player_id, uint16_t a
 }
 
 void GameWorld::change_zone(uint16_t player_id, uint8_t new_zone) {
+    change_zone(player_id, new_zone, config.player.zone_spawn_x, config.player.zone_spawn_y);
+}
+
+void GameWorld::change_zone(uint16_t player_id, uint8_t new_zone, uint16_t x, uint16_t y) {
     Player& player = players.at(player_id);
-    player.change_zone(new_zone, config.player.zone_spawn_x, config.player.zone_spawn_y);
+    player.change_zone(new_zone, x, y);
     const Zone& zone = map.get_zone(new_zone);
     player.clamp_position(zone.get_cols() * TILE_SIZE, zone.get_rows() * TILE_SIZE);
     refresh_mine_levels();
