@@ -7,6 +7,7 @@ target_sources(taller_server PRIVATE
         game/farm.cpp
         game/mine.cpp
         game/ChatRouter.cpp
+        game/gift_exchange.cpp
         game/game_clock.cpp
         game/game_saver.cpp
         game/zone_layout.cpp

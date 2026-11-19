@@ -21,6 +21,7 @@
 
 #include "farm.h"
 #include "game_clock.h"
+#include "gift_exchange.h"
 #include "mine.h"
 #include "player.h"
 #include "zone_layout.h"
@@ -50,6 +51,8 @@ private:
     uint16_t crops_thirsty_now = 0;     // cultivos que volvieron a pedir agua en el dia
     bool thirst_notice_pending = false;  // empezo una ventana de riego: hay que avisar
     bool farm_refresh_pending = false;   // hay que reenviar la granja (cambio quien pide agua)
+    GiftExchange gifts;                       // regalos entre jugadores pendientes de respuesta
+    std::vector<GiftDelivery> gift_notices;   // avisos de regalos que vencieron o se cancelaron
     bool zone_changed;
     bool loot_changed;
     void refresh_mine_levels();
@@ -106,6 +109,10 @@ public:
     std::vector<ServerResponseDTO> build_night_faint_notices() const;
     // Avisos de la granja al empezar el dia: vacas listas y cultivos resecos.
     std::vector<ServerResponseDTO> build_farm_notices() const;
+    // INTERACT/PLAYER: ofrecer, aceptar o rechazar un regalo. Devuelve a quien mandarle que.
+    std::vector<GiftDelivery> gift_action(uint16_t player_id, const OperationDTO& dto);
+    // Avisos de regalos que vencieron o se cancelaron (porque alguien se fue), una sola vez.
+    std::vector<GiftDelivery> take_gift_notices();
     // Aviso (una sola vez) de que hay cultivos que volvieron a pedir agua en el dia.
     std::vector<ServerResponseDTO> take_thirst_notices();
     // true (una vez) si empezo una ventana de riego: hay que reenviar el snapshot de la granja.

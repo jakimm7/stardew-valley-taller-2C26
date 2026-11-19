@@ -26,6 +26,7 @@ GameWorld::GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayou
         new_day_started(false),
         farm(cfg, zones.get_farm()),
         animals(cfg.animals, map.get_zone(zones.get_farm())),
+        gifts(cfg.gifts, cfg.server.ticks_per_second),
         zone_changed(false),
         loot_changed(false) {
     npcs.push_back(std::make_unique<Marnie>(NPC_MARNIE, cfg.npcs.marnie.x, cfg.npcs.marnie.y,
@@ -62,6 +63,8 @@ void GameWorld::add_player(uint16_t player_id, const std::string& name,
 }
 
 void GameWorld::remove_player(uint16_t player_id) {
+    for (GiftDelivery& notice: gifts.cancel_for(player_id, players))
+        gift_notices.push_back(std::move(notice));
     const Player& player = players.at(player_id);
     offline_players[player.get_name()] = player.to_save();
     players.erase(player_id);
@@ -328,6 +331,8 @@ ServerResponseDTO GameWorld::build_player_chat(uint16_t sender_id, const Operati
 void GameWorld::update(int ticks_to_advance) {
     mine.update(ticks_to_advance, players, rng);
     animals.update(ticks_to_advance, rng);
+    for (GiftDelivery& notice: gifts.update(ticks_to_advance, players))
+        gift_notices.push_back(std::move(notice));
 
     new_day_started = false;
     fainted_at_night.clear();
@@ -734,6 +739,16 @@ ServerResponseDTO farm_notice(const std::string& message) {
     return notice;
 }
 }  // namespace
+
+std::vector<GiftDelivery> GameWorld::gift_action(uint16_t player_id, const OperationDTO& dto) {
+    return gifts.handle(player_id, dto, players);
+}
+
+std::vector<GiftDelivery> GameWorld::take_gift_notices() {
+    std::vector<GiftDelivery> notices = std::move(gift_notices);
+    gift_notices.clear();
+    return notices;
+}
 
 std::vector<ServerResponseDTO> GameWorld::take_thirst_notices() {
     std::vector<ServerResponseDTO> notices;

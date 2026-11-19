@@ -173,3 +173,9 @@ wander_speed = 0.5             # px por tick
 wander_radius = 64.0           # cuanto se alejan de donde aparecieron
 wander_min_wait_ticks = 60
 wander_max_wait_ticks = 180
+
+# Regalos entre jugadores: con el item seleccionado, click sobre otro jugador cercano.
+# Las herramientas y la cama no se pueden regalar. Se regala el stack entero del slot.
+[gifts]
+range = 64           # px entre los dos jugadores
+offer_seconds = 30   # segundos reales que tiene el otro para aceptar o rechazar

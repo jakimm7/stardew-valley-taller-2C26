@@ -208,6 +208,10 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
         case MERCHANT:
             clients_manager.send_to(player_id, world.talk_to_npc(player_id, dto.target_id));
             break;
+        case PLAYER:  // regalos: ofrecer, aceptar o rechazar
+            for (const GiftDelivery& delivery: world.gift_action(player_id, dto))
+                clients_manager.send_to(delivery.player_id, delivery.response);
+            break;
         case CHEST:
             clients_manager.send_to(player_id, world.chest_action(player_id, dto));
             break;
@@ -249,6 +253,12 @@ void GameLoop::handle_leave(uint16_t player_id) {
     world.remove_player(player_id);
     saver.save(world.build_save());
     send_zone_snapshots(zone);
+    send_gift_notices();  // al otro jugador de un regalo pendiente: se cancelo
+}
+
+void GameLoop::send_gift_notices() {
+    for (const GiftDelivery& notice: world.take_gift_notices())
+        clients_manager.send_to(notice.player_id, notice.response);
 }
 
 void GameLoop::update_game_state(int ticks_to_advance) {
@@ -272,6 +282,8 @@ void GameLoop::update_game_state(int ticks_to_advance) {
     ServerResponseDTO animals = world.build_animal_update();
     if (!animals.entities.empty())
         send_to_zone(world.get_farm_zone(), animals);
+
+    send_gift_notices();
 
     // Empezo una ventana de riego: los cultivos vuelven a pedir agua
     for (const ServerResponseDTO& notice: world.take_thirst_notices())

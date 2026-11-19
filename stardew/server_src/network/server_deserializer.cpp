@@ -102,9 +102,11 @@ Interact_SD::Interact_SD(Protocol& protocol): ServerDeserializer(protocol) {
         OperationDTO operationDTO;
         operationDTO.domain = INTERACT;
         operationDTO.action = PLAYER;
-        // PLAYER: aceptar/rechazar regalo; CROP: regar/cosechar
+        // Regalos: GIFT_OFFER, GIFT_ACCEPT o GIFT_REJECT
         operationDTO.sub_action = this->protocol.receive_uint8();
-        operationDTO.target_id = this->protocol.receive_uint16();  // PLAYER_ID o CROP_ID
+        // OFFER: a quien se le regala. ACCEPT/REJECT: quien hizo el regalo
+        operationDTO.target_id = this->protocol.receive_uint16();
+        operationDTO.sub_target_id = this->protocol.receive_uint16();  // OFFER: slot a regalar
         return operationDTO;
     };
 

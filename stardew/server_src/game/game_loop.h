@@ -30,6 +30,8 @@ private:
     void handle_operation(const PlayerOperation& operation);
     void handle_join(uint16_t player_id, const OperationDTO& dto);
     void handle_leave(uint16_t player_id);
+    // Manda los avisos de regalos que vencieron o se cancelaron.
+    void send_gift_notices();
     void handle_interact(uint16_t player_id, const OperationDTO& dto);
     void handle_faint(uint16_t player_id);
     void update_game_state(int ticks_to_advance);

@@ -36,6 +36,17 @@ uint8_t Inventory::add(uint16_t type, uint8_t quality, uint8_t quantity) {
     return quantity;
 }
 
+bool Inventory::can_add(uint16_t type, uint8_t quality, uint8_t quantity) const {
+    int space = 0;
+    for (const auto& slot: slots) {
+        if (!slot)
+            space += MAX_STACK;
+        else if (slot->type == type && slot->quality == quality)
+            space += MAX_STACK - slot->quantity;
+    }
+    return space >= quantity;
+}
+
 bool Inventory::remove(size_t slot, uint8_t quantity) {
     if (slot >= slots.size() || !slots[slot])
         return false;

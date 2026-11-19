@@ -33,7 +33,8 @@ GameConfig ConfigLoader::load() const {
                    .crop_quality = load_crop_quality(),
                    .chests = load_chests(),
                    .storage_chests = load_storage_chests(),
-                   .animals = load_animals()};
+                   .animals = load_animals(),
+                   .gifts = load_gifts()};
 
     if (cfg.house.beds.size() < cfg.server.max_players)
         throw std::runtime_error("config: house.beds debe tener al menos max_players camas");
@@ -376,5 +377,15 @@ AnimalsConfig ConfigLoader::load_animals() const {
     if (cfg.wander_min_wait_ticks < 0 || cfg.wander_min_wait_ticks > cfg.wander_max_wait_ticks)
         throw std::runtime_error(
                 "config: animals.wander_min_wait_ticks debe ser >= 0 y <= wander_max_wait_ticks");
+    return cfg;
+}
+
+GiftsConfig ConfigLoader::load_gifts() const {
+    auto section = data["gifts"];
+    GiftsConfig cfg{};
+    cfg.range = require<uint16_t>(section, "range");
+    cfg.offer_seconds = require<uint16_t>(section, "offer_seconds");
+    if (cfg.range == 0 || cfg.offer_seconds == 0)
+        throw std::runtime_error("config: gifts.range y gifts.offer_seconds deben ser mayores a 0");
     return cfg;
 }

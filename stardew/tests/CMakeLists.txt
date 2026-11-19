@@ -5,12 +5,17 @@ target_sources(taller_tests
         test_connection.cpp
         session_admin_test.cpp
         crop_test.cpp
+        gift_test.cpp
         # chest_test.cpp
         # vampire_test.cpp
         ../server_src/game/model/enemy.cpp
         ../server_src/game/model/item.cpp
         ../server_src/game/model/crop.cpp
         ../server_src/game/model/farm_land.cpp
+        ../server_src/game/model/inventory.cpp
+        ../server_src/game/model/furniture/bed.cpp
+        ../server_src/game/player.cpp
+        ../server_src/game/gift_exchange.cpp
         ../server_src/game/model/enemies/vampire.cpp
         ../server_src/game/model/enemies/vampire_female.cpp
         ../server_src/game/model/enemies/vampire_male.cpp

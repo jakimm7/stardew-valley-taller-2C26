@@ -66,6 +66,15 @@ Interact_SS::Interact_SS(Protocol& protocol): ServerSerializer(protocol) {
         this->protocol.send_string(dto.message);
     };
 
+    // Respuesta a quien ofrece, acepta o rechaza un regalo
+    actionDispatcher[PLAYER] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_uint8(dto.status);
+        this->protocol.send_uint8(dto.sub_action);  // GIFT_OFFER/ACCEPT/REJECT
+        this->protocol.send_uint16(dto.target_id);  // el otro jugador del regalo
+        this->dto_codec.send_items(dto.items);      // inventario actualizado
+        this->protocol.send_string(dto.message);
+    };
+
     actionDispatcher[INVENTORY] = [this](const ServerResponseDTO& dto) {
         this->protocol.send_uint8(dto.status);
         this->protocol.send_uint8(dto.sub_action);  // OBJECT o FURNITURE
@@ -164,6 +173,23 @@ ServerImpulse_SS::ServerImpulse_SS(Protocol& protocol): ServerSerializer(protoco
 
     actionDispatcher[LOOT_UPDATE] = [this](const ServerResponseDTO& dto) {
         this->dto_codec.send_loot(dto.loot);  // todo el loot de la zona
+    };
+
+    // A quien recibe: alguien le ofrece un regalo (para mostrar aceptar/rechazar)
+    actionDispatcher[GIFT_OFFERED] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_uint16(dto.actor_id);     // quien regala: target_id al responder
+        this->protocol.send_string(dto.sender_name);  // su nombre
+        this->dto_codec.send_items(dto.items);        // el item ofrecido (un solo slot)
+        this->protocol.send_string(dto.message);
+    };
+
+    // Al otro jugador de un regalo: como termino (aceptado, rechazado, vencido o cancelado)
+    actionDispatcher[GIFT_RESULT] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_uint8(dto.status);
+        this->protocol.send_uint8(dto.sub_action);    // GIFT_ACCEPT/REJECT/EXPIRED/CANCELLED
+        this->protocol.send_string(dto.sender_name);  // el otro jugador
+        this->dto_codec.send_items(dto.items);        // inventario actualizado
+        this->protocol.send_string(dto.message);
     };
 
     // actionDispatcher[DAY_UPDATE] = [this](const ServerResponseDTO& dto) {};

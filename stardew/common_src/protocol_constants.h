@@ -85,6 +85,8 @@ constexpr uint8_t CHAT_UPDATE = 2;
 constexpr uint8_t ENTITY_UPDATE = 3;
 constexpr uint8_t DAY_UPDATE = 4;
 constexpr uint8_t LOOT_UPDATE = 5;
+constexpr uint8_t GIFT_OFFERED = 6;  // a quien recibe: alguien le ofrece un regalo
+constexpr uint8_t GIFT_RESULT = 7;   // como termino un regalo (aceptado, rechazado, vencido...)
 
 // Targets (entidades) del dominio de INTERACT
 constexpr uint8_t PLAYER = 0;
@@ -103,6 +105,13 @@ constexpr uint8_t LOOT = 10;
 constexpr uint8_t CHEST_OPEN = 0;   // ver el contenido del cofre
 constexpr uint8_t CHEST_STORE = 1;  // guardar: del slot del inventario al cofre
 constexpr uint8_t CHEST_TAKE = 2;   // sacar: del slot del cofre al inventario
+
+// Sub-acciones de INTERACT/PLAYER (regalos). Tambien van en GIFT_RESULT para decir como termino.
+constexpr uint8_t GIFT_OFFER = 0;      // ofrecer el item del slot a otro jugador
+constexpr uint8_t GIFT_ACCEPT = 1;     // aceptar el regalo que ofrecio target_id
+constexpr uint8_t GIFT_REJECT = 2;     // rechazar el regalo que ofrecio target_id
+constexpr uint8_t GIFT_EXPIRED = 3;    // solo en GIFT_RESULT: nadie respondio a tiempo
+constexpr uint8_t GIFT_CANCELLED = 4;  // solo en GIFT_RESULT: el otro se fue o ya no tiene el item
 
 // Targets del dominio de CHAT
 constexpr uint8_t MERCHANT_CHAT = 0;
