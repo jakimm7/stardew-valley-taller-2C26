@@ -69,4 +69,8 @@ struct EnemySprite {
     const char* path;
     int x, y, width, height;
 };
+
+struct RockFrame {
+    int x, dy, w, h;
+};
 #endif

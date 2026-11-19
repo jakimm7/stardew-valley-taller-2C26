@@ -3,6 +3,8 @@
 
 #include <SDL2/SDL.h>  // Si no lo pongo no me corre las flags
 
+#include "sdl_structs.h"
+
 namespace SDL_Constants {
 // Tamaño de pantalla
 constexpr int WINDOW_WIDTH = 1200;
@@ -320,6 +322,12 @@ constexpr int PAUSE_PADDING = 24;
 constexpr int PAUSE_SIZE = 26;
 constexpr int PAUSE_POS_Y = MENU_DIALOG_Y + PAUSE_PADDING;
 constexpr char MULTIPLAYER_CODE[] = "Codigo multiplayer: ";
+
+// Recorte para minerales
+constexpr char PATH_ORE_ROCKS[] = "assets/img/Caverns/Mining/ore.png";
+constexpr int ORE_ROW_HEIGHT = 32;
+constexpr int ORE_FIRST_ROW_Y = 2;
+constexpr RockFrame FRAMES[] = {{4, 0, 26, 25}, {37, 3, 24, 22}, {72, 9, 18, 16}};
 }  // namespace SDL_Constants
 
 #endif  // SDL_CONSTANTS_H
