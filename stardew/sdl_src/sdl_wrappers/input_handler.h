@@ -7,6 +7,7 @@
 #include "../../common_src/queue.h"
 #include "../../common_src/world_map.h"
 
+#include "../audio/sound_manager.h"
 #include "game_state.h"
 
 class InputHandler {
@@ -16,7 +17,9 @@ private:
     std::atomic<bool>& is_running;
     GameState& game_state;
     const WorldMap& world_map;
+    SoundManager& sound_manager;
     bool& menu_open;
+    bool& sound_settings_open;
     bool& chest_open;
     bool& return_to_lobby;
     bool writing_chat = false;
@@ -46,8 +49,9 @@ private:
 
 public:
     InputHandler(int id, Queue<OperationDTO>& queue, std::atomic<bool>& running_flag,
-                 GameState& game_state, const WorldMap& world_map, bool& menu_open,
-                 bool& chest_open, bool& return_to_lobby);
+                 GameState& game_state, const WorldMap& world_map, SoundManager& sound_manager,
+                 bool& menu_open, bool& sound_settings_open, bool& chest_open,
+                 bool& return_to_lobby);
 
     void poll_events();
 };

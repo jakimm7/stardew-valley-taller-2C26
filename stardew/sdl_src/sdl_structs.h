@@ -63,6 +63,8 @@ struct SoundChart {
     bool player_click = false;
     bool player_pickup_item = false;
     bool player_milk = false;
+    bool player_cut = false;
+    bool player_discover_mineral = false;
 };
 
 struct EnemySprite {

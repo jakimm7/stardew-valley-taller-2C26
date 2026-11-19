@@ -17,14 +17,17 @@ using namespace Protocol_constants;
 using namespace SDL_Constants;
 
 InputHandler::InputHandler(int id, Queue<OperationDTO>& queue, std::atomic<bool>& running_flag,
-                           GameState& state, const WorldMap& map, bool& menu_open_flag,
+                           GameState& state, const WorldMap& map, SoundManager& audio,
+                           bool& menu_open_flag, bool& sound_settings_open_flag,
                            bool& chest_open_flag, bool& return_to_lobby_flag):
         my_id(id),
         outgoing_queue(queue),
         is_running(running_flag),
         game_state(state),
         world_map(map),
+        sound_manager(audio),
         menu_open(menu_open_flag),
+        sound_settings_open(sound_settings_open_flag),
         chest_open(chest_open_flag),
         return_to_lobby(return_to_lobby_flag) {
     // SDL arranca con el ingreso de texto activado: lo apagamos hasta que se abra el chat,
@@ -150,6 +153,10 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
 
     if (menu_open) {
         if (event.key.keysym.sym == SDLK_ESCAPE) {
+            if (sound_settings_open) {
+                sound_settings_open = false;
+                return;
+            }
             menu_open = false;
             game_state.close_menu();
             game_state.clear_menu_open_flag();
@@ -174,6 +181,7 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
 
     if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE) {
         menu_open = true;
+        sound_settings_open = false;
         game_state.set_menu_open_flag();
         outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = PAUSE_GAME});
         return;
@@ -205,7 +213,6 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
                                              .sub_action = OBJECT,
                                              .target_id = static_cast<uint16_t>(selected_slot)});
         }
-
         return;
     }
 
@@ -256,20 +263,56 @@ void InputHandler::click_option_menu(int option) {
         outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
     } else if (option == 1) {
         outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = MULTIPLAYER});
-    } else if (option == 2) {
+    } else if (option == 3) {
         game_state.close_menu();
         outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
         return_to_lobby = true;
         is_running = false;
-    } else {
+    } else if (option == 4) {
+        sound_settings_open = false;
         game_state.close_menu();
         outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
         is_running = false;
+    } else {
+        sound_settings_open = true;
     }
 }
 
 void InputHandler::handle_clicking_menu(const SDL_Event& event) {
-    for (int option = 0; option < 4; ++option) {
+    if (sound_settings_open) {
+        if (event.button.x >= MENU_OPTION_X &&
+            event.button.x <= MENU_OPTION_X + MENU_OPTION_WIDTH && event.button.y >= SOUND_BACK_Y &&
+            event.button.y <= SOUND_BACK_Y + MENU_OPTION_HEIGHT) {
+            sound_settings_open = false;
+            return;
+        }
+
+        for (int row = 0; row < 3; ++row) {
+            const int row_y = SOUND_ROW_Y + row * SOUND_ROW_GAP;
+            if (event.button.y < row_y || event.button.y > row_y + SOUND_BUTTON_HEIGHT)
+                continue;
+            int change = 0;
+            if (event.button.x >= SOUND_MINUS_X &&
+                event.button.x <= SOUND_MINUS_X + SOUND_BUTTON_WIDTH)
+                change = -5;
+            else if (event.button.x >= SOUND_PLUS_X &&
+                     event.button.x <= SOUND_PLUS_X + SOUND_BUTTON_WIDTH)
+                change = 5;
+            if (change == 0)
+                continue;
+
+            if (row == 0)
+                sound_manager.adjust_master_volume(change);
+            else if (row == 1)
+                sound_manager.adjust_effects_volume(change);
+            else
+                sound_manager.adjust_music_volume(change);
+            return;
+        }
+        return;
+    }
+
+    for (int option = 0; option < 5; ++option) {
         const int option_y = MENU_OPTION_Y + option * (MENU_OPTION_HEIGHT + MENU_OPTION_GAP);
         if (event.button.x < MENU_OPTION_X || event.button.x > MENU_OPTION_X + MENU_OPTION_WIDTH ||
             event.button.y < option_y || event.button.y > option_y + MENU_OPTION_HEIGHT)

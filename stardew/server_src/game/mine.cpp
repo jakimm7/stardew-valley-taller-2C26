@@ -126,6 +126,7 @@ std::vector<LootDrop> Mine::mine_rock(Player& player, std::mt19937& rng,
     player.spend_energy(config.minerals.energy_per_hit);
     changed = true;
     response.status = STATUS_OK;
+    response.sub_action = MINERAL_ROCK_HIT;
     const std::string name = item_name((*rock)->item_type());
     if (!(*rock)->hit()) {
         response.message = "Golpeaste la piedra de " + name + " (faltan " +
@@ -141,6 +142,7 @@ std::vector<LootDrop> Mine::mine_rock(Player& player, std::mt19937& rng,
                                  .pos_y = (*rock)->get_y(),
                                  .item = *drop});
         response.message = "Sacaste " + name;
+        response.sub_action = MINERAL_DISCOVERED;
     } else {
         response.message = "El " + name + " se rompio y no dejo nada";
     }

@@ -70,6 +70,16 @@ bool GameState::did_player_milk() {
     return sound_chart.player_milk;
 }
 
+bool GameState::did_player_cut() {
+    std::lock_guard<std::mutex> lock(m);
+    return sound_chart.player_cut;
+}
+
+bool GameState::did_player_discover_mineral() {
+    std::lock_guard<std::mutex> lock(m);
+    return sound_chart.player_discover_mineral;
+}
+
 void GameState::set_water_flag() {
     std::lock_guard<std::mutex> lock(m);
     sound_chart.player_water_flag = true;
@@ -79,6 +89,16 @@ void GameState::set_menu_open_flag() {
     std::lock_guard<std::mutex> lock(m);
     sound_chart.open_menu = true;
     sound_chart.menu_active = true;
+}
+
+void GameState::set_cut_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    sound_chart.player_cut = true;
+}
+
+void GameState::set_discover_mineral_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    sound_chart.player_discover_mineral = true;
 }
 
 void GameState::close_menu() {
@@ -145,6 +165,16 @@ void GameState::set_milk_flag() {
 void GameState::clear_milk_flag() {
     std::lock_guard<std::mutex> lock(m);
     sound_chart.player_milk = false;
+}
+
+void GameState::clear_cut_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    sound_chart.player_cut = false;
+}
+
+void GameState::clear_discover_mineral_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    sound_chart.player_discover_mineral = false;
 }
 
 void GameState::update_entity_position(int id, int x, int y, uint8_t direction) {

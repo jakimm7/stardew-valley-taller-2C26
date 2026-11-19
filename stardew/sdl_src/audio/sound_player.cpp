@@ -83,6 +83,22 @@ SoundPlayer::SoundPlayer(SoundManager& sound_manager, GameState& game_stat,
                             return false;
                         },
                         "milk"});
+    triggers.push_back({[this]() {
+                            if (game_state.did_player_cut()) {
+                                game_state.clear_cut_flag();
+                                return true;
+                            }
+                            return false;
+                        },
+                        "cut"});
+    triggers.push_back({[this]() {
+                            if (game_state.did_player_discover_mineral()) {
+                                game_state.clear_discover_mineral_flag();
+                                return true;
+                            }
+                            return false;
+                        },
+                        "discover_mineral"});
 }
 
 void SoundPlayer::update() {

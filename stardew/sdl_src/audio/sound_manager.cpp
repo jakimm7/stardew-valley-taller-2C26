@@ -1,5 +1,6 @@
 #include "sound_manager.h"
 
+#include <algorithm>
 #include <iostream>
 
 #include <toml++/toml.hpp>
@@ -16,6 +17,9 @@ SoundManager::SoundManager():
     load_sound("click", "assets/sfx/button1.wav");
     load_sound("pickup_item", "assets/sfx/itemPickUp.wav");
     load_sound("milk", "assets/sfx/milking.wav");
+    load_sound("cut", "assets/sfx/cut.wav");
+    load_sound("discover_mineral", "assets/sfx/discoverMineral.wav");
+    apply_volumes();
 }
 
 void SoundManager::load_sound(const std::string& id, const std::string& path) {
@@ -37,6 +41,8 @@ void SoundManager::play_sound(const std::string& id, int loops) {
     if (it != sounds.end()) {
         stop_sound(id);
         playing_channels[id] = mixer.PlayChannel(-1, *it->second, loops);
+        const int channel = playing_channels[id];
+        mixer.SetVolume(channel, effective_effects_volume());
     }
 }
 
@@ -45,7 +51,8 @@ void SoundManager::stop_sound(const std::string& id) {
     if (channel == playing_channels.end())
         return;
 
-    mixer.HaltChannel(channel->second);
+    if (mixer.IsChannelPlaying(channel->second))
+        mixer.HaltChannel(channel->second);
     playing_channels.erase(channel);
 }
 
@@ -119,3 +126,42 @@ std::vector<std::string> SoundManager::get_zone_music(const std::string& zone) c
     const auto it = zone_music.find(zone);
     return it == zone_music.end() ? std::vector<std::string>{} : it->second;
 }
+
+int SoundManager::effective_effects_volume() const {
+    return MIX_MAX_VOLUME * master_volume * effects_volume / 10000;
+}
+
+int SoundManager::effective_music_volume() const {
+    return MIX_MAX_VOLUME * master_volume * music_volume / 10000;
+}
+
+void SoundManager::apply_volumes() {
+    mixer.SetMusicVolume(effective_music_volume());
+    for (auto channel = playing_channels.begin(); channel != playing_channels.end();) {
+        if (!mixer.IsChannelPlaying(channel->second)) {
+            channel = playing_channels.erase(channel);
+        } else {
+            mixer.SetVolume(channel->second, effective_effects_volume());
+            ++channel;
+        }
+    }
+}
+
+void SoundManager::adjust_master_volume(int delta) {
+    master_volume = std::clamp(master_volume + delta, 0, 100);
+    apply_volumes();
+}
+
+void SoundManager::adjust_effects_volume(int delta) {
+    effects_volume = std::clamp(effects_volume + delta, 0, 100);
+    apply_volumes();
+}
+
+void SoundManager::adjust_music_volume(int delta) {
+    music_volume = std::clamp(music_volume + delta, 0, 100);
+    apply_volumes();
+}
+
+int SoundManager::get_master_volume() const { return master_volume; }
+int SoundManager::get_effects_volume() const { return effects_volume; }
+int SoundManager::get_music_volume() const { return music_volume; }
