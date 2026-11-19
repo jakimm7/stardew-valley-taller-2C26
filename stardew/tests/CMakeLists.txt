@@ -46,3 +46,16 @@ target_sources(taller_tests
         ../client_src/network/client_protocol.h
         ../client_src/network/client_serializer.h
         )
+
+if(TALLER_CLIENT)
+        target_compile_definitions(taller_tests PRIVATE SDL_TEST_PROJECT_DIR="${PROJECT_SOURCE_DIR}")
+    target_sources(taller_tests PRIVATE
+            gift_sdl_test.cpp
+            ../client_src/chat/chatParser.cpp
+            ../sdl_src/sdl_wrappers/game_state.cpp
+            ../sdl_src/sdl_wrappers/input_handler.cpp
+            ../sdl_src/sdl_wrappers/output_handler.cpp
+            ../sdl_src/sdl_wrappers/texture_manager.cpp
+            ../sdl_src/renders/shop_renderer.cpp)
+        target_link_libraries(taller_tests SDL2pp::SDL2pp SDL2_image::SDL2_image)
+endif()

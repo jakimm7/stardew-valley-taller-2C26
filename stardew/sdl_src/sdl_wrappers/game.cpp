@@ -25,7 +25,7 @@ Game::Game(int id_jugador, ClientProtocol& protocol, const WorldMap& world_map):
         game_state(),
         camera_renderer(renderer, texture_manager, game_state, id_jugador, world_map),
         inventory_renderer(my_id, renderer, texture_manager, game_state),
-        shop_renderer(renderer, game_state),
+        shop_renderer(renderer, game_state, texture_manager),
         ui_renderer(my_id, renderer, texture_manager, game_state, menu_open),
         protocol(protocol),
         sender(protocol, outgoing),

@@ -4,6 +4,7 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../sdl_wrappers/game_state.h"
+#include "../sdl_wrappers/texture_manager.h"
 
 #include "i_renderer.h"
 
@@ -11,6 +12,7 @@ class ShopRenderer: public IRenderer {
 private:
     SDL2pp::Renderer& renderer;
     GameState& game_state;
+    TextureManager& texture_manager;
     mutable SDL2pp::Font clock_font;
 
     void render_background_chat() const;
@@ -18,9 +20,11 @@ private:
     void render_escape_text() const;
     void render_merchant_commands(std::optional<MerchantDialog> merchant) const;
     void render_merchant_dialog() const;
+    void render_gift_offer(const GiftOffer& offer) const;
 
 public:
-    ShopRenderer(SDL2pp::Renderer& renderer, GameState& game_state);
+    ShopRenderer(SDL2pp::Renderer& renderer, GameState& game_state,
+                 TextureManager& texture_manager);
 
     void render() override;
 };

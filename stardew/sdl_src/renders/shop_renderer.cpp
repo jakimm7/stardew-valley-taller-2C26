@@ -1,11 +1,17 @@
 #include "shop_renderer.h"
 
+#include <SDL2/SDL_ttf.h>
+
 #include "../sdl_constants.h"
 
 using namespace SDL_Constants;
 
-ShopRenderer::ShopRenderer(SDL2pp::Renderer& renderer, GameState& game_state):
-        renderer(renderer), game_state(game_state), clock_font(CHAT_FONT_PATH, CLOCK_FONT_SIZE) {}
+ShopRenderer::ShopRenderer(SDL2pp::Renderer& renderer, GameState& game_state,
+                           TextureManager& texture_manager):
+        renderer(renderer),
+        game_state(game_state),
+        texture_manager(texture_manager),
+        clock_font(CHAT_FONT_PATH, CLOCK_FONT_SIZE) {}
 
 void ShopRenderer::render_background_chat() const {
     renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
@@ -68,4 +74,55 @@ void ShopRenderer::render_merchant_dialog() const {
 }
 
 
-void ShopRenderer::render() { render_merchant_dialog(); }
+void ShopRenderer::render_gift_offer(const GiftOffer& offer) const {
+    render_background_chat();
+
+    auto draw_text = [this](const std::string& text, int x, int y, SDL_Color color) {
+        SDL2pp::Surface surface(TTF_RenderUTF8_Blended_Wrapped(
+                clock_font.Get(), text.c_str(), color,
+                MERCHANT_DIALOG_WIDTH - 2 * MERCHANT_DIALOG_PADDING));
+        SDL2pp::Texture texture(renderer, surface);
+        renderer.Copy(texture, SDL2pp::NullOpt,
+                      SDL2pp::Rect(x, y, texture.GetWidth(), texture.GetHeight()));
+    };
+
+    const int left = MERCHANT_DIALOG_X + MERCHANT_DIALOG_PADDING;
+    draw_text("Regalo", left, MERCHANT_DIALOG_Y + 24, TITLE_COLOR);
+    const std::string message =
+            offer.message.empty() ? offer.giver_name + " te quiere regalar:" : offer.message;
+    draw_text(message, left, MERCHANT_DIALOG_Y + 65, TEXT_COLOR);
+
+    const ItemTexture item =
+            texture_manager.get_item_texture(offer.item.item_id, offer.item.quality);
+    item.texture->SetColorMod(255, 255, 255);
+    renderer.Copy(
+            *item.texture,
+            item.has_source_rect ? SDL2pp::Optional<SDL2pp::Rect>(item.source) : SDL2pp::NullOpt,
+            SDL2pp::Rect(left, MERCHANT_DIALOG_Y + 110, 48, 48));
+    draw_text("Cantidad: " + std::to_string(offer.item.quantity), left + 65,
+              MERCHANT_DIALOG_Y + 125, TEXT_COLOR);
+
+    if (!offer.error_message.empty())
+        draw_text(offer.error_message, left, MERCHANT_DIALOG_Y + 190, TITLE_COLOR);
+
+    const int button_y = MERCHANT_DIALOG_Y + 260;
+    const int button_width = 220;
+    const int button_height = MERCHANT_DIALOG_COMMAND_HEIGHT;
+    const int button_gap = 20;
+    const int button_x =
+            MERCHANT_DIALOG_X + (MERCHANT_DIALOG_WIDTH - 2 * button_width - button_gap) / 2;
+    renderer.SetDrawColor(74, 56, 61, 255);
+    renderer.FillRect(SDL2pp::Rect(button_x, button_y, button_width, button_height));
+    renderer.FillRect(SDL2pp::Rect(button_x + button_width + button_gap, button_y, button_width,
+                                   button_height));
+    draw_text("[Y] Aceptar", button_x + 35, button_y + 7, TEXT_COLOR);
+    draw_text("[N] Rechazar", button_x + button_width + button_gap + 25, button_y + 7, TEXT_COLOR);
+}
+
+void ShopRenderer::render() {
+    const auto offer = game_state.get_gift_offer();
+    if (offer)
+        render_gift_offer(*offer);
+    else
+        render_merchant_dialog();
+}

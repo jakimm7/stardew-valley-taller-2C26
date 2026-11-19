@@ -131,6 +131,17 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
 
     };
 
+    const auto offer = game_state.get_gift_offer();
+    if (event.type == SDL_KEYDOWN && event.key.repeat == 0 && offer &&
+        (event.key.keysym.sym == SDLK_y || event.key.keysym.sym == SDLK_n)) {
+        outgoing_queue.push(OperationDTO{
+                .domain = INTERACT,
+                .action = PLAYER,
+                .sub_action = event.key.keysym.sym == SDLK_y ? GIFT_ACCEPT : GIFT_REJECT,
+                .target_id = offer->giver_id});
+        return;
+    }
+
     // Primero el chat: si estas escribiendo, Esc cierra el chat y no la tienda
     if (writing_chat) {
         handle_chat_typing(event);
@@ -368,9 +379,19 @@ void InputHandler::handle_mouse_click(const SDL_Event& event) {
             handle_clicking_chest(world_x, world_y, entity, player->second);
             continue;
         }
-        if (entity.type != ENTITY_TYPE_NPC)
-            continue;
-        if (world_x >= entity.x && world_x <= entity.x + SPRITE_DRAW_WIDTH && world_y >= entity.y &&
+        if (entity.type == ENTITY_TYPE_PLAYER && entity.id != my_id && world_x >= entity.x &&
+            world_x <= entity.x + SPRITE_DRAW_WIDTH && world_y >= entity.y &&
+            world_y <= entity.y + SPRITE_DRAW_HEIGHT) {
+            outgoing_queue.push(OperationDTO{.domain = INTERACT,
+                                             .action = PLAYER,
+                                             .sub_action = GIFT_OFFER,
+                                             .target_id = static_cast<uint16_t>(entity.id),
+                                             .sub_target_id = static_cast<uint16_t>(
+                                                     game_state.get_selected_inventory_slot())});
+            return;
+        }
+        if (entity.type == ENTITY_TYPE_NPC && world_x >= entity.x &&
+            world_x <= entity.x + SPRITE_DRAW_WIDTH && world_y >= entity.y &&
             world_y <= entity.y + SPRITE_DRAW_HEIGHT) {
             outgoing_queue.push(OperationDTO{.domain = INTERACT,
                                              .action = MERCHANT,
