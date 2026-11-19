@@ -13,7 +13,7 @@ private:
     std::mutex mutex;
     std::map<uint16_t, Queue<ServerResponseDTO>*> client_queues;
 
-    static void try_send(Queue<ServerResponseDTO>& queue, const ServerResponseDTO& dto);
+    static void try_send(uint16_t player_id, Queue<ServerResponseDTO>& queue, const ServerResponseDTO& dto);
 
 public:
     ClientsManager() = default;

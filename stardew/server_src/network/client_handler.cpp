@@ -2,9 +2,13 @@
 
 #include <utility>
 
+namespace {
+constexpr unsigned int MAX_QUEUE_REQUESTS = 1000;
+}
+
 ClientHandler::ClientHandler(Socket&& socket, GamesManager& games, uint16_t client_id):
         protocol(std::move(socket)),
-        exit_queue(),
+        exit_queue(MAX_QUEUE_REQUESTS),
         sender(protocol, exit_queue),
         receiver(protocol, games, exit_queue, client_id),
         started(false),

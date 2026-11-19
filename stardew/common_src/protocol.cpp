@@ -23,8 +23,10 @@ void Protocol::send_uint16(const uint16_t& value) {
 }
 
 void Protocol::send_string(const std::string& str) {
-    uint16_t length = str.size();
-    send_uint16(length);
+    if (str.size() > UINT16_MAX)
+        throw ProtocolError("string de " + std::to_string(str.size()) +
+                            " bytes: supera el maximo de un string corto");
+    send_uint16(static_cast<uint16_t>(str.size()));
     send_buffer.insert(send_buffer.end(), str.begin(), str.end());
 }
 
