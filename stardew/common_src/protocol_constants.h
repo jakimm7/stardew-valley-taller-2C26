@@ -49,7 +49,7 @@ constexpr uint8_t ENTITY_TYPE_MONSTER = 3;
 constexpr uint8_t ENTITY_TYPE_SOIL = 4;
 constexpr uint8_t ENTITY_TYPE_CHEST = 5;  // cofre para guardar items, colocado en la granja
 constexpr uint8_t ENTITY_TYPE_ANIMAL = 6;
-constexpr uint8_t ENTITY_TYPE_ROCK = 7;  // kind: MINERAL_*, hp: golpes que le faltan  // vaca o gallina de la granja (que animal va en `kind`)
+constexpr uint8_t ENTITY_TYPE_ROCK = 7;  // kind: MINERAL_*, hp/max_hp: golpes que faltan/totales  // vaca o gallina de la granja (que animal va en `kind`)
 
 // Clases de monstruo: viajan en EntityDTO.kind, solo con ENTITY_TYPE_MONSTER
 constexpr uint8_t MONSTER_SKELETON = 0;

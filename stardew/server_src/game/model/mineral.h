@@ -17,6 +17,7 @@ private:
     uint8_t zone;
     uint16_t x, y;
     uint16_t hits_left;
+    uint16_t max_hits;
 
 public:
     Mineral(uint16_t id, uint8_t zone, uint16_t x, uint16_t y, uint16_t hits);

@@ -133,6 +133,7 @@ TEST(Mineral, LaPiedraSeMandaComoEntidadRock) {
     EXPECT_EQ(ent.pos_x, 64);
     EXPECT_EQ(ent.pos_y, 96);
     EXPECT_EQ(ent.hp, 3);
+    EXPECT_EQ(ent.max_hp, 4);
 }
 
 TEST_F(ProtocolTest, PiedraViajaConMineralYGolpesRestantes) {
@@ -141,7 +142,8 @@ TEST_F(ProtocolTest, PiedraViajaConMineralYGolpesRestantes) {
                    .pos_x = 160,
                    .pos_y = 224,
                    .kind = MINERAL_GOLD,
-                   .hp = 10};
+                   .hp = 7,
+                   .max_hp = 10};
     ServerResponseDTO got =
             server_to_client(ServerResponseDTO{.domain = MAP, .action = 0, .entities = {rock}});
     ASSERT_EQ(got.entities.size(), 1u);
@@ -150,7 +152,8 @@ TEST_F(ProtocolTest, PiedraViajaConMineralYGolpesRestantes) {
     EXPECT_EQ(got.entities[0].kind, MINERAL_GOLD);
     EXPECT_EQ(got.entities[0].pos_x, 160);
     EXPECT_EQ(got.entities[0].pos_y, 224);
-    EXPECT_EQ(got.entities[0].hp, 10);
+    EXPECT_EQ(got.entities[0].hp, 7);
+    EXPECT_EQ(got.entities[0].max_hp, 10);
 }
 
 namespace {

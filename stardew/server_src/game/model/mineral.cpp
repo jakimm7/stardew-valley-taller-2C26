@@ -11,7 +11,7 @@
 using namespace Protocol_constants;
 
 Mineral::Mineral(uint16_t id, uint8_t zone, uint16_t x, uint16_t y, uint16_t hits):
-        id(id), zone(zone), x(x), y(y), hits_left(hits) {}
+        id(id), zone(zone), x(x), y(y), hits_left(hits), max_hits(hits) {}
 
 bool Mineral::hit() {
     if (is_broken())
@@ -34,6 +34,7 @@ EntityDTO Mineral::to_entity_dto() const {
     ent.pos_x = x;
     ent.pos_y = y;
     ent.hp = hits_left;
+    ent.max_hp = max_hits;
     return ent;
 }
 
