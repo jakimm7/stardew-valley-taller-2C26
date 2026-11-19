@@ -9,6 +9,8 @@ target_sources(taller_tests
         # vampire_test.cpp
         ../server_src/game/model/enemy.cpp
         ../server_src/game/model/item.cpp
+        ../server_src/game/model/crop.cpp
+        ../server_src/game/model/farm_land.cpp
         ../server_src/game/model/enemies/vampire.cpp
         ../server_src/game/model/enemies/vampire_female.cpp
         ../server_src/game/model/enemies/vampire_male.cpp

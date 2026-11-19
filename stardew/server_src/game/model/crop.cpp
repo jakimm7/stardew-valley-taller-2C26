@@ -7,7 +7,8 @@
 
 using namespace Protocol_constants;
 
-Crop::Crop(uint16_t seed, uint16_t harvest, uint16_t days_to_mature, const CropsConfig& config):
+Crop::Crop(uint16_t seed, uint16_t harvest, uint16_t days_to_mature, const CropWatering& watering,
+           const CropsConfig& config):
         seed(seed),
         harvest(harvest),
         days_grown(0),
@@ -15,9 +16,11 @@ Crop::Crop(uint16_t seed, uint16_t harvest, uint16_t days_to_mature, const Crops
         sprout_days(static_cast<uint16_t>(days_to_mature * config.sprout_ratio)),
         dry_days_to_wither(config.dry_days_to_wither),
         days_dry(0),
-        watered(false),
         withered(false),
-        watered_at(0),
+        waterings_per_day(watering.per_day),
+        skippable_waterings(watering.skippable),
+        waterings_today(0),
+        last_watered_window(-1),
         water_delay_total(0),
         days_needing_water(0),
         days_waiting_harvest(0) {}
@@ -25,13 +28,16 @@ Crop::Crop(uint16_t seed, uint16_t harvest, uint16_t days_to_mature, const Crops
 std::optional<Crop> Crop::from_seed(uint16_t seed_type, const CropsConfig& config) {
     switch (seed_type) {
         case ITEM_STRAWBERRY_SEED:
-            return Crop(seed_type, ITEM_STRAWBERRY, config.strawberry_days, config);
+            return Crop(seed_type, ITEM_STRAWBERRY, config.strawberry_days,
+                        config.strawberry_watering, config);
         case ITEM_SPRING_ONION_SEED:
-            return Crop(seed_type, ITEM_SPRING_ONION, config.spring_onion_days, config);
+            return Crop(seed_type, ITEM_SPRING_ONION, config.spring_onion_days,
+                        config.spring_onion_watering, config);
         case ITEM_POTATO_SEED:
-            return Crop(seed_type, ITEM_POTATO, config.potato_days, config);
+            return Crop(seed_type, ITEM_POTATO, config.potato_days, config.potato_watering, config);
         case ITEM_PUMPKIN_SEED:
-            return Crop(seed_type, ITEM_PUMPKIN, config.pumpkin_days, config);
+            return Crop(seed_type, ITEM_PUMPKIN, config.pumpkin_days, config.pumpkin_watering,
+                        config);
         default:
             return std::nullopt;
     }
@@ -59,10 +65,12 @@ std::optional<Crop> Crop::from_save(const TileSave& tile, const CropsConfig& con
     std::optional<Crop> crop = from_seed(tile.seed, config);
     if (crop) {
         crop->days_grown = std::min(tile.days_grown, crop->days_to_mature);
-        crop->watered = tile.watered;
         crop->days_dry = tile.days_dry;
         crop->withered = tile.withered;
-        crop->watered_at = tile.watered_at;
+        crop->waterings_today = std::min(tile.waterings_today, crop->waterings_per_day);
+        crop->last_watered_window = tile.last_watered_window < crop->waterings_per_day ?
+                                            tile.last_watered_window :
+                                            static_cast<int8_t>(crop->waterings_per_day - 1);
         crop->water_delay_total = tile.water_delay_total;
         crop->days_needing_water = tile.days_needing_water;
         crop->days_waiting_harvest = tile.days_waiting_harvest;
@@ -70,23 +78,38 @@ std::optional<Crop> Crop::from_save(const TileSave& tile, const CropsConfig& con
     return crop;
 }
 
+uint16_t Crop::window_minutes() const { return GameClock::DAY_MINUTES / waterings_per_day; }
+
+uint8_t Crop::window_at(uint16_t minute) const {
+    const int window = minute / window_minutes();
+    return static_cast<uint8_t>(std::min(window, waterings_per_day - 1));
+}
+
+bool Crop::needs_water(uint16_t minute) const {
+    return !withered && !is_mature() && last_watered_window != window_at(minute);
+}
+
 bool Crop::water(uint16_t minute) {
-    if (watered || withered || is_mature())
+    if (!needs_water(minute))
         return false;
-    watered = true;
-    watered_at = minute;
+    const uint8_t window = window_at(minute);
+    waterings_today++;
+    last_watered_window = static_cast<int8_t>(window);
+    water_delay_total += minute - window * window_minutes();  // cuanto tardaron en esta ventana
     return true;
 }
 
-bool Crop::is_watered() const { return watered; }
+uint8_t Crop::get_waterings_per_day() const { return waterings_per_day; }
+
+uint8_t Crop::get_waterings_today() const { return waterings_today; }
+
+int8_t Crop::get_last_watered_window() const { return last_watered_window; }
 
 bool Crop::is_withered() const { return withered; }
 
 uint16_t Crop::get_days_grown() const { return days_grown; }
 
 uint16_t Crop::get_days_dry() const { return days_dry; }
-
-uint16_t Crop::get_watered_at() const { return watered_at; }
 
 uint32_t Crop::get_water_delay_total() const { return water_delay_total; }
 
@@ -124,21 +147,20 @@ uint8_t Crop::harvest_quality(uint16_t minute, const CropQualityConfig& cfg,
 }
 
 bool Crop::grow_one_day() {
-    if (withered) {
-        watered = false;
+    const uint8_t missed = waterings_per_day - waterings_today;
+    waterings_today = 0;
+    last_watered_window = -1;
+    if (withered)
         return false;
-    }
     if (is_mature()) {  // el maduro espera la cosecha sin secarse
         days_waiting_harvest++;
-        watered = false;
         return false;
     }
     days_needing_water++;
-    water_delay_total += watered ? watered_at : GameClock::DAY_MINUTES;
-    if (watered) {
+    water_delay_total += missed * window_minutes();  // cada ventana sin regar cuenta entera
+    if (missed <= skippable_waterings) {
         days_grown++;
         days_dry = 0;
-        watered = false;
         return false;
     }
     days_dry++;

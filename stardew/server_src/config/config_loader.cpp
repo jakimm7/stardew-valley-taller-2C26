@@ -282,6 +282,21 @@ uint16_t load_crop_days(const toml::node_view<const toml::node>& section, const 
     return days;
 }
 
+CropWatering load_crop_watering(const toml::node_view<const toml::node>& section,
+                                const std::string& crop) {
+    const std::string per_day_key = crop + "_waterings";
+    const std::string skippable_key = crop + "_skippable_waterings";
+    const auto per_day = require<int64_t>(section, per_day_key.c_str());
+    const auto skippable = section[skippable_key].value_or<int64_t>(0);  // opcional: 0 por defecto
+    if (per_day < 1 || per_day > 10)
+        throw std::runtime_error("config: " + per_day_key + " debe estar entre 1 y 10");
+    if (skippable < 0 || skippable >= per_day)
+        throw std::runtime_error("config: " + skippable_key + " debe estar entre 0 y " +
+                                 per_day_key + " - 1");
+    return CropWatering{.per_day = static_cast<uint8_t>(per_day),
+                        .skippable = static_cast<uint8_t>(skippable)};
+}
+
 CropsConfig ConfigLoader::load_crops() const {
     auto section = data["crops"];
     CropsConfig cfg{};
@@ -289,6 +304,10 @@ CropsConfig ConfigLoader::load_crops() const {
     cfg.spring_onion_days = load_crop_days(section, "spring_onion_days");
     cfg.potato_days = load_crop_days(section, "potato_days");
     cfg.pumpkin_days = load_crop_days(section, "pumpkin_days");
+    cfg.strawberry_watering = load_crop_watering(section, "strawberry");
+    cfg.spring_onion_watering = load_crop_watering(section, "spring_onion");
+    cfg.potato_watering = load_crop_watering(section, "potato");
+    cfg.pumpkin_watering = load_crop_watering(section, "pumpkin");
     cfg.sprout_ratio = load_chance(section, "sprout_ratio");
     cfg.dry_days_to_wither = load_crop_days(section, "dry_days_to_wither");
     return cfg;

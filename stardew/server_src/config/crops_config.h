@@ -3,12 +3,23 @@
 
 #include <cstdint>
 
+// Riegos que necesita un cultivo por dia. El dia se divide en `per_day` ventanas iguales y en
+// cada una el cultivo pide agua de nuevo.
+struct CropWatering {
+    uint8_t per_day;
+    uint8_t skippable;  // riegos que puede perderse en un dia y crecer igual
+};
+
 // Cuantos dias tarda cada cultivo en madurar desde que se planta ([crops] en server.toml).
 struct CropsConfig {
     uint16_t strawberry_days;
     uint16_t spring_onion_days;
     uint16_t potato_days;
     uint16_t pumpkin_days;
+    CropWatering strawberry_watering;
+    CropWatering spring_onion_watering;
+    CropWatering potato_watering;
+    CropWatering pumpkin_watering;
     // Fraccion del crecimiento (0 a 1) que el cultivo se ve como brote antes de pasar a intermedio
     double sprout_ratio;
     // Dias seguidos sin regar despues de los cuales el cultivo (no maduro) se reseca y muere

@@ -31,14 +31,17 @@ struct TileSave {
     uint16_t y;
     uint16_t seed = 0;        // semilla plantada; ITEM_NONE (0) si la tierra esta vacia
     uint16_t days_grown = 0;  // dias que ya crecio
-    bool watered = false;     // si se rego hoy
+    bool watered = false;     // si se rego al menos una vez hoy
     uint16_t days_dry = 0;    // dias seguidos sin regar (va al final del archivo)
     bool withered = false;    // si se reseco (va al final del archivo)
     // Para la calidad al cosechar (tambien al final del archivo)
-    uint16_t watered_at = 0;            // minuto del dia en que se rego hoy
+    uint16_t watered_at = 0;  // solo para leer saves viejos (antes del riego por ventanas)
     uint32_t water_delay_total = 0;     // suma de los retrasos del riego (min)
     uint16_t days_needing_water = 0;    // dias que pidio agua
     uint16_t days_waiting_harvest = 0;  // dias que espero maduro sin cosecharse
+    // Riegos de hoy por ventana (tambien al final del archivo)
+    uint8_t waterings_today = 0;    // en cuantas ventanas de hoy se rego
+    int8_t last_watered_window = -1;  // ultima ventana de hoy en la que se rego (-1: ninguna)
 };
 
 // Cofre colocado en la granja con lo que tiene adentro (un elemento por slot, vacios incluidos).

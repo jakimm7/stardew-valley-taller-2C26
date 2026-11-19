@@ -273,6 +273,12 @@ void GameLoop::update_game_state(int ticks_to_advance) {
     if (!animals.entities.empty())
         send_to_zone(world.get_farm_zone(), animals);
 
+    // Empezo una ventana de riego: los cultivos vuelven a pedir agua
+    for (const ServerResponseDTO& notice: world.take_thirst_notices())
+        clients_manager.broadcast(notice);
+    if (world.take_farm_refresh())
+        send_zone_snapshots(world.get_farm_zone());
+
     if (world.is_minute_10_multiple() || world.is_new_day())
         clients_manager.broadcast(world.build_time_change());
 

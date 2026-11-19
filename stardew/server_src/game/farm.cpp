@@ -48,14 +48,27 @@ void Farm::till_soil(Player& player, ServerResponseDTO& response) {
     response.message = "Araste la tierra";
 }
 
-// Riega el cultivo de adelante: el proximo dia va a crecer.
+// Riega el cultivo de adelante en su ventana de riego actual.
 void Farm::water_crop(Player& player, uint16_t minute, ServerResponseDTO& response) {
     const auto tile = tile_in_front(player, response);
     if (!tile)
         return;
 
-    if (!farm_land.water(tile->first, tile->second, minute)) {
+    const Crop* crop = farm_land.crop_at(tile->first, tile->second);
+    if (!crop) {
         response.message = "No hay nada para regar ahi";
+        return;
+    }
+    if (crop->is_withered()) {
+        response.message = "El cultivo esta reseco";
+        return;
+    }
+    if (crop->is_mature()) {
+        response.message = "El cultivo ya esta listo para cosechar";
+        return;
+    }
+    if (!farm_land.water(tile->first, tile->second, minute)) {
+        response.message = "El cultivo ya esta regado por ahora";
         return;
     }
     player.spend_energy(config.player.watering_energy_cost);
@@ -211,12 +224,21 @@ ServerResponseDTO Farm::chest_action(Player& player, const OperationDTO& dto) {
     return response;
 }
 
-uint16_t Farm::advance_day() { return farm_land.advance_day(); }
+uint16_t Farm::advance_day() {
+    minute = 0;  // el dia nuevo arranca en la primera ventana de riego
+    return farm_land.advance_day();
+}
 
-uint16_t Farm::thirsty_crops() const { return farm_land.thirsty_crops(); }
+bool Farm::update_time(uint16_t new_minute) {
+    const bool window_started = farm_land.window_changed(minute, new_minute);
+    minute = new_minute;
+    return window_started;
+}
+
+uint16_t Farm::thirsty_crops() const { return farm_land.thirsty_crops(minute); }
 
 std::vector<EntityDTO> Farm::to_entity_dtos() const {
-    std::vector<EntityDTO> entities = farm_land.to_entity_dtos();
+    std::vector<EntityDTO> entities = farm_land.to_entity_dtos(minute);
     for (const StorageChest& chest: chests) entities.push_back(chest.to_entity_dto());
     return entities;
 }

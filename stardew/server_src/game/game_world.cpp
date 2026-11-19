@@ -357,6 +357,13 @@ void GameWorld::update(int ticks_to_advance) {
         new_day_started = true;
     }
 
+    // En cada ventana de riego los cultivos vuelven a pedir agua (el dia nuevo ya avisa aparte)
+    if (farm.update_time(clock.minutes_today()) && !new_day_started) {
+        farm_refresh_pending = true;
+        crops_thirsty_now = farm.thirsty_crops();
+        thirst_notice_pending = crops_thirsty_now > 0;
+    }
+
     int current_ten = clock.get_day_time().minute / 10;
     minute_is_10_multiple = previous_ten != current_ten;
 }
@@ -711,6 +718,37 @@ bool GameWorld::try_milk(Player& player, ServerResponseDTO& response) {
     return true;
 }
 
+namespace {
+std::string thirst_message(uint16_t thirsty) {
+    return thirsty == 1 ? "Hay un cultivo que necesita riego" :
+                          "Hay " + std::to_string(thirsty) + " cultivos que necesitan riego";
+}
+
+ServerResponseDTO farm_notice(const std::string& message) {
+    ServerResponseDTO notice{};
+    notice.domain = SERVER_IMPULSE;
+    notice.action = CHAT_UPDATE;
+    notice.sub_action = PUBLIC_CHAT;
+    notice.sender_name = "Granja";
+    notice.message = message;
+    return notice;
+}
+}  // namespace
+
+std::vector<ServerResponseDTO> GameWorld::take_thirst_notices() {
+    std::vector<ServerResponseDTO> notices;
+    if (thirst_notice_pending)
+        notices.push_back(farm_notice(thirst_message(crops_thirsty_now)));
+    thirst_notice_pending = false;
+    return notices;
+}
+
+bool GameWorld::take_farm_refresh() {
+    const bool refresh = farm_refresh_pending;
+    farm_refresh_pending = false;
+    return refresh;
+}
+
 std::vector<ServerResponseDTO> GameWorld::build_farm_notices() const {
     std::vector<std::string> messages;
     if (cows_ready_today > 0)
@@ -723,20 +761,10 @@ std::vector<ServerResponseDTO> GameWorld::build_farm_notices() const {
                                    "Se resecaron " + std::to_string(crops_withered_today) +
                                            " cultivos por falta de riego");
     if (crops_thirsty_today > 0)
-        messages.push_back(crops_thirsty_today == 1 ? "Hay un cultivo que necesita riego" :
-                                                      "Hay " + std::to_string(crops_thirsty_today) +
-                                                              " cultivos que necesitan riego");
+        messages.push_back(thirst_message(crops_thirsty_today));
 
     std::vector<ServerResponseDTO> notices;
-    for (const std::string& message: messages) {
-        ServerResponseDTO notice{};
-        notice.domain = SERVER_IMPULSE;
-        notice.action = CHAT_UPDATE;
-        notice.sub_action = PUBLIC_CHAT;
-        notice.sender_name = "Granja";
-        notice.message = message;
-        notices.push_back(notice);
-    }
+    for (const std::string& message: messages) notices.push_back(farm_notice(message));
     return notices;
 }
 

@@ -135,10 +135,17 @@ void GameSaver::save(const WorldSave& state) {
         // Datos para la calidad de cada tile, en el mismo orden (un save de antes termina antes)
         write_value<uint16_t>(out, static_cast<uint16_t>(state.tilled_tiles.size()));
         for (const TileSave& tile: state.tilled_tiles) {
-            write_value<uint16_t>(out, tile.watered_at);
+            write_value<uint16_t>(out, 0);  // antes watered_at: ya no se usa
             write_value<uint32_t>(out, tile.water_delay_total);
             write_value<uint16_t>(out, tile.days_needing_water);
             write_value<uint16_t>(out, tile.days_waiting_harvest);
+        }
+
+        // Riegos de hoy por ventana de cada tile, en el mismo orden (un save de antes termina antes)
+        write_value<uint16_t>(out, static_cast<uint16_t>(state.tilled_tiles.size()));
+        for (const TileSave& tile: state.tilled_tiles) {
+            write_value<uint8_t>(out, tile.waterings_today);
+            write_value<uint8_t>(out, static_cast<uint8_t>(tile.last_watered_window));
         }
 
         if (!out) {
@@ -270,6 +277,28 @@ std::optional<WorldSave> GameSaver::load() const {
             tile.water_delay_total = water_delay_total;
             tile.days_needing_water = days_needing_water;
             tile.days_waiting_harvest = days_waiting_harvest;
+        }
+    }
+
+    // Save de antes del riego por ventanas: "regado hoy" cuenta como regado en la primera
+    // ventana, y el retraso de ese riego (que antes se sumaba al terminar el dia) se suma ahora
+    const bool has_windows = in && in.peek() != std::ifstream::traits_type::eof();
+    if (!has_windows) {
+        for (TileSave& tile: state.tilled_tiles) {
+            if (!tile.watered)
+                continue;
+            tile.waterings_today = 1;
+            tile.last_watered_window = 0;
+            tile.water_delay_total += tile.watered_at;
+        }
+    }
+    const uint16_t windows_count = has_windows ? read_value<uint16_t>(in) : 0;
+    for (uint16_t i = 0; i < windows_count; i++) {
+        const uint8_t waterings_today = read_value<uint8_t>(in);
+        const auto last_window = static_cast<int8_t>(read_value<uint8_t>(in));
+        if (i < state.tilled_tiles.size()) {
+            state.tilled_tiles[i].waterings_today = waterings_today;
+            state.tilled_tiles[i].last_watered_window = last_window;
         }
     }
 

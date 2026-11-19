@@ -23,6 +23,7 @@ private:
     std::vector<StorageChest> chests;  // cofres para guardar items, colocados en la granja
     uint16_t next_chest_id = 0;
     bool changed = false;
+    uint16_t minute = 0;  // minutos de hoy: define en que ventana de riego esta cada cultivo
 
     std::optional<std::pair<uint16_t, uint16_t>> tile_in_front(const Player& player,
                                                                ServerResponseDTO& response) const;
@@ -44,6 +45,10 @@ public:
     ServerResponseDTO chest_action(Player& player, const OperationDTO& dto);
 
     uint16_t advance_day();
+    // Avanza el reloj de la granja a `minute` (minutos de hoy). Devuelve true si empezo una
+    // ventana de riego de algun cultivo, o sea que hay cultivos que vuelven a pedir agua.
+    bool update_time(uint16_t minute);
+    // Cultivos que piden agua ahora.
     uint16_t thirsty_crops() const;
     std::vector<EntityDTO> to_entity_dtos() const;
     void save_to(WorldSave& save) const;

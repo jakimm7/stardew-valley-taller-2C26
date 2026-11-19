@@ -47,6 +47,9 @@ private:
     uint16_t cows_ready_today = 0;      // para avisar por el chat al empezar el dia
     uint16_t crops_withered_today = 0;  // idem: cultivos que se resecaron anoche
     uint16_t crops_thirsty_today = 0;   // idem: cultivos que hay que regar hoy
+    uint16_t crops_thirsty_now = 0;     // cultivos que volvieron a pedir agua en el dia
+    bool thirst_notice_pending = false;  // empezo una ventana de riego: hay que avisar
+    bool farm_refresh_pending = false;   // hay que reenviar la granja (cambio quien pide agua)
     bool zone_changed;
     bool loot_changed;
     void refresh_mine_levels();
@@ -103,6 +106,10 @@ public:
     std::vector<ServerResponseDTO> build_night_faint_notices() const;
     // Avisos de la granja al empezar el dia: vacas listas y cultivos resecos.
     std::vector<ServerResponseDTO> build_farm_notices() const;
+    // Aviso (una sola vez) de que hay cultivos que volvieron a pedir agua en el dia.
+    std::vector<ServerResponseDTO> take_thirst_notices();
+    // true (una vez) si empezo una ventana de riego: hay que reenviar el snapshot de la granja.
+    bool take_farm_refresh();
     // ENTITY_UPDATE con los animales que se movieron o cambiaron (vacio si ninguno).
     ServerResponseDTO build_animal_update();
     // true (una vez) si se compraron o vendieron animales: hay que mandar el snapshot de la granja.
