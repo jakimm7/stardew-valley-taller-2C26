@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "../../common_src/protocol_constants.h"
+#include "../../common_src/protocol_error.h"
 
 using namespace Protocol_constants;
 
@@ -12,16 +13,19 @@ void ServerDeserializer::dispatch_sub_action(const SubDispatcher& dispatcher, Op
                                              const std::string& error) {
     auto it = dispatcher.find(dto.sub_action);
     if (it == dispatcher.end())
-        throw std::runtime_error(error);
+        throw ProtocolError(error);
     it->second(dto);
 }
 
 ServerDeserializer::ServerDeserializer(Protocol& protocol):
         protocol(protocol), dto_codec(protocol) {}
 
-OperationDTO ServerDeserializer::deserialize() {
-    uint8_t action_id = this->protocol.receive_uint8();
-    return this->actionDispatcher.at(action_id)();
+OperationDTO ServerDeserializer::deserialize(uint8_t domain) {
+    uint8_t action = protocol.receive_uint8();
+    auto it = actionDispatcher.find(action);
+    if (it == actionDispatcher.end())
+        throw ProtocolError::unknown_action(domain, action);
+    return it->second();
 }
 
 SessionAdmin_SD::SessionAdmin_SD(Protocol& protocol): ServerDeserializer(protocol) {

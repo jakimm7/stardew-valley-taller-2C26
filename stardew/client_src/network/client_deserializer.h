@@ -26,7 +26,7 @@ public:
     ClientDeserializer(ClientDeserializer&&) = delete;
     ClientDeserializer& operator=(ClientDeserializer&&) = delete;
 
-    ServerResponseDTO deserialize();
+    ServerResponseDTO deserialize(uint8_t domain);
     virtual ~ClientDeserializer() = default;
 };
 

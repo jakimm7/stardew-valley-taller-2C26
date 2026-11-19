@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "../../common_src/connection_closed.h"
+#include "../../common_src/protocol_error.h"
 
 ClientReceiver::ClientReceiver(ClientProtocol& protocol_client,
                                Queue<ServerResponseDTO>& entry_queue):
@@ -17,6 +18,8 @@ void ClientReceiver::run() {
             entry_queue.push(std::move(server_response_dto));
         }
     } catch (const ConnectionClosed& e) {
+    } catch (const ProtocolError& e) {
+        std::cerr << "Desconectado del servidor: " << e.what() << "\n";
     } catch (const std::exception& e) {
         std::cerr << "Unexpected error: " << e.what() << "\n";
     }

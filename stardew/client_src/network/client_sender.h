@@ -13,6 +13,8 @@ private:
     ClientProtocol& protocol_client;
     Queue<OperationDTO>& exit_queue;
 
+    void send_message_handler(const OperationDTO& operation_dto);
+
 public:
     ClientSender(ClientProtocol& protocol_client, Queue<OperationDTO>& exit_queue);
 

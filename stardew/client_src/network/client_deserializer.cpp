@@ -6,15 +6,19 @@
 
 #include "../../common_src/protocol_constants.h"
 #include "../../common_src/map_types.h"
+#include "../../common_src/protocol_error.h"
 
 using namespace Protocol_constants;
 
 ClientDeserializer::ClientDeserializer(Protocol& protocol):
         protocol(protocol), dto_codec(protocol) {}
 
-ServerResponseDTO ClientDeserializer::deserialize() {
+ServerResponseDTO ClientDeserializer::deserialize(uint8_t domain) {
     uint8_t action_id = this->protocol.receive_uint8();
-    return this->actionDispatcher.at(action_id)();
+    auto it = actionDispatcher.find(action_id);
+    if (it == actionDispatcher.end())
+        throw ProtocolError::unknown_action(domain, action_id);
+    return it->second();
 }
 
 SessionAdmin_CD::SessionAdmin_CD(Protocol& protocol): ClientDeserializer(protocol) {

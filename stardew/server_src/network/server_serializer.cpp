@@ -4,14 +4,18 @@
 
 #include "../../common_src/protocol_constants.h"
 #include "../../common_src/map_types.h"
+#include "../../common_src/protocol_error.h"
 
 using namespace Protocol_constants;
 
 ServerSerializer::ServerSerializer(Protocol& protocol): protocol(protocol), dto_codec(protocol) {}
 
 void ServerSerializer::serialize(const ServerResponseDTO& dto) {
+    auto it = actionDispatcher.find(dto.action);
+    if (it == actionDispatcher.end())
+        throw ProtocolError::unknown_action(dto.domain, dto.action);
     protocol.send_uint8(dto.action);
-    actionDispatcher.at(dto.action)(dto);
+    it->second(dto);
 }
 
 SessionAdmin_SS::SessionAdmin_SS(Protocol& protocol): ServerSerializer(protocol) {
@@ -191,8 +195,6 @@ ServerImpulse_SS::ServerImpulse_SS(Protocol& protocol): ServerSerializer(protoco
         this->dto_codec.send_items(dto.items);        // inventario actualizado
         this->protocol.send_string(dto.message);
     };
-
-    // actionDispatcher[DAY_UPDATE] = [this](const ServerResponseDTO& dto) {};
 }
 
 // PROVISORIO

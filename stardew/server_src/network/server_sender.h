@@ -13,6 +13,8 @@ private:
     ServerProtocol& protocol;
     Queue<ServerResponseDTO>& exit_queue;
 
+    void send_message_handler(const ServerResponseDTO& operation_dto);
+
 public:
     ServerSender(ServerProtocol& protocol, Queue<ServerResponseDTO>& exit_queue);
 

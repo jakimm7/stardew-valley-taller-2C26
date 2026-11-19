@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 26/10/26.
-//
-
 #include "lobby_backend.h"
 
 #include <stdexcept>
@@ -11,6 +7,7 @@
 #include "../../common_src/protocol_constants.h"
 #include "../../common_src/socket.h"
 #include "../../common_src/world_map_io.h"
+#include "../../common_src/protocol_error.h"
 
 using namespace Protocol_constants;
 
@@ -80,17 +77,19 @@ void lobby_backend::disconnect() { protocol.reset(); }
 
 ServerResponseDTO lobby_backend::send_request(const OperationDTO& operation) {
     require_connection();
-    protocol->send_operation(operation);
-    ServerResponseDTO reply = protocol->receive_operation_response();
-
-    if (reply.domain != SESSION_ADMIN || reply.action != operation.action) {
-        throw std::runtime_error("respuesta inesperada del servidor: se pidio la accion " +
-                                 std::to_string(operation.action) + " y llego el dominio " +
-                                 std::to_string(reply.domain) + ", accion " +
-                                 std::to_string(reply.action));
+    try {
+        protocol->send_operation(operation);
+        ServerResponseDTO reply = protocol->receive_operation_response();
+        if (reply.domain != SESSION_ADMIN || reply.action != operation.action)
+            throw ProtocolError("se pidio la accion " + std::to_string(operation.action) +
+                                " y llego el dominio " + std::to_string(reply.domain));
+        return reply;
+    } catch (const ProtocolError&) {
+        disconnect();
+        throw;
     }
-    return reply;
 }
+
 
 JoinResults lobby_backend::to_join_results(const ServerResponseDTO& reply) {
     JoinResults result;
