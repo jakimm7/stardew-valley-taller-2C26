@@ -7,10 +7,16 @@
 
 #include "../../common_src/protocol_constants.h"
 #include "../sdl_constants.h"
+
 using namespace Protocol_constants;
 using namespace SDL_Constants;
 
-TextureManager::TextureManager(SDL2pp::Renderer& renderer): renderer(renderer) {}
+TextureManager::TextureManager(SDL2pp::Renderer& renderer): renderer(renderer) {
+    get_texture(EMPTY_BARS);
+    get_texture(BARS);
+    get_texture(CLOCK);
+    get_texture(CLOCK_HAND);
+}
 
 ItemTexture TextureManager::get_item_texture(uint16_t item_id, uint8_t quality) {
 
@@ -19,22 +25,29 @@ ItemTexture TextureManager::get_item_texture(uint16_t item_id, uint8_t quality) 
     bool has_source_rect = false;
 
     switch (item_id) {
+        // Obtener tool
         case ITEM_PICKAXE:
         case ITEM_WATERING_CAN:
         case ITEM_SHOVEL:
         case ITEM_SWORD:
             path = PATH_TOOL + std::to_string(item_id) + ".png";
             break;
+
+        // Obtener cama
         case ITEM_BED:
             path = PATH_BED;
             source = SDL2pp::Rect(0, 1024, 32, 64);
             has_source_rect = true;
             break;
+
+        // Obtener cofre
         case ITEM_CHEST:
             path = PATH_CHEST;
             source = SDL2pp::Rect(8, 3, 16, 14);
             has_source_rect = true;
             break;
+
+        // Obtener semilla
         case ITEM_STRAWBERRY_SEED:
         case ITEM_SPRING_ONION_SEED:
         case ITEM_POTATO_SEED:
@@ -44,6 +57,8 @@ ItemTexture TextureManager::get_item_texture(uint16_t item_id, uint8_t quality) 
                                   item_id == ITEM_POTATO_SEED ? 14 : 13);
             has_source_rect = true;
             break;
+
+        // Obtener fruto de la cosecha
         case ITEM_STRAWBERRY:
         case ITEM_SPRING_ONION:
         case ITEM_POTATO:
@@ -54,6 +69,8 @@ ItemTexture TextureManager::get_item_texture(uint16_t item_id, uint8_t quality) 
                                   16 + (item_id - ITEM_STRAWBERRY) * CROP_SPRITE_HEIGHT, 16, 16);
             has_source_rect = true;
             break;
+
+        // Obtener minerales
         case ITEM_COAL:
             path = PATH_COAL;
             break;
@@ -72,6 +89,8 @@ ItemTexture TextureManager::get_item_texture(uint16_t item_id, uint8_t quality) 
         case ITEM_EGG:
             path = PATH_EGG;
             break;
+
+        // Obtener productos animales
         default:
             path = PATH_TOOL + std::to_string(item_id) + ".png";
             break;

@@ -117,7 +117,7 @@ vampires = { base = 0, per_level = 1 }
 strawberry_days = 4
 spring_onion_days = 2
 potato_days = 3
-pumpkin_days = 6
+pumpkin_days = 7
 sprout_ratio = 0.5  # fraccion del crecimiento que se ve como brote (entre 0 y 1)
 dry_days_to_wither = 2  # dias seguidos sin regar hasta que el cultivo se reseca (los maduros no)
 

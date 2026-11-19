@@ -1,0 +1,60 @@
+#ifndef MINE_H
+#define MINE_H
+
+#include <cstdint>
+#include <map>
+#include <memory>
+#include <random>
+#include <set>
+#include <unordered_set>
+#include <vector>
+
+#include "../../common_src/dtos.h"
+#include "../../common_src/world_map.h"
+#include "../config/game_config.h"
+#include "model/enemy.h"
+#include "model/loot.h"
+
+#include "level_spawner.h"
+#include "player.h"
+#include "zone_layout.h"
+
+class Mine {
+private:
+    const GameConfig& config;
+    const WorldMap& map;
+    const ZoneLayout& zones;
+    LevelSpawner spawner;
+    std::vector<std::unique_ptr<Enemy>> enemies;
+    std::vector<std::unique_ptr<Enemy>> fallen;
+    uint16_t next_enemy_id = 0;
+    std::set<uint8_t> populated_levels;
+    std::unordered_set<uint16_t> hurt_players;
+    bool changed = false;
+
+    void enemies_attack(int ticks, std::map<uint16_t, Player>& players);
+    void reward_kill(Player& killer, const Enemy& enemy, std::mt19937& rng,
+                     std::vector<LootDrop>& drops) const;
+    void remove_dead_enemies();
+    void revive_fallen(int ticks, const std::map<uint16_t, Player>& players);
+    bool has_hurt_player_near(const Enemy& enemy,
+                              const std::map<uint16_t, Player>& players) const;
+    const Player* chase_target(const Enemy& enemy,
+                               const std::map<uint16_t, Player>& players) const;
+
+public:
+    Mine(const GameConfig& config, const WorldMap& map, const ZoneLayout& zones);
+
+    void refresh_levels(const std::map<uint16_t, Player>& players, std::mt19937& rng);
+    void update(int ticks, std::map<uint16_t, Player>& players, std::mt19937& rng);
+    std::vector<LootDrop> attack(Player& player, std::mt19937& rng, ServerResponseDTO& response);
+
+    std::vector<EntityDTO> to_entity_dtos(uint8_t zone) const;
+    ServerResponseDTO build_enemy_update(uint8_t zone);
+    const std::unordered_set<uint16_t>& get_hurt_players() const;
+
+    bool has_changed() const;
+    void reset_changed();
+};
+
+#endif

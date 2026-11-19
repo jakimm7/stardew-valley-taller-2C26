@@ -16,6 +16,7 @@ private:
     void render_background_chat() const;
     void render_npc_name_and_greeting(auto merchant) const;
     void render_escape_text() const;
+    void render_merchant_commands(std::optional<MerchantDialog> merchant) const;
     void render_merchant_dialog() const;
 
 public:

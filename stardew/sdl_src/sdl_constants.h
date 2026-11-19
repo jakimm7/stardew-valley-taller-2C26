@@ -3,12 +3,6 @@
 
 #include <SDL2/SDL.h>  // Si no lo pongo no me corre las flags
 
-struct GameTime {
-    uint16_t day = 1;
-    uint8_t hour = 6;
-    uint8_t minute = 0;
-};
-
 namespace SDL_Constants {
 // Tamaño de pantalla
 constexpr int WINDOW_WIDTH = 1200;
@@ -25,10 +19,12 @@ constexpr int ANIMAL_RENDER_ID_OFFSET = 6000;
 constexpr uint8_t SOIL_COLOR_R = 110;
 constexpr uint8_t SOIL_COLOR_G = 70;
 constexpr uint8_t SOIL_COLOR_B = 40;
+
 // Tierra regada: mas oscura que la seca
 constexpr uint8_t SOIL_WET_COLOR_R = 70;
 constexpr uint8_t SOIL_WET_COLOR_G = 44;
 constexpr uint8_t SOIL_WET_COLOR_B = 28;
+
 // Aviso sobre el cultivo que hay que regar (la hoja mide 4x9)
 constexpr char PATH_ALERT_ICON[] = "assets/img/Misc/expression_alerted.png";
 constexpr int ALERT_ICON_WIDTH = 4;
@@ -151,6 +147,7 @@ constexpr int SOURCE_HEIGHT_HP = 94;
 constexpr int FRAME_SOURCE_WIDTH_HP = 43;
 constexpr int FRAME_SOURCE_HEIGHT_HP = 119;
 
+// Recorte para la cama
 constexpr char FURNITURE_PATH[] = "assets/img/Farm/Environment/Tilesets_Furniture.png";
 constexpr int BED_SRC_X = 0;
 constexpr int BED_SRC_Y = 1024;

@@ -103,7 +103,14 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
 
     switch (dto.domain) {
         case MOVEMENT: {
+            uint8_t old_zone = world.get_player_zone(player_id);
             ServerResponseDTO response = world.move_player(player_id, dto.action);
+            uint8_t new_zone = world.get_player_zone(player_id);
+            if (new_zone != old_zone) {
+                send_zone_snapshots(old_zone);
+                send_zone_snapshots(new_zone);
+                break;
+            }
             clients_manager.send_to(player_id, response);
             send_to_zone_except(world.get_player_zone(player_id), player_id,
                                 world.build_player_update(player_id));

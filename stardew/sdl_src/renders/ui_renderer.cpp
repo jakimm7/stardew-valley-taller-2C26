@@ -8,6 +8,7 @@
 #include <SDL2/SDL_ttf.h>
 
 #include "../sdl_constants.h"
+#include "../sdl_structs.h"
 
 using namespace SDL_Constants;
 
@@ -18,12 +19,7 @@ UIRenderer::UIRenderer(int id, SDL2pp::Renderer& renderer, TextureManager& textu
         clock_font(CHAT_FONT_PATH, CLOCK_FONT_SIZE),
         texture_manager(texture_manager),
         game_state(game_state),
-        menu_open(menu_open) {
-    texture_manager.get_texture(EMPTY_BARS);
-    texture_manager.get_texture(BARS);
-    texture_manager.get_texture(CLOCK);
-    texture_manager.get_texture(CLOCK_HAND);
-};
+        menu_open(menu_open) {};
 
 void UIRenderer::cutting_calc(int current_value, int max_value, int source_height, int source_x,
                               int source_y, int frame_source_width, int source_width,

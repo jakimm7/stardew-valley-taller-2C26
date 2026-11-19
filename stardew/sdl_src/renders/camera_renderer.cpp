@@ -8,65 +8,11 @@
 #include <vector>
 
 #include "../../common_src/map_constants.h"
-#include "../../common_src/protocol_constants.h"
 #include "../sdl_constants.h"
+#include "../sdl_structs.h"
+
 using namespace MapConstants;
-using namespace Protocol_constants;
 using namespace SDL_Constants;
-
-namespace {
-bool is_damage_flash_active(const EntityRender& entity) {
-    return entity.damaged_at != std::chrono::steady_clock::time_point{} &&
-           std::chrono::steady_clock::now() - entity.damaged_at < std::chrono::milliseconds(250);
-}
-
-// Recorte del primer cuadro de cada hoja de mob (solo la parte con dibujo, sin el margen).
-struct EnemySprite {
-    const char* path;
-    int x, y, width, height;
-};
-
-EnemySprite sprite_for_enemy(uint8_t kind) {
-    switch (kind) {
-        case MONSTER_ORC:
-            return {"assets/img/Caverns/Enemies/Orcs/Orc_Idle.png", 44, 42, 22, 15};
-        case MONSTER_VAMPIRE_FEMALE:
-        case MONSTER_VAMPIRE_MALE:
-            return {"assets/img/Caverns/Enemies/Vampire/enemies-vampire_idle.png", 7, 13, 12, 16};
-        case MONSTER_SKULL:
-            return {"assets/img/Caverns/Enemies/Skull/Idle/v1/skull_v1_1.png", 0, 0, 16, 16};
-        case MONSTER_SKELETON:
-        default:
-            return {"assets/img/Caverns/Enemies/Skeleton/V1/enemies-skeleton1_idle.png", 7, 14, 15,
-                    15};
-    }
-}
-
-int max_hp_for_enemy(uint8_t kind) {
-    switch (kind) {
-        case MONSTER_ORC:
-            return ORC_HP;
-        case MONSTER_VAMPIRE_FEMALE:
-            return VAMPIRE_FEMALE_HP;
-        case MONSTER_VAMPIRE_MALE:
-            return VAMPIRE_MALE_HP;
-        case MONSTER_SKELETON:
-        case MONSTER_SKULL:
-        default:
-            return SKELETON_SKULL_HP;
-    }
-}
-
-// Pasa la skin del DTO a un custo_id por capa (las capas que no vinieron quedan en 0).
-std::array<uint16_t, SKIN_LAYER_COUNT> skin_ids(const std::vector<SkinLayerDTO>& skin) {
-    std::array<uint16_t, SKIN_LAYER_COUNT> ids{};
-    for (const SkinLayerDTO& layer: skin) {
-        if (layer.layer_id < SKIN_LAYER_COUNT)
-            ids[layer.layer_id] = layer.custo_id;
-    }
-    return ids;
-}
-}  // namespace
 
 CameraRenderer::CameraRenderer(SDL2pp::Renderer& renderer, TextureManager& texture_manager,
                                GameState& game_state, int id, const WorldMap& world_map):
@@ -222,32 +168,50 @@ void CameraRenderer::render_map_entities(const Zone& zone, const SDL2pp::Rect& c
         return first->y + first->h < second->y + second->h;
     });
 
-    for (const EntityPlacement* entity: ordered) {
-        const EntityDef* definition = catalog.find_entity(entity->type);
+    auto render_entity = [this, &camera](const EntityPlacement& entity) {
+        const EntityDef* definition = catalog.find_entity(entity.type);
         if (!definition)
-            continue;
-        const int foot_width = entity->w * TILE_SIZE;
-        const int foot_height = entity->h * TILE_SIZE;
+            return;
+        const int foot_width = entity.w * TILE_SIZE;
+        const int foot_height = entity.h * TILE_SIZE;
         const SpriteRef& sprite = definition->sprite;
         if (sprite.sheet.empty()) {
             renderer.SetDrawColor(definition->color.r, definition->color.g, definition->color.b,
                                   255);
-            renderer.FillRect(SDL2pp::Rect(entity->x * TILE_SIZE - camera.x,
-                                           entity->y * TILE_SIZE - camera.y, foot_width,
+            renderer.FillRect(SDL2pp::Rect(entity.x * TILE_SIZE - camera.x,
+                                           entity.y * TILE_SIZE - camera.y, foot_width,
                                            foot_height));
-            continue;
+            return;
         }
         const int width = std::max(foot_width, sprite.w * TILE_SIZE / 16);
         const int height = std::max(foot_height, sprite.h * TILE_SIZE / 16);
-        const SDL2pp::Rect destination(entity->x * TILE_SIZE + (foot_width - width) / 2 - camera.x,
-                                       entity->y * TILE_SIZE + foot_height - height - camera.y,
+        const SDL2pp::Rect destination(entity.x * TILE_SIZE + (foot_width - width) / 2 - camera.x,
+                                       entity.y * TILE_SIZE + foot_height - height - camera.y,
                                        width, height);
         if (destination.x + destination.w <= 0 || destination.y + destination.h <= 0 ||
             destination.x >= camera.w || destination.y >= camera.h)
-            continue;
+            return;
         auto texture = texture_manager.get_texture("assets/img/" + sprite.sheet);
         texture->SetColorMod(255, 255, 255);
         renderer.Copy(*texture, SDL2pp::Rect(sprite.x, sprite.y, sprite.w, sprite.h), destination);
+    };
+
+    for (const EntityPlacement* entity: ordered) render_entity(*entity);
+
+    if (zone.get_kind() != ZoneKind::Mine)
+        return;
+    for (const std::string type: {"ladder_up", "ladder_down"}) {
+        const bool present =
+                std::any_of(zone.get_entities().begin(), zone.get_entities().end(),
+                            [&type](const EntityPlacement& entity) { return entity.type == type; });
+        if (present)
+            continue;
+        EntityPlacement ladder{};
+        ladder.type = type;
+        ladder.x = zone.get_cols() / 2;
+        ladder.y = type == "ladder_up" ? std::max(0, zone.get_rows() / 2 - 1) :
+                                         std::min(zone.get_rows() - 1, zone.get_rows() / 2);
+        render_entity(ladder);
     }
 }
 
@@ -264,6 +228,21 @@ void CameraRenderer::render_pj(EntityRender entity, int id, SDL2pp::Texture& tex
     set_color_entity(id, texture, entity);
 
     renderer.Copy(texture, src_rect, dst_rect);
+}
+
+bool CameraRenderer::is_damage_flash_active(const EntityRender& entity) const {
+    return entity.damaged_at != std::chrono::steady_clock::time_point{} &&
+           std::chrono::steady_clock::now() - entity.damaged_at < std::chrono::milliseconds(250);
+}
+
+std::array<uint16_t, SKIN_LAYER_COUNT> CameraRenderer::skin_ids(
+        const std::vector<SkinLayerDTO>& skin) const {
+    std::array<uint16_t, SKIN_LAYER_COUNT> ids{};
+    for (const SkinLayerDTO& layer: skin) {
+        if (layer.layer_id < SKIN_LAYER_COUNT)
+            ids[layer.layer_id] = layer.custo_id;
+    }
+    return ids;
 }
 
 // Jugador con su skin del lobby: 6 capas superpuestas, mirando hacia su direccion.
@@ -376,6 +355,37 @@ SDL_Color CameraRenderer::calc_enemy_health_bar(const float health_ratio) {
         health_color = ENEMY_HEALTH_BAR_RED;
 
     return health_color;
+}
+
+EnemySprite CameraRenderer::sprite_for_enemy(uint8_t kind) const {
+    switch (kind) {
+        case MONSTER_ORC:
+            return {"assets/img/Caverns/Enemies/Orcs/Orc_Idle.png", 44, 42, 22, 15};
+        case MONSTER_VAMPIRE_FEMALE:
+        case MONSTER_VAMPIRE_MALE:
+            return {"assets/img/Caverns/Enemies/Vampire/enemies-vampire_idle.png", 7, 13, 12, 16};
+        case MONSTER_SKULL:
+            return {"assets/img/Caverns/Enemies/Skull/Idle/v1/skull_v1_1.png", 0, 0, 16, 16};
+        case MONSTER_SKELETON:
+        default:
+            return {"assets/img/Caverns/Enemies/Skeleton/V1/enemies-skeleton1_idle.png", 7, 14, 15,
+                    15};
+    }
+}
+
+int CameraRenderer::max_hp_for_enemy(uint8_t kind) const {
+    switch (kind) {
+        case MONSTER_ORC:
+            return ORC_HP;
+        case MONSTER_VAMPIRE_FEMALE:
+            return VAMPIRE_FEMALE_HP;
+        case MONSTER_VAMPIRE_MALE:
+            return VAMPIRE_MALE_HP;
+        case MONSTER_SKELETON:
+        case MONSTER_SKULL:
+        default:
+            return SKELETON_SKULL_HP;
+    }
 }
 
 void CameraRenderer::render_enemy(const EntityRender& enemy, const SDL2pp::Rect& camera) {

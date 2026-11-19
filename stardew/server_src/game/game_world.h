@@ -15,15 +15,13 @@
 #include "../../common_src/world_map.h"
 #include "../config/game_config.h"
 #include "model/animal_farm.h"
-#include "model/enemy.h"
-#include "model/farm_land.h"
 #include "model/house.h"
 #include "model/loot.h"
 #include "model/npc.h"
-#include "model/storage_chest.h"
 
+#include "farm.h"
 #include "game_clock.h"
-#include "level_spawner.h"
+#include "mine.h"
 #include "player.h"
 #include "zone_layout.h"
 
@@ -37,48 +35,26 @@ private:
     std::map<std::string, PlayerSave> offline_players;
     House house;
     std::vector<std::unique_ptr<NPC>> npcs;
-    std::vector<std::unique_ptr<Enemy>> enemies;
-    std::vector<std::unique_ptr<Enemy>> fallen;
-    LevelSpawner spawner;
-    uint16_t next_enemy_id = 0;
-    std::set<uint8_t> populated_levels;
+    Mine mine;
     std::vector<LootDrop> loot;  // items tirados en el piso, de todas las zonas
     uint16_t next_loot_id = 0;
-    std::vector<StorageChest> chests;  // cofres para guardar items, colocados en la granja
-    uint16_t next_chest_id = 0;
     GameClock clock;
     bool minute_is_10_multiple;
     bool new_day_started;
     std::vector<std::string> fainted_at_night;
-    std::unordered_set<uint16_t> hurt_players;
-    FarmLand farm_land;
+    Farm farm;
     AnimalFarm animals;                 // vacas y gallinas de la granja
     uint16_t cows_ready_today = 0;      // para avisar por el chat al empezar el dia
     uint16_t crops_withered_today = 0;  // idem: cultivos que se resecaron anoche
     uint16_t crops_thirsty_today = 0;   // idem: cultivos que hay que regar hoy
     bool zone_changed;
     bool loot_changed;
-    void enemies_attack(int ticks);
     void refresh_mine_levels();
+    void take_warp(uint16_t player_id, int previous_tile_x, int previous_tile_y);
 
-    void reward_kill(Player& killer, const Enemy& enemy);
-    void remove_dead_enemies();
-    void revive_fallen(int ticks);
-    bool has_hurt_player_near(const Enemy& enemy) const;
-    const Player* chase_target(const Enemy& enemy) const;
     void use_tool(Player& player, uint16_t tool_type, ServerResponseDTO& response);
-    void attack_enemy(Player& player, ServerResponseDTO& response);
-    void till_soil(Player& player, ServerResponseDTO& response);
-    void plant_seed(Player& player, uint16_t slot, uint16_t seed_type, ServerResponseDTO& response);
-    void water_crop(Player& player, ServerResponseDTO& response);
-    bool try_harvest(Player& player, ServerResponseDTO& response);
     // Si hay una vaca lista en la baldosa de adelante, la ordena y devuelve true.
     bool try_milk(Player& player, ServerResponseDTO& response);
-    std::optional<std::pair<uint16_t, uint16_t>> farm_tile_in_front(
-            const Player& player, ServerResponseDTO& response) const;
-    // Coloca el cofre del slot en la baldosa de adelante (solo en la granja).
-    void place_chest(Player& player, uint16_t slot, ServerResponseDTO& response);
-    StorageChest* chest_at_tile(uint16_t tile_x, uint16_t tile_y);
 
 public:
     GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayout& zones);
@@ -94,6 +70,7 @@ public:
     ServerResponseDTO decrease_player_energy(uint16_t player_id, uint16_t reason);
     ServerResponseDTO increase_player_gold(uint16_t player_id, uint16_t amount);
     void change_zone(uint16_t player_id, uint8_t new_zone);
+    void change_zone(uint16_t player_id, uint8_t new_zone, uint16_t x, uint16_t y);
     ServerResponseDTO player_sleep(uint16_t player_id);
     // Cada comerciante sortea lo que ofrece hoy.
     void restock_merchants();
