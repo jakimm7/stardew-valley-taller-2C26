@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "../../common_src/protocol_constants.h"
+#include "../../common_src/protocol_error.h"
 
 using namespace Protocol_constants;
 
@@ -23,7 +24,7 @@ void ClientSerializer::dispatch_sub_action(const SubDispatcher& dispatcher,
                                            const std::string& error) {
     auto it = dispatcher.find(operationDTO.sub_action);
     if (it == dispatcher.end())
-        throw std::runtime_error(error);
+        throw ProtocolError(error);
     it->second(operationDTO);
 }
 
@@ -31,7 +32,10 @@ ClientSerializer::ClientSerializer(Protocol& protocol): protocol(protocol), dto_
 
 void ClientSerializer::serialize(const OperationDTO& operationDTO) {
     protocol.send_uint8(operationDTO.action);
-    actionDispatcher.at(operationDTO.action)(operationDTO);
+    auto it = actionDispatcher.find(operationDTO.action);
+    if (it == actionDispatcher.end())
+        throw ProtocolError::unknown_action(operationDTO.domain, operationDTO.action);
+    it->second(operationDTO);
 }
 
 SessionAdmin_CS::SessionAdmin_CS(Protocol& protocol): ClientSerializer(protocol) {

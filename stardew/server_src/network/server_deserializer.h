@@ -31,7 +31,7 @@ public:
     ServerDeserializer& operator=(const ServerDeserializer&) = delete;
     ServerDeserializer(ServerDeserializer&&) = delete;
     ServerDeserializer& operator=(ServerDeserializer&&) = delete;
-    OperationDTO deserialize();
+    OperationDTO deserialize(uint8_t domain);
     virtual ~ServerDeserializer() = default;
 };
 

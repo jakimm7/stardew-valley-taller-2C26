@@ -3,6 +3,7 @@
 #include <utility>
 
 #include "../../common_src/protocol_constants.h"
+#include "../../common_src/protocol_error.h"
 
 using namespace Protocol_constants;
 
@@ -30,9 +31,13 @@ ClientProtocol::ClientProtocol(Socket&& socket): protocol(std::move(socket)) {
 }
 
 void ClientProtocol::send_operation(const OperationDTO& operation_dto) {
+    auto it = serializers.find(operation_dto.domain);
+    if (it == serializers.end())
+        throw ProtocolError::unknown_domain(operation_dto.domain);
+
     try {
         protocol.send_uint8(operation_dto.domain);
-        serializers.at(operation_dto.domain)->serialize(operation_dto);
+        it->second->serialize(operation_dto);
     } catch (...) {
         protocol.discard_pending();
         throw;
@@ -42,7 +47,10 @@ void ClientProtocol::send_operation(const OperationDTO& operation_dto) {
 
 ServerResponseDTO ClientProtocol::receive_operation_response() {
     uint8_t domain = protocol.receive_uint8();
-    return deserializers.at(domain)->deserialize();
+    auto it = deserializers.find(domain);
+    if (it == deserializers.end())
+        throw ProtocolError::unknown_domain(domain);
+    return it->second->deserialize(domain);
 }
 
 void ClientProtocol::shutdown() { protocol.shutdown(); }

@@ -3,6 +3,7 @@
 #include <iostream>
 
 #include "../../common_src/connection_closed.h"
+#include "../../common_src/protocol_error.h"
 
 ServerSender::ServerSender(ServerProtocol& protocol, Queue<ServerResponseDTO>& exit_queue):
         protocol(protocol), exit_queue(exit_queue) {}
@@ -19,5 +20,13 @@ void ServerSender::run() {
     } catch (const std::exception& e) {
         if (should_keep_running())
             std::cerr << "ServerSender: " << e.what() << "\n";
+    }
+}
+
+void ServerSender::send_message_handler(const ServerResponseDTO& operation_dto) {
+    try {
+        protocol.send_response(operation_dto);
+    } catch (const ProtocolError& e) {
+        std::cerr << "Discarded message: " << e.what() << "\n";
     }
 }

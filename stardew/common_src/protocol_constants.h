@@ -7,6 +7,8 @@ namespace Protocol_constants {
 constexpr uint8_t STATUS_ERROR = 0;
 constexpr uint8_t STATUS_OK = 1;
 
+constexpr uint32_t MAX_LONG_STRING = 16 * 1024 * 1024;
+
 // Dominios
 constexpr uint8_t SESSION_ADMIN = 0;
 constexpr uint8_t MOVEMENT = 1;
