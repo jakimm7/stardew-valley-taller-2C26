@@ -143,6 +143,8 @@ constexpr uint8_t RESUME_GAME = 5;
 // Tipos de objetos en inventario
 constexpr uint8_t OBJECT = 0;
 constexpr uint8_t FURNITURE = 1;
+constexpr uint8_t MINERAL_ROCK_HIT = 2;
+constexpr uint8_t MINERAL_DISCOVERED = 3;
 
 // Tipos de items
 constexpr uint16_t ITEM_NONE = 0;

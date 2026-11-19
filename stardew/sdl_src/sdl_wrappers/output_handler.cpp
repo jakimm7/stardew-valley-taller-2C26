@@ -101,6 +101,13 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
                 game_state.set_water_flag();
             if (response.status == STATUS_OK && response.message == "Sacaste leche de la vaca")
                 game_state.set_milk_flag();
+            if (response.status == STATUS_OK &&
+                (response.sub_action == MINERAL_ROCK_HIT ||
+                 response.sub_action == MINERAL_DISCOVERED)) {
+                game_state.set_cut_flag();
+                if (response.sub_action == MINERAL_DISCOVERED)
+                    game_state.set_discover_mineral_flag();
+            }
             if (!response.message.empty())
                 game_state.add_chat_message(response.message);
             return;
