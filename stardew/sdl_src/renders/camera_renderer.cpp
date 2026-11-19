@@ -168,32 +168,50 @@ void CameraRenderer::render_map_entities(const Zone& zone, const SDL2pp::Rect& c
         return first->y + first->h < second->y + second->h;
     });
 
-    for (const EntityPlacement* entity: ordered) {
-        const EntityDef* definition = catalog.find_entity(entity->type);
+    auto render_entity = [this, &camera](const EntityPlacement& entity) {
+        const EntityDef* definition = catalog.find_entity(entity.type);
         if (!definition)
-            continue;
-        const int foot_width = entity->w * TILE_SIZE;
-        const int foot_height = entity->h * TILE_SIZE;
+            return;
+        const int foot_width = entity.w * TILE_SIZE;
+        const int foot_height = entity.h * TILE_SIZE;
         const SpriteRef& sprite = definition->sprite;
         if (sprite.sheet.empty()) {
             renderer.SetDrawColor(definition->color.r, definition->color.g, definition->color.b,
                                   255);
-            renderer.FillRect(SDL2pp::Rect(entity->x * TILE_SIZE - camera.x,
-                                           entity->y * TILE_SIZE - camera.y, foot_width,
+            renderer.FillRect(SDL2pp::Rect(entity.x * TILE_SIZE - camera.x,
+                                           entity.y * TILE_SIZE - camera.y, foot_width,
                                            foot_height));
-            continue;
+            return;
         }
         const int width = std::max(foot_width, sprite.w * TILE_SIZE / 16);
         const int height = std::max(foot_height, sprite.h * TILE_SIZE / 16);
-        const SDL2pp::Rect destination(entity->x * TILE_SIZE + (foot_width - width) / 2 - camera.x,
-                                       entity->y * TILE_SIZE + foot_height - height - camera.y,
+        const SDL2pp::Rect destination(entity.x * TILE_SIZE + (foot_width - width) / 2 - camera.x,
+                                       entity.y * TILE_SIZE + foot_height - height - camera.y,
                                        width, height);
         if (destination.x + destination.w <= 0 || destination.y + destination.h <= 0 ||
             destination.x >= camera.w || destination.y >= camera.h)
-            continue;
+            return;
         auto texture = texture_manager.get_texture("assets/img/" + sprite.sheet);
         texture->SetColorMod(255, 255, 255);
         renderer.Copy(*texture, SDL2pp::Rect(sprite.x, sprite.y, sprite.w, sprite.h), destination);
+    };
+
+    for (const EntityPlacement* entity: ordered) render_entity(*entity);
+
+    if (zone.get_kind() != ZoneKind::Mine)
+        return;
+    for (const std::string type: {"ladder_up", "ladder_down"}) {
+        const bool present =
+                std::any_of(zone.get_entities().begin(), zone.get_entities().end(),
+                            [&type](const EntityPlacement& entity) { return entity.type == type; });
+        if (present)
+            continue;
+        EntityPlacement ladder{};
+        ladder.type = type;
+        ladder.x = zone.get_cols() / 2;
+        ladder.y = type == "ladder_up" ? std::max(0, zone.get_rows() / 2 - 1) :
+                                         std::min(zone.get_rows() - 1, zone.get_rows() / 2);
+        render_entity(ladder);
     }
 }
 
