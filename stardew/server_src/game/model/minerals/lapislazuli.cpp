@@ -10,6 +10,8 @@ Lapislazuli::Lapislazuli(uint16_t id, uint8_t zone, uint16_t x, uint16_t y,
 
 uint16_t Lapislazuli::item_type() const { return ITEM_LAPISLAZULI; }
 
+uint8_t Lapislazuli::kind() const { return MINERAL_LAPISLAZULI; }
+
 std::optional<Item> Lapislazuli::roll_drop(std::mt19937& rng) const {
     std::bernoulli_distribution breaks(break_chance);
     if (breaks(rng))

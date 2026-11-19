@@ -7,7 +7,11 @@
 using namespace Protocol_constants;
 
 Mine::Mine(const GameConfig& config, const WorldMap& map, const ZoneLayout& zones):
-        config(config), map(map), zones(zones), spawner(config.enemies) {}
+        config(config),
+        map(map),
+        zones(zones),
+        spawner(config.enemies),
+        rock_spawner(config.minerals) {}
 
 void Mine::refresh_levels(const std::map<uint16_t, Player>& players, std::mt19937& rng) {
     const std::vector<uint8_t>& levels = zones.get_mine_levels();
@@ -19,10 +23,13 @@ void Mine::refresh_levels(const std::map<uint16_t, Player>& players, std::mt1993
         if (occupied && !populated_levels.contains(zone)) {
             spawner.populate(map.get_zone(zone), zone, static_cast<int>(depth), next_enemy_id, rng,
                              enemies);
+            rock_spawner.populate(map.get_zone(zone), zone, static_cast<int>(depth), next_rock_id,
+                                  rng, rocks);
             populated_levels.insert(zone);
         } else if (!occupied && populated_levels.erase(zone) > 0) {
             std::erase_if(enemies, [zone](const auto& enemy) { return enemy->get_zone() == zone; });
             std::erase_if(fallen, [zone](const auto& enemy) { return enemy->get_zone() == zone; });
+            std::erase_if(rocks, [zone](const auto& rock) { return rock->get_zone() == zone; });
         }
     }
 }
@@ -168,6 +175,10 @@ std::vector<EntityDTO> Mine::to_entity_dtos(uint8_t zone) const {
     for (const auto& enemy: enemies) {
         if (enemy->get_zone() == zone)
             entities.push_back(enemy->to_entity_dto());
+    }
+    for (const auto& rock: rocks) {
+        if (rock->get_zone() == zone)
+            entities.push_back(rock->to_entity_dto());
     }
     return entities;
 }

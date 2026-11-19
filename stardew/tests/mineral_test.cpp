@@ -2,15 +2,21 @@
 
 #include <map>
 #include <memory>
+#include <set>
+#include <utility>
 
-#include <gtest/gtest.h>
-
+#include "../common_src/map_constants.h"
 #include "../common_src/protocol_constants.h"
+#include "../common_src/zone.h"
 #include "../server_src/game/model/minerals/coal.h"
 #include "../server_src/game/model/minerals/lapislazuli.h"
 #include "../server_src/game/model/minerals/silver.h"
+#include "../server_src/game/rock_spawner.h"
+
+#include "test_connection.h"
 
 using namespace Protocol_constants;
+using namespace MapConstants;
 
 namespace {
 MineralsConfig minerals_config() {
@@ -111,4 +117,88 @@ TEST(Mineral, CadaMineralUsaSusGolpes) {
         const auto mineral = make_random_mineral(0, 3, 0, 0, 10, cfg, rng);
         EXPECT_EQ(mineral->get_hits_left(), hits.at(mineral->item_type()));
     }
+}
+
+TEST(Mineral, LaPiedraSeMandaComoEntidadRock) {
+    const MineralsConfig cfg = minerals_config();
+    Lapislazuli lapis(12, 3, 64, 96, cfg);
+    lapis.hit();
+    const EntityDTO ent = lapis.to_entity_dto();
+    EXPECT_EQ(ent.entity_id, 12);
+    EXPECT_EQ(ent.type, ENTITY_TYPE_ROCK);
+    EXPECT_EQ(ent.kind, MINERAL_LAPISLAZULI);
+    EXPECT_EQ(ent.pos_x, 64);
+    EXPECT_EQ(ent.pos_y, 96);
+    EXPECT_EQ(ent.hp, 3);
+}
+
+TEST_F(ProtocolTest, PiedraViajaConMineralYGolpesRestantes) {
+    EntityDTO rock{.entity_id = 5,
+                   .type = ENTITY_TYPE_ROCK,
+                   .pos_x = 160,
+                   .pos_y = 224,
+                   .kind = MINERAL_GOLD,
+                   .hp = 10};
+    ServerResponseDTO got =
+            server_to_client(ServerResponseDTO{.domain = MAP, .action = 0, .entities = {rock}});
+    ASSERT_EQ(got.entities.size(), 1u);
+    EXPECT_EQ(got.entities[0].entity_id, 5);
+    EXPECT_EQ(got.entities[0].type, ENTITY_TYPE_ROCK);
+    EXPECT_EQ(got.entities[0].kind, MINERAL_GOLD);
+    EXPECT_EQ(got.entities[0].pos_x, 160);
+    EXPECT_EQ(got.entities[0].pos_y, 224);
+    EXPECT_EQ(got.entities[0].hp, 10);
+}
+
+namespace {
+Zone mine_level() {
+    Zone level("mine_1", ZoneKind::Mine, 10, 8, 1);
+    std::vector<uint8_t> collision(10 * 8, 0);
+    for (int x = 0; x < 10; x++) collision[x] = 1;  // fila de arriba: pared
+    level.set_collision(collision);
+    level.place_entity(EntityPlacement{.type = "ladder_down", .id = "ladder_down", .x = 2, .y = 6});
+    level.add_warp(Warp{.x = 8, .y = 6, .to_zone = "farm"});
+    level.set_spawn(1, 1);
+    return level;
+}
+}  // namespace
+
+TEST(RockSpawner, LlenaElNivelSinPisarParedesEscalerasNiWarps) {
+    const MineralsConfig cfg = minerals_config();
+    const Zone level = mine_level();
+    RockSpawner spawner(cfg);
+    for (int seed = 0; seed < 50; seed++) {
+        std::mt19937 rng(seed);
+        std::vector<std::unique_ptr<Mineral>> rocks;
+        uint16_t next_id = 100;
+        spawner.populate(level, 3, 0, next_id, rng, rocks);
+        ASSERT_EQ(rocks.size(), cfg.rocks_per_level);
+        EXPECT_EQ(next_id, 100 + cfg.rocks_per_level);
+
+        std::set<std::pair<int, int>> tiles;
+        for (const auto& rock: rocks) {
+            const int tx = rock->get_x() / TILE_SIZE;
+            const int ty = rock->get_y() / TILE_SIZE;
+            EXPECT_EQ(rock->get_zone(), 3);
+            EXPECT_TRUE(level.is_walkable(tx, ty));
+            EXPECT_FALSE(tx == 2 && ty == 6) << "sobre la escalera";
+            EXPECT_FALSE(tx == 8 && ty == 6) << "sobre el warp";
+            EXPECT_FALSE(tx == 1 && ty == 1) << "sobre el spawn";
+            EXPECT_FALSE(tx == 5 && (ty == 3 || ty == 4)) << "sobre la escalera por defecto";
+            EXPECT_TRUE(tiles.insert({tx, ty}).second) << "dos piedras en la misma baldosa";
+            EXPECT_NE(rock->item_type(), ITEM_GOLD_ORE);  // nivel 1
+        }
+    }
+}
+
+TEST(RockSpawner, ElOroApareceDesdeElNivel5) {
+    const MineralsConfig cfg = minerals_config();
+    const Zone level = mine_level();
+    RockSpawner spawner(cfg);
+    std::mt19937 rng(7);
+    std::vector<std::unique_ptr<Mineral>> rocks;
+    uint16_t next_id = 0;
+    for (int i = 0; i < 100; i++) spawner.populate(level, 3, 4, next_id, rng, rocks);
+    EXPECT_TRUE(std::any_of(rocks.begin(), rocks.end(),
+                            [](const auto& rock) { return rock->item_type() == ITEM_GOLD_ORE; }));
 }

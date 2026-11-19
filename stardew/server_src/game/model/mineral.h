@@ -6,6 +6,7 @@
 #include <optional>
 #include <random>
 
+#include "../../../common_src/dtos.h"
 #include "../../config/minerals_config.h"
 
 #include "item.h"
@@ -32,6 +33,8 @@ public:
     bool hit();
 
     virtual uint16_t item_type() const = 0;
+    virtual uint8_t kind() const = 0;
+    EntityDTO to_entity_dto() const;
     virtual std::optional<Item> roll_drop(std::mt19937& rng) const;
     virtual bool summons_orc_pack(std::mt19937& rng) const;
 };

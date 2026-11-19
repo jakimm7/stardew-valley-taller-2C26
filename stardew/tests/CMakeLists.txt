@@ -18,6 +18,7 @@ target_sources(taller_tests
         ../server_src/game/player.cpp
         ../server_src/game/gift_exchange.cpp
         ../server_src/game/model/mineral.cpp
+        ../server_src/game/rock_spawner.cpp
         ../server_src/game/model/minerals/coal.cpp
         ../server_src/game/model/minerals/lapislazuli.cpp
         ../server_src/game/model/minerals/silver.cpp

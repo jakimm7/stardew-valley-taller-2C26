@@ -14,8 +14,10 @@
 #include "../config/game_config.h"
 #include "model/enemy.h"
 #include "model/loot.h"
+#include "model/mineral.h"
 
 #include "level_spawner.h"
+#include "rock_spawner.h"
 #include "player.h"
 #include "zone_layout.h"
 
@@ -25,7 +27,10 @@ private:
     const WorldMap& map;
     const ZoneLayout& zones;
     LevelSpawner spawner;
+    RockSpawner rock_spawner;
     std::vector<std::unique_ptr<Enemy>> enemies;
+    std::vector<std::unique_ptr<Mineral>> rocks;
+    uint16_t next_rock_id = 0;
     std::vector<std::unique_ptr<Enemy>> fallen;
     uint16_t next_enemy_id = 0;
     std::set<uint8_t> populated_levels;

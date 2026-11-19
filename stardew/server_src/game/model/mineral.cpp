@@ -26,6 +26,17 @@ std::optional<Item> Mineral::roll_drop(std::mt19937&) const {
 
 bool Mineral::summons_orc_pack(std::mt19937&) const { return false; }
 
+EntityDTO Mineral::to_entity_dto() const {
+    EntityDTO ent{};
+    ent.entity_id = id;
+    ent.type = ENTITY_TYPE_ROCK;
+    ent.kind = kind();
+    ent.pos_x = x;
+    ent.pos_y = y;
+    ent.hp = hits_left;
+    return ent;
+}
+
 std::unique_ptr<Mineral> make_random_mineral(uint16_t id, uint8_t zone, uint16_t x, uint16_t y,
                                              int level, const MineralsConfig& cfg,
                                              std::mt19937& rng) {
