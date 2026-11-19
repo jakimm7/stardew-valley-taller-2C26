@@ -460,8 +460,8 @@ void CameraRenderer::render_loot(const SDL2pp::Rect& camera) {
                       item_texture.has_source_rect ?
                               SDL2pp::Optional<SDL2pp::Rect>(item_texture.source) :
                               SDL2pp::NullOpt,
-                      SDL2pp::Rect(drop.pos_x - camera.x, drop.pos_y - camera.y, LOOT_DRAW_SIZE,
-                                   LOOT_DRAW_SIZE));
+                      SDL2pp::Rect(drop.pos_x - camera.x, drop.pos_y - camera.y,
+                                   1.3 * LOOT_DRAW_SIZE, LOOT_DRAW_SIZE * 1.3));
     }
 }
 
@@ -482,6 +482,35 @@ void CameraRenderer::render_selected_item(const EntityRender& player, const SDL2
                           SDL2pp::NullOpt,
                   SDL2pp::Rect(player.x - camera.x + SPRITE_DRAW_WIDTH / 2,
                                player.y - camera.y + SPRITE_DRAW_HEIGHT / 2, 25, 25));
+}
+
+void CameraRenderer::render_rock(const EntityRender& rock, const SDL2pp::Rect& camera) {
+    int row = 0;
+    switch (rock.kind) {
+        case MINERAL_SILVER:
+            row = 0;
+            break;
+        case MINERAL_COAL:
+            row = 1;
+            break;
+        case MINERAL_LAPISLAZULI:
+            row = 2;
+            break;
+        case MINERAL_GOLD:
+            row = 3;
+            break;
+        default:
+            return;
+    }
+    const float left = rock.max_hp > 0 ? static_cast<float>(rock.hp) / rock.max_hp : 1.0f;
+    const RockFrame& f = FRAMES[left > 2.0f / 3 ? 0 : left > 1.0f / 3 ? 1 : 2];
+
+    auto rock_texture = texture_manager.get_texture(PATH_ORE_ROCKS);
+    rock_texture->SetColorMod(255, 255, 255);
+    SDL2pp::Rect src(f.x, ORE_FIRST_ROW_Y + row * ORE_ROW_HEIGHT + f.dy, f.w, f.h);
+    SDL2pp::Rect dst(rock.x + (TILE_SIZE - f.w) / 2 - camera.x,
+                     rock.y + TILE_SIZE - f.h - 2 - camera.y, (f.w) * 1.2, (f.h) * 1.2);
+    renderer.Copy(*rock_texture, src, dst);
 }
 
 void CameraRenderer::render() {
@@ -521,6 +550,10 @@ void CameraRenderer::render() {
     for (const auto& [id, entity]: entities)
         if (entity.type == ENTITY_TYPE_BED)
             render_bed(entity, camera);
+
+    for (const auto& [id, entity]: entities)
+        if (entity.type == ENTITY_TYPE_ROCK)
+            render_rock(entity, camera);
 
     // Cofres colocados en la granja: mismo sprite que el cofre del inventario, del tamaño de una
     // baldosa

@@ -113,6 +113,19 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
                                                 response.message);
             return;
         }
+
+        if (response.action == PLAYER) {
+            game_state.update_inventory(my_id, response.items);
+            game_state.add_chat_message(response.message);
+            if (response.status == STATUS_OK &&
+                (response.sub_action == GIFT_ACCEPT || response.sub_action == GIFT_REJECT))
+                game_state.close_gift_offer();
+            else if (response.status != STATUS_OK &&
+                     (response.sub_action == GIFT_ACCEPT || response.sub_action == GIFT_REJECT))
+                game_state.set_gift_offer_error(response.message);
+            return;
+        }
+
         return;
     };
 
@@ -131,6 +144,18 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
             game_state.set_loot(response.loot);
         } else if (response.action == CHAT_UPDATE) {
             game_state.add_chat_message(response.sender_name + ": " + response.message);
+        } else if (response.action == GIFT_OFFERED) {
+            if (!response.items.empty())
+                game_state.open_gift_offer(GiftOffer{.giver_id = response.actor_id,
+                                                     .giver_name = response.sender_name,
+                                                     .item = response.items[0],
+                                                     .message = response.message,
+                                                     .error_message = {}});
+            game_state.add_chat_message(response.message);
+        } else if (response.action == GIFT_RESULT) {
+            game_state.update_inventory(my_id, response.items);
+            game_state.add_chat_message(response.message);
+            game_state.close_gift_offer();
         }
     };
 

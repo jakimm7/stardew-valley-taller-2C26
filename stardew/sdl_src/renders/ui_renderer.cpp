@@ -13,13 +13,12 @@
 using namespace SDL_Constants;
 
 UIRenderer::UIRenderer(int id, SDL2pp::Renderer& renderer, TextureManager& texture_manager,
-                       GameState& game_state, bool& menu_open):
+                       GameState& game_state):
         my_id(id),
         renderer(renderer),
         clock_font(CHAT_FONT_PATH, CLOCK_FONT_SIZE),
         texture_manager(texture_manager),
-        game_state(game_state),
-        menu_open(menu_open) {};
+        game_state(game_state) {};
 
 void UIRenderer::cutting_calc(int current_value, int max_value, int source_height, int source_x,
                               int source_y, int frame_source_width, int source_width,
@@ -200,54 +199,6 @@ int UIRenderer::render_chat_box(const std::string& text, int bottom_y) const {
     return bg_rect.y;
 }
 
-void UIRenderer::render_menu_background() const {
-    renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
-    renderer.SetDrawColor(31, 24, 30, 235);
-    renderer.FillRect(
-            SDL2pp::Rect(MENU_DIALOG_X, MENU_DIALOG_Y, MENU_DIALOG_WIDTH, MENU_DIALOG_HEIGHT));
-    renderer.SetDrawColor(236, 190, 96, 255);
-    renderer.DrawRect(
-            SDL2pp::Rect(MENU_DIALOG_X, MENU_DIALOG_Y, MENU_DIALOG_WIDTH, MENU_DIALOG_HEIGHT));
-}
-
-void UIRenderer::render_menu_options() const {
-    const std::array<std::string, 4> options = {RETURN_GAME, MAKE_MULTIPLAYER, BACK_TO_LOBBY,
-                                                EXIT_GAME};
-    for (size_t index = 0; index < options.size(); ++index) {
-        const int option_y =
-                MENU_OPTION_Y + static_cast<int>(index) * (MENU_OPTION_HEIGHT + MENU_OPTION_GAP);
-        renderer.SetDrawColor(74, 56, 61, 255);
-        renderer.FillRect(
-                SDL2pp::Rect(MENU_OPTION_X, option_y, MENU_OPTION_WIDTH, MENU_OPTION_HEIGHT));
-        SDL2pp::Font font(CHAT_FONT_PATH, CLOCK_FONT_SIZE);
-        SDL2pp::Texture option(renderer, font.RenderText_Blended(options[index], TEXT_COLOR));
-        const int option_x = MENU_OPTION_X + (MENU_OPTION_WIDTH - option.GetWidth()) / 2;
-        renderer.Copy(option, SDL2pp::NullOpt,
-                      SDL2pp::Rect(option_x, option_y + 5, option.GetWidth(), option.GetHeight()));
-    }
-}
-
-void UIRenderer::render_menu() const {
-    render_menu_background();
-
-    auto draw_centered_text = [this](const std::string& text, int y, int size, SDL_Color color) {
-        SDL2pp::Font font(CHAT_FONT_PATH, size);
-        SDL2pp::Texture texture(renderer, font.RenderText_Blended(text, color));
-        const int x = MENU_DIALOG_X + (MENU_DIALOG_WIDTH - texture.GetWidth()) / 2;
-        renderer.Copy(texture, SDL2pp::NullOpt,
-                      SDL2pp::Rect(x, y, texture.GetWidth(), texture.GetHeight()));
-    };
-
-    render_menu_options();
-
-    draw_centered_text(PAUSE, PAUSE_POS_Y, PAUSE_SIZE, TITLE_COLOR);
-
-    const std::string code = game_state.get_multiplayer_code();
-    if (!code.empty())
-        draw_centered_text(MULTIPLAYER_CODE + code, MENU_DIALOG_Y + CODE_PADDING, CLOCK_FONT_SIZE,
-                           TITLE_COLOR);
-}
-
 void UIRenderer::render() {
     render_ui_bar();
     render_ui_clock();
@@ -255,6 +206,4 @@ void UIRenderer::render() {
     render_ui_health_bar();
     render_entity_gold();
     render_chat();
-    if (menu_open)
-        render_menu();
 }

@@ -96,7 +96,7 @@ std::optional<bool> Marnie::sell_other(Player& player, const std::string& word, 
 }
 
 std::string Marnie::other_catalog() const {
-    return "Animales: vaca a " + std::to_string(prices.cow) + " (tenes " +
+    return "Compro y vendo: vaca a " + std::to_string(prices.cow) + " (tenes " +
            std::to_string(farm.count(ANIMAL_COW)) + "/" + std::to_string(farm.max(ANIMAL_COW)) +
            "), gallina a " + std::to_string(prices.chicken) + " (tenes " +
            std::to_string(farm.count(ANIMAL_CHICKEN)) + "/" +

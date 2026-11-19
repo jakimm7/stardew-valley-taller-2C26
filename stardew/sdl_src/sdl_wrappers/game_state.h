@@ -36,6 +36,8 @@ private:
 
     std::string direction_to_state(uint8_t direction);
 
+    std::optional<GiftOffer> gift_offer;
+
     // Flags para los sonidos de daño
     SoundChart sound_chart;
 
@@ -119,6 +121,11 @@ public:
 
     void set_multiplayer_code(const std::string& code);
     std::string get_multiplayer_code();
+
+    void open_gift_offer(const GiftOffer& offer);
+    void close_gift_offer();
+    void set_gift_offer_error(const std::string& message);
+    std::optional<GiftOffer> get_gift_offer();
 };
 
 #endif

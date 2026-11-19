@@ -443,6 +443,27 @@ std::string GameState::get_multiplayer_code() {
     return multiplayer_code;
 }
 
+void GameState::open_gift_offer(const GiftOffer& offer) {
+    std::lock_guard<std::mutex> lock(m);
+    gift_offer = offer;
+}
+
+void GameState::close_gift_offer() {
+    std::lock_guard<std::mutex> lock(m);
+    gift_offer.reset();
+}
+
+void GameState::set_gift_offer_error(const std::string& message) {
+    std::lock_guard<std::mutex> lock(m);
+    if (gift_offer)
+        gift_offer->error_message = message;
+}
+
+std::optional<GiftOffer> GameState::get_gift_offer() {
+    std::lock_guard<std::mutex> lock(m);
+    return gift_offer;
+}
+
 void GameState::update_world(const std::vector<EntityDTO>& world) {
     std::lock_guard<std::mutex> lock(m);
     std::unordered_map<int, EntityRender> updated;

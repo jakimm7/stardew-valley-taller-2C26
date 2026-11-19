@@ -69,4 +69,17 @@ struct EnemySprite {
     const char* path;
     int x, y, width, height;
 };
+
+struct RockFrame {
+    int x, dy, w, h;
+};
+
+struct GiftOffer {
+    uint16_t giver_id = 0;
+    std::string giver_name;
+    InventorySlotDTO item;
+    std::string message;
+    std::string error_message;
+};
+
 #endif
