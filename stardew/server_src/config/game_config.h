@@ -7,6 +7,7 @@
 #include "day_config.h"
 #include "enemies_config.h"
 #include "gifts_config.h"
+#include "minerals_config.h"
 #include "house_config.h"
 #include "npcs_config.h"
 #include "player_config.h"
@@ -29,6 +30,7 @@ struct GameConfig {
     StorageChestsConfig storage_chests;
     AnimalsConfig animals;
     GiftsConfig gifts;
+    MineralsConfig minerals;
 };
 
 #endif

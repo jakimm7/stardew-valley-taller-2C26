@@ -6,6 +6,7 @@ target_sources(taller_tests
         session_admin_test.cpp
         crop_test.cpp
         gift_test.cpp
+        mineral_test.cpp
         # chest_test.cpp
         # vampire_test.cpp
         ../server_src/game/model/enemy.cpp
@@ -16,6 +17,11 @@ target_sources(taller_tests
         ../server_src/game/model/furniture/bed.cpp
         ../server_src/game/player.cpp
         ../server_src/game/gift_exchange.cpp
+        ../server_src/game/model/mineral.cpp
+        ../server_src/game/model/minerals/coal.cpp
+        ../server_src/game/model/minerals/lapislazuli.cpp
+        ../server_src/game/model/minerals/silver.cpp
+        ../server_src/game/model/minerals/gold.cpp
         ../server_src/game/model/enemies/vampire.cpp
         ../server_src/game/model/enemies/vampire_female.cpp
         ../server_src/game/model/enemies/vampire_male.cpp

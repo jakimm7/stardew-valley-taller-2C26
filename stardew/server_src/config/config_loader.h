@@ -25,6 +25,7 @@ private:
     StorageChestsConfig load_storage_chests() const;
     AnimalsConfig load_animals() const;
     GiftsConfig load_gifts() const;
+    MineralsConfig load_minerals() const;
 
 public:
     explicit ConfigLoader(const std::string& path);

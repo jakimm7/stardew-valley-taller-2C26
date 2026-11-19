@@ -179,3 +179,13 @@ wander_max_wait_ticks = 180
 [gifts]
 range = 64           # px entre los dos jugadores
 offer_seconds = 30   # segundos reales que tiene el otro para aceptar o rechazar
+
+# Mineria. weight: frecuencia relativa de cada mineral en las piedras de un nivel.
+# hits: golpes de pico para romper la piedra. El oro solo aparece desde el nivel min_level.
+[minerals]
+rocks_per_level = 8
+energy_per_hit = 2
+coal = { weight = 50, hits = 2 }
+lapislazuli = { weight = 30, hits = 4, break_chance = 0.15 }
+silver = { weight = 15, hits = 6, orc_pack_chance = 0.1 }
+gold = { weight = 5, hits = 10, min_level = 5 }

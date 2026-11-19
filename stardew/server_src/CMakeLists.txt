@@ -36,6 +36,11 @@ target_sources(taller_server PRIVATE
         game/model/animals/cow.cpp
         game/model/animals/chicken.cpp
         game/model/crop.cpp
+        game/model/mineral.cpp
+        game/model/minerals/coal.cpp
+        game/model/minerals/lapislazuli.cpp
+        game/model/minerals/silver.cpp
+        game/model/minerals/gold.cpp
         game_session/clients_manager.cpp
         game_session/game_session.cpp
         game_session/games_manager.cpp

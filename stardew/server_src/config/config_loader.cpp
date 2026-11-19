@@ -34,7 +34,8 @@ GameConfig ConfigLoader::load() const {
                    .chests = load_chests(),
                    .storage_chests = load_storage_chests(),
                    .animals = load_animals(),
-                   .gifts = load_gifts()};
+                   .gifts = load_gifts(),
+                   .minerals = load_minerals()};
 
     if (cfg.house.beds.size() < cfg.server.max_players)
         throw std::runtime_error("config: house.beds debe tener al menos max_players camas");
@@ -387,5 +388,32 @@ GiftsConfig ConfigLoader::load_gifts() const {
     cfg.offer_seconds = require<uint16_t>(section, "offer_seconds");
     if (cfg.range == 0 || cfg.offer_seconds == 0)
         throw std::runtime_error("config: gifts.range y gifts.offer_seconds deben ser mayores a 0");
+    return cfg;
+}
+
+MineralStats load_mineral_stats(const toml::node_view<const toml::node>& section,
+                                const char* key) {
+    MineralStats stats{};
+    stats.weight = require<uint16_t>(section[key], "weight");
+    stats.hits = require<uint16_t>(section[key], "hits");
+    if (stats.hits == 0)
+        throw std::runtime_error(std::string("config: minerals.") + key + ".hits debe ser mayor a 0");
+    return stats;
+}
+
+MineralsConfig ConfigLoader::load_minerals() const {
+    auto section = data["minerals"];
+    MineralsConfig cfg{};
+    cfg.rocks_per_level = require<uint16_t>(section, "rocks_per_level");
+    cfg.energy_per_hit = require<uint16_t>(section, "energy_per_hit");
+    cfg.coal = load_mineral_stats(section, "coal");
+    cfg.lapislazuli = load_mineral_stats(section, "lapislazuli");
+    cfg.silver = load_mineral_stats(section, "silver");
+    cfg.gold = load_mineral_stats(section, "gold");
+    cfg.lapislazuli_break_chance = load_chance(section["lapislazuli"], "break_chance");
+    cfg.silver_orc_pack_chance = load_chance(section["silver"], "orc_pack_chance");
+    cfg.gold_min_level = require<uint16_t>(section["gold"], "min_level");
+    if (cfg.coal.weight + cfg.lapislazuli.weight + cfg.silver.weight == 0)
+        throw std::runtime_error("config: minerals: carbon, lapislazuli y plata no pueden pesar 0 a la vez");
     return cfg;
 }
