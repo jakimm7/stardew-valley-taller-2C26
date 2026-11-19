@@ -187,5 +187,5 @@ rocks_per_level = 8
 energy_per_hit = 2
 coal = { weight = 50, hits = 2 }
 lapislazuli = { weight = 30, hits = 4, break_chance = 0.15 }
-silver = { weight = 15, hits = 6, orc_pack_chance = 0.1 }
+silver = { weight = 15, hits = 6, orc_pack_chance = 0.1, orc_pack_min = 3, orc_pack_max = 6 }
 gold = { weight = 5, hits = 10, min_level = 5 }

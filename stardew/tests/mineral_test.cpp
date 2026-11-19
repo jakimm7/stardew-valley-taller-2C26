@@ -8,6 +8,7 @@
 #include "../common_src/map_constants.h"
 #include "../common_src/protocol_constants.h"
 #include "../common_src/zone.h"
+#include "../server_src/game/level_spawner.h"
 #include "../server_src/game/model/minerals/coal.h"
 #include "../server_src/game/model/minerals/lapislazuli.h"
 #include "../server_src/game/model/minerals/silver.h"
@@ -28,6 +29,8 @@ MineralsConfig minerals_config() {
                           .gold = {.weight = 5, .hits = 10},
                           .lapislazuli_break_chance = 0.15,
                           .silver_orc_pack_chance = 0.1,
+                          .orc_pack_min = 3,
+                          .orc_pack_max = 6,
                           .gold_min_level = 5};
 }
 
@@ -201,4 +204,45 @@ TEST(RockSpawner, ElOroApareceDesdeElNivel5) {
     for (int i = 0; i < 100; i++) spawner.populate(level, 3, 4, next_id, rng, rocks);
     EXPECT_TRUE(std::any_of(rocks.begin(), rocks.end(),
                             [](const auto& rock) { return rock->item_type() == ITEM_GOLD_ORE; }));
+}
+
+TEST(OrcPack, AparecenAlrededorDeLaPiedraEnBaldosasCaminables) {
+    EnemiesConfig enemies_cfg{};
+    enemies_cfg.orc = {.hp = 60, .damage = 10};
+    const LevelSpawner spawner(enemies_cfg);
+    const Zone level = mine_level();
+    std::mt19937 rng(8);
+    std::vector<std::unique_ptr<Enemy>> enemies;
+    uint16_t next_id = 20;
+    spawner.spawn_orc_pack(level, 3, 4, 1, 5, 2, next_id, rng, enemies);
+
+    ASSERT_EQ(enemies.size(), 5u);
+    EXPECT_EQ(next_id, 25);
+    for (const auto& orc: enemies) {
+        const EntityDTO ent = orc->to_entity_dto();
+        EXPECT_EQ(ent.kind, MONSTER_ORC);
+        EXPECT_EQ(ent.hp, 60);
+        EXPECT_EQ(orc->get_zone(), 3);
+        const int tx = orc->get_x() / TILE_SIZE;
+        const int ty = orc->get_y() / TILE_SIZE;
+        EXPECT_LE(std::abs(tx - 4), 2);
+        EXPECT_LE(std::abs(ty - 1), 2);
+        EXPECT_TRUE(level.is_walkable(tx, ty)) << "orco en la pared (" << tx << ", " << ty << ")";
+    }
+}
+
+TEST(OrcPack, SiNoHayLugarAparecenEnLaPiedra) {
+    EnemiesConfig enemies_cfg{};
+    const LevelSpawner spawner(enemies_cfg);
+    Zone level("mine_1", ZoneKind::Mine, 3, 3, 1);
+    level.set_collision(std::vector<uint8_t>(9, 1));
+    std::mt19937 rng(9);
+    std::vector<std::unique_ptr<Enemy>> enemies;
+    uint16_t next_id = 0;
+    spawner.spawn_orc_pack(level, 3, 1, 1, 3, 2, next_id, rng, enemies);
+    ASSERT_EQ(enemies.size(), 3u);
+    for (const auto& orc: enemies) {
+        EXPECT_EQ(orc->get_x(), TILE_SIZE);
+        EXPECT_EQ(orc->get_y(), TILE_SIZE);
+    }
 }

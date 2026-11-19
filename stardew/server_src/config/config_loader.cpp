@@ -412,6 +412,10 @@ MineralsConfig ConfigLoader::load_minerals() const {
     cfg.gold = load_mineral_stats(section, "gold");
     cfg.lapislazuli_break_chance = load_chance(section["lapislazuli"], "break_chance");
     cfg.silver_orc_pack_chance = load_chance(section["silver"], "orc_pack_chance");
+    cfg.orc_pack_min = require<uint16_t>(section["silver"], "orc_pack_min");
+    cfg.orc_pack_max = require<uint16_t>(section["silver"], "orc_pack_max");
+    if (cfg.orc_pack_min == 0 || cfg.orc_pack_min > cfg.orc_pack_max)
+        throw std::runtime_error("config: minerals.silver: debe ser 0 < orc_pack_min <= orc_pack_max");
     cfg.gold_min_level = require<uint16_t>(section["gold"], "min_level");
     if (cfg.coal.weight + cfg.lapislazuli.weight + cfg.silver.weight == 0)
         throw std::runtime_error("config: minerals: carbon, lapislazuli y plata no pueden pesar 0 a la vez");

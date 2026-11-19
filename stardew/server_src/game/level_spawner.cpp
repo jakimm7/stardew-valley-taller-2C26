@@ -14,7 +14,7 @@ namespace {
 constexpr int MAX_TILE_TRIES = 100;
 }
 
-LevelSpawner::LevelSpawner(const EnemiesConfig& cfg) {
+LevelSpawner::LevelSpawner(const EnemiesConfig& cfg): config(cfg) {
     rules.push_back({cfg.spawn.skeleton, [&cfg](uint16_t& next_id, uint8_t zone, uint16_t x,
                                                 uint16_t y, auto& enemies) {
                          enemies.push_back(
@@ -61,5 +61,27 @@ void LevelSpawner::populate(const Zone& level, uint8_t zone, int depth, uint16_t
             if (auto position = random_free_position(level, rng))
                 rule.create(next_id, zone, position->first, position->second, enemies);
         }
+    }
+}
+
+void LevelSpawner::spawn_orc_pack(const Zone& level, uint8_t zone, int tile_x, int tile_y,
+                                  int count, int radius, uint16_t& next_id, std::mt19937& rng,
+                                  std::vector<std::unique_ptr<Enemy>>& enemies) const {
+    std::vector<std::pair<int, int>> tiles;
+    for (int dy = -radius; dy <= radius; dy++) {
+        for (int dx = -radius; dx <= radius; dx++) {
+            if (level.is_walkable(tile_x + dx, tile_y + dy))
+                tiles.emplace_back(tile_x + dx, tile_y + dy);
+        }
+    }
+    if (tiles.empty())
+        tiles.emplace_back(tile_x, tile_y);
+    std::shuffle(tiles.begin(), tiles.end(), rng);
+    for (int i = 0; i < count; i++) {
+        const auto [x, y] = tiles[i % tiles.size()];
+        enemies.push_back(std::make_unique<Orc>(
+                next_id++, zone, static_cast<uint16_t>(std::min<int>(x * TILE_SIZE, MAX_POS_X)),
+                static_cast<uint16_t>(std::min<int>(y * TILE_SIZE, MAX_POS_Y)), config.orc,
+                config.orc_silver_drop_chance));
     }
 }

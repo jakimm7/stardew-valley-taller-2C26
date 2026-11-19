@@ -8,6 +8,10 @@
 using namespace Protocol_constants;
 using namespace MapConstants;
 
+namespace {
+constexpr int ORC_PACK_RADIUS = 2;
+}
+
 Mine::Mine(const GameConfig& config, const WorldMap& map, const ZoneLayout& zones):
         config(config),
         map(map),
@@ -139,6 +143,13 @@ std::vector<LootDrop> Mine::mine_rock(Player& player, std::mt19937& rng,
         response.message = "Sacaste " + name;
     } else {
         response.message = "El " + name + " se rompio y no dejo nada";
+    }
+    if ((*rock)->summons_orc_pack(rng)) {
+        std::uniform_int_distribution<int> size(config.minerals.orc_pack_min,
+                                                 config.minerals.orc_pack_max);
+        spawner.spawn_orc_pack(map.get_zone(player.get_zone()), player.get_zone(), tile_x, tile_y,
+                               size(rng), ORC_PACK_RADIUS, next_enemy_id, rng, enemies);
+        response.message += ". Aparecio una manada de orcos!";
     }
     rocks.erase(rock);
     return drops;
