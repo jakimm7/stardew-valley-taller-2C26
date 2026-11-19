@@ -683,6 +683,12 @@ void GameWorld::use_tool(Player& player, uint16_t tool_type, ServerResponseDTO& 
                 loot_changed = true;
             }
             break;
+        case ITEM_PICKAXE:
+            for (const LootDrop& drop: mine.mine_rock(player, rng, response)) {
+                drop_item(drop.zone, drop.pos_x, drop.pos_y, drop.item);
+                loot_changed = true;
+            }
+            break;
         case ITEM_SHOVEL:
             farm.till_soil(player, response);
             break;

@@ -3,8 +3,10 @@
 #include <algorithm>
 #include <cmath>
 
+#include "../../common_src/map_constants.h"
 #include "../../common_src/protocol_constants.h"
 using namespace Protocol_constants;
+using namespace MapConstants;
 
 Mine::Mine(const GameConfig& config, const WorldMap& map, const ZoneLayout& zones):
         config(config),
@@ -96,6 +98,49 @@ std::vector<LootDrop> Mine::attack(Player& player, std::mt19937& rng,
     remove_dead_enemies();
     player.decrease_hp(config.player.sword_hp_cost);  // pelear cuesta vida, no energia
     response.status = STATUS_OK;
+    return drops;
+}
+
+std::vector<LootDrop> Mine::mine_rock(Player& player, std::mt19937& rng,
+                                      ServerResponseDTO& response) {
+    response.status = STATUS_ERROR;
+    const auto& levels = zones.get_mine_levels();
+    if (std::find(levels.begin(), levels.end(), player.get_zone()) == levels.end()) {
+        response.message = "Solo se puede picar en la mina";
+        return {};
+    }
+    const auto [tile_x, tile_y] = player.facing_tile();
+    auto rock = std::find_if(rocks.begin(), rocks.end(), [&](const auto& r) {
+        return r->get_zone() == player.get_zone() && r->get_x() / TILE_SIZE == tile_x &&
+               r->get_y() / TILE_SIZE == tile_y;
+    });
+    if (rock == rocks.end()) {
+        response.message = "No hay ninguna piedra adelante";
+        return {};
+    }
+
+    player.spend_energy(config.minerals.energy_per_hit);
+    changed = true;
+    response.status = STATUS_OK;
+    const std::string name = item_name((*rock)->item_type());
+    if (!(*rock)->hit()) {
+        response.message = "Golpeaste la piedra de " + name + " (faltan " +
+                           std::to_string((*rock)->get_hits_left()) + " golpes)";
+        return {};
+    }
+
+    std::vector<LootDrop> drops;
+    if (const std::optional<Item> drop = (*rock)->roll_drop(rng)) {
+        drops.push_back(LootDrop{.id = 0,
+                                 .zone = (*rock)->get_zone(),
+                                 .pos_x = (*rock)->get_x(),
+                                 .pos_y = (*rock)->get_y(),
+                                 .item = *drop});
+        response.message = "Sacaste " + name;
+    } else {
+        response.message = "El " + name + " se rompio y no dejo nada";
+    }
+    rocks.erase(rock);
     return drops;
 }
 

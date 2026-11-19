@@ -53,6 +53,7 @@ public:
     void refresh_levels(const std::map<uint16_t, Player>& players, std::mt19937& rng);
     void update(int ticks, std::map<uint16_t, Player>& players, std::mt19937& rng);
     std::vector<LootDrop> attack(Player& player, std::mt19937& rng, ServerResponseDTO& response);
+    std::vector<LootDrop> mine_rock(Player& player, std::mt19937& rng, ServerResponseDTO& response);
 
     std::vector<EntityDTO> to_entity_dtos(uint8_t zone) const;
     ServerResponseDTO build_enemy_update(uint8_t zone);
