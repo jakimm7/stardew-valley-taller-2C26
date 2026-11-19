@@ -18,6 +18,13 @@ private:
     std::unordered_map<std::string, std::vector<std::string>> zone_music;
     std::unordered_map<std::string, int> playing_channels;
     SDL2pp::Mixer mixer;
+    int master_volume = 100;
+    int effects_volume = 100;
+    int music_volume = 100;
+
+    int effective_effects_volume() const;
+    int effective_music_volume() const;
+    void apply_volumes();
 
 public:
     SoundManager();
@@ -34,6 +41,12 @@ public:
 
     bool is_music_playing() const;
     std::vector<std::string> get_zone_music(const std::string& zone) const;
+    void adjust_master_volume(int delta);
+    void adjust_effects_volume(int delta);
+    void adjust_music_volume(int delta);
+    int get_master_volume() const;
+    int get_effects_volume() const;
+    int get_music_volume() const;
 };
 
 #endif

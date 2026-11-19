@@ -33,6 +33,12 @@ private:
     SDL2pp::Window window;
     SDL2pp::Renderer renderer;
 
+    SoundManager sound_manager;
+    bool menu_open = false;
+    bool sound_settings_open = false;
+    bool chest_open = false;
+    bool return_to_lobby = false;
+
     TextureManager texture_manager;
     GameState game_state;
     CameraRenderer camera_renderer;
@@ -49,11 +55,7 @@ private:
     InputHandler input_handler;
     OutputHandler output_handler;
     SDL_Cursor* my_cursor = nullptr;
-    bool menu_open = false;
-    bool chest_open = false;
-    bool return_to_lobby = false;
 
-    SoundManager sound_manager;
     SoundPlayer sound_player;
 
     void render_game();

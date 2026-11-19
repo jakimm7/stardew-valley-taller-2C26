@@ -1,5 +1,8 @@
 #include "dialogue_renderer.h"
 
+#include <array>
+#include <utility>
+
 #include <SDL2/SDL_ttf.h>
 
 #include "../sdl_constants.h"
@@ -7,12 +10,15 @@
 using namespace SDL_Constants;
 
 DialogueRenderer::DialogueRenderer(SDL2pp::Renderer& renderer, GameState& game_state,
-                                   TextureManager& texture_manager, bool& menu_open):
+                                   TextureManager& texture_manager, SoundManager& sound_manager,
+                                   bool& menu_open, bool& sound_settings_open):
         renderer(renderer),
         game_state(game_state),
         texture_manager(texture_manager),
+        sound_manager(sound_manager),
         clock_font(CHAT_FONT_PATH, CLOCK_FONT_SIZE),
-        menu_open(menu_open) {}
+        menu_open(menu_open),
+        sound_settings_open(sound_settings_open) {}
 
 void DialogueRenderer::render_background_chat() const {
     renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
@@ -132,8 +138,8 @@ void DialogueRenderer::render_menu_background() const {
 }
 
 void DialogueRenderer::render_menu_options() const {
-    const std::array<std::string, 4> options = {RETURN_GAME, MAKE_MULTIPLAYER, BACK_TO_LOBBY,
-                                                EXIT_GAME};
+    const std::array<std::string, 5> options = {RETURN_GAME, MAKE_MULTIPLAYER, SOUND_SETTINGS,
+                                                BACK_TO_LOBBY, EXIT_GAME};
     for (size_t index = 0; index < options.size(); ++index) {
         const int option_y =
                 MENU_OPTION_Y + static_cast<int>(index) * (MENU_OPTION_HEIGHT + MENU_OPTION_GAP);
@@ -148,6 +154,47 @@ void DialogueRenderer::render_menu_options() const {
     }
 }
 
+void DialogueRenderer::render_sound_settings() const {
+    auto draw_text = [this](const std::string& text, int x, int y, SDL_Color color) {
+        SDL2pp::Texture texture(renderer, clock_font.RenderText_Blended(text, color));
+        renderer.Copy(texture, SDL2pp::NullOpt,
+                      SDL2pp::Rect(x, y, texture.GetWidth(), texture.GetHeight()));
+    };
+
+    SDL2pp::Texture title(renderer, clock_font.RenderText_Blended("Sonido", TITLE_COLOR));
+    renderer.Copy(title, SDL2pp::NullOpt,
+                  SDL2pp::Rect(MENU_DIALOG_X + (MENU_DIALOG_WIDTH - title.GetWidth()) / 2,
+                               MENU_DIALOG_Y + PAUSE_PADDING, title.GetWidth(), title.GetHeight()));
+
+    const std::array<std::string, 3> labels = {"General", "Efectos", "Musica"};
+    const std::array<int, 3> values = {sound_manager.get_master_volume(),
+                                       sound_manager.get_effects_volume(),
+                                       sound_manager.get_music_volume()};
+    for (size_t row = 0; row < labels.size(); ++row) {
+        const int y = SOUND_ROW_Y + static_cast<int>(row) * SOUND_ROW_GAP;
+        draw_text(labels[row] + ": " + std::to_string(values[row]) + "%", SOUND_ROW_X, y + 9,
+                  TEXT_COLOR);
+        for (const auto& [x, label]:
+             {std::pair{SOUND_MINUS_X, "-"}, std::pair{SOUND_PLUS_X, "+"}}) {
+            renderer.SetDrawColor(74, 56, 61, 255);
+            renderer.FillRect(SDL2pp::Rect(x, y, SOUND_BUTTON_WIDTH, SOUND_BUTTON_HEIGHT));
+            SDL2pp::Texture button(renderer, clock_font.RenderText_Blended(label, TEXT_COLOR));
+            renderer.Copy(button, SDL2pp::NullOpt,
+                          SDL2pp::Rect(x + (SOUND_BUTTON_WIDTH - button.GetWidth()) / 2,
+                                       y + (SOUND_BUTTON_HEIGHT - button.GetHeight()) / 2,
+                                       button.GetWidth(), button.GetHeight()));
+        }
+    }
+
+    const int back_y = SOUND_BACK_Y;
+    renderer.SetDrawColor(74, 56, 61, 255);
+    renderer.FillRect(SDL2pp::Rect(MENU_OPTION_X, back_y, MENU_OPTION_WIDTH, MENU_OPTION_HEIGHT));
+    SDL2pp::Texture back(renderer, clock_font.RenderText_Blended("Volver", TEXT_COLOR));
+    renderer.Copy(back, SDL2pp::NullOpt,
+                  SDL2pp::Rect(MENU_OPTION_X + (MENU_OPTION_WIDTH - back.GetWidth()) / 2,
+                               back_y + 5, back.GetWidth(), back.GetHeight()));
+}
+
 void DialogueRenderer::render_menu() const {
     render_menu_background();
 
@@ -159,6 +206,11 @@ void DialogueRenderer::render_menu() const {
                       SDL2pp::Rect(x, y, texture.GetWidth(), texture.GetHeight()));
     };
 
+    if (sound_settings_open) {
+        render_sound_settings();
+        return;
+    }
+
     render_menu_options();
 
     draw_centered_text(PAUSE, PAUSE_POS_Y, PAUSE_SIZE, TITLE_COLOR);
@@ -168,7 +220,6 @@ void DialogueRenderer::render_menu() const {
         draw_centered_text(MULTIPLAYER_CODE + code, MENU_DIALOG_Y + CODE_PADDING, CLOCK_FONT_SIZE,
                            TITLE_COLOR);
 }
-
 void DialogueRenderer::render() {
     const auto offer = game_state.get_gift_offer();
     if (offer)

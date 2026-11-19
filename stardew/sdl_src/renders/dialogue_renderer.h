@@ -3,6 +3,7 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "../audio/sound_manager.h"
 #include "../sdl_wrappers/game_state.h"
 #include "../sdl_wrappers/texture_manager.h"
 
@@ -13,8 +14,10 @@ private:
     SDL2pp::Renderer& renderer;
     GameState& game_state;
     TextureManager& texture_manager;
+    SoundManager& sound_manager;
     mutable SDL2pp::Font clock_font;
     bool& menu_open;
+    bool& sound_settings_open;
 
     void render_background_chat() const;
     void render_npc_name_and_greeting(auto merchant) const;
@@ -27,10 +30,12 @@ private:
     void render_menu_background() const;
     void render_menu_options() const;
     void render_menu() const;
+    void render_sound_settings() const;
 
 public:
     DialogueRenderer(SDL2pp::Renderer& renderer, GameState& game_state,
-                     TextureManager& texture_manager, bool& menu_open);
+                     TextureManager& texture_manager, SoundManager& sound_manager, bool& menu_open,
+                     bool& sound_settings_open);
 
     void render() override;
 };
