@@ -6,7 +6,7 @@
 #include <gtest/gtest.h>
 
 #include "../common_src/protocol_constants.h"
-#include "../sdl_src/renders/shop_renderer.h"
+#include "../sdl_src/renders/dialogue_renderer.h"
 #include "../sdl_src/sdl_wrappers/input_handler.h"
 #include "../sdl_src/sdl_wrappers/output_handler.h"
 
@@ -42,7 +42,7 @@ TEST(GiftSDLTest, OfertaRespuestaYRechazo) {
     Queue<ServerResponseDTO> incoming;
     InputHandler input(1, outgoing, running, state, world, menu_open, chest_open, return_to_lobby);
     OutputHandler output(1, window, running, incoming, state);
-    ShopRenderer shop(renderer, state, textures);
+    DialogueRenderer dialogue(renderer, state, textures, menu_open);
 
     ServerResponseDTO offered{};
     offered.domain = SERVER_IMPULSE;
@@ -56,7 +56,7 @@ TEST(GiftSDLTest, OfertaRespuestaYRechazo) {
     ASSERT_TRUE(state.get_gift_offer());
     EXPECT_EQ(state.get_gift_offer()->message, offered.message);
     EXPECT_EQ(state.get_gift_offer()->item.quality, QUALITY_PERFECT);
-    EXPECT_NO_THROW(shop.render());
+    EXPECT_NO_THROW(dialogue.render());
 
     SDL_Event key{};
     key.type = SDL_KEYDOWN;
@@ -79,7 +79,7 @@ TEST(GiftSDLTest, OfertaRespuestaYRechazo) {
     output.process_messages();
     ASSERT_TRUE(state.get_gift_offer());
     EXPECT_EQ(state.get_gift_offer()->error_message, failed.message);
-    EXPECT_NO_THROW(shop.render());
+    EXPECT_NO_THROW(dialogue.render());
 
     key.key.keysym.sym = SDLK_n;
     ASSERT_EQ(SDL_PushEvent(&key), 1);

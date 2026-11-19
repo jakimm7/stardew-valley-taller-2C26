@@ -1,5 +1,5 @@
-#ifndef SHOP_RENDERER_H
-#define SHOP_RENDERER_H
+#ifndef DIALOGUE_RENDERER_H
+#define DIALOGUE_RENDERER_H
 
 #include <SDL2pp/SDL2pp.hh>
 
@@ -8,23 +8,29 @@
 
 #include "i_renderer.h"
 
-class ShopRenderer: public IRenderer {
+class DialogueRenderer: public IRenderer {
 private:
     SDL2pp::Renderer& renderer;
     GameState& game_state;
     TextureManager& texture_manager;
     mutable SDL2pp::Font clock_font;
+    bool& menu_open;
 
     void render_background_chat() const;
     void render_npc_name_and_greeting(auto merchant) const;
     void render_escape_text() const;
     void render_merchant_commands(std::optional<MerchantDialog> merchant) const;
     void render_merchant_dialog() const;
+
     void render_gift_offer(const GiftOffer& offer) const;
 
+    void render_menu_background() const;
+    void render_menu_options() const;
+    void render_menu() const;
+
 public:
-    ShopRenderer(SDL2pp::Renderer& renderer, GameState& game_state,
-                 TextureManager& texture_manager);
+    DialogueRenderer(SDL2pp::Renderer& renderer, GameState& game_state,
+                     TextureManager& texture_manager, bool& menu_open);
 
     void render() override;
 };

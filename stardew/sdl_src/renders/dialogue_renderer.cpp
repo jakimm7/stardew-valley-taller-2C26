@@ -1,4 +1,4 @@
-#include "shop_renderer.h"
+#include "dialogue_renderer.h"
 
 #include <SDL2/SDL_ttf.h>
 
@@ -6,14 +6,15 @@
 
 using namespace SDL_Constants;
 
-ShopRenderer::ShopRenderer(SDL2pp::Renderer& renderer, GameState& game_state,
-                           TextureManager& texture_manager):
+DialogueRenderer::DialogueRenderer(SDL2pp::Renderer& renderer, GameState& game_state,
+                                   TextureManager& texture_manager, bool& menu_open):
         renderer(renderer),
         game_state(game_state),
         texture_manager(texture_manager),
-        clock_font(CHAT_FONT_PATH, CLOCK_FONT_SIZE) {}
+        clock_font(CHAT_FONT_PATH, CLOCK_FONT_SIZE),
+        menu_open(menu_open) {}
 
-void ShopRenderer::render_background_chat() const {
+void DialogueRenderer::render_background_chat() const {
     renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
     renderer.SetDrawColor(31, 24, 30, 235);
     renderer.FillRect(SDL2pp::Rect(MERCHANT_DIALOG_X, MERCHANT_DIALOG_Y, MERCHANT_DIALOG_WIDTH,
@@ -23,7 +24,7 @@ void ShopRenderer::render_background_chat() const {
                                    MERCHANT_DIALOG_HEIGHT));
 }
 
-void ShopRenderer::render_npc_name_and_greeting(auto merchant) const {
+void DialogueRenderer::render_npc_name_and_greeting(auto merchant) const {
     SDL2pp::Texture title(renderer, clock_font.RenderText_Blended(merchant->name, TITLE_COLOR));
     renderer.Copy(title, SDL2pp::NullOpt,
                   SDL2pp::Rect(MERCHANT_DIALOG_X + MERCHANT_DIALOG_PADDING,
@@ -36,7 +37,7 @@ void ShopRenderer::render_npc_name_and_greeting(auto merchant) const {
                   SDL2pp::Rect(MERCHANT_DIALOG_X + MERCHANT_DIALOG_PADDING, MERCHANT_DIALOG_Y + 70,
                                greeting.GetWidth(), greeting.GetHeight()));
 }
-void ShopRenderer::render_escape_text() const {
+void DialogueRenderer::render_escape_text() const {
     SDL2pp::Texture close_text(renderer,
                                clock_font.RenderText_Blended("ESC para cerrar", TEXT_COLOR));
     renderer.Copy(close_text, SDL2pp::NullOpt,
@@ -45,7 +46,7 @@ void ShopRenderer::render_escape_text() const {
                                close_text.GetWidth(), close_text.GetHeight()));
 }
 
-void ShopRenderer::render_merchant_commands(std::optional<MerchantDialog> merchant) const {
+void DialogueRenderer::render_merchant_commands(std::optional<MerchantDialog> merchant) const {
     for (size_t index = 0; index < merchant->commands.size(); ++index) {
         const int command_y = MERCHANT_DIALOG_COMMAND_Y +
                               static_cast<int>(index) * (MERCHANT_DIALOG_COMMAND_HEIGHT +
@@ -62,7 +63,7 @@ void ShopRenderer::render_merchant_commands(std::optional<MerchantDialog> mercha
     }
 }
 
-void ShopRenderer::render_merchant_dialog() const {
+void DialogueRenderer::render_merchant_dialog() const {
     const auto merchant = game_state.get_merchant_dialog();
     if (!merchant)
         return;
@@ -74,7 +75,7 @@ void ShopRenderer::render_merchant_dialog() const {
 }
 
 
-void ShopRenderer::render_gift_offer(const GiftOffer& offer) const {
+void DialogueRenderer::render_gift_offer(const GiftOffer& offer) const {
     render_background_chat();
 
     auto draw_text = [this](const std::string& text, int x, int y, SDL_Color color) {
@@ -119,10 +120,61 @@ void ShopRenderer::render_gift_offer(const GiftOffer& offer) const {
     draw_text("[N] Rechazar", button_x + button_width + button_gap + 25, button_y + 7, TEXT_COLOR);
 }
 
-void ShopRenderer::render() {
+
+void DialogueRenderer::render_menu_background() const {
+    renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
+    renderer.SetDrawColor(31, 24, 30, 235);
+    renderer.FillRect(
+            SDL2pp::Rect(MENU_DIALOG_X, MENU_DIALOG_Y, MENU_DIALOG_WIDTH, MENU_DIALOG_HEIGHT));
+    renderer.SetDrawColor(236, 190, 96, 255);
+    renderer.DrawRect(
+            SDL2pp::Rect(MENU_DIALOG_X, MENU_DIALOG_Y, MENU_DIALOG_WIDTH, MENU_DIALOG_HEIGHT));
+}
+
+void DialogueRenderer::render_menu_options() const {
+    const std::array<std::string, 4> options = {RETURN_GAME, MAKE_MULTIPLAYER, BACK_TO_LOBBY,
+                                                EXIT_GAME};
+    for (size_t index = 0; index < options.size(); ++index) {
+        const int option_y =
+                MENU_OPTION_Y + static_cast<int>(index) * (MENU_OPTION_HEIGHT + MENU_OPTION_GAP);
+        renderer.SetDrawColor(74, 56, 61, 255);
+        renderer.FillRect(
+                SDL2pp::Rect(MENU_OPTION_X, option_y, MENU_OPTION_WIDTH, MENU_OPTION_HEIGHT));
+        SDL2pp::Font font(CHAT_FONT_PATH, CLOCK_FONT_SIZE);
+        SDL2pp::Texture option(renderer, font.RenderText_Blended(options[index], TEXT_COLOR));
+        const int option_x = MENU_OPTION_X + (MENU_OPTION_WIDTH - option.GetWidth()) / 2;
+        renderer.Copy(option, SDL2pp::NullOpt,
+                      SDL2pp::Rect(option_x, option_y + 5, option.GetWidth(), option.GetHeight()));
+    }
+}
+
+void DialogueRenderer::render_menu() const {
+    render_menu_background();
+
+    auto draw_centered_text = [this](const std::string& text, int y, int size, SDL_Color color) {
+        SDL2pp::Font font(CHAT_FONT_PATH, size);
+        SDL2pp::Texture texture(renderer, font.RenderText_Blended(text, color));
+        const int x = MENU_DIALOG_X + (MENU_DIALOG_WIDTH - texture.GetWidth()) / 2;
+        renderer.Copy(texture, SDL2pp::NullOpt,
+                      SDL2pp::Rect(x, y, texture.GetWidth(), texture.GetHeight()));
+    };
+
+    render_menu_options();
+
+    draw_centered_text(PAUSE, PAUSE_POS_Y, PAUSE_SIZE, TITLE_COLOR);
+
+    const std::string code = game_state.get_multiplayer_code();
+    if (!code.empty())
+        draw_centered_text(MULTIPLAYER_CODE + code, MENU_DIALOG_Y + CODE_PADDING, CLOCK_FONT_SIZE,
+                           TITLE_COLOR);
+}
+
+void DialogueRenderer::render() {
     const auto offer = game_state.get_gift_offer();
     if (offer)
         render_gift_offer(*offer);
     else
         render_merchant_dialog();
+    if (menu_open)
+        render_menu();
 }

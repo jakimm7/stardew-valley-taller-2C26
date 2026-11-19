@@ -56,6 +56,6 @@ if(TALLER_CLIENT)
             ../sdl_src/sdl_wrappers/input_handler.cpp
             ../sdl_src/sdl_wrappers/output_handler.cpp
             ../sdl_src/sdl_wrappers/texture_manager.cpp
-            ../sdl_src/renders/shop_renderer.cpp)
+            ../sdl_src/renders/dialogue_renderer.cpp)
         target_link_libraries(taller_tests SDL2pp::SDL2pp SDL2_image::SDL2_image)
 endif()

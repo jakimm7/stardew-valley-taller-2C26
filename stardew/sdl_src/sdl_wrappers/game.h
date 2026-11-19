@@ -13,8 +13,8 @@
 #include "../audio/sound_manager.h"
 #include "../audio/sound_player.h"
 #include "../renders/camera_renderer.h"
+#include "../renders/dialogue_renderer.h"
 #include "../renders/inventory_renderer.h"
-#include "../renders/shop_renderer.h"
 #include "../renders/ui_renderer.h"
 
 #include "game_state.h"
@@ -37,7 +37,7 @@ private:
     GameState game_state;
     CameraRenderer camera_renderer;
     InventoryRenderer inventory_renderer;
-    ShopRenderer shop_renderer;
+    DialogueRenderer dialogue_renderer;
     std::vector<IRenderer*> renderers;
 
     UIRenderer ui_renderer;
