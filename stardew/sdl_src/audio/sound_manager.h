@@ -18,9 +18,9 @@ private:
     std::unordered_map<std::string, std::vector<std::string>> zone_music;
     std::unordered_map<std::string, int> playing_channels;
     SDL2pp::Mixer mixer;
-    int master_volume = 100;
-    int effects_volume = 100;
-    int music_volume = 100;
+    int master_volume = 50;
+    int effects_volume = 50;
+    int music_volume = 50;
 
     int effective_effects_volume() const;
     int effective_music_volume() const;

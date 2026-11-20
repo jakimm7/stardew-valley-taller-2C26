@@ -10383,7 +10383,7 @@ warps = []
     type = 'ladder_up'
     w = 1
     x = 24
-    y = 0
+    y = 1
 
 [[zones]]
 ambient = ''
@@ -11918,7 +11918,7 @@ warps = []
     type = 'ladder_up'
     w = 1
     x = 24
-    y = 0
+    y = 1
 
 [[zones]]
 ambient = ''
@@ -13453,7 +13453,7 @@ warps = []
     type = 'ladder_up'
     w = 1
     x = 24
-    y = 0
+    y = 1
 
 [[zones]]
 ambient = ''
@@ -14988,7 +14988,7 @@ warps = []
     type = 'ladder_up'
     w = 1
     x = 24
-    y = 0
+    y = 1
 
 [[zones]]
 ambient = ''
@@ -16523,7 +16523,7 @@ warps = []
     type = 'ladder_up'
     w = 1
     x = 24
-    y = 0
+    y = 1
 
 [[zones]]
 ambient = ''
@@ -18058,7 +18058,7 @@ warps = []
     type = 'ladder_up'
     w = 1
     x = 24
-    y = 0
+    y = 1
 
 [[zones]]
 ambient = ''
@@ -19593,7 +19593,7 @@ warps = []
     type = 'ladder_up'
     w = 1
     x = 24
-    y = 0
+    y = 1
 
 [[zones]]
 ambient = ''
@@ -21128,7 +21128,7 @@ warps = []
     type = 'ladder_up'
     w = 1
     x = 24
-    y = 0
+    y = 1
 
 [[zones]]
 ambient = ''
@@ -22663,7 +22663,7 @@ warps = []
     type = 'ladder_up'
     w = 1
     x = 24
-    y = 0
+    y = 1
 
 [[zones]]
 ambient = ''
