@@ -84,4 +84,9 @@ struct GiftOffer {
     std::string error_message;
 };
 
+struct SoundTrigger {
+    std::function<bool()> check_and_clear_condition;
+    std::string sound_id;
+};
+
 #endif

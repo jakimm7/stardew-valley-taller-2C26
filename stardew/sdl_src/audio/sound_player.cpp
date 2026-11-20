@@ -1,7 +1,6 @@
 #include "sound_player.h"
 
-namespace {
-std::string music_zone_key(const WorldMap& world_map, uint8_t zone_index) {
+std::string SoundPlayer::music_zone_key(const WorldMap& world_map, uint8_t zone_index) {
     if (zone_index >= world_map.zone_count())
         return {};
 
@@ -16,7 +15,6 @@ std::string music_zone_key(const WorldMap& world_map, uint8_t zone_index) {
         return "home";
     return {};
 }
-}  // namespace
 
 SoundPlayer::SoundPlayer(SoundManager& sound_manager, GameState& game_stat,
                          const WorldMap& world_map):
@@ -66,6 +64,7 @@ SoundPlayer::SoundPlayer(SoundManager& sound_manager, GameState& game_stat,
                             return false;
                         },
                         "click"});
+
     triggers.push_back({[this]() {
                             if (game_state.did_player_pickup_item()) {
                                 game_state.clear_pickup_item_flag();
@@ -83,6 +82,7 @@ SoundPlayer::SoundPlayer(SoundManager& sound_manager, GameState& game_stat,
                             return false;
                         },
                         "milk"});
+
     triggers.push_back({[this]() {
                             if (game_state.did_player_cut()) {
                                 game_state.clear_cut_flag();
@@ -91,6 +91,7 @@ SoundPlayer::SoundPlayer(SoundManager& sound_manager, GameState& game_stat,
                             return false;
                         },
                         "cut"});
+
     triggers.push_back({[this]() {
                             if (game_state.did_player_discover_mineral()) {
                                 game_state.clear_discover_mineral_flag();
@@ -101,7 +102,7 @@ SoundPlayer::SoundPlayer(SoundManager& sound_manager, GameState& game_stat,
                         "discover_mineral"});
 }
 
-void SoundPlayer::update() {
+void SoundPlayer::update_triggers() {
     for (const auto& trigger: triggers) {
         if (trigger.check_and_clear_condition()) {
             sound_manager.play_sound(trigger.sound_id);
@@ -109,7 +110,9 @@ void SoundPlayer::update() {
                 menu_sound_playing = true;
         }
     }
+}
 
+void SoundPlayer::update_music() {
     if (game_state.is_menu_active()) {
         if (zone_music_playing) {
             sound_manager.stop_music();
@@ -156,4 +159,9 @@ void SoundPlayer::update() {
         if (!zone_music_playing)
             music_track_index = (music_track_index + 1) % tracks.size();
     }
+}
+
+void SoundPlayer::update() {
+    update_triggers();
+    update_music();
 }

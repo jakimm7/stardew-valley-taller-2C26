@@ -5,14 +5,10 @@
 
 #include "../../common_src/dtos.h"
 #include "../../common_src/world_map.h"
+#include "../sdl_structs.h"
 #include "../sdl_wrappers/game_state.h"
 
 #include "sound_manager.h"
-
-struct SoundTrigger {
-    std::function<bool()> check_and_clear_condition;
-    std::string sound_id;
-};
 
 class SoundPlayer {
 private:
@@ -25,6 +21,10 @@ private:
     std::string current_music_zone;
     size_t music_track_index = 0;
     const WorldMap& world_map;
+
+    std::string music_zone_key(const WorldMap& world_map, uint8_t zone_index);
+    void update_triggers();
+    void update_music();
 
 public:
     SoundPlayer(SoundManager& sound_manager, GameState& game_stat, const WorldMap& world_map);

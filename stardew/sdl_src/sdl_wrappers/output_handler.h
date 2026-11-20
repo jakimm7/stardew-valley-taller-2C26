@@ -21,6 +21,32 @@ private:
 
     void set_title(const ServerResponseDTO& response) const;
 
+    void set_movement_handler();
+
+    void set_map_handler();
+
+    void set_settings_handler();
+
+    void set_decrease_hp_handler();
+
+    void set_decrease_energy_handler();
+
+    void set_increase_gold_handler();
+
+    void set_interact_chest_handler(const ServerResponseDTO& response);
+    void merchant_dialogue(const ServerResponseDTO& response);
+    void set_interact_merchant_handler(const ServerResponseDTO& response);
+    void set_interact_inventory_handler(const ServerResponseDTO& response);
+    void set_interact_bed_handler(const ServerResponseDTO& response);
+    void set_interact_player_handler(const ServerResponseDTO& response);
+    void set_interact_handler();
+
+    void set_server_impulse_stats_update_handler(const ServerResponseDTO& response);
+    void set_server_impulse_gift_handler(const ServerResponseDTO& response);
+    void set_server_impulse_handler();
+
+    void set_chat_handler();
+
 public:
     OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic<bool>& running,
                   Queue<ServerResponseDTO>& incoming, GameState& game_state);
