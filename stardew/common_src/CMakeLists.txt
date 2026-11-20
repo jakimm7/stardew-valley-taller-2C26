@@ -1,6 +1,5 @@
 find_package(Threads REQUIRED)
 
-
 target_sources(taller_common
     PRIVATE
         liberror.cpp
@@ -9,14 +8,16 @@ target_sources(taller_common
         socket.cpp
         protocol.cpp
         dto_codec.cpp
-        world_map_io.cpp
         map_types.cpp
-        zone.cpp
-        world_map.cpp
         toml_read.cpp
         tile_catalog.cpp
-        # TODO: Aca agregamos los .cpp que vayamos haciendo
+        zone.cpp
+        world_map.cpp
+        world_map_io.cpp
+        map_validator.cpp
+        collision_calculator.cpp
     PUBLIC
+
         liberror.h
         resolver.h
         resolvererror.h
@@ -24,21 +25,22 @@ target_sources(taller_common
         queue.h
         thread.h
         dtos.h
+        dto_codec.h
         protocol.h
         protocol_constants.h
-        map_constants.h
         connection_closed.h
         player_operation.h
-        dto_codec.h
         responses_msg.h
-        world_map.h
-        tile_catalog.h
-        world_map_io.h
+        map_constants.h
         map_types.h
-        zone.h
+        catalog_types.h
         toml_read.h
-        # TODO: Aca agregamos cada .h nuevo
-
+        tile_catalog.h
+        zone.h
+        world_map.h
+        world_map_io.h
+        map_validator.h
+        collision_calculator.h
 )
 
 set_source_files_properties(
