@@ -43,6 +43,7 @@ public:
         return in_bounds(x, y) && collision[index(x, y)] == 0;
     }
 
+    // Precondicion: in_bounds(x, y).
     uint16_t ground_at(int x, int y) const {
         return ground[index(x, y)];
     }
@@ -69,9 +70,10 @@ public:
     void place_entity(const EntityPlacement& entity);
     void remove_entities_by_id(const std::string& entity_id);
 
-    // Warps
+    // Warps (los genera WarpGenerator al guardar)
     const std::vector<Warp>& get_warps() const { return warps; }
     void add_warp(const Warp& warp);
+    void clear_warps() { warps.clear(); }
 
     // Lectura para IO y protocolo
     const std::vector<uint16_t>& get_ground() const { return ground; }
@@ -96,6 +98,8 @@ private:
     std::vector<uint8_t> collision;
     std::vector<EntityPlacement> entities;
     std::vector<Warp> warps;
+
+    void check_size(size_t size, const char* what) const;  // tira si size != cols * rows
 
     size_t index(int x, int y) const {
         return static_cast<size_t>(y * cols + x);
