@@ -136,11 +136,11 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
 
     const auto offer = game_state.get_gift_offer();
     if (event.type == SDL_KEYDOWN && event.key.repeat == 0 && offer &&
-        (event.key.keysym.sym == SDLK_y || event.key.keysym.sym == SDLK_n)) {
+        (event.key.keysym.sym == SDLK_s || event.key.keysym.sym == SDLK_n)) {
         outgoing_queue.push(OperationDTO{
                 .domain = INTERACT,
                 .action = PLAYER,
-                .sub_action = event.key.keysym.sym == SDLK_y ? GIFT_ACCEPT : GIFT_REJECT,
+                .sub_action = event.key.keysym.sym == SDLK_s ? GIFT_ACCEPT : GIFT_REJECT,
                 .target_id = offer->giver_id});
         return;
     }

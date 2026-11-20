@@ -332,6 +332,17 @@ constexpr int SOUND_MINUS_X = MENU_DIALOG_X + 610;
 constexpr int SOUND_PLUS_X = MENU_DIALOG_X + 680;
 constexpr int SOUND_BACK_Y = MENU_DIALOG_Y + 290;
 
+// Recorte para los regalos
+constexpr int BUTTON_Y = MERCHANT_DIALOG_Y + 260;
+constexpr int BUTTON_WIDTH = 220;
+constexpr int BUTTON_HEIGHT = MERCHANT_DIALOG_COMMAND_HEIGHT;
+constexpr int BUTTON_GAP = 20;
+constexpr int BUTTON_X =
+        MERCHANT_DIALOG_X + (MERCHANT_DIALOG_WIDTH - 2 * BUTTON_WIDTH - BUTTON_GAP) / 2;
+constexpr int INFO_OFFER = MERCHANT_DIALOG_X + MERCHANT_DIALOG_PADDING;
+constexpr char ACCEPT_GIFT_STR[] = "[S] Aceptar";
+constexpr char REJECT_GIFT_STR[] = "[N] Rechazar";
+
 // Recorte para minerales
 constexpr char PATH_ORE_ROCKS[] = "assets/img/Caverns/Mining/ore.png";
 constexpr int ORE_ROW_HEIGHT = 32;

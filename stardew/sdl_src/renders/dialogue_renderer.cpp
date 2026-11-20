@@ -80,6 +80,32 @@ void DialogueRenderer::render_merchant_dialog() const {
     render_escape_text();
 }
 
+void DialogueRenderer::render_gift_offer_message(const GiftOffer& offer, auto draw_text) const {
+
+    draw_text("Regalo", INFO_OFFER, MERCHANT_DIALOG_Y + 24, TITLE_COLOR);
+    const std::string message =
+            offer.message.empty() ? offer.giver_name + " te quiere regalar:" : offer.message;
+    draw_text(message, INFO_OFFER, MERCHANT_DIALOG_Y + 65, TEXT_COLOR);
+
+    const ItemTexture item =
+            texture_manager.get_item_texture(offer.item.item_id, offer.item.quality);
+    item.texture->SetColorMod(255, 255, 255);
+    renderer.Copy(
+            *item.texture,
+            item.has_source_rect ? SDL2pp::Optional<SDL2pp::Rect>(item.source) : SDL2pp::NullOpt,
+            SDL2pp::Rect(INFO_OFFER, MERCHANT_DIALOG_Y + 110, 48, 48));
+    draw_text("Cantidad: " + std::to_string(offer.item.quantity), INFO_OFFER + 65,
+              MERCHANT_DIALOG_Y + 125, TEXT_COLOR);
+}
+
+void DialogueRenderer::render_gift_offer_buttons(auto draw_text) const {
+    renderer.SetDrawColor(74, 56, 61, 255);
+    renderer.FillRect(SDL2pp::Rect(BUTTON_X, BUTTON_Y, BUTTON_WIDTH, BUTTON_HEIGHT));
+    renderer.FillRect(SDL2pp::Rect(BUTTON_X + BUTTON_WIDTH + BUTTON_GAP, BUTTON_Y, BUTTON_WIDTH,
+                                   BUTTON_HEIGHT));
+    draw_text(ACCEPT_GIFT_STR, BUTTON_X + 35, BUTTON_Y + 7, TEXT_COLOR);
+    draw_text(REJECT_GIFT_STR, BUTTON_X + BUTTON_WIDTH + BUTTON_GAP + 25, BUTTON_Y + 7, TEXT_COLOR);
+}
 
 void DialogueRenderer::render_gift_offer(const GiftOffer& offer) const {
     render_background_chat();
@@ -93,37 +119,12 @@ void DialogueRenderer::render_gift_offer(const GiftOffer& offer) const {
                       SDL2pp::Rect(x, y, texture.GetWidth(), texture.GetHeight()));
     };
 
-    const int left = MERCHANT_DIALOG_X + MERCHANT_DIALOG_PADDING;
-    draw_text("Regalo", left, MERCHANT_DIALOG_Y + 24, TITLE_COLOR);
-    const std::string message =
-            offer.message.empty() ? offer.giver_name + " te quiere regalar:" : offer.message;
-    draw_text(message, left, MERCHANT_DIALOG_Y + 65, TEXT_COLOR);
-
-    const ItemTexture item =
-            texture_manager.get_item_texture(offer.item.item_id, offer.item.quality);
-    item.texture->SetColorMod(255, 255, 255);
-    renderer.Copy(
-            *item.texture,
-            item.has_source_rect ? SDL2pp::Optional<SDL2pp::Rect>(item.source) : SDL2pp::NullOpt,
-            SDL2pp::Rect(left, MERCHANT_DIALOG_Y + 110, 48, 48));
-    draw_text("Cantidad: " + std::to_string(offer.item.quantity), left + 65,
-              MERCHANT_DIALOG_Y + 125, TEXT_COLOR);
+    render_gift_offer_message(offer, draw_text);
 
     if (!offer.error_message.empty())
-        draw_text(offer.error_message, left, MERCHANT_DIALOG_Y + 190, TITLE_COLOR);
+        draw_text(offer.error_message, INFO_OFFER, MERCHANT_DIALOG_Y + 190, TITLE_COLOR);
 
-    const int button_y = MERCHANT_DIALOG_Y + 260;
-    const int button_width = 220;
-    const int button_height = MERCHANT_DIALOG_COMMAND_HEIGHT;
-    const int button_gap = 20;
-    const int button_x =
-            MERCHANT_DIALOG_X + (MERCHANT_DIALOG_WIDTH - 2 * button_width - button_gap) / 2;
-    renderer.SetDrawColor(74, 56, 61, 255);
-    renderer.FillRect(SDL2pp::Rect(button_x, button_y, button_width, button_height));
-    renderer.FillRect(SDL2pp::Rect(button_x + button_width + button_gap, button_y, button_width,
-                                   button_height));
-    draw_text("[Y] Aceptar", button_x + 35, button_y + 7, TEXT_COLOR);
-    draw_text("[N] Rechazar", button_x + button_width + button_gap + 25, button_y + 7, TEXT_COLOR);
+    render_gift_offer_buttons(draw_text);
 }
 
 
@@ -154,18 +155,24 @@ void DialogueRenderer::render_menu_options() const {
     }
 }
 
-void DialogueRenderer::render_sound_settings() const {
-    auto draw_text = [this](const std::string& text, int x, int y, SDL_Color color) {
-        SDL2pp::Texture texture(renderer, clock_font.RenderText_Blended(text, color));
-        renderer.Copy(texture, SDL2pp::NullOpt,
-                      SDL2pp::Rect(x, y, texture.GetWidth(), texture.GetHeight()));
-    };
-
+void DialogueRenderer::render_ss_title() const {
     SDL2pp::Texture title(renderer, clock_font.RenderText_Blended("Sonido", TITLE_COLOR));
     renderer.Copy(title, SDL2pp::NullOpt,
                   SDL2pp::Rect(MENU_DIALOG_X + (MENU_DIALOG_WIDTH - title.GetWidth()) / 2,
                                MENU_DIALOG_Y + PAUSE_PADDING, title.GetWidth(), title.GetHeight()));
+}
 
+void DialogueRenderer::render_ss_plus_minus(int x, int y, const std::string& label) const {
+    renderer.SetDrawColor(74, 56, 61, 255);
+    renderer.FillRect(SDL2pp::Rect(x, y, SOUND_BUTTON_WIDTH, SOUND_BUTTON_HEIGHT));
+    SDL2pp::Texture button(renderer, clock_font.RenderText_Blended(label, TEXT_COLOR));
+    renderer.Copy(button, SDL2pp::NullOpt,
+                  SDL2pp::Rect(x + (SOUND_BUTTON_WIDTH - button.GetWidth()) / 2,
+                               y + (SOUND_BUTTON_HEIGHT - button.GetHeight()) / 2,
+                               button.GetWidth(), button.GetHeight()));
+}
+
+void DialogueRenderer::render_ss_labels(auto draw_text) const {
     const std::array<std::string, 3> labels = {"General", "Efectos", "Musica"};
     const std::array<int, 3> values = {sound_manager.get_master_volume(),
                                        sound_manager.get_effects_volume(),
@@ -176,23 +183,31 @@ void DialogueRenderer::render_sound_settings() const {
                   TEXT_COLOR);
         for (const auto& [x, label]:
              {std::pair{SOUND_MINUS_X, "-"}, std::pair{SOUND_PLUS_X, "+"}}) {
-            renderer.SetDrawColor(74, 56, 61, 255);
-            renderer.FillRect(SDL2pp::Rect(x, y, SOUND_BUTTON_WIDTH, SOUND_BUTTON_HEIGHT));
-            SDL2pp::Texture button(renderer, clock_font.RenderText_Blended(label, TEXT_COLOR));
-            renderer.Copy(button, SDL2pp::NullOpt,
-                          SDL2pp::Rect(x + (SOUND_BUTTON_WIDTH - button.GetWidth()) / 2,
-                                       y + (SOUND_BUTTON_HEIGHT - button.GetHeight()) / 2,
-                                       button.GetWidth(), button.GetHeight()));
+            render_ss_plus_minus(x, y, label);
         }
     }
+}
 
-    const int back_y = SOUND_BACK_Y;
+void DialogueRenderer::render_ss_escape() const {
     renderer.SetDrawColor(74, 56, 61, 255);
-    renderer.FillRect(SDL2pp::Rect(MENU_OPTION_X, back_y, MENU_OPTION_WIDTH, MENU_OPTION_HEIGHT));
+    renderer.FillRect(
+            SDL2pp::Rect(MENU_OPTION_X, SOUND_BACK_Y, MENU_OPTION_WIDTH, MENU_OPTION_HEIGHT));
     SDL2pp::Texture back(renderer, clock_font.RenderText_Blended("Volver", TEXT_COLOR));
     renderer.Copy(back, SDL2pp::NullOpt,
                   SDL2pp::Rect(MENU_OPTION_X + (MENU_OPTION_WIDTH - back.GetWidth()) / 2,
-                               back_y + 5, back.GetWidth(), back.GetHeight()));
+                               SOUND_BACK_Y + 5, back.GetWidth(), back.GetHeight()));
+}
+
+void DialogueRenderer::render_sound_settings() const {
+    auto draw_text = [this](const std::string& text, int x, int y, SDL_Color color) {
+        SDL2pp::Texture texture(renderer, clock_font.RenderText_Blended(text, color));
+        renderer.Copy(texture, SDL2pp::NullOpt,
+                      SDL2pp::Rect(x, y, texture.GetWidth(), texture.GetHeight()));
+    };
+
+    render_ss_title();
+    render_ss_labels(draw_text);
+    render_ss_escape();
 }
 
 void DialogueRenderer::render_menu() const {
