@@ -135,6 +135,10 @@ bool GamesManager::join_code_in_use_locked(const std::string& join_code) const {
         if (stored.header.join_code == join_code)
             return true;
     }
+    for (const auto& [id, code]: closing) {
+        if (code == join_code)
+            return true;
+    }
     return false;
 }
 
@@ -232,18 +236,27 @@ EnterResult GamesManager::load_and_enter(uint16_t game_id, const std::string& pl
 }
 
 void GamesManager::release_if_empty(uint16_t game_id) {
+    std::unique_ptr<GameSession> finished;
+    {
+        std::lock_guard<std::mutex> lock(mutex);
+        auto it = games.find(game_id);
+        if (it == games.end() || it->second->has_connected_players())
+            return;
+        finished = std::move(it->second);
+        games.erase(it);
+        closing.emplace(game_id, finished->get_join_code());
+    }
+
+    StoredGame stored{finished->get_header(), finished->get_map_id(),
+                      finished->get_member_skins()};
+    finished.reset();
+
     std::lock_guard<std::mutex> lock(mutex);
-    auto it = games.find(game_id);
-    if (it == games.end() || it->second->has_connected_players())
-        return;
-
-    GameSession& game = *it->second;
-    StoredGame stored{game.get_header(), game.get_map_id(), game.get_member_skins()};
-    games.erase(it);
-
+    closing.erase(game_id);
     if (std::filesystem::exists(GameSaver::path_for(stored.header.join_code)))
         stored_games.emplace(game_id, std::move(stored));
 }
+
 
 void GamesManager::stop_all() {
     std::lock_guard<std::mutex> lock(mutex);

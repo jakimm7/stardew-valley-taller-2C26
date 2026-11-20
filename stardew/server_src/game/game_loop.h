@@ -36,6 +36,7 @@ private:
     void handle_faint(uint16_t player_id);
     void update_game_state(int ticks_to_advance);
     void handle_new_day();
+    bool has_several_players() const;
 
     void send_to_zone(uint8_t zone, const ServerResponseDTO& dto);
     void send_to_zone_except(uint8_t zone, uint16_t excluded, const ServerResponseDTO& dto);

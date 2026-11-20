@@ -39,6 +39,7 @@ private:
     std::mt19937 rng;
     std::map<uint16_t, std::unique_ptr<GameSession>> games;
     std::map<uint16_t, StoredGame> stored_games;
+    std::map<uint16_t, std::string> closing;
     std::deque<ServerMap> maps;
     uint16_t next_game_id;
 

@@ -84,7 +84,8 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
     }
 
     if (dto.domain == SETTINGS && dto.action == PAUSE_GAME) {
-        paused = true;
+        if (!has_several_players())
+            paused = true;
         return;
     }
 
@@ -313,6 +314,10 @@ void GameLoop::handle_new_day() {
     for (uint8_t zone = 0; zone < zones.count(); zone++) {
         send_zone_snapshots(zone);
     }
+}
+
+bool GameLoop::has_several_players() const {
+    return world.get_active_players().size() > 1;
 }
 
 void GameLoop::send_to_zone(uint8_t zone, const ServerResponseDTO& dto) {
