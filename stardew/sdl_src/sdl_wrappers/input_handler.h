@@ -9,8 +9,8 @@
 #include "../../common_src/protocol_constants.h"
 #include "../../common_src/queue.h"
 #include "../../common_src/world_map.h"
-
 #include "../audio/sound_manager.h"
+
 #include "game_state.h"
 
 class InputHandler {

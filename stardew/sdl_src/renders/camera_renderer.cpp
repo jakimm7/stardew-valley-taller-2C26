@@ -509,7 +509,7 @@ void CameraRenderer::render_rock(const EntityRender& rock, const SDL2pp::Rect& c
     rock_texture->SetColorMod(255, 255, 255);
     SDL2pp::Rect src(f.x, ORE_FIRST_ROW_Y + row * ORE_ROW_HEIGHT + f.dy, f.w, f.h);
     SDL2pp::Rect dst(rock.x + (TILE_SIZE - f.w) / 2 - camera.x,
-                     rock.y + TILE_SIZE - f.h - 2 - camera.y, (f.w) * 1.2, (f.h) * 1.2);
+                     rock.y + TILE_SIZE - f.h - 2 - camera.y - 5, (f.w) * 1.2, (f.h) * 1.2);
     renderer.Copy(*rock_texture, src, dst);
 }
 
