@@ -28,7 +28,8 @@ Player::Player(uint16_t id, const std::string& name, uint8_t initial_zone, uint1
         max_hp(hp),
         max_energy(energy),
         is_sleeping(false),
-        inventory(PLAYER_INVENTORY_SLOTS) {
+        inventory(PLAYER_INVENTORY_SLOTS),
+        moving(false) {
     give_starter_kit();
 }
 
@@ -98,6 +99,15 @@ std::pair<int, int> Player::facing_tile() const {
     }
     return {tile_x, tile_y};
 }
+
+void Player::start_moving(uint8_t dir) {
+    this->direction = dir;
+    this->moving = true;
+}
+
+void Player::stop_moving() { this->moving = false; }
+
+bool Player::is_moving() const { return moving; }
 
 void Player::move(uint8_t new_direction, uint16_t step) {
     wake_up();

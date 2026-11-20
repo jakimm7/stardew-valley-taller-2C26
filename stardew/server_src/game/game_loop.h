@@ -41,6 +41,7 @@ private:
     void send_to_zone(uint8_t zone, const ServerResponseDTO& dto);
     void send_to_zone_except(uint8_t zone, uint16_t excluded, const ServerResponseDTO& dto);
     void send_zone_snapshots(uint8_t zone);
+    void step_player(uint16_t player_id);
 
 public:
     GameLoop(Queue<PlayerOperation>& queue, ClientsManager& monitor, const GameConfig& cfg,

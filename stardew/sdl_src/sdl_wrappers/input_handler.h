@@ -1,9 +1,12 @@
 #include <atomic>
+#include <optional>
 #include <string>
+#include <vector>
 
 #include <SDL2/SDL.h>
 
 #include "../../common_src/dtos.h"
+#include "../../common_src/protocol_constants.h"
 #include "../../common_src/queue.h"
 #include "../../common_src/world_map.h"
 
@@ -24,8 +27,16 @@ private:
     bool& return_to_lobby;
     bool writing_chat = false;
     std::string chat_text;
+    std::vector<SDL_Keycode> held_movement_keys;
+    uint8_t sent_movement = Protocol_constants::STOP;
 
     void handle_keydown(const SDL_Event& event);
+
+    static std::optional<uint8_t> movement_direction(SDL_Keycode key);
+    void press_movement_key(SDL_Keycode key);
+    void release_movement_key(SDL_Keycode key);
+    bool is_movement_blocked() const;
+    void sync_movement();
 
     void handle_clicking_npc(const SDL_Event& event);
 

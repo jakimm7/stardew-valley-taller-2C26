@@ -103,20 +103,9 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
     bool was_unconscious = world.is_player_unconscious(player_id);
 
     switch (dto.domain) {
-        case MOVEMENT: {
-            uint8_t old_zone = world.get_player_zone(player_id);
-            ServerResponseDTO response = world.move_player(player_id, dto.action);
-            uint8_t new_zone = world.get_player_zone(player_id);
-            if (new_zone != old_zone) {
-                send_zone_snapshots(old_zone);
-                send_zone_snapshots(new_zone);
-                break;
-            }
-            clients_manager.send_to(player_id, response);
-            send_to_zone_except(world.get_player_zone(player_id), player_id,
-                                world.build_player_update(player_id));
+        case MOVEMENT:
+            world.set_player_movement(player_id, dto.action);
             break;
-        }
         case MAP: {
             auto shortcut = zone_shortcuts.find(dto.action);
             if (shortcut == zone_shortcuts.end())
@@ -180,7 +169,23 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
     }
 }
 
+void GameLoop::step_player(uint16_t player_id) {
+    uint8_t old_zone = world.get_player_zone(player_id);
+    ServerResponseDTO response = world.move_player(player_id, world.get_player_direction(player_id));
+    uint8_t new_zone = world.get_player_zone(player_id);
+    if (new_zone != old_zone) {
+        world.set_player_movement(player_id, STOP);
+        send_zone_snapshots(old_zone);
+        send_zone_snapshots(new_zone);
+        return;
+    }
+    clients_manager.send_to(player_id, response);
+    send_to_zone_except(world.get_player_zone(player_id), player_id,
+                        world.build_player_update(player_id));
+}
+
 void GameLoop::handle_faint(uint16_t player_id) {
+    world.set_player_movement(player_id, STOP);
     clients_manager.send_to(player_id, world.build_stats_update(player_id));
     send_zone_snapshots(world.get_player_zone(player_id));
     clients_manager.broadcast(world.build_rest_notice(player_id));
@@ -263,6 +268,9 @@ void GameLoop::send_gift_notices() {
 }
 
 void GameLoop::update_game_state(int ticks_to_advance) {
+    for (uint16_t player_id: world.get_moving_players())
+        step_player(player_id);
+
     world.update(ticks_to_advance);
     for (uint16_t player_id: world.get_hurt_players()) {
         if (world.is_player_unconscious(player_id))

@@ -109,14 +109,6 @@ void InputHandler::pick_up_nearest_loot() {
 
 void InputHandler::handle_keydown(const SDL_Event& event) {
     static const std::unordered_map<SDL_Keycode, OperationDTO> key_bindings = {
-            {SDLK_d, OperationDTO{.domain = MOVEMENT, .action = RIGHT}},
-            {SDLK_RIGHT, OperationDTO{.domain = MOVEMENT, .action = RIGHT}},
-            {SDLK_a, OperationDTO{.domain = MOVEMENT, .action = LEFT}},
-            {SDLK_LEFT, OperationDTO{.domain = MOVEMENT, .action = LEFT}},
-            {SDLK_w, OperationDTO{.domain = MOVEMENT, .action = UP}},
-            {SDLK_UP, OperationDTO{.domain = MOVEMENT, .action = UP}},
-            {SDLK_s, OperationDTO{.domain = MOVEMENT, .action = DOWN}},
-            {SDLK_DOWN, OperationDTO{.domain = MOVEMENT, .action = DOWN}},
             {SDLK_F1, OperationDTO{.domain = MAP, .action = GO_FARM}},
             {SDLK_F2, OperationDTO{.domain = MAP, .action = GO_MARKET}},
             {SDLK_F3, OperationDTO{.domain = MAP, .action = GO_HOME}},
@@ -144,6 +136,9 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
                 .target_id = offer->giver_id});
         return;
     }
+
+    if (event.type == SDL_KEYDOWN && event.key.repeat == 0)
+        press_movement_key(event.key.keysym.sym);
 
     // Primero el chat: si estas escribiendo, Esc cierra el chat y no la tienda
     if (writing_chat) {
@@ -220,11 +215,47 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
     if (it == key_bindings.end())
         return;
 
-    if ((game_state.is_waiting_for_day() || game_state.get_merchant_dialog()) &&
-        it->second.domain == MOVEMENT)
-        return;
-
     outgoing_queue.push(it->second);
+}
+
+std::optional<uint8_t> InputHandler::movement_direction(SDL_Keycode key) {
+    static const std::unordered_map<SDL_Keycode, uint8_t> movement_keys = {
+            {SDLK_d, RIGHT}, {SDLK_RIGHT, RIGHT}, {SDLK_a, LEFT}, {SDLK_LEFT, LEFT},
+            {SDLK_w, UP},    {SDLK_UP, UP},       {SDLK_s, DOWN}, {SDLK_DOWN, DOWN},
+    };
+    auto it = movement_keys.find(key);
+    if (it == movement_keys.end())
+        return std::nullopt;
+    return it->second;
+}
+
+void InputHandler::press_movement_key(SDL_Keycode key) {
+    if (!movement_direction(key))
+        return;
+    if (std::find(held_movement_keys.begin(), held_movement_keys.end(), key) ==
+        held_movement_keys.end())
+        held_movement_keys.push_back(key);
+}
+
+void InputHandler::release_movement_key(SDL_Keycode key) {
+    held_movement_keys.erase(
+            std::remove(held_movement_keys.begin(), held_movement_keys.end(), key),
+            held_movement_keys.end());
+}
+
+bool InputHandler::is_movement_blocked() const {
+    return writing_chat || menu_open || chest_open || game_state.is_waiting_for_day() ||
+           game_state.get_merchant_dialog().has_value();
+}
+
+void InputHandler::sync_movement() {
+    uint8_t wanted = STOP;
+    if (!held_movement_keys.empty() && !is_movement_blocked())
+        wanted = *movement_direction(held_movement_keys.back());
+    if (wanted == sent_movement)
+        return;
+    sent_movement = wanted;
+    outgoing_queue.push(OperationDTO{.domain = MOVEMENT, .action = wanted});
 }
 
 void InputHandler::handle_clicking_npc(const SDL_Event& event) {
@@ -452,8 +483,11 @@ void InputHandler::poll_events() {
             is_running = false;
         } else if (event.type == SDL_KEYDOWN || event.type == SDL_TEXTINPUT) {
             handle_keydown(event);
+        } else if (event.type == SDL_KEYUP) {
+            release_movement_key(event.key.keysym.sym);
         } else if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
             handle_mouse_click(event);
         }
     }
+    sync_movement();
 }

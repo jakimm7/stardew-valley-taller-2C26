@@ -78,6 +78,10 @@ uint8_t GameWorld::get_player_zone(uint16_t player_id) const {
     return players.at(player_id).get_zone();
 }
 
+uint8_t GameWorld::get_player_direction(uint16_t player_id) const {
+    return players.at(player_id).get_direction();
+}
+
 std::vector<uint16_t> GameWorld::players_in_zone(uint8_t zone) const {
     std::vector<uint16_t> ids;
     for (const auto& [id, player]: players) {
@@ -800,3 +804,20 @@ ServerResponseDTO GameWorld::build_animal_update() {
 bool GameWorld::take_animals_changed() { return animals.take_changed(); }
 
 uint8_t GameWorld::get_farm_zone() const { return zones.get_farm(); }
+
+void GameWorld::set_player_movement(uint16_t id, uint8_t action) {
+    if (action == STOP) {
+        players.at(id).stop_moving();
+    } else {
+        players.at(id).start_moving(action);
+    }
+}
+
+std::vector<uint16_t> GameWorld::get_moving_players() const {
+    std::vector<uint16_t> moving_players;
+    for (const auto& [id, player]: players) {
+        if (player.is_moving())
+            moving_players.push_back(id);
+    }
+    return moving_players;
+}

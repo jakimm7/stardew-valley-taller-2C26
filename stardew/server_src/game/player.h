@@ -27,6 +27,7 @@ private:
     uint16_t max_energy;
     bool is_sleeping;
     Inventory inventory;
+    bool moving;
 
     void give_starter_kit();
 
@@ -48,6 +49,7 @@ public:
 
     const std::string& get_name() const { return name; }
     uint8_t get_zone() const { return current_zone; }
+    uint8_t get_direction() const { return direction; }
     uint16_t get_x() const { return pos_x; }
     uint16_t get_y() const { return pos_y; }
     uint16_t get_hp() const { return hp; }
@@ -70,6 +72,9 @@ public:
     bool is_sleeping_right_now() const;
     bool sleep(const Bed& bed);
     void wake_up();
+    void start_moving(uint8_t dir);
+    void stop_moving();
+    bool is_moving() const;
 
     PlayerSave to_save() const;
 };

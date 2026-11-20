@@ -69,6 +69,7 @@ public:
     void remove_player(uint16_t player_id);
     bool has_player(uint16_t player_id) const;
     uint8_t get_player_zone(uint16_t player_id) const;
+    uint8_t get_player_direction(uint16_t player_id) const;
     std::vector<uint16_t> players_in_zone(uint8_t zone) const;
 
     ServerResponseDTO move_player(uint16_t player_id, uint8_t direction);
@@ -142,6 +143,8 @@ public:
     ServerResponseDTO use_item(uint16_t player_id, uint16_t slot_id);
     // INTERACT/CHEST: ver, guardar o sacar items de un cofre que el jugador tiene cerca.
     ServerResponseDTO chest_action(uint16_t player_id, const OperationDTO& dto);
+    void set_player_movement(uint16_t id, uint8_t action);
+    std::vector<uint16_t> get_moving_players() const;
 };
 
 #endif

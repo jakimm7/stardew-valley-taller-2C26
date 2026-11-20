@@ -36,6 +36,7 @@ constexpr uint8_t UP = 0;
 constexpr uint8_t DOWN = 1;
 constexpr uint8_t RIGHT = 2;
 constexpr uint8_t LEFT = 3;
+constexpr uint8_t STOP = 4;
 
 // Acciones del dominio de MAP
 constexpr uint8_t GO_FARM = 0;

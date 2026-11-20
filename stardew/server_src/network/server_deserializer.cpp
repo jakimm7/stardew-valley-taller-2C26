@@ -74,7 +74,7 @@ SessionAdmin_SD::SessionAdmin_SD(Protocol& protocol): ServerDeserializer(protoco
 }
 
 Movement_SD::Movement_SD(Protocol& protocol): ServerDeserializer(protocol) {
-    for (uint8_t dir: {UP, DOWN, RIGHT, LEFT}) {
+    for (uint8_t dir: {UP, DOWN, RIGHT, LEFT, STOP}) {
         this->actionDispatcher[dir] = [dir]() {
             return OperationDTO{.domain = MOVEMENT, .action = dir};
         };

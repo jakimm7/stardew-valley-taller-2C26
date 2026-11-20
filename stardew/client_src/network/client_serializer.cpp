@@ -64,7 +64,7 @@ SessionAdmin_CS::SessionAdmin_CS(Protocol& protocol): ClientSerializer(protocol)
 }
 
 Movement_CS::Movement_CS(Protocol& protocol): ClientSerializer(protocol) {
-    for (uint8_t action: {UP, DOWN, RIGHT, LEFT}) {
+    for (uint8_t action: {UP, DOWN, RIGHT, LEFT, STOP}) {
         actionDispatcher[action] = [](const OperationDTO&) {};
     }
 }
