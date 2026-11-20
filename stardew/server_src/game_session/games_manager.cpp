@@ -9,6 +9,7 @@
 #include <stdexcept>
 #include <utility>
 
+#include "../../common_src/map_validator.h"
 #include "../../common_src/protocol_constants.h"
 #include "../../common_src/responses_msg.h"
 #include "../../common_src/world_map_io.h"
@@ -47,6 +48,15 @@ void GamesManager::load_maps() {
         content << file.rdbuf();
         try {
             WorldMap world = WorldMapIO::load_from_string(content.str());
+            const auto errors = MapValidator(world).validate_rules();
+            if (!errors.empty()) {
+                std::cerr << "Se ignora el mapa " << path << " por errores de validacion.\n";
+                for (const std::string& err : errors) {
+                    std::cerr << "  - " << err << "\n";
+                }
+                continue;
+            }
+
             std::string map_name = world.get_name();
             ZoneLayout zones(world);
             maps.push_back(ServerMap{path.filename().string(), std::move(map_name), content.str(),
