@@ -253,10 +253,6 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol): ClientDeserializer(proto
         return responseDTO;
     };
 
-    this->actionDispatcher[DAY_UPDATE] = [this]() {
-        return ServerResponseDTO{.domain = SERVER_IMPULSE, .action = DAY_UPDATE};
-    };
-
     this->actionDispatcher[LOOT_UPDATE] = [this]() {
         ServerResponseDTO responseDTO;
         responseDTO.domain = SERVER_IMPULSE;

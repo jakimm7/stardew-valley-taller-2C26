@@ -101,15 +101,10 @@ constexpr uint8_t GIFT_RESULT = 7;   // como termino un regalo (aceptado, rechaz
 constexpr uint8_t PLAYER = 0;
 constexpr uint8_t CHEST = 1;
 constexpr uint8_t MERCHANT = 2;
-constexpr uint8_t MONSTER = 3;
-constexpr uint8_t CROP = 4;  // CULTIVO
-constexpr uint8_t PARCEL = 5;
-constexpr uint8_t INVENTORY = 6;
-constexpr uint8_t COW = 7;
-constexpr uint8_t MINE = 8;
-constexpr uint8_t BED = 9;
-constexpr uint8_t LOOT = 10;
-constexpr uint8_t COMMUNITY_CENTER = 11;
+constexpr uint8_t INVENTORY = 3;
+constexpr uint8_t BED = 4;
+constexpr uint8_t LOOT = 5;
+constexpr uint8_t COMMUNITY_CENTER = 6;
 
 // Sub-acciones de INTERACT/CHEST
 constexpr uint8_t CHEST_OPEN = 0;   // ver el contenido del cofre

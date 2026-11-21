@@ -131,16 +131,14 @@ Interact_SD::Interact_SD(Protocol& protocol): ServerDeserializer(protocol) {
         return operationDTO;
     };
 
-    for (uint8_t entity: {MERCHANT, MONSTER, COW, MINE}) {  // tema bed
-        this->actionDispatcher[entity] = [this, entity]() {
-            OperationDTO operationDTO;
-            operationDTO.domain = INTERACT;
-            operationDTO.action = entity;
-            operationDTO.target_id =
-                    this->protocol.receive_uint16();  // ID del mercader/monstruo/vaca/mina
-            return operationDTO;
-        };
-    }
+    this->actionDispatcher[MERCHANT] = [this]() {
+        OperationDTO operationDTO;
+        operationDTO.domain = INTERACT;
+        operationDTO.action = MERCHANT;
+        operationDTO.target_id =
+                this->protocol.receive_uint16();
+        return operationDTO;
+    };
 
     this->actionDispatcher[BED] = []() { return OperationDTO{.domain = INTERACT, .action = BED}; };
 
