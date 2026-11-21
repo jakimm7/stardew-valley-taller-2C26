@@ -10,12 +10,6 @@ using namespace Protocol_constants;
 
 constexpr uint8_t EMPTY_DONATED = 0;
 
-constexpr uint8_t COAL_REQUIRED_QUANTITY = 10;
-constexpr uint8_t LAPISLAZULI_REQUIRED_QUANTITY = 7;
-constexpr uint8_t SILVER_REQUIRED_QUANTITY = 5;
-constexpr uint8_t GOLD_REQUIRED_QUANTITY = 3;
-constexpr uint16_t METAL_SET_GOLD_REWARD = 500;
-
 CommunityCenter::CommunityCenter() {
     sets.push_back(std::make_unique<MetalSet>(
             std::vector<ItemRequirement>{{ITEM_COAL, QUALITY_BASE, COAL_REQUIRED_QUANTITY, EMPTY_DONATED},
