@@ -123,7 +123,7 @@ void CameraRenderer::set_color_entity(int id, SDL2pp::Texture& texture, EntityRe
         texture.SetColorMod(255, 100, 100);
     }
 
-    if (entity.state == ENTITY_STATE_UNCONSCIOUS || entity.state == ENTITY_STATE_SLEEPING) {
+    if (entity.state == ENTITY_STATE_UNCONSCIOUS || entity.hp == ENTITY_STATE_SLEEPING) {
         texture.SetColorMod(150, 150, 150);
     }
 }
@@ -389,24 +389,24 @@ int CameraRenderer::max_hp_for_enemy(uint8_t kind) const {
 }
 
 void CameraRenderer::render_vampire_death(const EntityRender& enemy, const SDL2pp::Rect& camera) {
-    if ((enemy.kind == MONSTER_VAMPIRE_FEMALE || enemy.kind == MONSTER_VAMPIRE_MALE) &&
-        enemy.state == ENTITY_STATE_REVIVING) {
-        auto blood = texture_manager.get_texture(
-                "assets/img/Caverns/Enemies/Vampire/enemies-vampire_death.png");
-        blood->SetColorMod(255, 255, 255);
-        const int draw_size = VAMPIRE_DEATH_FRAME_SIZE * VAMPIRE_DEATH_DRAW_SCALE;
-        renderer.Copy(
-                *blood,
-                SDL2pp::Rect(VAMPIRE_DEATH_FRAME_LAST_X, 0, VAMPIRE_DEATH_FRAME_SIZE,
-                             VAMPIRE_DEATH_FRAME_SIZE),
-                SDL2pp::Rect(enemy.x - camera.x - (draw_size - 36) / 2,
-                             enemy.y - camera.y - (draw_size - 36) / 2, draw_size, draw_size));
-        return;
-    }
+    auto blood = texture_manager.get_texture(
+            "assets/img/Caverns/Enemies/Vampire/enemies-vampire_death.png");
+    blood->SetColorMod(255, 255, 255);
+    const int draw_size = VAMPIRE_DEATH_FRAME_SIZE * VAMPIRE_DEATH_DRAW_SCALE;
+    renderer.Copy(*blood,
+                  SDL2pp::Rect(VAMPIRE_DEATH_FRAME_LAST_X, 0, VAMPIRE_DEATH_FRAME_SIZE,
+                               VAMPIRE_DEATH_FRAME_SIZE),
+                  SDL2pp::Rect(enemy.x - camera.x - (draw_size - 36) / 2,
+                               enemy.y - camera.y - (draw_size - 36) / 2, draw_size, draw_size));
+    return;
 }
 
 void CameraRenderer::render_enemy(const EntityRender& enemy, const SDL2pp::Rect& camera) {
-    render_vampire_death(enemy, camera);
+    if ((enemy.kind == MONSTER_VAMPIRE_FEMALE || enemy.kind == MONSTER_VAMPIRE_MALE) &&
+        enemy.state == ENTITY_STATE_REVIVING) {
+        render_vampire_death(enemy, camera);
+        return;
+    }
 
     const EnemySprite sprite = sprite_for_enemy(enemy.kind);
     auto textura = texture_manager.get_texture(sprite.path);
@@ -491,16 +491,69 @@ void CameraRenderer::render_selected_item(const EntityRender& player, const SDL2
         return;
 
     const uint16_t item_id = inventory[selected_slot].item_id;
-    if (item_id < ITEM_PICKAXE || item_id > ITEM_SWORD)
+    if (item_id != ITEM_PICKAXE && item_id != ITEM_SHOVEL && item_id != ITEM_SWORD)
         return;
 
     const ItemTexture item_texture = texture_manager.get_item_texture(item_id);
+    const int draw_size = 32;
+    const int src_width = item_texture.texture->GetWidth();
+    const int src_height = item_texture.texture->GetHeight();
+
+    int pivot_src_x = 2;
+    int pivot_src_y = 13;
+    if (item_id == ITEM_PICKAXE) {
+        pivot_src_x = 2;
+        pivot_src_y = 12;
+    } else if (item_id == ITEM_SHOVEL) {
+        pivot_src_x = 3;
+        pivot_src_y = 13;
+    }
+
+    const int base_x = player.x - camera.x;
+    const int base_y = player.y + SPRITE_DRAW_OFFSET_Y - camera.y;
+    int hand_x = base_x + SPRITE_DRAW_WIDTH / 2;
+    int hand_y = base_y + 42;
+    double base_angle = 55.0;
+    if (player.direction == LEFT_MOVEMENT_STR) {
+        hand_x = base_x + 8;
+        hand_y = base_y + 38;
+        base_angle = -55.0;
+    } else if (player.direction == RIGHT_MOVEMENT_STR) {
+        hand_x = base_x + SPRITE_DRAW_WIDTH - 8;
+        hand_y = base_y + 38;
+        base_angle = 55.0;
+    } else if (player.direction == UP_MOVEMENT_STR) {
+        hand_x = base_x + SPRITE_DRAW_WIDTH / 2;
+        hand_y = base_y + 30;
+        base_angle = -90.0;
+    } else if (player.direction == DOWN_MOVEMENT_STR) {
+        hand_x = base_x + SPRITE_DRAW_WIDTH / 2;
+        hand_y = base_y + 46;
+        base_angle = 90.0;
+    }
+
+    const float pivot_x = static_cast<float>(pivot_src_x) * draw_size / src_width;
+    const float pivot_y = static_cast<float>(pivot_src_y) * draw_size / src_height;
+    SDL2pp::Rect dst(static_cast<int>(hand_x - pivot_x), static_cast<int>(hand_y - pivot_y),
+                     draw_size, draw_size);
+
+    double angle = 0.0;
+    const auto swing_start = game_state.get_tool_swing_start();
+    if (swing_start != std::chrono::steady_clock::time_point{}) {
+        const auto elapsed = std::chrono::steady_clock::now() - swing_start;
+        if (elapsed < std::chrono::milliseconds(480)) {
+            const double progress =
+                    std::chrono::duration_cast<std::chrono::milliseconds>(elapsed).count() / 480.0;
+            angle = base_angle - 70.0 * std::sin(progress * 3.141592653589793);
+        }
+    }
+
     renderer.Copy(*item_texture.texture,
                   item_texture.has_source_rect ?
                           SDL2pp::Optional<SDL2pp::Rect>(item_texture.source) :
                           SDL2pp::NullOpt,
-                  SDL2pp::Rect(player.x - camera.x + SPRITE_DRAW_WIDTH / 2,
-                               player.y - camera.y + SPRITE_DRAW_HEIGHT / 2, 25, 25));
+                  dst, angle, SDL2pp::Point(static_cast<int>(pivot_x), static_cast<int>(pivot_y)),
+                  SDL_FLIP_NONE);
 }
 
 void CameraRenderer::render_rock(const EntityRender& rock, const SDL2pp::Rect& camera) {

@@ -179,9 +179,12 @@ void GameState::clear_discover_mineral_flag() {
 
 void GameState::update_entity_position(int id, int x, int y, uint8_t direction) {
     std::lock_guard<std::mutex> lock(m);
-    entities[id].x = x;
-    entities[id].y = y;
-    entities[id].direction = direction_to_state(direction);
+    EntityRender& entity = entities[id];
+    if (entity.x != x || entity.y != y)
+        entity.moving_since = std::chrono::steady_clock::now();
+    entity.x = x;
+    entity.y = y;
+    entity.direction = direction_to_state(direction);
 }
 
 void GameState::update_entity_health(int id, uint8_t health) {
@@ -444,10 +447,14 @@ void GameState::update_entities(const std::vector<EntityDTO>& changed) {
             }
         }
         EntityRender& current = entities[render_id];
+        if (current.x != static_cast<int>(entity.pos_x) ||
+            current.y != static_cast<int>(entity.pos_y))
+            current.moving_since = std::chrono::steady_clock::now();
         // ENTITY_UPDATE viaja sin skin: se conserva la que llego en el snapshot
         std::vector<SkinLayerDTO> skin = std::move(current.skin);
+        auto moving_since = current.moving_since;
         current = to_render(entity, direction_to_state(entity.direction));
-        current.damaged_at = damaged_at;
+        current.moving_since = moving_since;
         if (current.skin.empty())
             current.skin = std::move(skin);
     }
@@ -510,4 +517,14 @@ void GameState::update_world(const std::vector<EntityDTO>& world) {
         updated.emplace(render_id, std::move(render));
     }
     entities = std::move(updated);
+}
+
+void GameState::start_tool_swing() {
+    std::lock_guard<std::mutex> lock(m);
+    tool_swing_start = std::chrono::steady_clock::now();
+}
+
+std::chrono::steady_clock::time_point GameState::get_tool_swing_start() const {
+    std::lock_guard<std::mutex> lock(m);
+    return tool_swing_start;
 }

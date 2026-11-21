@@ -49,6 +49,7 @@ struct EntityRender {
     uint8_t state;
     bool watered = false;
     std::chrono::steady_clock::time_point damaged_at{};
+    std::chrono::steady_clock::time_point moving_since{};
     std::vector<SkinLayerDTO> skin;
 };
 

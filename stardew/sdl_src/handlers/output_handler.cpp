@@ -114,6 +114,8 @@ void OutputHandler::set_interact_merchant_handler(const ServerResponseDTO& respo
 
 void OutputHandler::set_interact_inventory_handler(const ServerResponseDTO& response) {
     if (response.action == INVENTORY) {
+        if (response.status == STATUS_OK)
+            game_state.start_tool_swing();
         game_state.update_inventory(my_id, response.items);
         if (response.status == STATUS_OK && response.message == "Regaste el cultivo")
             game_state.set_water_flag();
