@@ -422,6 +422,10 @@ ServerResponseDTO GameWorld::build_stats_update(uint16_t player_id) const {
     return players.at(player_id).build_stats_dto();
 }
 
+ServerResponseDTO GameWorld::build_inventory_update(uint16_t player_id) const {
+    return players.at(player_id).build_inventory_dto();
+}
+
 bool GameWorld::is_player_unconscious(uint16_t player_id) const {
     return players.at(player_id).is_unconscious();
 }
@@ -777,6 +781,7 @@ bool GameWorld::take_farm_refresh() {
 
 ServerResponseDTO GameWorld::community_center_action(uint16_t player_id, const OperationDTO& dto) {
     Player& player = players.at(player_id);
+    loot_changed = false; //por si quedó de una función anterior
 
     ServerResponseDTO response{};
     response.domain = INTERACT;
@@ -801,6 +806,12 @@ ServerResponseDTO GameWorld::community_center_action(uint16_t player_id, const O
                                item_name(item->type);
             if (result.set_completed)
                 set_completed_pending = true;
+
+            for (const PendingDrop& drop: context.get_drops()) {
+                drop_item(drop.zone, drop.pos_x, drop.pos_y, drop.item);
+                loot_changed = true;
+            }
+
         }
     }
 

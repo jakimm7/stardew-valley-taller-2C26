@@ -225,8 +225,15 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
         case COMMUNITY_CENTER:
             clients_manager.send_to(player_id, world.community_center_action(player_id, dto));
             if (world.take_set_completed()) {
-                for (const ServerResponseDTO& stats: world.build_stats_updates())
+                for (const ServerResponseDTO& stats: world.build_stats_updates()) {
                     clients_manager.send_to(stats.actor_id, stats);
+                    clients_manager.send_to(stats.actor_id,
+                                            world.build_inventory_update(stats.actor_id));
+                    if (world.has_loot_changed()) {
+                        const uint8_t zone = world.get_player_zone(stats.actor_id);
+                        clients_manager.send_to(stats.actor_id, world.build_loot_update(zone));
+                    }
+                }
             }
             break;
         case LOOT: {

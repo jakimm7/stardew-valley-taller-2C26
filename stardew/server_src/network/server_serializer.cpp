@@ -187,6 +187,10 @@ ServerImpulse_SS::ServerImpulse_SS(Protocol& protocol): ServerSerializer(protoco
         this->dto_codec.send_loot(dto.loot);  // todo el loot de la zona
     };
 
+    actionDispatcher[INVENTORY_UPDATE] = [this](const ServerResponseDTO& dto) {
+        this->dto_codec.send_items(dto.items);
+    };
+
     // A quien recibe: alguien le ofrece un regalo (para mostrar aceptar/rechazar)
     actionDispatcher[GIFT_OFFERED] = [this](const ServerResponseDTO& dto) {
         this->protocol.send_uint16(dto.actor_id);     // quien regala: target_id al responder

@@ -208,6 +208,9 @@ void OutputHandler::set_server_impulse_handler() {
         if (response.action == LOOT_UPDATE) {
             game_state.set_loot(response.loot);
         }
+        if (response.action == INVENTORY_UPDATE) {
+            game_state.update_inventory(my_id, response.items);
+        }
         if (response.action == CHAT_UPDATE) {
             game_state.add_chat_message(response.sender_name + ": " + response.message);
         }

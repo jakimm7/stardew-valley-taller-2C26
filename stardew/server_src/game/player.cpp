@@ -190,6 +190,15 @@ ServerResponseDTO Player::build_stats_dto() const {
     return dto;
 }
 
+ServerResponseDTO Player::build_inventory_dto() const {
+    ServerResponseDTO dto{};
+    dto.domain = SERVER_IMPULSE;
+    dto.action = INVENTORY_UPDATE;
+    dto.actor_id = this->id;
+    dto.items = inventory.to_dto();
+    return dto;
+}
+
 EntityDTO Player::to_entity_dto() const {
     EntityDTO ent{};
     ent.entity_id = this->id;

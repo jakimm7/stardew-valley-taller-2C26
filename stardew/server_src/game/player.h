@@ -47,6 +47,7 @@ public:
 
     ServerResponseDTO build_movement_dto() const;
     ServerResponseDTO build_stats_dto() const;
+    ServerResponseDTO build_inventory_dto() const;
     EntityDTO to_entity_dto() const;
 
     const std::string& get_name() const { return name; }

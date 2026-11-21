@@ -106,6 +106,7 @@ public:
     ServerResponseDTO build_time_change() const;
     std::vector<ServerResponseDTO> build_stats_updates() const;
     ServerResponseDTO build_stats_update(uint16_t player_id) const;
+    ServerResponseDTO build_inventory_update(uint16_t player_id) const;
     bool has_zone_changed() const;
     bool has_loot_changed() const;
     const std::unordered_set<uint16_t>& get_hurt_players() const;

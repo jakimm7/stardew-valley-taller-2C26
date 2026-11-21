@@ -96,6 +96,7 @@ constexpr uint8_t DAY_UPDATE = 4;
 constexpr uint8_t LOOT_UPDATE = 5;
 constexpr uint8_t GIFT_OFFERED = 6;  // a quien recibe: alguien le ofrece un regalo
 constexpr uint8_t GIFT_RESULT = 7;   // como termino un regalo (aceptado, rechazado, vencido...)
+constexpr uint8_t INVENTORY_UPDATE = 8;
 
 // Targets (entidades) del dominio de INTERACT
 constexpr uint8_t PLAYER = 0;
