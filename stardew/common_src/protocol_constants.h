@@ -109,11 +109,15 @@ constexpr uint8_t COW = 7;
 constexpr uint8_t MINE = 8;
 constexpr uint8_t BED = 9;
 constexpr uint8_t LOOT = 10;
+constexpr uint8_t COMMUNITY_CENTER = 11;
 
 // Sub-acciones de INTERACT/CHEST
 constexpr uint8_t CHEST_OPEN = 0;   // ver el contenido del cofre
 constexpr uint8_t CHEST_STORE = 1;  // guardar: del slot del inventario al cofre
 constexpr uint8_t CHEST_TAKE = 2;   // sacar: del slot del cofre al inventario
+
+constexpr uint8_t CC_STATUS = 0;
+constexpr uint8_t CC_DONATE_ITEM = 1;
 
 // Sub-acciones de INTERACT/PLAYER (regalos). Tambien van en GIFT_RESULT para decir como termino.
 constexpr uint8_t GIFT_OFFER = 0;      // ofrecer el item del slot a otro jugador

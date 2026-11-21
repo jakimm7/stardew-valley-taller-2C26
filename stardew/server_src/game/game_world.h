@@ -19,6 +19,7 @@
 #include "model/loot.h"
 #include "model/npc.h"
 
+#include "community_center.h"
 #include "farm.h"
 #include "game_clock.h"
 #include "gift_exchange.h"
@@ -44,6 +45,8 @@ private:
     bool new_day_started;
     std::vector<std::string> fainted_at_night;
     Farm farm;
+    CommunityCenter community_center;
+    bool set_completed_pending = false;
     AnimalFarm animals;                 // vacas y gallinas de la granja
     uint16_t cows_ready_today = 0;      // para avisar por el chat al empezar el dia
     uint16_t crops_withered_today = 0;  // idem: cultivos que se resecaron anoche
@@ -143,6 +146,8 @@ public:
     ServerResponseDTO use_item(uint16_t player_id, uint16_t slot_id);
     // INTERACT/CHEST: ver, guardar o sacar items de un cofre que el jugador tiene cerca.
     ServerResponseDTO chest_action(uint16_t player_id, const OperationDTO& dto);
+    ServerResponseDTO community_center_action(uint16_t player_id, const OperationDTO& dto);
+    bool take_set_completed();
     void set_player_movement(uint16_t id, uint8_t action);
     std::vector<uint16_t> get_moving_players() const;
 };

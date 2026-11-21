@@ -86,6 +86,8 @@ std::optional<Item> Player::get_item(size_t slot) const {
 
 bool Player::remove_item(size_t slot, uint8_t quantity) { return inventory.remove(slot, quantity); }
 
+std::vector<InventorySlotDTO> Player::inventory_to_dto() const { return inventory.to_dto(); }
+
 std::pair<int, int> Player::facing_tile() const {
     int tile_x = (this->pos_x + PLAYER_WIDTH / 2) / TILE_SIZE;
     int tile_y = (this->pos_y + PLAYER_HEIGHT - 1) / TILE_SIZE;

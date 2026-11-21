@@ -110,6 +110,14 @@ Interact_SS::Interact_SS(Protocol& protocol): ServerSerializer(protocol) {
         this->protocol.send_uint16(dto.target_id);  // LOOT_ID
         this->dto_codec.send_items(dto.items);      // inventario actualizado
     };
+
+    actionDispatcher[COMMUNITY_CENTER] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_uint8(dto.status);
+        this->protocol.send_uint8(dto.sub_action);
+        this->protocol.send_uint16(dto.gold);
+        this->dto_codec.send_items(dto.items);
+        this->protocol.send_string(dto.message);
+    };
 }
 
 Chat_SS::Chat_SS(Protocol& protocol): ServerSerializer(protocol) {

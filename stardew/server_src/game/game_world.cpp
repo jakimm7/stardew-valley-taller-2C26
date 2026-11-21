@@ -774,6 +774,46 @@ bool GameWorld::take_farm_refresh() {
     return refresh;
 }
 
+ServerResponseDTO GameWorld::community_center_action(uint16_t player_id, const OperationDTO& dto) {
+    Player& player = players.at(player_id);
+
+    ServerResponseDTO response{};
+    response.domain = INTERACT;
+    response.action = COMMUNITY_CENTER;
+    response.sub_action = dto.sub_action;
+    response.status = STATUS_ERROR;
+
+    if (player.get_zone() != zones.get_community_center()) {
+        response.message = "Tenes que estar en el centro comunitario";
+    } else if (dto.sub_action == CC_STATUS) {
+        response.status = STATUS_OK;
+        response.message = community_center.progress_text();
+    } else if (dto.sub_action == CC_DONATE_ITEM) {
+        std::optional<Item> item = player.get_item(dto.target_id);
+        RewardContext context(players);
+        DonationResult result = community_center.donate_item(player, dto.target_id, context);
+        if (!item || result.accepted == 0) {
+            response.message = "El centro comunitario no necesita ese item";
+        } else {
+            response.status = STATUS_OK;
+            response.message = "Donaste " + std::to_string(result.accepted) + " " +
+                               item_name(item->type);
+            if (result.set_completed)
+                set_completed_pending = true;
+        }
+    }
+
+    response.items = player.inventory_to_dto();
+    response.gold = player.get_gold();
+    return response;
+}
+
+bool GameWorld::take_set_completed() {
+    const bool completed = set_completed_pending;
+    set_completed_pending = false;
+    return completed;
+}
+
 std::vector<ServerResponseDTO> GameWorld::build_farm_notices() const {
     std::vector<std::string> messages;
     if (cows_ready_today > 0)
