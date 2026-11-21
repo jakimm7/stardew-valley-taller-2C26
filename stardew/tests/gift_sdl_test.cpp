@@ -6,10 +6,10 @@
 #include <gtest/gtest.h>
 
 #include "../common_src/protocol_constants.h"
+#include "../sdl_src/handlers/input_handler.h"
+#include "../sdl_src/handlers/output_handler.h"
 #include "../sdl_src/renders/dialogue_renderer.h"
 #include "../sdl_src/sdl_constants.h"
-#include "../sdl_src/sdl_wrappers/input_handler.h"
-#include "../sdl_src/sdl_wrappers/output_handler.h"
 
 using namespace Protocol_constants;
 using namespace SDL_Constants;
@@ -33,6 +33,7 @@ TEST(GiftSDLTest, OfertaRespuestaYRechazo) {
     SDL2pp::SDLTTF ttf;
     SDL2pp::Window window("Regalos", 0, 0, 1200, 720, SDL_WINDOW_HIDDEN);
     SDL2pp::Renderer renderer(window, -1, SDL_RENDERER_SOFTWARE);
+    VideoSettings video_settings(window);
     SoundManager sound_manager;
     TextureManager textures(renderer);
     GameState state;
@@ -45,10 +46,10 @@ TEST(GiftSDLTest, OfertaRespuestaYRechazo) {
     bool return_to_lobby = false;
     Queue<OperationDTO> outgoing;
     Queue<ServerResponseDTO> incoming;
-    InputHandler input(1, outgoing, running, state, world, sound_manager, menu_open,
+    InputHandler input(1, outgoing, running, state, world, sound_manager, video_settings, menu_open,
                        sound_settings_open, chest_open, return_to_lobby);
     OutputHandler output(1, window, running, incoming, state);
-    DialogueRenderer dialogue(renderer, state, textures, sound_manager, menu_open,
+    DialogueRenderer dialogue(renderer, state, textures, sound_manager, video_settings, menu_open,
                               sound_settings_open);
 
     ServerResponseDTO offered{};
@@ -153,7 +154,7 @@ TEST(GiftSDLTest, OfertaRespuestaYRechazo) {
     menu_click.type = SDL_MOUSEBUTTONDOWN;
     menu_click.button.button = SDL_BUTTON_LEFT;
     menu_click.button.x = MENU_OPTION_X + MENU_OPTION_WIDTH / 2;
-    menu_click.button.y = MENU_OPTION_Y + 4 * (MENU_OPTION_HEIGHT + MENU_OPTION_GAP) + 10;
+    menu_click.button.y = MENU_OPTION_Y + (MENU_OPTION_HEIGHT + MENU_OPTION_GAP) + 10;
     ASSERT_EQ(SDL_PushEvent(&menu_click), 1);
     input.poll_events();
     ASSERT_TRUE(sound_settings_open);
@@ -163,15 +164,42 @@ TEST(GiftSDLTest, OfertaRespuestaYRechazo) {
     menu_click.button.y = SOUND_ROW_Y + SOUND_BUTTON_HEIGHT / 2;
     ASSERT_EQ(SDL_PushEvent(&menu_click), 1);
     input.poll_events();
-    EXPECT_EQ(sound_manager.get_master_volume(), 95);
+    EXPECT_EQ(window.GetWidth(), 960);
+    EXPECT_EQ(window.GetHeight(), 576);
+
+    menu_click.button.x = SOUND_PLUS_X + SOUND_BUTTON_WIDTH / 2;
+    menu_click.button.y = SOUND_ROW_Y + SOUND_ROW_GAP + SOUND_BUTTON_HEIGHT / 2;
+    ASSERT_EQ(SDL_PushEvent(&menu_click), 1);
+    input.poll_events();
+    ASSERT_TRUE(video_settings.fullscreen());
+
+    menu_click.button.x = SOUND_PLUS_X + SOUND_BUTTON_WIDTH / 2;
+    menu_click.button.y = SOUND_ROW_Y + SOUND_BUTTON_HEIGHT / 2;
+    ASSERT_EQ(SDL_PushEvent(&menu_click), 1);
+    input.poll_events();
+    EXPECT_EQ(video_settings.windowed_size().x, 1200);
+    EXPECT_EQ(video_settings.windowed_size().y, 720);
 
     menu_click.button.x = SOUND_MINUS_X + SOUND_BUTTON_WIDTH / 2;
     menu_click.button.y = SOUND_ROW_Y + SOUND_ROW_GAP + SOUND_BUTTON_HEIGHT / 2;
     ASSERT_EQ(SDL_PushEvent(&menu_click), 1);
     input.poll_events();
+    EXPECT_FALSE(video_settings.fullscreen());
+    EXPECT_EQ(window.GetWidth(), 1200);
+    EXPECT_EQ(window.GetHeight(), 720);
+
+    menu_click.button.x = SOUND_MINUS_X + SOUND_BUTTON_WIDTH / 2;
+    menu_click.button.y = SOUND_ROW_Y + 2 * SOUND_ROW_GAP + SOUND_BUTTON_HEIGHT / 2;
+    ASSERT_EQ(SDL_PushEvent(&menu_click), 1);
+    input.poll_events();
+    EXPECT_EQ(sound_manager.get_master_volume(), 95);
+
+    menu_click.button.y = SOUND_ROW_Y + 3 * SOUND_ROW_GAP + SOUND_BUTTON_HEIGHT / 2;
+    ASSERT_EQ(SDL_PushEvent(&menu_click), 1);
+    input.poll_events();
     EXPECT_EQ(sound_manager.get_effects_volume(), 95);
 
-    menu_click.button.y = SOUND_ROW_Y + 2 * SOUND_ROW_GAP + SOUND_BUTTON_HEIGHT / 2;
+    menu_click.button.y = SOUND_ROW_Y + 4 * SOUND_ROW_GAP + SOUND_BUTTON_HEIGHT / 2;
     ASSERT_EQ(SDL_PushEvent(&menu_click), 1);
     input.poll_events();
     EXPECT_EQ(sound_manager.get_music_volume(), 95);
@@ -186,4 +214,43 @@ TEST(GiftSDLTest, OfertaRespuestaYRechazo) {
     ASSERT_EQ(SDL_PushEvent(&menu_click), 1);
     input.poll_events();
     EXPECT_FALSE(sound_settings_open);
+}
+
+TEST(GiftSDLTest, ConfiguracionConVentanaRedimensionada) {
+    WorkingDirectory assets_directory;
+    SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
+    SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+    SDL2pp::SDL sdl(SDL_INIT_VIDEO);
+    SDL2pp::Window window("Video", 0, 0, 1000, 800, SDL_WINDOW_HIDDEN | SDL_WINDOW_RESIZABLE);
+    SDL2pp::Renderer renderer(window, -1, SDL_RENDERER_SOFTWARE);
+    renderer.SetLogicalSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+    VideoSettings video_settings(window);
+    SoundManager sound_manager;
+    GameState state;
+    WorldMap world;
+    std::atomic<bool> running{true};
+    bool menu_open = true;
+    bool sound_settings_open = true;
+    bool chest_open = false;
+    bool return_to_lobby = false;
+    Queue<OperationDTO> outgoing;
+    InputHandler input(1, outgoing, running, state, world, sound_manager, video_settings, menu_open,
+                       sound_settings_open, chest_open, return_to_lobby);
+
+    SDL_Event click{};
+    click.type = SDL_MOUSEBUTTONDOWN;
+    click.button.windowID = SDL_GetWindowID(window.Get());
+    click.button.button = SDL_BUTTON_LEFT;
+    SDL_RenderLogicalToWindow(renderer.Get(), SOUND_MINUS_X + SOUND_BUTTON_WIDTH / 2,
+                              SOUND_ROW_Y + 2 * SOUND_ROW_GAP + SOUND_BUTTON_HEIGHT / 2,
+                              &click.button.x, &click.button.y);
+    ASSERT_EQ(SDL_PushEvent(&click), 1);
+    input.poll_events();
+    EXPECT_EQ(sound_manager.get_master_volume(), 95);
+
+    float logical_x = 0;
+    float logical_y = 0;
+    SDL_RenderWindowToLogical(renderer.Get(), 500, 400, &logical_x, &logical_y);
+    EXPECT_NEAR(logical_x, WINDOW_WIDTH / 2.0f, 1.0f);
+    EXPECT_NEAR(logical_y, WINDOW_HEIGHT / 2.0f, 1.0f);
 }

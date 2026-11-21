@@ -18,10 +18,11 @@ target_sources(taller_client PRIVATE
         ../sdl_src/renders/camera_renderer.cpp
         ../sdl_src/renders/inventory_renderer.cpp
         ../sdl_src/renders/dialogue_renderer.cpp
-        ../sdl_src/sdl_wrappers/input_handler.cpp
-        ../sdl_src/sdl_wrappers/output_handler.cpp
+        ../sdl_src/handlers/input_handler.cpp
+        ../sdl_src/handlers/output_handler.cpp
         ../sdl_src/audio/sound_manager.cpp
         ../sdl_src/audio/sound_player.cpp
+        ../sdl_src/sdl_wrappers/video_settings.cpp
         PUBLIC
         network/client_deserializer.h
         network/client_protocol.h
@@ -40,10 +41,11 @@ target_sources(taller_client PRIVATE
         ../sdl_src/sdl_wrappers/texture_manager.h
         ../sdl_src/renders/camera_renderer.h
         ../sdl_src/renders/i_renderer.h
-        ../sdl_src/sdl_wrappers/input_handler.h
-        ../sdl_src/sdl_wrappers/output_handler.h
+        ../sdl_src/handlers/input_handler.h
+        ../sdl_src/handlers/output_handler.h
         ../sdl_src/renders/inventory_renderer.h
         ../sdl_src/renders/dialogue_renderer.h
         ../sdl_src/audio/sound_manager.h
         ../sdl_src/audio/sound_player.h
+        ../sdl_src/sdl_wrappers/video_settings.h
 )

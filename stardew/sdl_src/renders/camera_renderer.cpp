@@ -514,7 +514,10 @@ void CameraRenderer::render_rock(const EntityRender& rock, const SDL2pp::Rect& c
 }
 
 void CameraRenderer::render() {
-    renderer.SetScale(CAMERA_ZOOM, CAMERA_ZOOM);
+    float scale_x = 1.0f;
+    float scale_y = 1.0f;
+    renderer.GetScale(scale_x, scale_y);
+    renderer.SetScale(scale_x * CAMERA_ZOOM, scale_y * CAMERA_ZOOM);
     auto entities = game_state.get_copy();
     const size_t zone_index = game_state.get_current_zone();
     const Zone* zone =
@@ -587,5 +590,5 @@ void CameraRenderer::render() {
     }
 
 
-    renderer.SetScale(CAMERA_ZOOM_BASE, CAMERA_ZOOM_BASE);
+    renderer.SetScale(scale_x, scale_y);
 }
