@@ -99,7 +99,7 @@ std::vector<LootDrop> Mine::attack(Player& player, std::mt19937& rng, ServerResp
             reward_kill(player, *enemy, rng, drops);
 
     remove_dead_enemies();
-    player.decrease_hp(config.player.sword_hp_cost);  // pelear cuesta vida, no energia
+    player.spend_energy(config.player.sword_energy_cost);
     response.status = STATUS_OK;
     return drops;
 }
