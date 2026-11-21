@@ -20,6 +20,7 @@ GameWorld::GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayou
         zones(zones),
         rng(std::random_device{}()),
         house(zones.get_home(), cfg.house.beds, cfg.house.bed_width, cfg.house.bed_height),
+        market(cfg.community_center.money),
         mine(cfg, map, zones),
         clock(cfg.server.ticks_per_second, cfg.day.real_minutes_per_day),
         minute_is_10_multiple(false),
@@ -31,13 +32,13 @@ GameWorld::GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayou
         zone_changed(false),
         loot_changed(false) {
     npcs.push_back(std::make_unique<Marnie>(NPC_MARNIE, cfg.npcs.marnie.x, cfg.npcs.marnie.y,
-                                            cfg.shop.marnie, cfg.prices, animals, rng));
+                                            cfg.shop.marnie, cfg.prices, market, animals, rng));
     npcs.push_back(std::make_unique<Clint>(NPC_CLINT, cfg.npcs.clint.x, cfg.npcs.clint.y,
-                                           cfg.shop.clint, cfg.prices));
+                                           cfg.shop.clint, cfg.prices, market));
     npcs.push_back(std::make_unique<Pierre>(NPC_PIERRE, cfg.npcs.pierre.x, cfg.npcs.pierre.y,
-                                            cfg.shop.pierre, cfg.prices));
+                                            cfg.shop.pierre, cfg.prices, market));
     npcs.push_back(std::make_unique<Robin>(NPC_ROBIN, cfg.npcs.robin.x, cfg.npcs.robin.y,
-                                           cfg.shop.robin, cfg.prices));
+                                           cfg.shop.robin, cfg.prices, market));
     restock_merchants();
     restock_chests();
 }
@@ -356,6 +357,7 @@ void GameWorld::update(int ticks_to_advance) {
         clock.start_new_day();
         wake_up_players();
         restock_merchants();
+        market.start_new_day();
         restock_chests();
         crops_withered_today = farm.advance_day();
         crops_thirsty_today = farm.thirsty_crops();
@@ -796,7 +798,7 @@ ServerResponseDTO GameWorld::community_center_action(uint16_t player_id, const O
         response.message = community_center.progress_text();
     } else if (dto.sub_action == CC_DONATE_ITEM) {
         std::optional<Item> item = player.get_item(dto.target_id);
-        RewardContext context(players, animals, rng);
+        RewardContext context(players, animals, market, rng);
         DonationResult result = community_center.donate_item(player, dto.target_id, context);
         if (!item || result.accepted == 0) {
             response.message = "El centro comunitario no necesita ese item";
@@ -814,7 +816,7 @@ ServerResponseDTO GameWorld::community_center_action(uint16_t player_id, const O
 
         }
     } else if (dto.sub_action == CC_DONATE_GOLD) {
-        RewardContext context(players, animals, rng);
+        RewardContext context(players, animals, market, rng);
         if (community_center.donate_gold(player, context)) {
             response.status = STATUS_OK;
             response.message = "Completaste el set de dinero";

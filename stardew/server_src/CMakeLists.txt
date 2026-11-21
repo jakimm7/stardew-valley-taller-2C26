@@ -44,6 +44,7 @@ target_sources(taller_server PRIVATE
         game/model/minerals/gold.cpp
         game/community_center.cpp
         game/model/reward_context.cpp
+        game/model/market_modifiers.cpp
         game/model/sets/item_set.cpp
         game/model/sets/metal_set.cpp
         game/model/sets/crop_set.cpp

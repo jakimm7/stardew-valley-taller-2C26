@@ -39,6 +39,7 @@ private:
     void set_interact_inventory_handler(const ServerResponseDTO& response);
     void set_interact_bed_handler(const ServerResponseDTO& response);
     void set_interact_player_handler(const ServerResponseDTO& response);
+    void set_interact_community_center_handler(const ServerResponseDTO& response);
     void set_interact_handler();
 
     void set_server_impulse_stats_update_handler(const ServerResponseDTO& response);

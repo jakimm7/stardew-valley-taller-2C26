@@ -17,7 +17,7 @@ bool MoneySet::accept_gold(Player& player) {
 
 bool MoneySet::is_complete() const { return completed; }
 
-void MoneySet::give_reward(RewardContext&) {}
+void MoneySet::give_reward(RewardContext& context) { context.schedule_market_bonus(); }
 
 std::string MoneySet::progress_text() const {
     const uint16_t donated = completed ? required : 0;

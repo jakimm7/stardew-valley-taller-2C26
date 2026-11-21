@@ -1,8 +1,8 @@
 #include "reward_context.h"
 
 RewardContext::RewardContext(std::map<uint16_t, Player>& players, AnimalFarm& animals,
-                             std::mt19937& rng):
-        players(players), animals(animals), rng(rng) {}
+                             MarketModifiers& market, std::mt19937& rng):
+        players(players), animals(animals), market(market), rng(rng) {}
 
 void RewardContext::give_gold_to_all(uint16_t amount) {
     for (auto& entry : players) {
@@ -35,6 +35,8 @@ void RewardContext::give_animals_to_all(uint8_t kind, uint16_t quantity, uint16_
         }
     }
 }
+
+void RewardContext::schedule_market_bonus() { market.schedule(); }
 
 const std::vector<PendingDrop>& RewardContext::get_drops() const {
     return this->drops;

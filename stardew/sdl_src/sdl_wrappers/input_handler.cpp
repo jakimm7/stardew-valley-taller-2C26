@@ -199,6 +199,27 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
         return;
     }
 
+    if (event.key.keysym.sym == SDLK_c) {
+        outgoing_queue.push(OperationDTO{
+                .domain = INTERACT, .action = COMMUNITY_CENTER, .sub_action = CC_STATUS});
+        return;
+    }
+    if (event.key.keysym.sym == SDLK_f) {
+        const size_t selected_slot = game_state.get_selected_inventory_slot();
+        if (selected_slot < INVENTORY_SLOT_COUNT) {
+            outgoing_queue.push(OperationDTO{.domain = INTERACT,
+                                             .action = COMMUNITY_CENTER,
+                                             .sub_action = CC_DONATE_ITEM,
+                                             .target_id = static_cast<uint16_t>(selected_slot)});
+        }
+        return;
+    }
+    if (event.key.keysym.sym == SDLK_g) {
+        outgoing_queue.push(OperationDTO{
+                .domain = INTERACT, .action = COMMUNITY_CENTER, .sub_action = CC_DONATE_GOLD});
+        return;
+    }
+
     // Logica para usar el item seleccionado del inventario con la tecla espacio
     if (event.key.keysym.sym == SDLK_SPACE) {
         const size_t selected_slot = game_state.get_selected_inventory_slot();

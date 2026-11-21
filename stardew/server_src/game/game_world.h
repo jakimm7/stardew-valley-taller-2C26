@@ -20,6 +20,7 @@
 #include "model/npc.h"
 
 #include "community_center.h"
+#include "model/market_modifiers.h"
 #include "farm.h"
 #include "game_clock.h"
 #include "gift_exchange.h"
@@ -36,6 +37,7 @@ private:
     std::map<uint16_t, Player> players;
     std::map<std::string, PlayerSave> offline_players;
     House house;
+    MarketModifiers market;
     std::vector<std::unique_ptr<NPC>> npcs;
     Mine mine;
     std::vector<LootDrop> loot;  // items tirados en el piso, de todas las zonas

@@ -14,12 +14,14 @@ std::string animal_name(uint8_t kind, uint16_t amount) {
 }  // namespace
 
 Marnie::Marnie(uint16_t id, uint16_t x, uint16_t y, const MerchantShop& shop,
-               const PricesConfig& prices, AnimalFarm& farm, std::mt19937& rng):
+               const PricesConfig& prices, const MarketModifiers& market, AnimalFarm& farm,
+               std::mt19937& rng):
         NPC(id, "Marnie", x, y, "Hola, querido! Tengo animales para tu granja.",
             {"/consultar_catalogo", "/comprar <animal> <cantidad>",
              "/vender <producto> <cantidad>"},
-            shop, prices),
+            shop, prices, market),
         prices(prices),
+        market(market),
         farm(farm),
         rng(rng) {}
 
@@ -51,7 +53,7 @@ std::optional<bool> Marnie::buy_other(Player& player, const std::string& word, i
                   std::to_string(farm.max(*kind)) + ")";
         return false;
     }
-    const uint16_t price = price_of(*kind);
+    const uint16_t price = static_cast<uint16_t>(market.buy_price(price_of(*kind)));
     const uint16_t affordable = price == 0 ? room : player.get_gold() / price;
     const uint16_t wanted = std::min<uint16_t>({static_cast<uint16_t>(quantity), room, affordable});
     if (wanted == 0) {
@@ -88,7 +90,8 @@ std::optional<bool> Marnie::sell_other(Player& player, const std::string& word, 
         message = "No tenes " + animal_name(*kind, 2) + " para vender";
         return false;
     }
-    const uint16_t paid = static_cast<uint16_t>(price_of(*kind) * sold);
+    const uint16_t paid = static_cast<uint16_t>(
+            std::min<uint32_t>(market.sell_price(price_of(*kind)) * sold, UINT16_MAX));
     player.add_gold(paid);
     message = "Vendiste " + std::to_string(sold) + " " + animal_name(*kind, sold) + " por " +
               std::to_string(paid) + " de oro";
@@ -96,9 +99,9 @@ std::optional<bool> Marnie::sell_other(Player& player, const std::string& word, 
 }
 
 std::string Marnie::other_catalog() const {
-    return "Compro y vendo: vaca a " + std::to_string(prices.cow) + " (tenes " +
+    return "Compro y vendo: vaca a " + std::to_string(market.buy_price(prices.cow)) + " (tenes " +
            std::to_string(farm.count(ANIMAL_COW)) + "/" + std::to_string(farm.max(ANIMAL_COW)) +
-           "), gallina a " + std::to_string(prices.chicken) + " (tenes " +
+           "), gallina a " + std::to_string(market.buy_price(prices.chicken)) + " (tenes " +
            std::to_string(farm.count(ANIMAL_CHICKEN)) + "/" +
            std::to_string(farm.max(ANIMAL_CHICKEN)) + ")";
 }

@@ -155,6 +155,16 @@ void OutputHandler::set_interact_player_handler(const ServerResponseDTO& respons
     }
 }
 
+void OutputHandler::set_interact_community_center_handler(const ServerResponseDTO& response) {
+    if (response.action != COMMUNITY_CENTER)
+        return;
+    game_state.update_entity_gold(my_id, response.gold);
+    game_state.update_inventory(my_id, response.items);
+    std::istringstream lines(response.message);
+    std::string line;
+    while (std::getline(lines, line)) game_state.add_chat_message(line);
+}
+
 void OutputHandler::set_interact_handler() {
     domain_handlers[INTERACT] = [this](const ServerResponseDTO& response) {
         set_interact_chest_handler(response);
@@ -162,6 +172,7 @@ void OutputHandler::set_interact_handler() {
         set_interact_inventory_handler(response);
         set_interact_bed_handler(response);
         set_interact_player_handler(response);
+        set_interact_community_center_handler(response);
         return;
     };
 }

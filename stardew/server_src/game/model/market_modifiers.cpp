@@ -6,7 +6,7 @@ MarketModifiers::MarketModifiers(const MoneySetConfig& cfg) : config(cfg) {}
 void MarketModifiers::schedule() { pending = true; }
 
 void MarketModifiers::start_new_day() {
-    active = true;
+    active = pending;
     pending = false;
 }
 
