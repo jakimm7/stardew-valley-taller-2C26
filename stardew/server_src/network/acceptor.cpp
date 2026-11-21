@@ -36,8 +36,14 @@ void Acceptor::stop() {
 }
 
 void Acceptor::reap_dead() {
-    clients.remove_if(
-            [](const std::unique_ptr<ClientHandler>& client) { return client->is_dead(); });
+    auto it = clients.begin();
+    while (it != clients.end()) {
+        if ((*it)->is_dead()) {
+            it = clients.erase(it);
+        } else {
+            ++it;
+        }
+    }
 }
 
 void Acceptor::kill_all() {
