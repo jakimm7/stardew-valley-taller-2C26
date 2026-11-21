@@ -21,7 +21,7 @@ private:
 
     GamesManager& games;
 
-    Queue<ServerResponseDTO>& responses_queue;  // esto lo lee el sender
+    Queue<ServerResponseDTO>& outgoing;  // esto lo lee el sender
     LobbyHandler lobby;
 
     GameSession* session;  // nullptr quiere decir que el cliente esta en el lobby
@@ -36,7 +36,7 @@ private:
     void leave_game();
 
 public:
-    ReceiverHandler(GamesManager& games, Queue<ServerResponseDTO>& responses_queue);
+    ReceiverHandler(GamesManager& games, Queue<ServerResponseDTO>& outgoing);
 
     ReceiverHandler(const ReceiverHandler&) = delete;
     ReceiverHandler& operator=(const ReceiverHandler&) = delete;

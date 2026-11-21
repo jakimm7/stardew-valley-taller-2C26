@@ -177,6 +177,18 @@ void Farm::place_chest(Player& player, uint16_t slot, ServerResponseDTO& respons
     response.message = "Colocaste un cofre";
 }
 
+bool Farm::is_area_free(int tile_x, int tile_y, int width, int height) const {
+    for (int y = tile_y; y < tile_y + height; y++)
+        for (int x = tile_x; x < tile_x + width; x++)
+            if (farm_land.is_tilled(static_cast<uint16_t>(x), static_cast<uint16_t>(y)))
+                return false;
+    return std::none_of(chests.begin(), chests.end(), [&](const StorageChest& chest) {
+        const int cx = chest.get_x() / TILE_SIZE;
+        const int cy = chest.get_y() / TILE_SIZE;
+        return cx >= tile_x && cx < tile_x + width && cy >= tile_y && cy < tile_y + height;
+    });
+}
+
 ServerResponseDTO Farm::chest_action(Player& player, const OperationDTO& dto) {
     Inventory& player_inventory = player.get_inventory();
 

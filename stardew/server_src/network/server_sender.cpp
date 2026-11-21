@@ -5,13 +5,13 @@
 #include "../../common_src/connection_closed.h"
 #include "../../common_src/protocol_error.h"
 
-ServerSender::ServerSender(ServerProtocol& protocol, Queue<ServerResponseDTO>& exit_queue):
-        protocol(protocol), exit_queue(exit_queue) {}
+ServerSender::ServerSender(ServerProtocol& protocol, Queue<ServerResponseDTO>& outgoing):
+        protocol(protocol), outgoing(outgoing) {}
 
 void ServerSender::run() {
     try {
         while (should_keep_running()) {
-            send_message_handler(exit_queue.pop());
+            send_message_handler(outgoing.pop());
         }
     } catch (const ClosedQueue&) {
         protocol.shutdown();

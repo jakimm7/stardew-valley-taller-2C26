@@ -121,6 +121,18 @@ Interact_CD::Interact_CD(Protocol& protocol): ClientDeserializer(protocol) {
         return responseDTO;
     };
 
+    this->actionDispatcher[DECORATION] = [this]() {
+        ServerResponseDTO responseDTO;
+        responseDTO.domain = INTERACT;
+        responseDTO.action = DECORATION;
+        responseDTO.status = this->protocol.receive_uint8();
+        responseDTO.sub_action = this->protocol.receive_uint8();
+        responseDTO.target_id = this->protocol.receive_uint16();
+        responseDTO.items = this->dto_codec.receive_items();
+        responseDTO.message = this->protocol.receive_string();
+        return responseDTO;
+    };
+
     this->actionDispatcher[MERCHANT] = [this]() {
         uint16_t merchant_id = this->protocol.receive_uint16();
         std::string name = this->protocol.receive_string();
@@ -195,17 +207,6 @@ Chat_CD::Chat_CD(Protocol& protocol): ClientDeserializer(protocol) {
 }
 
 Settings_CD::Settings_CD(Protocol& protocol): ClientDeserializer(protocol) {
-    for (uint8_t action: {SOUND_CONTROL, MUSIC_CONTROL}) {
-        this->actionDispatcher[action] = [this, action]() {
-            ServerResponseDTO responseDTO;
-            responseDTO.domain = SETTINGS;
-            responseDTO.action = action;
-            responseDTO.status = this->protocol.receive_uint8();
-            responseDTO.sub_action = this->protocol.receive_uint8();
-            return responseDTO;
-        };
-    }
-
     this->actionDispatcher[MULTIPLAYER] = [this]() {
         ServerResponseDTO responseDTO;
         responseDTO.domain = SETTINGS;
@@ -262,10 +263,6 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol): ClientDeserializer(proto
         responseDTO.action = ENTITY_UPDATE;
         responseDTO.entities = dto_codec.receive_entities(false);
         return responseDTO;
-    };
-
-    this->actionDispatcher[DAY_UPDATE] = [this]() {
-        return ServerResponseDTO{.domain = SERVER_IMPULSE, .action = DAY_UPDATE};
     };
 
     this->actionDispatcher[LOOT_UPDATE] = [this]() {

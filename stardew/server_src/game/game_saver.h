@@ -60,6 +60,21 @@ struct AnimalSave {
     bool product_ready;
 };
 
+// Mueble de decoracion colocado en la casa o la granja (posicion en px).
+struct FurnitureSave {
+    uint8_t zone;
+    uint16_t item_type;
+    uint16_t x;
+    uint16_t y;
+};
+
+// Donde dejo su cama cada jugador, si la movio (posicion en px).
+struct BedSave {
+    std::string player_name;
+    uint16_t x;
+    uint16_t y;
+};
+
 struct WorldSave {
     uint16_t day;
     std::vector<PlayerSave> players;
@@ -67,6 +82,8 @@ struct WorldSave {
     std::vector<LootSave> loot;
     std::vector<ChestSave> chests;
     std::vector<AnimalSave> animals;
+    std::vector<FurnitureSave> furniture;
+    std::vector<BedSave> beds;
 };
 
 struct SaveHeader {

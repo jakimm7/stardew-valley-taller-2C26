@@ -18,6 +18,7 @@ constexpr int SOIL_RENDER_ID_OFFSET = 4000;
 constexpr int CHEST_RENDER_ID_OFFSET = 5000;
 constexpr int ANIMAL_RENDER_ID_OFFSET = 6000;
 constexpr int ROCK_RENDER_ID_OFFSET = 7000;
+constexpr int FURNITURE_RENDER_ID_OFFSET = 8000;
 
 constexpr uint8_t SOIL_COLOR_R = 110;
 constexpr uint8_t SOIL_COLOR_G = 70;

@@ -117,6 +117,12 @@ Interact_CS::Interact_CS(Protocol& protocol): ClientSerializer(protocol) {
     actionDispatcher[COMMUNITY_CENTER] = [this](const OperationDTO& operationDTO) {
         send_sub_action_and_id(operationDTO.sub_action, operationDTO.target_id);
     };
+
+    actionDispatcher[DECORATION] = [this](const OperationDTO& operationDTO) {
+        send_sub_action_and_id(operationDTO.sub_action, operationDTO.target_id);
+        this->protocol.send_uint16(operationDTO.pos_x);
+        this->protocol.send_uint16(operationDTO.pos_y);
+    };
 }
 
 Chat_CS::Chat_CS(Protocol& protocol): ClientSerializer(protocol) {
@@ -140,12 +146,6 @@ Chat_CS::Chat_CS(Protocol& protocol): ClientSerializer(protocol) {
 }
 
 Settings_CS::Settings_CS(Protocol& protocol): ClientSerializer(protocol) {
-    for (uint8_t action: {SOUND_CONTROL, MUSIC_CONTROL}) {
-        actionDispatcher[action] = [this](const OperationDTO& operationDTO) {
-            this->protocol.send_uint8(operationDTO.sub_action);
-        };
-    }
-
     for (uint8_t action: {MULTIPLAYER, EXIT_GAME, PAUSE_GAME, RESUME_GAME}) {
         actionDispatcher[action] = [](const OperationDTO&) {};
     }

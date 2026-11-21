@@ -345,6 +345,8 @@ static int render_id_for(const EntityDTO& entity) {
             return ANIMAL_RENDER_ID_OFFSET + entity.entity_id;
         case ENTITY_TYPE_ROCK:
             return ROCK_RENDER_ID_OFFSET + entity.entity_id;
+        case ENTITY_TYPE_FURNITURE:
+            return FURNITURE_RENDER_ID_OFFSET + entity.entity_id;
         default:
             return static_cast<int>(entity.entity_id);
     }

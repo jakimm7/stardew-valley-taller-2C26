@@ -131,16 +131,14 @@ Interact_SD::Interact_SD(Protocol& protocol): ServerDeserializer(protocol) {
         return operationDTO;
     };
 
-    for (uint8_t entity: {MERCHANT, MONSTER, COW, MINE}) {  // tema bed
-        this->actionDispatcher[entity] = [this, entity]() {
-            OperationDTO operationDTO;
-            operationDTO.domain = INTERACT;
-            operationDTO.action = entity;
-            operationDTO.target_id =
-                    this->protocol.receive_uint16();  // ID del mercader/monstruo/vaca/mina
-            return operationDTO;
-        };
-    }
+    this->actionDispatcher[MERCHANT] = [this]() {
+        OperationDTO operationDTO;
+        operationDTO.domain = INTERACT;
+        operationDTO.action = MERCHANT;
+        operationDTO.target_id =
+                this->protocol.receive_uint16();
+        return operationDTO;
+    };
 
     this->actionDispatcher[BED] = []() { return OperationDTO{.domain = INTERACT, .action = BED}; };
 
@@ -158,6 +156,17 @@ Interact_SD::Interact_SD(Protocol& protocol): ServerDeserializer(protocol) {
         operationDTO.action = COMMUNITY_CENTER;
         operationDTO.sub_action = this->protocol.receive_uint8();
         operationDTO.target_id = this->protocol.receive_uint16();
+        return operationDTO;
+    };
+
+    this->actionDispatcher[DECORATION] = [this]() {
+        OperationDTO operationDTO;
+        operationDTO.domain = INTERACT;
+        operationDTO.action = DECORATION;
+        operationDTO.sub_action = this->protocol.receive_uint8();  // PICK_UP, MOVE o BED_MOVE
+        operationDTO.target_id = this->protocol.receive_uint16();  // id del mueble
+        operationDTO.pos_x = this->protocol.receive_uint16();
+        operationDTO.pos_y = this->protocol.receive_uint16();
         return operationDTO;
     };
 }
@@ -190,15 +199,6 @@ Chat_SD::Chat_SD(Protocol& protocol): ServerDeserializer(protocol) {
 }
 
 Settings_SD::Settings_SD(Protocol& protocol): ServerDeserializer(protocol) {
-    for (uint8_t action: {SOUND_CONTROL, MUSIC_CONTROL}) {
-        this->actionDispatcher[action] = [this, action]() {
-            OperationDTO operationDTO;
-            operationDTO.domain = SETTINGS;
-            operationDTO.action = action;
-            operationDTO.sub_action = this->protocol.receive_uint8();  // subir o bajar el volumen
-            return operationDTO;
-        };
-    }
     for (uint8_t action: {MULTIPLAYER, EXIT_GAME, PAUSE_GAME, RESUME_GAME}) {
         this->actionDispatcher[action] = [action]() {
             return OperationDTO{.domain = SETTINGS, .action = action};

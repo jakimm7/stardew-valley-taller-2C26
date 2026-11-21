@@ -19,7 +19,8 @@ GameWorld::GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayou
         map(map),
         zones(zones),
         rng(std::random_device{}()),
-        house(zones.get_home(), cfg.house.beds, cfg.house.bed_width, cfg.house.bed_height),
+        house(zones.get_home(), cfg.house),
+        decorations(cfg.house.furniture),
         mine(cfg, map, zones),
         clock(cfg.server.ticks_per_second, cfg.day.real_minutes_per_day),
         minute_is_10_multiple(false),
@@ -59,7 +60,10 @@ void GameWorld::add_player(uint16_t player_id, const std::string& name,
     }
     const Zone& farm = map.get_zone(zones.get_farm());
     players.at(player_id).clamp_position(farm.get_cols() * TILE_SIZE, farm.get_rows() * TILE_SIZE);
-    house.assign_bed(player_id);
+    auto spot = bed_spots.find(name);
+    house.assign_bed(player_id, spot != bed_spots.end() ?
+                                        std::optional<BedPosition>(spot->second) :
+                                        std::nullopt);
 }
 
 void GameWorld::remove_player(uint16_t player_id) {
@@ -300,6 +304,8 @@ ServerResponseDTO GameWorld::build_zone_snapshot(uint16_t player_id) const {
         for (const auto& [owner_id, bed]: house.get_beds())
             dto.entities.push_back(bed.to_entity_dto());
     }
+    for (const EntityDTO& decoration: decorations.to_entity_dtos(player.get_zone()))
+        dto.entities.push_back(decoration);
     if (player.get_zone() == zones.get_farm()) {
         for (const EntityDTO& entity: farm.to_entity_dtos()) dto.entities.push_back(entity);
         for (const EntityDTO& animal: animals.to_entity_dtos()) dto.entities.push_back(animal);
@@ -583,6 +589,9 @@ WorldSave GameWorld::build_save() const {
                                      .quantity = drop.item.quantity});
     }
     save.animals = animals.to_save();
+    save.furniture = decorations.to_save();
+    for (const auto& [name, spot]: bed_spots)
+        save.beds.push_back(BedSave{.player_name = name, .x = spot.x, .y = spot.y});
     return save;
 }
 
@@ -599,6 +608,9 @@ void GameWorld::load_save(const WorldSave& save) {
         }))
         restock_chests();
     animals.load(save.animals);
+    decorations.load(save.furniture);
+    bed_spots.clear();
+    for (const BedSave& bed: save.beds) bed_spots[bed.player_name] = {.x = bed.x, .y = bed.y};
     offline_players.clear();
     for (const PlayerSave& player: save.players) {
         offline_players[player.name] = player;
@@ -643,7 +655,20 @@ ServerResponseDTO GameWorld::use_item(uint16_t player_id, uint16_t slot) {
     }
 
     const Item item = *inventory.get(slot);
+    if (decorations.is_furniture(item.type)) {
+        const auto [tile_x, tile_y] = player.facing_tile();
+        place_furniture(player, slot, tile_x, tile_y, response);
+        response.items = inventory.to_dto();
+        return response;
+    }
     if (item.type == ITEM_CHEST) {
+        const auto [tile_x, tile_y] = player.facing_tile();
+        if (decoration_at_tile(player.get_zone(), tile_x, tile_y)) {
+            response.status = STATUS_ERROR;
+            response.message = "Ahi hay un mueble";
+            response.items = inventory.to_dto();
+            return response;
+        }
         farm.place_chest(player, slot, response);
         response.items = inventory.to_dto();
         return response;
@@ -666,6 +691,178 @@ ServerResponseDTO GameWorld::use_item(uint16_t player_id, uint16_t slot) {
     return response;
 }
 
+ServerResponseDTO GameWorld::place_furniture_at(uint16_t player_id, uint16_t slot, uint16_t x,
+                                                uint16_t y) {
+    ServerResponseDTO response{};
+    response.domain = INTERACT;
+    response.action = INVENTORY;
+    response.sub_action = FURNITURE;
+    response.target_id = slot;
+    response.pos_x = x;
+    response.pos_y = y;
+    zone_changed = false;
+    farm.reset_changed();
+    mine.reset_changed();
+    loot_changed = false;
+
+    Player& player = players.at(player_id);
+    Inventory& inventory = player.get_inventory();
+    if (slot >= inventory.capacity() || !inventory.get(slot)) {
+        response.status = STATUS_ERROR;
+        response.message = "Elegi un mueble del inventario";
+    } else {
+        place_furniture(player, slot, x / TILE_SIZE, y / TILE_SIZE, response);
+    }
+    response.items = inventory.to_dto();
+    return response;
+}
+
+std::optional<std::string> GameWorld::check_furniture_spot(
+        uint8_t zone, int tile_x, int tile_y, int w, int h,
+        std::optional<uint16_t> ignore_decoration, std::optional<uint16_t> ignore_bed) const {
+    if (zone != house.get_zone() && zone != zones.get_farm())
+        return "Los muebles solo se pueden colocar en la casa o en la granja";
+    const Zone& area = map.get_zone(zone);
+    if (tile_x < 0 || tile_y < 0 || tile_x + w > area.get_cols() || tile_y + h > area.get_rows())
+        return "No entra ahi";
+    const int x = tile_x * TILE_SIZE;
+    const int y = tile_y * TILE_SIZE;
+    if (decorations.overlaps(zone, x, y, w * TILE_SIZE, h * TILE_SIZE, ignore_decoration))
+        return "Ese lugar ya esta ocupado";
+    if (zone == house.get_zone() &&
+        house.overlaps_bed(x, y, w * TILE_SIZE, h * TILE_SIZE, ignore_bed))
+        return "Ese lugar ya esta ocupado";
+    if (zone == zones.get_farm() && !farm.is_area_free(tile_x, tile_y, w, h))
+        return "No se puede poner sobre tierra arada ni sobre un cofre";
+    return std::nullopt;
+}
+
+bool GameWorld::decoration_at_tile(uint8_t zone, int tile_x, int tile_y) const {
+    return decorations.overlaps(zone, tile_x * TILE_SIZE, tile_y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+}
+
+void GameWorld::place_furniture(Player& player, uint16_t slot, int tile_x, int tile_y,
+                                ServerResponseDTO& response) {
+    response.status = STATUS_ERROR;
+    const uint16_t item_type = player.get_inventory().get(slot)->type;
+    if (!decorations.is_furniture(item_type)) {
+        response.message = "Ese item no es un mueble";
+        return;
+    }
+    const FurnitureSize size = decorations.size_of(item_type);
+    if (auto error = check_furniture_spot(player.get_zone(), tile_x, tile_y, size.width,
+                                          size.height, std::nullopt, std::nullopt)) {
+        response.message = *error;
+        return;
+    }
+    decorations.add(player.get_zone(), item_type, static_cast<uint16_t>(tile_x * TILE_SIZE),
+                    static_cast<uint16_t>(tile_y * TILE_SIZE));
+    player.get_inventory().remove(slot, 1);
+    zone_changed = true;
+    response.status = STATUS_OK;
+    response.message = "Colocaste " + item_name(item_type);
+}
+
+ServerResponseDTO GameWorld::decoration_action(uint16_t player_id, const OperationDTO& dto) {
+    ServerResponseDTO response{};
+    response.domain = INTERACT;
+    response.action = DECORATION;
+    response.status = STATUS_ERROR;
+    response.sub_action = dto.sub_action;
+    response.target_id = dto.target_id;
+    zone_changed = false;
+    farm.reset_changed();
+    mine.reset_changed();
+    loot_changed = false;
+
+    Player& player = players.at(player_id);
+    switch (dto.sub_action) {
+        case DECORATION_PICK_UP:
+            pick_up_decoration(player, dto.target_id, response);
+            break;
+        case DECORATION_MOVE:
+            move_decoration(player, dto.target_id, dto.pos_x, dto.pos_y, response);
+            break;
+        case BED_MOVE:
+            move_bed(player_id, dto.pos_x, dto.pos_y, response);
+            break;
+        default:
+            response.message = "Accion de mueble invalida";
+            break;
+    }
+    response.items = player.get_inventory().to_dto();
+    return response;
+}
+
+void GameWorld::pick_up_decoration(Player& player, uint16_t id, ServerResponseDTO& response) {
+    const Decoration* decoration = decorations.find(id);
+    if (!decoration || decoration->get_zone() != player.get_zone()) {
+        response.message = "No hay ningun mueble asi aca";
+        return;
+    }
+    const uint16_t item_type = decoration->get_item_type();
+    if (!player.get_inventory().can_add(item_type, QUALITY_BASE, 1)) {
+        response.message = "No tenes lugar en el inventario";
+        return;
+    }
+    decorations.remove(id);
+    player.get_inventory().add(item_type, QUALITY_BASE, 1);
+    zone_changed = true;
+    response.status = STATUS_OK;
+    response.message = "Guardaste " + item_name(item_type);
+}
+
+void GameWorld::move_decoration(Player& player, uint16_t id, uint16_t x, uint16_t y,
+                                ServerResponseDTO& response) {
+    Decoration* decoration = decorations.find(id);
+    if (!decoration || decoration->get_zone() != player.get_zone()) {
+        response.message = "No hay ningun mueble asi aca";
+        return;
+    }
+    const FurnitureSize size = decorations.size_of(decoration->get_item_type());
+    const int tile_x = x / TILE_SIZE;
+    const int tile_y = y / TILE_SIZE;
+    if (auto error = check_furniture_spot(player.get_zone(), tile_x, tile_y, size.width,
+                                          size.height, id, std::nullopt)) {
+        response.message = *error;
+        return;
+    }
+    decoration->move_to(static_cast<uint16_t>(tile_x * TILE_SIZE),
+                        static_cast<uint16_t>(tile_y * TILE_SIZE));
+    zone_changed = true;
+    response.status = STATUS_OK;
+    response.message = "Moviste " + item_name(decoration->get_item_type());
+}
+
+void GameWorld::move_bed(uint16_t player_id, uint16_t x, uint16_t y,
+                         ServerResponseDTO& response) {
+    Player& player = players.at(player_id);
+    if (player.get_zone() != house.get_zone()) {
+        response.message = "Tenes que estar en la casa para mover la cama";
+        return;
+    }
+    if (player.is_sleeping_right_now()) {
+        response.message = "No podes mover la cama mientras dormis";
+        return;
+    }
+    const int w = (house.get_bed_width() + TILE_SIZE - 1) / TILE_SIZE;
+    const int h = (house.get_bed_height() + TILE_SIZE - 1) / TILE_SIZE;
+    const int tile_x = x / TILE_SIZE;
+    const int tile_y = y / TILE_SIZE;
+    if (auto error = check_furniture_spot(house.get_zone(), tile_x, tile_y, w, h, std::nullopt,
+                                          player_id)) {
+        response.message = *error;
+        return;
+    }
+    const BedPosition spot{.x = static_cast<uint16_t>(tile_x * TILE_SIZE),
+                           .y = static_cast<uint16_t>(tile_y * TILE_SIZE)};
+    house.move_bed(player_id, spot.x, spot.y);
+    bed_spots[player.get_name()] = spot;
+    zone_changed = true;
+    response.status = STATUS_OK;
+    response.message = "Moviste la cama";
+}
+
 void GameWorld::use_tool(Player& player, uint16_t tool_type, ServerResponseDTO& response) {
     switch (tool_type) {
         case ITEM_SWORD:
@@ -680,9 +877,16 @@ void GameWorld::use_tool(Player& player, uint16_t tool_type, ServerResponseDTO& 
                 loot_changed = true;
             }
             break;
-        case ITEM_SHOVEL:
+        case ITEM_SHOVEL: {
+            const auto [tile_x, tile_y] = player.facing_tile();
+            if (decoration_at_tile(player.get_zone(), tile_x, tile_y)) {
+                response.status = STATUS_ERROR;
+                response.message = "Ahi hay un mueble";
+                break;
+            }
             farm.till_soil(player, response);
             break;
+        }
         case ITEM_WATERING_CAN:
             farm.water_crop(player, clock.minutes_today(), response);
             break;
