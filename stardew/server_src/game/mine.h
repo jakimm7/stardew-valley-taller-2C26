@@ -39,7 +39,7 @@ private:
 
     void enemies_attack(int ticks, std::map<uint16_t, Player>& players);
     void reward_kill(Player& killer, const Enemy& enemy, std::mt19937& rng,
-                     std::vector<LootDrop>& drops) const;
+                     std::vector<PendingDrop>& drops) const;
     void remove_dead_enemies();
     void revive_fallen(int ticks, const std::map<uint16_t, Player>& players);
     bool has_hurt_player_near(const Enemy& enemy,
@@ -52,8 +52,8 @@ public:
 
     void refresh_levels(const std::map<uint16_t, Player>& players, std::mt19937& rng);
     void update(int ticks, std::map<uint16_t, Player>& players, std::mt19937& rng);
-    std::vector<LootDrop> attack(Player& player, std::mt19937& rng, ServerResponseDTO& response);
-    std::vector<LootDrop> mine_rock(Player& player, std::mt19937& rng, ServerResponseDTO& response);
+    std::vector<PendingDrop> attack(Player& player, std::mt19937& rng, ServerResponseDTO& response);
+    std::vector<PendingDrop> mine_rock(Player& player, std::mt19937& rng, ServerResponseDTO& response);
 
     std::vector<EntityDTO> to_entity_dtos(uint8_t zone) const;
     ServerResponseDTO build_enemy_update(uint8_t zone);

@@ -75,9 +75,9 @@ void Mine::enemies_attack(int ticks, std::map<uint16_t, Player>& players) {
     }
 }
 
-std::vector<LootDrop> Mine::attack(Player& player, std::mt19937& rng,
-                                   ServerResponseDTO& response) {
-    std::vector<LootDrop> drops;
+std::vector<PendingDrop> Mine::attack(Player& player, std::mt19937& rng,
+                                      ServerResponseDTO& response) {
+    std::vector<PendingDrop> drops;
     const uint16_t damage =
             player.is_badly_hurt() ? config.player.sword_damage / 2 : config.player.sword_damage;
     bool hit = false;
@@ -105,8 +105,8 @@ std::vector<LootDrop> Mine::attack(Player& player, std::mt19937& rng,
     return drops;
 }
 
-std::vector<LootDrop> Mine::mine_rock(Player& player, std::mt19937& rng,
-                                      ServerResponseDTO& response) {
+std::vector<PendingDrop> Mine::mine_rock(Player& player, std::mt19937& rng,
+                                         ServerResponseDTO& response) {
     response.status = STATUS_ERROR;
     const auto& levels = zones.get_mine_levels();
     if (std::find(levels.begin(), levels.end(), player.get_zone()) == levels.end()) {
@@ -134,13 +134,12 @@ std::vector<LootDrop> Mine::mine_rock(Player& player, std::mt19937& rng,
         return {};
     }
 
-    std::vector<LootDrop> drops;
+    std::vector<PendingDrop> drops;
     if (const std::optional<Item> drop = (*rock)->roll_drop(rng)) {
-        drops.push_back(LootDrop{.id = 0,
-                                 .zone = (*rock)->get_zone(),
-                                 .pos_x = (*rock)->get_x(),
-                                 .pos_y = (*rock)->get_y(),
-                                 .item = *drop});
+        drops.push_back(PendingDrop{.zone = (*rock)->get_zone(),
+                                    .pos_x = (*rock)->get_x(),
+                                    .pos_y = (*rock)->get_y(),
+                                    .item = *drop});
         response.message = "Sacaste " + name;
         response.sub_action = MINERAL_DISCOVERED;
     } else {
@@ -158,7 +157,7 @@ std::vector<LootDrop> Mine::mine_rock(Player& player, std::mt19937& rng,
 }
 
 void Mine::reward_kill(Player& killer, const Enemy& enemy, std::mt19937& rng,
-                       std::vector<LootDrop>& drops) const {
+                       std::vector<PendingDrop>& drops) const {
     std::bernoulli_distribution drops_gold(
             config.enemies.gold_drop_chance);  // éxito (q dropee) = config.enemies.gold_drop_chance
     if (drops_gold(rng)) {  // fracaso ( q no dropee) = 1 - config.enemies.gold_drop_chance
@@ -168,11 +167,10 @@ void Mine::reward_kill(Player& killer, const Enemy& enemy, std::mt19937& rng,
     }
 
     if (const std::optional<Item> drop = enemy.roll_drop(rng))
-        drops.push_back(LootDrop{.id = 0,
-                                 .zone = enemy.get_zone(),
-                                 .pos_x = enemy.get_x(),
-                                 .pos_y = enemy.get_y(),
-                                 .item = *drop});
+        drops.push_back(PendingDrop{.zone = enemy.get_zone(),
+                                    .pos_x = enemy.get_x(),
+                                    .pos_y = enemy.get_y(),
+                                    .item = *drop});
 }
 
 void Mine::remove_dead_enemies() {

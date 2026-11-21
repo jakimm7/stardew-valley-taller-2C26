@@ -682,13 +682,13 @@ ServerResponseDTO GameWorld::use_item(uint16_t player_id, uint16_t slot) {
 void GameWorld::use_tool(Player& player, uint16_t tool_type, ServerResponseDTO& response) {
     switch (tool_type) {
         case ITEM_SWORD:
-            for (const LootDrop& drop: mine.attack(player, rng, response)) {
+            for (const PendingDrop& drop: mine.attack(player, rng, response)) {
                 drop_item(drop.zone, drop.pos_x, drop.pos_y, drop.item);
                 loot_changed = true;
             }
             break;
         case ITEM_PICKAXE:
-            for (const LootDrop& drop: mine.mine_rock(player, rng, response)) {
+            for (const PendingDrop& drop: mine.mine_rock(player, rng, response)) {
                 drop_item(drop.zone, drop.pos_x, drop.pos_y, drop.item);
                 loot_changed = true;
             }
