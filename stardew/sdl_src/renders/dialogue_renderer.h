@@ -6,6 +6,7 @@
 #include "../audio/sound_manager.h"
 #include "../sdl_wrappers/game_state.h"
 #include "../sdl_wrappers/texture_manager.h"
+#include "../sdl_wrappers/video_settings.h"
 
 #include "i_renderer.h"
 
@@ -15,6 +16,7 @@ private:
     GameState& game_state;
     TextureManager& texture_manager;
     SoundManager& sound_manager;
+    VideoSettings& video_settings;
     mutable SDL2pp::Font clock_font;
     bool& menu_open;
     bool& sound_settings_open;
@@ -33,16 +35,16 @@ private:
     void render_menu_options() const;
     void render_menu() const;
 
-    void render_ss_title() const;
-    void render_ss_plus_minus(int x, int y, const std::string& label) const;
-    void render_ss_labels(auto draw_text) const;
-    void render_ss_escape() const;
-    void render_sound_settings() const;
+    void render_config_title() const;
+    void render_config_plus_minus(int x, int y, const std::string& label) const;
+    void render_config_labels(auto draw_text) const;
+    void render_config_escape() const;
+    void render_config_settings() const;
 
 public:
     DialogueRenderer(SDL2pp::Renderer& renderer, GameState& game_state,
-                     TextureManager& texture_manager, SoundManager& sound_manager, bool& menu_open,
-                     bool& sound_settings_open);
+                     TextureManager& texture_manager, SoundManager& sound_manager,
+                     VideoSettings& video_settings, bool& menu_open, bool& sound_settings_open);
 
     void render() override;
 };

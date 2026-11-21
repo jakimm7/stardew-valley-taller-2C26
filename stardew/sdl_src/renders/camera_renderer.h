@@ -46,6 +46,7 @@ private:
     SDL_Color calc_enemy_health_bar(const float health_ratio);
     EnemySprite sprite_for_enemy(uint8_t kind) const;
     int max_hp_for_enemy(uint8_t kind) const;
+    void render_vampire_death(const EntityRender& enemy, const SDL2pp::Rect& camera);
     void render_enemy(const EntityRender& enemy, const SDL2pp::Rect& camera);
     void render_animal(const EntityRender& animal, const SDL2pp::Rect& camera);
 

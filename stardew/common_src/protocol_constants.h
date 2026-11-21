@@ -52,7 +52,8 @@ constexpr uint8_t ENTITY_TYPE_MONSTER = 3;
 constexpr uint8_t ENTITY_TYPE_SOIL = 4;
 constexpr uint8_t ENTITY_TYPE_CHEST = 5;  // cofre para guardar items, colocado en la granja
 constexpr uint8_t ENTITY_TYPE_ANIMAL = 6;
-constexpr uint8_t ENTITY_TYPE_ROCK = 7;  // kind: MINERAL_*, hp/max_hp: golpes que faltan/totales  // vaca o gallina de la granja (que animal va en `kind`)
+constexpr uint8_t ENTITY_TYPE_ROCK = 7;  // kind: MINERAL_*, hp/max_hp: golpes que faltan/totales //
+                                         // vaca o gallina de la granja (que animal va en `kind`)
 
 // Clases de monstruo: viajan en EntityDTO.kind, solo con ENTITY_TYPE_MONSTER
 constexpr uint8_t MONSTER_SKELETON = 0;
@@ -68,6 +69,7 @@ constexpr uint16_t NPC_ROBIN = 3;
 constexpr uint8_t ENTITY_STATE_IDLE = 0;
 constexpr uint8_t ENTITY_STATE_UNCONSCIOUS = 1;
 constexpr uint8_t ENTITY_STATE_SLEEPING = 2;
+constexpr uint8_t ENTITY_STATE_REVIVING = 3;
 
 // Estado del cultivo en una entidad ENTITY_TYPE_SOIL (la semilla plantada va en `kind`)
 constexpr uint8_t CROP_STATE_SPROUT = 0;

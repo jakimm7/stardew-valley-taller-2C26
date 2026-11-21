@@ -12,16 +12,16 @@
 #include "../../common_src/queue.h"
 #include "../audio/sound_manager.h"
 #include "../audio/sound_player.h"
+#include "../handlers/input_handler.h"
+#include "../handlers/output_handler.h"
 #include "../renders/camera_renderer.h"
 #include "../renders/dialogue_renderer.h"
 #include "../renders/inventory_renderer.h"
 #include "../renders/ui_renderer.h"
 
 #include "game_state.h"
-#include "input_handler.h"
-#include "output_handler.h"
 #include "texture_manager.h"
-
+#include "video_settings.h"
 
 class Game {
 private:
@@ -32,6 +32,7 @@ private:
     SDL2pp::SDLTTF ttf;
     SDL2pp::Window window;
     SDL2pp::Renderer renderer;
+    VideoSettings video_settings;
 
     SoundManager sound_manager;
     bool menu_open = false;

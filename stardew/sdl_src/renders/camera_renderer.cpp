@@ -388,7 +388,26 @@ int CameraRenderer::max_hp_for_enemy(uint8_t kind) const {
     }
 }
 
+void CameraRenderer::render_vampire_death(const EntityRender& enemy, const SDL2pp::Rect& camera) {
+    if ((enemy.kind == MONSTER_VAMPIRE_FEMALE || enemy.kind == MONSTER_VAMPIRE_MALE) &&
+        enemy.state == ENTITY_STATE_REVIVING) {
+        auto blood = texture_manager.get_texture(
+                "assets/img/Caverns/Enemies/Vampire/enemies-vampire_death.png");
+        blood->SetColorMod(255, 255, 255);
+        const int draw_size = VAMPIRE_DEATH_FRAME_SIZE * VAMPIRE_DEATH_DRAW_SCALE;
+        renderer.Copy(
+                *blood,
+                SDL2pp::Rect(VAMPIRE_DEATH_FRAME_LAST_X, 0, VAMPIRE_DEATH_FRAME_SIZE,
+                             VAMPIRE_DEATH_FRAME_SIZE),
+                SDL2pp::Rect(enemy.x - camera.x - (draw_size - 36) / 2,
+                             enemy.y - camera.y - (draw_size - 36) / 2, draw_size, draw_size));
+        return;
+    }
+}
+
 void CameraRenderer::render_enemy(const EntityRender& enemy, const SDL2pp::Rect& camera) {
+    render_vampire_death(enemy, camera);
+
     const EnemySprite sprite = sprite_for_enemy(enemy.kind);
     auto textura = texture_manager.get_texture(sprite.path);
     const int max_hp = max_hp_for_enemy(enemy.kind);
@@ -514,7 +533,10 @@ void CameraRenderer::render_rock(const EntityRender& rock, const SDL2pp::Rect& c
 }
 
 void CameraRenderer::render() {
-    renderer.SetScale(CAMERA_ZOOM, CAMERA_ZOOM);
+    float scale_x = 1.0f;
+    float scale_y = 1.0f;
+    renderer.GetScale(scale_x, scale_y);
+    renderer.SetScale(scale_x * CAMERA_ZOOM, scale_y * CAMERA_ZOOM);
     auto entities = game_state.get_copy();
     const size_t zone_index = game_state.get_current_zone();
     const Zone* zone =
@@ -587,5 +609,5 @@ void CameraRenderer::render() {
     }
 
 
-    renderer.SetScale(CAMERA_ZOOM_BASE, CAMERA_ZOOM_BASE);
+    renderer.SetScale(scale_x, scale_y);
 }

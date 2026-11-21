@@ -7,8 +7,7 @@
 
 #include "../../common_src/dtos.h"
 #include "../../common_src/queue.h"
-
-#include "game_state.h"
+#include "../sdl_wrappers/game_state.h"
 
 class OutputHandler {
 private:

@@ -18,14 +18,16 @@ using namespace SDL_Constants;
 
 InputHandler::InputHandler(int id, Queue<OperationDTO>& queue, std::atomic<bool>& running_flag,
                            GameState& state, const WorldMap& map, SoundManager& audio,
-                           bool& menu_open_flag, bool& sound_settings_open_flag,
-                           bool& chest_open_flag, bool& return_to_lobby_flag):
+                           VideoSettings& video, bool& menu_open_flag,
+                           bool& sound_settings_open_flag, bool& chest_open_flag,
+                           bool& return_to_lobby_flag):
         my_id(id),
         outgoing_queue(queue),
         is_running(running_flag),
         game_state(state),
         world_map(map),
         sound_manager(audio),
+        video_settings(video),
         menu_open(menu_open_flag),
         sound_settings_open(sound_settings_open_flag),
         chest_open(chest_open_flag),
@@ -238,9 +240,8 @@ void InputHandler::press_movement_key(SDL_Keycode key) {
 }
 
 void InputHandler::release_movement_key(SDL_Keycode key) {
-    held_movement_keys.erase(
-            std::remove(held_movement_keys.begin(), held_movement_keys.end(), key),
-            held_movement_keys.end());
+    held_movement_keys.erase(std::remove(held_movement_keys.begin(), held_movement_keys.end(), key),
+                             held_movement_keys.end());
 }
 
 bool InputHandler::is_movement_blocked() const {
@@ -292,7 +293,7 @@ void InputHandler::click_option_menu(int option) {
         menu_open = false;
         game_state.close_menu();
         outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
-    } else if (option == 1) {
+    } else if (option == 2) {
         outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = MULTIPLAYER});
     } else if (option == 3) {
         game_state.close_menu();
@@ -318,7 +319,7 @@ void InputHandler::handle_clicking_menu(const SDL_Event& event) {
             return;
         }
 
-        for (int row = 0; row < 3; ++row) {
+        for (int row = 0; row < 5; ++row) {
             const int row_y = SOUND_ROW_Y + row * SOUND_ROW_GAP;
             if (event.button.y < row_y || event.button.y > row_y + SOUND_BUTTON_HEIGHT)
                 continue;
@@ -333,8 +334,12 @@ void InputHandler::handle_clicking_menu(const SDL_Event& event) {
                 continue;
 
             if (row == 0)
-                sound_manager.adjust_master_volume(change);
+                video_settings.adjust_resolution(change);
             else if (row == 1)
+                video_settings.set_fullscreen(change > 0);
+            else if (row == 2)
+                sound_manager.adjust_master_volume(change);
+            else if (row == 3)
                 sound_manager.adjust_effects_volume(change);
             else
                 sound_manager.adjust_music_volume(change);
