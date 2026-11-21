@@ -108,8 +108,8 @@ std::string NPC::catalog_text() const {
     if (!shop.buys.empty()) {
         text += text.empty() ? "Compro:" : " | Compro:";
         for (uint16_t item: shop.buys) {
-            std::optional<uint16_t> price =
-                    unit_sell_price(Item{.type = item, .quality = QUALITY_BASE, .quantity = 1}, prices);
+            std::optional<uint16_t> price = unit_sell_price(
+                    Item{.type = item, .quality = QUALITY_BASE, .quantity = 1}, prices);
             text += " " + item_name(item) + " a " + std::to_string(price.value_or(0)) + ",";
         }
         text.pop_back();

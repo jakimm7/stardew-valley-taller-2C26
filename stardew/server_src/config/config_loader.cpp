@@ -70,8 +70,10 @@ PlayerConfig ConfigLoader::load_player() const {
     cfg.sword_damage = require<uint16_t>(section, "sword_damage");
     cfg.sword_range = require<uint16_t>(section, "sword_range");
     cfg.sword_hp_cost = require<uint16_t>(section, "sword_hp_cost");
+    cfg.sword_energy_cost = require<uint16_t>(section, "sword_energy_cost");
     cfg.shovel_energy_cost = require<uint16_t>(section, "shovel_energy_cost");
     cfg.watering_energy_cost = require<uint16_t>(section, "watering_energy_cost");
+    cfg.talking_npc_energy_cost = require<uint16_t>(section, "talking_npc_energy_cost");
     cfg.loot_pickup_range = require<uint16_t>(section, "loot_pickup_range");
 
     if (cfg.initial_hp == 0 || cfg.initial_energy == 0)
@@ -111,7 +113,8 @@ HouseConfig ConfigLoader::load_house() const {
     if (const toml::array* beds = section["beds"].as_array()) {
         for (size_t i = 0; i < beds->size(); ++i) {
             auto bed = section["beds"][i];
-            cfg.beds.push_back({.x = require<uint16_t>(bed, "x"), .y = require<uint16_t>(bed, "y")});
+            cfg.beds.push_back(
+                    {.x = require<uint16_t>(bed, "x"), .y = require<uint16_t>(bed, "y")});
         }
     }
 
@@ -391,13 +394,13 @@ GiftsConfig ConfigLoader::load_gifts() const {
     return cfg;
 }
 
-MineralStats load_mineral_stats(const toml::node_view<const toml::node>& section,
-                                const char* key) {
+MineralStats load_mineral_stats(const toml::node_view<const toml::node>& section, const char* key) {
     MineralStats stats{};
     stats.weight = require<uint16_t>(section[key], "weight");
     stats.hits = require<uint16_t>(section[key], "hits");
     if (stats.hits == 0)
-        throw std::runtime_error(std::string("config: minerals.") + key + ".hits debe ser mayor a 0");
+        throw std::runtime_error(std::string("config: minerals.") + key +
+                                 ".hits debe ser mayor a 0");
     return stats;
 }
 
@@ -415,9 +418,11 @@ MineralsConfig ConfigLoader::load_minerals() const {
     cfg.orc_pack_min = require<uint16_t>(section["silver"], "orc_pack_min");
     cfg.orc_pack_max = require<uint16_t>(section["silver"], "orc_pack_max");
     if (cfg.orc_pack_min == 0 || cfg.orc_pack_min > cfg.orc_pack_max)
-        throw std::runtime_error("config: minerals.silver: debe ser 0 < orc_pack_min <= orc_pack_max");
+        throw std::runtime_error(
+                "config: minerals.silver: debe ser 0 < orc_pack_min <= orc_pack_max");
     cfg.gold_min_level = require<uint16_t>(section["gold"], "min_level");
     if (cfg.coal.weight + cfg.lapislazuli.weight + cfg.silver.weight == 0)
-        throw std::runtime_error("config: minerals: carbon, lapislazuli y plata no pueden pesar 0 a la vez");
+        throw std::runtime_error(
+                "config: minerals: carbon, lapislazuli y plata no pueden pesar 0 a la vez");
     return cfg;
 }

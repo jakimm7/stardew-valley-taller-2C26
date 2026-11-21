@@ -783,8 +783,8 @@ ServerResponseDTO GameWorld::community_center_action(uint16_t player_id, const O
             response.message = "El centro comunitario no necesita ese item";
         } else {
             response.status = STATUS_OK;
-            response.message = "Donaste " + std::to_string(result.accepted) + " " +
-                               item_name(item->type);
+            response.message =
+                    "Donaste " + std::to_string(result.accepted) + " " + item_name(item->type);
             if (result.set_completed)
                 set_completed_pending = true;
         }
