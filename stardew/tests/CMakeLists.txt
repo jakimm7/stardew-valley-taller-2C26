@@ -7,6 +7,7 @@ target_sources(taller_tests
         crop_test.cpp
         gift_test.cpp
         mineral_test.cpp
+        cheat_test.cpp
         # chest_test.cpp
         # vampire_test.cpp
         ../server_src/game/model/enemy.cpp
@@ -37,6 +38,7 @@ target_sources(taller_tests
         ../client_src/network/client_deserializer.cpp
         ../client_src/network/client_protocol.cpp
         ../client_src/network/client_serializer.cpp
+        ../client_src/chat/chatParser.cpp
         PUBLIC
         test_connection.h
         ../server_src/network/server_deserializer.h

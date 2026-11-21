@@ -76,9 +76,8 @@ public:
     std::vector<uint16_t> players_in_zone(uint8_t zone) const;
 
     ServerResponseDTO move_player(uint16_t player_id, uint8_t direction);
-    ServerResponseDTO decrease_player_hp(uint16_t player_id, uint16_t damage);
-    ServerResponseDTO decrease_player_energy(uint16_t player_id, uint16_t reason);
-    ServerResponseDTO increase_player_gold(uint16_t player_id, uint16_t amount);
+    // Devuelve false si el cheat todavia no esta implementado.
+    bool apply_cheat(uint16_t player_id, const OperationDTO& dto);
     void change_zone(uint16_t player_id, uint8_t new_zone);
     void change_zone(uint16_t player_id, uint8_t new_zone, uint16_t x, uint16_t y);
     ServerResponseDTO player_sleep(uint16_t player_id);

@@ -28,7 +28,6 @@ target_sources(taller_common
         protocol_constants.h
         map_constants.h
         connection_closed.h
-        player_operation.h
         dto_codec.h
         responses_msg.h
         world_map.h

@@ -14,8 +14,8 @@ void ClientSerializer::send_2_strings(const std::string& string1, const std::str
     protocol.send_string(string2);
 }
 
-void ClientSerializer::send_3_bytes(uint8_t byte, uint16_t id) {
-    protocol.send_uint8(byte);
+void ClientSerializer::send_sub_action_and_id(uint8_t sub_action, uint16_t id) {
+    protocol.send_uint8(sub_action);
     protocol.send_uint16(id);
 }
 
@@ -79,13 +79,13 @@ Interact_CS::Interact_CS(Protocol& protocol): ClientSerializer(protocol) {
     // Regalos. GIFT_OFFER: target_id = a quien, sub_target_id = slot a regalar.
     // GIFT_ACCEPT/GIFT_REJECT: target_id = quien hizo el regalo (sub_target_id se ignora).
     actionDispatcher[PLAYER] = [this](const OperationDTO& operationDTO) {
-        send_3_bytes(operationDTO.sub_action, operationDTO.target_id);
+        send_sub_action_and_id(operationDTO.sub_action, operationDTO.target_id);
         this->protocol.send_uint16(operationDTO.sub_target_id);
     };
 
     actionDispatcher[CHEST] = [this](const OperationDTO& operationDTO) {
         // CHEST_OPEN/STORE/TAKE, SLOT de origen (inventario si se guarda, cofre si se saca)
-        send_3_bytes(operationDTO.sub_action, operationDTO.target_id);
+        send_sub_action_and_id(operationDTO.sub_action, operationDTO.target_id);
         this->protocol.send_uint16(operationDTO.sub_target_id);  // CHEST_ID
         this->protocol.send_uint8(operationDTO.moved_quantity);  // 0 = todo el slot
     };
@@ -99,8 +99,8 @@ Interact_CS::Interact_CS(Protocol& protocol): ClientSerializer(protocol) {
 
     actionDispatcher[INVENTORY] = [this, inventory_actions = std::move(inventory_actions)](
                                           const OperationDTO& operationDTO) {
-        send_3_bytes(operationDTO.sub_action,
-                     operationDTO.target_id);  // OBJECT/FURNITURE, SLOT_ID
+        send_sub_action_and_id(operationDTO.sub_action,
+                               operationDTO.target_id);  // OBJECT/FURNITURE, SLOT_ID
         dispatch_sub_action(inventory_actions, operationDTO, "Objeto para interactuar invalido");
     };
 
@@ -115,7 +115,7 @@ Interact_CS::Interact_CS(Protocol& protocol): ClientSerializer(protocol) {
     };
 
     actionDispatcher[COMMUNITY_CENTER] = [this](const OperationDTO& operationDTO) {
-        send_3_bytes(operationDTO.sub_action, operationDTO.target_id);
+        send_sub_action_and_id(operationDTO.sub_action, operationDTO.target_id);
     };
 }
 
@@ -129,9 +129,7 @@ Chat_CS::Chat_CS(Protocol& protocol): ClientSerializer(protocol) {
     chat_modes[PRIVATE_CHAT] = [this](const OperationDTO& operationDTO) {
         this->protocol.send_string(operationDTO.player_name);  // nombre del destinatario
     };
-    for (uint8_t mode: {PUBLIC_CHAT, CHEAT}) {  // mensaje publico o cheat: no mandan nada extra
-        chat_modes[mode] = [](const OperationDTO&) {};
-    }
+    chat_modes[PUBLIC_CHAT] = [](const OperationDTO&) {};
 
     actionDispatcher[PLAYER_CHAT] =
             [this, chat_modes = std::move(chat_modes)](const OperationDTO& operationDTO) {
@@ -153,14 +151,18 @@ Settings_CS::Settings_CS(Protocol& protocol): ClientSerializer(protocol) {
     }
 }
 
-DecreaseLife_CS::DecreaseLife_CS(Protocol& protocol): ClientSerializer(protocol) {
-    actionDispatcher[DECREASE_HP_ACT] = [](const OperationDTO&) {};
-}
+Cheats_CS::Cheats_CS(Protocol& protocol): ClientSerializer(protocol) {
+    for (uint8_t action: {SET_HP, SET_ENERGY, ADD_GOLD, REMOVE_GOLD}) {
+        actionDispatcher[action] = [this](const OperationDTO& operation_dto) {
+            this->protocol.send_uint16(operation_dto.cheat_amount);
+        };
+    }
 
-DecreaseEnergy_CS::DecreaseEnergy_CS(Protocol& protocol): ClientSerializer(protocol) {
-    actionDispatcher[DECREASE_ENERGY_ACT] = [](const OperationDTO&) {};
-}
+    actionDispatcher[COMPLETE_BUNDLE] = [this](const OperationDTO& operation_dto) {
+        this->protocol.send_uint8(operation_dto.sub_action);
+    };
 
-IncreaseGold_CS::IncreaseGold_CS(Protocol& protocol): ClientSerializer(protocol) {
-    actionDispatcher[INCREASE_GOLD_ACT] = [](const OperationDTO&) {};
+    for (uint8_t action: {COMPLETE_ALL_BUNDLES, COMPLETE_DUNGEON_LVL, CARE_ALL_CROPS, CARE_ALL_ANIMALS}) {
+        actionDispatcher[action] = [this](const OperationDTO&) {};
+    }
 }

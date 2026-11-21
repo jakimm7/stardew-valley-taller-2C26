@@ -204,26 +204,3 @@ ServerImpulse_SS::ServerImpulse_SS(Protocol& protocol): ServerSerializer(protoco
         this->protocol.send_string(dto.message);
     };
 }
-
-// PROVISORIO
-
-DecreaseLife_SS::DecreaseLife_SS(Protocol& protocol): ServerSerializer(protocol) {
-    actionDispatcher[DECREASE_HP_ACT] = [this](const ServerResponseDTO& dto) {
-        this->protocol.send_uint16(dto.hp);
-        this->protocol.send_uint8(dto.status);
-    };
-}
-
-DecreaseEnergy_SS::DecreaseEnergy_SS(Protocol& protocol): ServerSerializer(protocol) {
-    actionDispatcher[DECREASE_ENERGY_ACT] = [this](const ServerResponseDTO& dto) {
-        this->protocol.send_uint16(dto.energy);
-        this->protocol.send_uint8(dto.status);
-    };
-}
-
-IncreaseGold_SS::IncreaseGold_SS(Protocol& protocol): ServerSerializer(protocol) {
-    actionDispatcher[INCREASE_GOLD_ACT] = [this](const ServerResponseDTO& dto) {
-        this->protocol.send_uint16(dto.gold);
-        this->protocol.send_uint8(dto.status);
-    };
-}

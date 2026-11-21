@@ -26,12 +26,6 @@ private:
 
     void set_settings_handler();
 
-    void set_decrease_hp_handler();
-
-    void set_decrease_energy_handler();
-
-    void set_increase_gold_handler();
-
     void set_interact_chest_handler(const ServerResponseDTO& response);
     void merchant_dialogue(const ServerResponseDTO& response);
     void set_interact_merchant_handler(const ServerResponseDTO& response);

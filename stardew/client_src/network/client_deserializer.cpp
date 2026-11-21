@@ -132,36 +132,6 @@ Interact_CD::Interact_CD(Protocol& protocol): ClientDeserializer(protocol) {
                                  .message = std::move(msg)};
     };
 
-    // this->actionDispatcher[MONSTER] = [this]() {
-    //     uint16_t monster_id = this->protocol.receive_uint16();
-    //     uint16_t hp = this->protocol.receive_uint16();
-    //     uint16_t energy = this->protocol.receive_uint16();
-    //     auto entities = this->dto_codec.receive_entities();
-    //     return ServerResponseDTO{.domain = INTERACT,
-    //                              .action = MONSTER,
-    //                              .target_id = monster_id,
-    //                              .hp = hp,
-    //                              .energy = energy,
-    //                              .entities = std::move(entities)};
-    // };
-
-    // for (uint8_t entity: {CROP, PARCEL, COW, MINE}) {
-    //     this->actionDispatcher[entity] = [this, entity]() {
-    //         uint8_t status = this->protocol.receive_uint8();
-    //         uint8_t sub_action = this->protocol.receive_uint8();
-    //         uint16_t target_id = this->protocol.receive_uint16();
-    //         uint16_t energy = this->protocol.receive_uint16();
-    //         auto items = this->dto_codec.receive_items();
-    //         return ServerResponseDTO{.domain = INTERACT,
-    //                                  .action = entity,
-    //                                  .status = status,
-    //                                  .sub_action = sub_action,
-    //                                  .target_id = target_id,
-    //                                  .energy = energy,
-    //                                  .items = std::move(items)};
-    //     };
-    // }
-
     this->actionDispatcher[INVENTORY] = [this]() {
         ServerResponseDTO responseDTO;
         responseDTO.domain = INTERACT;
@@ -328,39 +298,6 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol): ClientDeserializer(proto
         responseDTO.sender_name = this->protocol.receive_string();  // el otro jugador
         responseDTO.items = this->dto_codec.receive_items();        // inventario actualizado
         responseDTO.message = this->protocol.receive_string();
-        return responseDTO;
-    };
-}
-
-DecreaseLife_CD::DecreaseLife_CD(Protocol& protocol): ClientDeserializer(protocol) {
-    this->actionDispatcher[DECREASE_HP_ACT] = [this]() {
-        ServerResponseDTO responseDTO;
-        responseDTO.domain = DECREASE_HP;
-        responseDTO.action = DECREASE_HP_ACT;
-        responseDTO.hp = this->protocol.receive_uint16();
-        responseDTO.status = this->protocol.receive_uint8();
-        return responseDTO;
-    };
-}
-
-DecreaseEnergy_CD::DecreaseEnergy_CD(Protocol& protocol): ClientDeserializer(protocol) {
-    this->actionDispatcher[DECREASE_ENERGY_ACT] = [this]() {
-        ServerResponseDTO responseDTO;
-        responseDTO.domain = DECREASE_ENERGY;
-        responseDTO.action = DECREASE_ENERGY_ACT;
-        responseDTO.energy = this->protocol.receive_uint16();
-        responseDTO.status = this->protocol.receive_uint8();
-        return responseDTO;
-    };
-}
-
-IncreaseGold_CD::IncreaseGold_CD(Protocol& protocol): ClientDeserializer(protocol) {
-    this->actionDispatcher[INCREASE_GOLD_ACT] = [this]() {
-        ServerResponseDTO responseDTO;
-        responseDTO.domain = INCREASE_GOLD;
-        responseDTO.action = INCREASE_GOLD_ACT;
-        responseDTO.gold = this->protocol.receive_uint16();
-        responseDTO.status = this->protocol.receive_uint8();
         return responseDTO;
     };
 }

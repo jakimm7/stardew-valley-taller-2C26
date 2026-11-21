@@ -119,22 +119,10 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
         case INTERACT:
             handle_interact(player_id, dto);
             break;
-        case DECREASE_HP: {
-            ServerResponseDTO response = world.decrease_player_hp(player_id, HP_QUANTUM);
-            clients_manager.send_to(player_id, response);
+        case CHEAT:
+            if (world.apply_cheat(player_id, dto))
+                clients_manager.send_to(player_id, world.build_stats_update(player_id));
             break;
-        }
-        case DECREASE_ENERGY: {
-            ServerResponseDTO response = world.decrease_player_energy(player_id, ENERGY_QUANTUM);
-            clients_manager.send_to(player_id, response);
-            break;
-        }
-        case INCREASE_GOLD: {
-            ServerResponseDTO response = world.increase_player_gold(player_id, GOLD_QUANTUM);
-            clients_manager.send_to(player_id, response);
-            break;
-        }
-
         case CHAT:
             if (dto.action == PLAYER_CHAT) {
                 std::string sender_name = world.get_player_name(player_id);

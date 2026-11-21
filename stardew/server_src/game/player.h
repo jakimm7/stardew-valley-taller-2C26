@@ -66,6 +66,9 @@ public:
 
     void add_gold(uint16_t amount);
     bool spend_gold(uint16_t amount);
+    void remove_gold(uint16_t amount);
+    void set_hp(uint16_t value);
+    void set_energy(uint16_t value);
 
     void spend_energy(uint16_t amount);
     void decrease_hp(uint16_t damage);

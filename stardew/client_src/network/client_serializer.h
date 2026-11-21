@@ -31,10 +31,9 @@ protected:
     static void dispatch_sub_action(const SubDispatcher& dispatcher,
                                     const OperationDTO& operationDTO, const std::string& error);
 
-    // Funciones que mandan 2 strings y 1 byte y luego 2 bytes llamando a su metodo correspondiente
-    // en el protocolo
+    // Mandan 2 strings, o una sub-accion seguida de un id
     void send_2_strings(const std::string& string1, const std::string& string2);
-    void send_3_bytes(uint8_t byte, uint16_t id);
+    void send_sub_action_and_id(uint8_t sub_action, uint16_t id);
 
 public:
     explicit ClientSerializer(Protocol& protocol);
@@ -88,25 +87,11 @@ public:
     ~Settings_CS() override = default;
 };
 
-class DecreaseLife_CS: public ClientSerializer {
+class Cheats_CS: public ClientSerializer {
 public:
-    explicit DecreaseLife_CS(Protocol& protocol);
+    explicit Cheats_CS(Protocol& protocol);
 
-    ~DecreaseLife_CS() override = default;
-};
-
-class DecreaseEnergy_CS: public ClientSerializer {
-public:
-    explicit DecreaseEnergy_CS(Protocol& protocol);
-
-    ~DecreaseEnergy_CS() override = default;
-};
-
-class IncreaseGold_CS: public ClientSerializer {
-public:
-    explicit IncreaseGold_CS(Protocol& protocol);
-
-    ~IncreaseGold_CS() override = default;
+    ~Cheats_CS() override = default;
 };
 
 #endif

@@ -116,16 +116,6 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
             {SDLK_F3, OperationDTO{.domain = MAP, .action = GO_HOME}},
             {SDLK_F4, OperationDTO{.domain = MAP, .action = GO_MINE}},
             {SDLK_q, OperationDTO{.domain = INTERACT, .action = BED}},
-            {SDLK_j, OperationDTO{.domain = DECREASE_HP,
-                                  .action = DECREASE_HP_ACT,
-                                  .target_id = static_cast<uint16_t>(my_id)}},
-            {SDLK_k, OperationDTO{.domain = DECREASE_ENERGY,
-                                  .action = DECREASE_ENERGY_ACT,
-                                  .target_id = static_cast<uint16_t>(my_id)}},
-            {SDLK_l, OperationDTO{.domain = INCREASE_GOLD,
-                                  .action = INCREASE_GOLD_ACT,
-                                  .target_id = static_cast<uint16_t>(my_id)}},
-
     };
 
     const auto offer = game_state.get_gift_offer();

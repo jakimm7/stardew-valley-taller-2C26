@@ -22,7 +22,7 @@ std::optional<JoinedGame> LobbyHandler::handle(const OperationDTO& operation) {
 
     auto action = actions.find(operation.action);
     if (action == actions.end())
-        return fail_response(operation.action, UNKOWN_SESSION_ACT);
+        return fail_response(operation.action, UNKNOWN_SESSION_ACTION);
     return action->second(operation);
 }
 

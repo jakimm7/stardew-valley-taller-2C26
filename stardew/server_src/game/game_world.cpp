@@ -195,37 +195,24 @@ void GameWorld::take_warp(uint16_t player_id, int previous_tile_x, int previous_
                 static_cast<uint16_t>(spawn_y));
 }
 
-ServerResponseDTO GameWorld::decrease_player_hp(uint16_t player_id, uint16_t damage) {
+bool GameWorld::apply_cheat(uint16_t player_id, const OperationDTO& dto) {
     Player& player = players.at(player_id);
-    player.decrease_hp(damage);
-    ServerResponseDTO response{};
-    response.domain = DECREASE_HP;
-    response.action = DECREASE_HP_ACT;
-    response.status = STATUS_OK;
-    response.hp = player.get_hp();
-    return response;
-}
-
-ServerResponseDTO GameWorld::decrease_player_energy(uint16_t player_id, uint16_t reason) {
-    Player& player = players.at(player_id);
-    player.spend_energy(reason);
-    ServerResponseDTO response{};
-    response.domain = DECREASE_ENERGY;
-    response.action = DECREASE_ENERGY_ACT;
-    response.status = STATUS_OK;
-    response.energy = player.get_energy();
-    return response;
-}
-
-ServerResponseDTO GameWorld::increase_player_gold(uint16_t player_id, uint16_t amount) {
-    Player& player = players.at(player_id);
-    player.add_gold(amount);
-    ServerResponseDTO response{};
-    response.domain = INCREASE_GOLD;
-    response.action = INCREASE_GOLD_ACT;
-    response.status = STATUS_OK;
-    response.gold = player.get_gold();
-    return response;
+    switch (dto.action) {
+        case SET_HP:
+            player.set_hp(dto.cheat_amount);
+            return true;
+        case SET_ENERGY:
+            player.set_energy(dto.cheat_amount);
+            return true;
+        case ADD_GOLD:
+            player.add_gold(dto.cheat_amount);
+            return true;
+        case REMOVE_GOLD:
+            player.remove_gold(dto.cheat_amount);
+            return true;
+        default:
+            return false;
+    }
 }
 
 void GameWorld::change_zone(uint16_t player_id, uint8_t new_zone) {

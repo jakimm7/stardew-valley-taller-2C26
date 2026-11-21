@@ -3,7 +3,7 @@
 
 #include <map>
 
-#include "../../common_src/player_operation.h"
+#include "../game_session/player_operation.h"
 #include "../../common_src/queue.h"
 #include "../../common_src/thread.h"
 #include "../config/game_config.h"

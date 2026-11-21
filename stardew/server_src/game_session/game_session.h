@@ -9,7 +9,7 @@
 #include <string>
 
 #include "../../common_src/dtos.h"
-#include "../../common_src/player_operation.h"
+#include "player_operation.h"
 #include "../../common_src/queue.h"
 #include "../../common_src/world_map.h"
 #include "../config/game_config.h"

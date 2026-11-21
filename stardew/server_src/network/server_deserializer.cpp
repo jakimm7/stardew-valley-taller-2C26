@@ -176,9 +176,7 @@ Chat_SD::Chat_SD(Protocol& protocol): ServerDeserializer(protocol) {
     chat_modes[PRIVATE_CHAT] = [this](OperationDTO& operationDTO) {
         operationDTO.player_name = this->protocol.receive_string();  // nombre del destinatario
     };
-    for (uint8_t mode: {PUBLIC_CHAT, CHEAT}) {  // mensaje publico o cheat
-        chat_modes[mode] = [](OperationDTO& operationDTO) { operationDTO.target_id = NONE_ID; };
-    }
+    chat_modes[PUBLIC_CHAT] = [](OperationDTO& operationDTO) { operationDTO.target_id = NONE_ID; };
 
     this->actionDispatcher[PLAYER_CHAT] = [this, chat_modes = std::move(chat_modes)]() {
         OperationDTO operationDTO;
@@ -208,20 +206,20 @@ Settings_SD::Settings_SD(Protocol& protocol): ServerDeserializer(protocol) {
     }
 }
 
-DecreaseLife_SD::DecreaseLife_SD(Protocol& protocol): ServerDeserializer(protocol) {
-    this->actionDispatcher[DECREASE_HP_ACT] = []() {
-        return OperationDTO{.domain = DECREASE_HP, .action = DECREASE_HP_ACT};
-    };
-}
+Cheats_SD::Cheats_SD(Protocol& protocol): ServerDeserializer(protocol) {
+    for (uint8_t action: {SET_HP, SET_ENERGY, ADD_GOLD, REMOVE_GOLD}) {
+        this->actionDispatcher[action] = [this, action]() {
+            return OperationDTO{.domain = CHEAT, .action = action, .cheat_amount = this->protocol.receive_uint16()};
+        };
+    }
 
-DecreaseEnergy_SD::DecreaseEnergy_SD(Protocol& protocol): ServerDeserializer(protocol) {
-    this->actionDispatcher[DECREASE_ENERGY_ACT] = []() {
-        return OperationDTO{.domain = DECREASE_ENERGY, .action = DECREASE_ENERGY_ACT};
+    this->actionDispatcher[COMPLETE_BUNDLE] = [this]() {
+        return OperationDTO{.domain = CHEAT, .action = COMPLETE_BUNDLE, .sub_action = this->protocol.receive_uint8()};
     };
-}
 
-IncreaseGold_SD::IncreaseGold_SD(Protocol& protocol): ServerDeserializer(protocol) {
-    this->actionDispatcher[INCREASE_GOLD_ACT] = []() {
-        return OperationDTO{.domain = INCREASE_GOLD, .action = INCREASE_GOLD_ACT};
-    };
+    for (uint8_t action: {COMPLETE_ALL_BUNDLES, COMPLETE_DUNGEON_LVL, CARE_ALL_CROPS, CARE_ALL_ANIMALS}) {
+        this->actionDispatcher[action] = [this, action]() {
+            return OperationDTO{.domain = CHEAT, .action = action};
+        };
+    }
 }
