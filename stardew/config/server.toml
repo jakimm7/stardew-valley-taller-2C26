@@ -189,3 +189,36 @@ coal = { weight = 50, hits = 2 }
 lapislazuli = { weight = 30, hits = 4, break_chance = 0.15 }
 silver = { weight = 15, hits = 6, orc_pack_chance = 0.1, orc_pack_min = 3, orc_pack_max = 6 }
 gold = { weight = 5, hits = 10, min_level = 5 }
+
+# Centro comunitario: cantidades a donar o enemigos a vencer en cada set, y su recompensa.
+[community_center.metals]
+coal = 10
+lapislazuli = 7
+silver = 5
+gold = 3
+reward_gold = 500
+
+[community_center.crops]
+strawberry = 3
+spring_onion = 3
+potato = 3
+pumpkin = 3
+reward_seeds = 5
+
+[community_center.animal_products]
+milk = 5
+eggs = 10
+reward_cows = 1
+reward_chickens = 2
+
+[community_center.combat]
+skeletons = 3
+vampires = 2
+orcs = 4
+skulls = 1
+stats_bonus_percent = 25
+
+[community_center.money]
+gold = 10000
+market_discount_percent = 50
+sell_multiplier = 2

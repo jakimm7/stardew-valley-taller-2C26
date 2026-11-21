@@ -35,7 +35,8 @@ GameConfig ConfigLoader::load() const {
                    .storage_chests = load_storage_chests(),
                    .animals = load_animals(),
                    .gifts = load_gifts(),
-                   .minerals = load_minerals()};
+                   .minerals = load_minerals(),
+                   .community_center = load_community_center()};
 
     if (cfg.house.beds.size() < cfg.server.max_players)
         throw std::runtime_error("config: house.beds debe tener al menos max_players camas");
@@ -419,5 +420,57 @@ MineralsConfig ConfigLoader::load_minerals() const {
     cfg.gold_min_level = require<uint16_t>(section["gold"], "min_level");
     if (cfg.coal.weight + cfg.lapislazuli.weight + cfg.silver.weight == 0)
         throw std::runtime_error("config: minerals: carbon, lapislazuli y plata no pueden pesar 0 a la vez");
+    return cfg;
+}
+
+uint8_t require_quantity(const toml::node_view<const toml::node>& section, const char* set,
+                         const char* key) {
+    uint8_t quantity = require<uint8_t>(section, key);
+    if (quantity == 0)
+        throw std::runtime_error(std::string("config: community_center.") + set + "." + key +
+                                 " debe ser mayor a 0");
+    return quantity;
+}
+
+CommunityCenterConfig ConfigLoader::load_community_center() const {
+    auto section = data["community_center"];
+    CommunityCenterConfig cfg{};
+
+    auto metals = section["metals"];
+    cfg.metals.coal = require_quantity(metals, "metals", "coal");
+    cfg.metals.lapislazuli = require_quantity(metals, "metals", "lapislazuli");
+    cfg.metals.silver = require_quantity(metals, "metals", "silver");
+    cfg.metals.gold = require_quantity(metals, "metals", "gold");
+    cfg.metals.reward_gold = require<uint16_t>(metals, "reward_gold");
+
+    auto crops = section["crops"];
+    cfg.crops.strawberry = require_quantity(crops, "crops", "strawberry");
+    cfg.crops.spring_onion = require_quantity(crops, "crops", "spring_onion");
+    cfg.crops.potato = require_quantity(crops, "crops", "potato");
+    cfg.crops.pumpkin = require_quantity(crops, "crops", "pumpkin");
+    cfg.crops.reward_seeds = require<uint8_t>(crops, "reward_seeds");
+
+    auto animal_products = section["animal_products"];
+    cfg.animal_products.milk = require_quantity(animal_products, "animal_products", "milk");
+    cfg.animal_products.eggs = require_quantity(animal_products, "animal_products", "eggs");
+    cfg.animal_products.reward_cows = require<uint8_t>(animal_products, "reward_cows");
+    cfg.animal_products.reward_chickens = require<uint8_t>(animal_products, "reward_chickens");
+
+    auto combat = section["combat"];
+    cfg.combat.skeletons = require_quantity(combat, "combat", "skeletons");
+    cfg.combat.vampires = require_quantity(combat, "combat", "vampires");
+    cfg.combat.orcs = require_quantity(combat, "combat", "orcs");
+    cfg.combat.skulls = require_quantity(combat, "combat", "skulls");
+    cfg.combat.stats_bonus_percent = require<uint8_t>(combat, "stats_bonus_percent");
+
+    auto money = section["money"];
+    cfg.money.gold = require<uint16_t>(money, "gold");
+    cfg.money.market_discount_percent = require<uint8_t>(money, "market_discount_percent");
+    cfg.money.sell_multiplier = require<uint8_t>(money, "sell_multiplier");
+    if (cfg.money.gold == 0)
+        throw std::runtime_error("config: community_center.money.gold debe ser mayor a 0");
+    if (cfg.money.market_discount_percent > 100)
+        throw std::runtime_error(
+                "config: community_center.money.market_discount_percent debe ser <= 100");
     return cfg;
 }

@@ -25,6 +25,7 @@ GameWorld::GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayou
         minute_is_10_multiple(false),
         new_day_started(false),
         farm(cfg, zones.get_farm()),
+        community_center(cfg.community_center),
         animals(cfg.animals, map.get_zone(zones.get_farm())),
         gifts(cfg.gifts, cfg.server.ticks_per_second),
         zone_changed(false),

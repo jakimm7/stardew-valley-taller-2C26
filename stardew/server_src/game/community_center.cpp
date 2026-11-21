@@ -11,20 +11,23 @@ using namespace Protocol_constants;
 
 constexpr uint8_t EMPTY_DONATED = 0;
 
-CommunityCenter::CommunityCenter() {
+CommunityCenter::CommunityCenter(const CommunityCenterConfig& config) {
+    const MetalSetConfig& metals = config.metals;
     sets.push_back(std::make_unique<MetalSet>(
-            std::vector<ItemRequirement>{{ITEM_COAL, QUALITY_BASE, COAL_REQUIRED_QUANTITY, EMPTY_DONATED},
-                                         {ITEM_LAPISLAZULI, QUALITY_BASE, LAPISLAZULI_REQUIRED_QUANTITY, EMPTY_DONATED},
-                                         {ITEM_SILVER, QUALITY_BASE, SILVER_REQUIRED_QUANTITY, EMPTY_DONATED},
-                                         {ITEM_GOLD_ORE, QUALITY_BASE, GOLD_REQUIRED_QUANTITY, EMPTY_DONATED}},
-            METAL_SET_GOLD_REWARD));
+            std::vector<ItemRequirement>{{ITEM_COAL, QUALITY_BASE, metals.coal, EMPTY_DONATED},
+                                         {ITEM_LAPISLAZULI, QUALITY_BASE, metals.lapislazuli, EMPTY_DONATED},
+                                         {ITEM_SILVER, QUALITY_BASE, metals.silver, EMPTY_DONATED},
+                                         {ITEM_GOLD_ORE, QUALITY_BASE, metals.gold, EMPTY_DONATED}},
+            metals.reward_gold));
+
+    const CropSetConfig& crops = config.crops;
     sets.push_back(std::make_unique<CropSet>(
-            std::vector<ItemRequirement>{{ITEM_STRAWBERRY, QUALITY_INCREDIBLE, STRAWBERRY_REQUIRED_QUANTITY, EMPTY_DONATED},
-                                         {ITEM_SPRING_ONION, QUALITY_INCREDIBLE, SPRING_ONION_REQUIRED_QUANTITY, EMPTY_DONATED},
-                                         {ITEM_POTATO, QUALITY_INCREDIBLE, POTATO_REQUIRED_QUANTITY, EMPTY_DONATED},
-                                         {ITEM_PUMPKIN, QUALITY_INCREDIBLE, PUMPKIN_REQUIRED_QUANTITY, EMPTY_DONATED}},
+            std::vector<ItemRequirement>{{ITEM_STRAWBERRY, QUALITY_INCREDIBLE, crops.strawberry, EMPTY_DONATED},
+                                         {ITEM_SPRING_ONION, QUALITY_INCREDIBLE, crops.spring_onion, EMPTY_DONATED},
+                                         {ITEM_POTATO, QUALITY_INCREDIBLE, crops.potato, EMPTY_DONATED},
+                                         {ITEM_PUMPKIN, QUALITY_INCREDIBLE, crops.pumpkin, EMPTY_DONATED}},
             std::vector<uint16_t>{ITEM_STRAWBERRY_SEED, ITEM_SPRING_ONION_SEED, ITEM_POTATO_SEED, ITEM_PUMPKIN_SEED},
-            CROP_SET_SEED_REWARD));
+            crops.reward_seeds));
 }
 
 DonationResult CommunityCenter::donate_item(Player& player, size_t slot, RewardContext& context) {
