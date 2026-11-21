@@ -78,6 +78,14 @@ bool Player::spend_gold(uint16_t amount) {
 
 const Inventory& Player::get_inventory() const { return this->inventory; }
 
+std::optional<Item> Player::get_item(size_t slot) const {
+    if (slot >= inventory.capacity())
+        return std::nullopt;
+    return inventory.get(slot);
+}
+
+bool Player::remove_item(size_t slot, uint8_t quantity) { return inventory.remove(slot, quantity); }
+
 std::pair<int, int> Player::facing_tile() const {
     int tile_x = (this->pos_x + PLAYER_WIDTH / 2) / TILE_SIZE;
     int tile_y = (this->pos_y + PLAYER_HEIGHT - 1) / TILE_SIZE;

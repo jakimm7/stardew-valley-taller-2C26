@@ -1,7 +1,9 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
+#include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <utility>
 
@@ -58,6 +60,8 @@ public:
     std::pair<int, int> facing_tile() const;
     const Inventory& get_inventory() const;
     Inventory& get_inventory() { return inventory; }
+    std::optional<Item> get_item(size_t slot) const;
+    bool remove_item(size_t slot, uint8_t quantity);
 
     void add_gold(uint16_t amount);
     bool spend_gold(uint16_t amount);

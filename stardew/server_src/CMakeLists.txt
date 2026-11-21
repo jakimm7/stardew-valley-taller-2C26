@@ -42,6 +42,10 @@ target_sources(taller_server PRIVATE
         game/model/minerals/lapislazuli.cpp
         game/model/minerals/silver.cpp
         game/model/minerals/gold.cpp
+        game/community_center.cpp
+        game/model/reward_context.cpp
+        game/model/sets/item_set.cpp
+        game/model/sets/metal_set.cpp
         game_session/clients_manager.cpp
         game_session/game_session.cpp
         game_session/games_manager.cpp

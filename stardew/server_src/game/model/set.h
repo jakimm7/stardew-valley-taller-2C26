@@ -8,7 +8,7 @@
 #include "item.h"
 
 struct KillInfo;
-struct RewardContext;
+class RewardContext;
 
 class Set {
 public:
