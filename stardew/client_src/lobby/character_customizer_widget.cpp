@@ -9,24 +9,39 @@
 #include <QPushButton>
 
 #include "SkinRender.h"
+#include "skin_catalog.h"
 
 using namespace Protocol_constants;
+using namespace SkinCatalog;
 
 namespace {
+
     struct LayerMeta {
         uint8_t layer_id;
         const char* label;
         uint16_t max_options;
     };
+
     constexpr std::array<LayerMeta, SKIN_LAYER_COUNT> LAYER_CONFIG = {{
-        {LAYER_BODY, "Body / Skin Tone", 8},
-        {LAYER_PANTS, "Pants / Bottom", 8},
-        {LAYER_SHIRT, "Shirt / Top", 16},
-        {LAYER_ACCESSORY, "Accessory", 29},
-        {LAYER_HAIR, "Hairstyle", 16},
-        {LAYER_HAT, "Hat", 13},
+        {LAYER_BODY,      "Body",           static_cast<uint16_t>(BODIES.size())},
+        {LAYER_PANTS,     "Pants / Bottom", static_cast<uint16_t>(PANTS.size())},
+        {LAYER_SHIRT,     "Shirt / Top",    static_cast<uint16_t>(SHIRTS.size())},
+        {LAYER_ACCESSORY, "Accessory",      static_cast<uint16_t>(ACCESSORIES.size() + 1)},
+        {LAYER_HAIR,      "Hairstyle",      static_cast<uint16_t>(HAIRS.size())},
+        {LAYER_HAT,       "Hat",            static_cast<uint16_t>(HATS.size() + 1)},
     }};
-}
+
+    QString formatLayerValue(uint8_t layer_id, uint16_t val) {
+        if (layer_id == LAYER_BODY && val < BODIES.size()) {
+            return BODIES[val].female ? "Female" : "Male";
+        }
+        if ((layer_id == LAYER_ACCESSORY || layer_id == LAYER_HAT) && val == 0) {
+            return "None";
+        }
+        return QString::number(val);
+    }
+
+} // namespace
 
 CharacterCustomizerWidget::CharacterCustomizerWidget(QWidget* parent)
     : QGroupBox("Customize Character", parent) {
@@ -96,7 +111,8 @@ std::vector<SkinLayerDTO> CharacterCustomizerWidget::buildSelectedSkin() const {
 void CharacterCustomizerWidget::updatePreview() {
     for (size_t i = 0; i < SKIN_LAYER_COUNT; ++i) {
         if (lbl_layer_values[i]) {
-            lbl_layer_values[i]->setText(QString::number(current_custo_ids[i]));
+            const auto layer_id = static_cast<uint8_t>(i);
+            lbl_layer_values[i]->setText(formatLayerValue(layer_id, current_custo_ids[layer_id]));
         }
     }
     if (lbl_skin_preview) {

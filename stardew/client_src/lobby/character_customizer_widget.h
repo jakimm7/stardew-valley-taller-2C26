@@ -18,10 +18,8 @@ class CharacterCustomizerWidget : public QGroupBox{
     Q_OBJECT
 private:
     QLabel* lbl_skin_preview = nullptr;
-    std::array<uint16_t, Protocol_constants::SKIN_LAYER_COUNT> current_custo_ids = {0, 0, 0, 0, 0, 0};
-    std::array<QLabel*, Protocol_constants::SKIN_LAYER_COUNT> lbl_layer_values = {
-        nullptr, nullptr, nullptr, nullptr, nullptr, nullptr
-    };
+    std::array<uint16_t, Protocol_constants::SKIN_LAYER_COUNT> current_custo_ids {};
+    std::array<QLabel*, Protocol_constants::SKIN_LAYER_COUNT> lbl_layer_values {};
 
     void updatePreview();
 public:
@@ -29,7 +27,6 @@ public:
 
     void reset();
 
-    void rect();
     std::vector<SkinLayerDTO> buildSelectedSkin() const;
 };
 

@@ -21,23 +21,6 @@
 
 #include "SkinRender.h"
 
-namespace {
-    struct LayerMeta {
-        uint8_t layer_id;
-        const char* label;
-        uint16_t max_options;
-    };
-    constexpr std::array<LayerMeta, Protocol_constants::SKIN_LAYER_COUNT> LAYER_CONFIG = {
-        {
-            {Protocol_constants::LAYER_BODY, "Body / Skin Tone", 8 },
-            {Protocol_constants::LAYER_PANTS, "Pants / Bottom", 8},
-            {Protocol_constants::LAYER_SHIRT, "Shirt / Top", 16},
-            {Protocol_constants::LAYER_ACCESSORY, "Accessory", 29},
-            {Protocol_constants::LAYER_HAIR, "Hairstyle", 16},
-            {Protocol_constants::LAYER_HAT, "Hat", 13},
-        }};
-}
-
 lobby_window::lobby_window(lobby_backend& backend, QWidget* parent): QMainWindow(parent), backend(backend) {
     stacked_widget = new QStackedWidget(this);
     setCentralWidget(stacked_widget);
