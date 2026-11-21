@@ -23,9 +23,9 @@ void Mine::refresh_levels(const std::map<uint16_t, Player>& players, std::mt1993
     const std::vector<uint8_t>& levels = zones.get_mine_levels();
     for (size_t depth = 0; depth < levels.size(); depth++) {
         const uint8_t zone = levels[depth];
-        const bool occupied = std::any_of(players.begin(), players.end(), [zone](const auto& entry) {
-            return entry.second.get_zone() == zone;
-        });
+        const bool occupied =
+                std::any_of(players.begin(), players.end(),
+                            [zone](const auto& entry) { return entry.second.get_zone() == zone; });
         if (occupied && !populated_levels.contains(zone)) {
             spawner.populate(map.get_zone(zone), zone, static_cast<int>(depth), next_enemy_id, rng,
                              enemies);
@@ -75,8 +75,7 @@ void Mine::enemies_attack(int ticks, std::map<uint16_t, Player>& players) {
     }
 }
 
-std::vector<LootDrop> Mine::attack(Player& player, std::mt19937& rng,
-                                   ServerResponseDTO& response) {
+std::vector<LootDrop> Mine::attack(Player& player, std::mt19937& rng, ServerResponseDTO& response) {
     std::vector<LootDrop> drops;
     const uint16_t damage =
             player.is_badly_hurt() ? config.player.sword_damage / 2 : config.player.sword_damage;
@@ -148,7 +147,7 @@ std::vector<LootDrop> Mine::mine_rock(Player& player, std::mt19937& rng,
     }
     if ((*rock)->summons_orc_pack(rng)) {
         std::uniform_int_distribution<int> size(config.minerals.orc_pack_min,
-                                                 config.minerals.orc_pack_max);
+                                                config.minerals.orc_pack_max);
         spawner.spawn_orc_pack(map.get_zone(player.get_zone()), player.get_zone(), tile_x, tile_y,
                                size(rng), ORC_PACK_RADIUS, next_enemy_id, rng, enemies);
         response.message += ". Aparecio una manada de orcos!";
@@ -234,6 +233,10 @@ std::vector<EntityDTO> Mine::to_entity_dtos(uint8_t zone) const {
         if (enemy->get_zone() == zone)
             entities.push_back(enemy->to_entity_dto());
     }
+    for (const auto& enemy: fallen) {
+        if (enemy->get_zone() == zone)
+            entities.push_back(enemy->to_entity_dto());
+    }
     for (const auto& rock: rocks) {
         if (rock->get_zone() == zone)
             entities.push_back(rock->to_entity_dto());
@@ -250,6 +253,10 @@ ServerResponseDTO Mine::build_enemy_update(uint8_t zone) {
             dto.entities.push_back(enemy->to_entity_dto());
             enemy->clear_moved();
         }
+    }
+    for (const auto& enemy: fallen) {
+        if (enemy->get_zone() == zone)
+            dto.entities.push_back(enemy->to_entity_dto());
     }
     return dto;
 }

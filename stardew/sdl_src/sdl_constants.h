@@ -271,6 +271,9 @@ constexpr SDL_Color ENEMY_HEALTH_BAR_RED = {220, 45, 40, 255};
 
 // Mobs: se dibuja el primer cuadro de su hoja al doble de tamano, como el jugador.
 constexpr int ENEMY_DRAW_SCALE = 3;
+constexpr int VAMPIRE_DEATH_FRAME_SIZE = 32;
+constexpr int VAMPIRE_DEATH_FRAME_LAST_X = 416;
+constexpr int VAMPIRE_DEATH_DRAW_SCALE = 2;
 constexpr int ENEMY_HEALTH_BAR_WIDTH = 42;
 constexpr int ENEMY_HEALTH_BAR_HEIGHT = 5;
 constexpr int ENEMY_HEALTH_BAR_OFFSET = 7;
