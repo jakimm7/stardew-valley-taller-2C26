@@ -7,9 +7,9 @@
 #include "../../common_src/protocol_constants.h"
 using namespace Protocol_constants;
 
-GameLoop::GameLoop(Queue<PlayerOperation>& queue, ClientsManager& monitor, const GameConfig& cfg,
+GameLoop::GameLoop(Queue<PlayerOperation>& incoming, ClientsManager& monitor, const GameConfig& cfg,
                    GameSaver& saver, const WorldMap& map, const ZoneLayout& zones):
-        command_queue(queue),
+        incoming(incoming),
         clients_manager(monitor),
         zones(zones),
         zone_shortcuts({{GO_FARM, zones.get_farm()},
@@ -63,7 +63,7 @@ void GameLoop::run() {
 
 void GameLoop::process_pending_commands() {
     PlayerOperation cmd;
-    while (command_queue.try_pop(cmd)) {
+    while (incoming.try_pop(cmd)) {
         handle_operation(cmd);
     }
 }

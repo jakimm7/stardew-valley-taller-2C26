@@ -6,13 +6,13 @@
 #include "../../common_src/connection_closed.h"
 #include "../../common_src/protocol_error.h"
 
-ClientSender::ClientSender(ClientProtocol& protocol_client, Queue<OperationDTO>& exit_queue):
-        protocol_client(protocol_client), exit_queue(exit_queue) {}
+ClientSender::ClientSender(ClientProtocol& protocol_client, Queue<OperationDTO>& outgoing):
+        protocol_client(protocol_client), outgoing(outgoing) {}
 
 void ClientSender::run() {
     try {
         while (should_keep_running()) {
-            send_message_handler(exit_queue.pop());
+            send_message_handler(outgoing.pop());
         }
     } catch (const ClosedQueue&) {
     } catch (const ConnectionClosed&) {

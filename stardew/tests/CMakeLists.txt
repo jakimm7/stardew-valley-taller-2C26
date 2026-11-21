@@ -8,6 +8,7 @@ target_sources(taller_tests
         gift_test.cpp
         mineral_test.cpp
         cheat_test.cpp
+        messages_test.cpp
         # chest_test.cpp
         # vampire_test.cpp
         ../server_src/game/model/enemy.cpp

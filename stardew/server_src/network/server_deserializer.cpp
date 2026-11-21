@@ -190,15 +190,6 @@ Chat_SD::Chat_SD(Protocol& protocol): ServerDeserializer(protocol) {
 }
 
 Settings_SD::Settings_SD(Protocol& protocol): ServerDeserializer(protocol) {
-    for (uint8_t action: {SOUND_CONTROL, MUSIC_CONTROL}) {
-        this->actionDispatcher[action] = [this, action]() {
-            OperationDTO operationDTO;
-            operationDTO.domain = SETTINGS;
-            operationDTO.action = action;
-            operationDTO.sub_action = this->protocol.receive_uint8();  // subir o bajar el volumen
-            return operationDTO;
-        };
-    }
     for (uint8_t action: {MULTIPLAYER, EXIT_GAME, PAUSE_GAME, RESUME_GAME}) {
         this->actionDispatcher[action] = [action]() {
             return OperationDTO{.domain = SETTINGS, .action = action};

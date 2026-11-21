@@ -195,17 +195,6 @@ Chat_CD::Chat_CD(Protocol& protocol): ClientDeserializer(protocol) {
 }
 
 Settings_CD::Settings_CD(Protocol& protocol): ClientDeserializer(protocol) {
-    for (uint8_t action: {SOUND_CONTROL, MUSIC_CONTROL}) {
-        this->actionDispatcher[action] = [this, action]() {
-            ServerResponseDTO responseDTO;
-            responseDTO.domain = SETTINGS;
-            responseDTO.action = action;
-            responseDTO.status = this->protocol.receive_uint8();
-            responseDTO.sub_action = this->protocol.receive_uint8();
-            return responseDTO;
-        };
-    }
-
     this->actionDispatcher[MULTIPLAYER] = [this]() {
         ServerResponseDTO responseDTO;
         responseDTO.domain = SETTINGS;

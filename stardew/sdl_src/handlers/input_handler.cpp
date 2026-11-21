@@ -16,13 +16,13 @@
 using namespace Protocol_constants;
 using namespace SDL_Constants;
 
-InputHandler::InputHandler(int id, Queue<OperationDTO>& queue, std::atomic<bool>& running_flag,
+InputHandler::InputHandler(int id, Queue<OperationDTO>& outgoing, std::atomic<bool>& running_flag,
                            GameState& state, const WorldMap& map, SoundManager& audio,
                            VideoSettings& video, bool& menu_open_flag,
                            bool& sound_settings_open_flag, bool& chest_open_flag,
                            bool& return_to_lobby_flag):
         my_id(id),
-        outgoing_queue(queue),
+        outgoing(outgoing),
         is_running(running_flag),
         game_state(state),
         world_map(map),
@@ -61,7 +61,7 @@ void InputHandler::send_chat_message() {
     const auto operation = chatParser::parse(
             chat_text, merchant ? std::optional<uint16_t>(merchant->id) : std::nullopt);
     if (operation)
-        outgoing_queue.push(*operation);
+        outgoing.push(*operation);
     close_chat();
 }
 
@@ -105,7 +105,7 @@ void InputHandler::pick_up_nearest_loot() {
     }
     if (nearest == nullptr)
         return;  // no hay nada en el piso de esta zona
-    outgoing_queue.push(
+    outgoing.push(
             OperationDTO{.domain = INTERACT, .action = LOOT, .target_id = nearest->loot_id});
 }
 
@@ -121,7 +121,7 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
     const auto offer = game_state.get_gift_offer();
     if (event.type == SDL_KEYDOWN && event.key.repeat == 0 && offer &&
         (event.key.keysym.sym == SDLK_s || event.key.keysym.sym == SDLK_n)) {
-        outgoing_queue.push(OperationDTO{
+        outgoing.push(OperationDTO{
                 .domain = INTERACT,
                 .action = PLAYER,
                 .sub_action = event.key.keysym.sym == SDLK_s ? GIFT_ACCEPT : GIFT_REJECT,
@@ -147,7 +147,7 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
             menu_open = false;
             game_state.close_menu();
             game_state.clear_menu_open_flag();
-            outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
+            outgoing.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
         }
         return;
     }
@@ -170,7 +170,7 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
         menu_open = true;
         sound_settings_open = false;
         game_state.set_menu_open_flag();
-        outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = PAUSE_GAME});
+        outgoing.push(OperationDTO{.domain = SETTINGS, .action = PAUSE_GAME});
         return;
     }
 
@@ -195,7 +195,7 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
     if (event.key.keysym.sym == SDLK_SPACE) {
         const size_t selected_slot = game_state.get_selected_inventory_slot();
         if (selected_slot < INVENTORY_SLOT_COUNT) {
-            outgoing_queue.push(OperationDTO{.domain = INTERACT,
+            outgoing.push(OperationDTO{.domain = INTERACT,
                                              .action = INVENTORY,
                                              .sub_action = OBJECT,
                                              .target_id = static_cast<uint16_t>(selected_slot)});
@@ -207,7 +207,7 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
     if (it == key_bindings.end())
         return;
 
-    outgoing_queue.push(it->second);
+    outgoing.push(it->second);
 }
 
 std::optional<uint8_t> InputHandler::movement_direction(SDL_Keycode key) {
@@ -246,7 +246,7 @@ void InputHandler::sync_movement() {
     if (wanted == sent_movement)
         return;
     sent_movement = wanted;
-    outgoing_queue.push(OperationDTO{.domain = MOVEMENT, .action = wanted});
+    outgoing.push(OperationDTO{.domain = MOVEMENT, .action = wanted});
 }
 
 void InputHandler::handle_clicking_npc(const SDL_Event& event) {
@@ -270,7 +270,7 @@ void InputHandler::handle_clicking_npc(const SDL_Event& event) {
                 }
                 const auto operation = chatParser::parse(command, merchant->id);
                 if (operation)
-                    outgoing_queue.push(*operation);
+                    outgoing.push(*operation);
                 return;
             }
         }
@@ -282,18 +282,18 @@ void InputHandler::click_option_menu(int option) {
     if (option == 0) {
         menu_open = false;
         game_state.close_menu();
-        outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
+        outgoing.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
     } else if (option == 2) {
-        outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = MULTIPLAYER});
+        outgoing.push(OperationDTO{.domain = SETTINGS, .action = MULTIPLAYER});
     } else if (option == 3) {
         game_state.close_menu();
-        outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
+        outgoing.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
         return_to_lobby = true;
         is_running = false;
     } else if (option == 4) {
         sound_settings_open = false;
         game_state.close_menu();
-        outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
+        outgoing.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
         is_running = false;
     } else {
         sound_settings_open = true;
@@ -357,7 +357,7 @@ void InputHandler::handle_clicking_chest(int world_x, int world_y, const EntityR
     if (clicked && distance <= 48.0) {
         chest_open = true;
         game_state.open_chest(static_cast<uint16_t>(entity.id), {});
-        outgoing_queue.push(OperationDTO{.domain = INTERACT,
+        outgoing.push(OperationDTO{.domain = INTERACT,
                                          .action = CHEST,
                                          .sub_action = CHEST_OPEN,
                                          .sub_target_id = static_cast<uint16_t>(entity.id)});
@@ -370,7 +370,7 @@ void InputHandler::click_inventory_from_chest(const SDL_Event& event, int invent
         event.button.x < inventory_x + static_cast<int>(INVENTORY_SLOT_COUNT) * SLOT_SIZE &&
         event.button.y >= SLOT_Y && event.button.y < SLOT_Y + SLOT_SIZE) {
         const size_t slot = static_cast<size_t>((event.button.x - inventory_x) / SLOT_SIZE);
-        outgoing_queue.push(OperationDTO{.domain = INTERACT,
+        outgoing.push(OperationDTO{.domain = INTERACT,
                                          .action = CHEST,
                                          .sub_action = CHEST_STORE,
                                          .target_id = static_cast<uint16_t>(slot),
@@ -383,7 +383,7 @@ void InputHandler::click_chest_slot(const SDL_Event& event) {
     const size_t column = static_cast<size_t>((event.button.x - CHEST_SLOT_X) / CHEST_SLOT_STEP_X);
     const size_t row = static_cast<size_t>((event.button.y - CHEST_SLOT_Y) / CHEST_SLOT_STEP_Y);
     const size_t slot = row * CHEST_COLUMNS + column;
-    outgoing_queue.push(OperationDTO{.domain = INTERACT,
+    outgoing.push(OperationDTO{.domain = INTERACT,
                                      .action = CHEST,
                                      .sub_action = CHEST_TAKE,
                                      .target_id = static_cast<uint16_t>(slot),
@@ -451,7 +451,7 @@ void InputHandler::handle_mouse_click(const SDL_Event& event) {
         if (entity.type == ENTITY_TYPE_PLAYER && entity.id != my_id && world_x >= entity.x &&
             world_x <= entity.x + SPRITE_DRAW_WIDTH && world_y >= entity.y &&
             world_y <= entity.y + SPRITE_DRAW_HEIGHT) {
-            outgoing_queue.push(OperationDTO{.domain = INTERACT,
+            outgoing.push(OperationDTO{.domain = INTERACT,
                                              .action = PLAYER,
                                              .sub_action = GIFT_OFFER,
                                              .target_id = static_cast<uint16_t>(entity.id),
@@ -462,7 +462,7 @@ void InputHandler::handle_mouse_click(const SDL_Event& event) {
         if (entity.type == ENTITY_TYPE_NPC && world_x >= entity.x &&
             world_x <= entity.x + SPRITE_DRAW_WIDTH && world_y >= entity.y &&
             world_y <= entity.y + SPRITE_DRAW_HEIGHT) {
-            outgoing_queue.push(OperationDTO{.domain = INTERACT,
+            outgoing.push(OperationDTO{.domain = INTERACT,
                                              .action = MERCHANT,
                                              .target_id = static_cast<uint16_t>(entity.id)});
             return;

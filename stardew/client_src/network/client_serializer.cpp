@@ -140,12 +140,6 @@ Chat_CS::Chat_CS(Protocol& protocol): ClientSerializer(protocol) {
 }
 
 Settings_CS::Settings_CS(Protocol& protocol): ClientSerializer(protocol) {
-    for (uint8_t action: {SOUND_CONTROL, MUSIC_CONTROL}) {
-        actionDispatcher[action] = [this](const OperationDTO& operationDTO) {
-            this->protocol.send_uint8(operationDTO.sub_action);
-        };
-    }
-
     for (uint8_t action: {MULTIPLAYER, EXIT_GAME, PAUSE_GAME, RESUME_GAME}) {
         actionDispatcher[action] = [](const OperationDTO&) {};
     }

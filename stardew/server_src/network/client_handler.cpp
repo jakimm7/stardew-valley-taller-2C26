@@ -8,9 +8,9 @@ constexpr unsigned int MAX_QUEUE_REQUESTS = 1000;
 
 ClientHandler::ClientHandler(Socket&& socket, GamesManager& games, uint16_t client_id):
         protocol(std::move(socket)),
-        exit_queue(MAX_QUEUE_REQUESTS),
-        sender(protocol, exit_queue),
-        receiver(protocol, games, exit_queue, client_id),
+        outgoing(MAX_QUEUE_REQUESTS),
+        sender(protocol, outgoing),
+        receiver(protocol, games, outgoing, client_id),
         started(false),
         killed(false) {}
 
@@ -29,7 +29,7 @@ void ClientHandler::kill() {
     receiver.stop();
 
     try {
-        exit_queue.close();
+        outgoing.close();
     } catch (const std::exception&) {
         // La cola ya estaba cerrada, no hay que hacer nada, la excepción "muere" aca
     }

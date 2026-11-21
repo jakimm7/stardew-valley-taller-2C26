@@ -137,12 +137,10 @@ constexpr uint8_t PUBLIC_CHAT = 1;
 constexpr uint16_t NONE_ID = UINT16_MAX;
 
 // Opciones para los settings
-constexpr uint8_t SOUND_CONTROL = 0;
-constexpr uint8_t MUSIC_CONTROL = 1;
-constexpr uint8_t MULTIPLAYER = 2;
-constexpr uint8_t EXIT_GAME = 3;
-constexpr uint8_t PAUSE_GAME = 4;
-constexpr uint8_t RESUME_GAME = 5;
+constexpr uint8_t MULTIPLAYER = 0;
+constexpr uint8_t EXIT_GAME = 1;
+constexpr uint8_t PAUSE_GAME = 2;
+constexpr uint8_t RESUME_GAME = 3;
 
 // Tipos de cheats
 constexpr uint8_t SET_HP = 0;
