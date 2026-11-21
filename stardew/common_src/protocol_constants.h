@@ -48,6 +48,12 @@ constexpr uint8_t INVENTORY = 3;
 constexpr uint8_t BED = 4;
 constexpr uint8_t LOOT = 5;
 constexpr uint8_t COMMUNITY_CENTER = 6;
+constexpr uint8_t DECORATION = 7;  // retirar o mover un mueble ya colocado, o mover la cama
+
+// Sub-acciones de INTERACT/DECORATION. target_id: el mueble (entity_id); pos_x/pos_y: destino
+constexpr uint8_t DECORATION_PICK_UP = 0;  // vuelve al inventario
+constexpr uint8_t DECORATION_MOVE = 1;
+constexpr uint8_t BED_MOVE = 2;  // mueve la cama propia (target_id no se usa)
 
 // Targets del dominio de CHAT
 constexpr uint8_t MERCHANT_CHAT = 0;
@@ -90,6 +96,8 @@ constexpr uint8_t ENTITY_TYPE_SOIL = 4;
 constexpr uint8_t ENTITY_TYPE_CHEST = 5;
 constexpr uint8_t ENTITY_TYPE_ANIMAL = 6;
 constexpr uint8_t ENTITY_TYPE_ROCK = 7;
+// Mueble colocado en la casa. kind: el item del mueble (ITEM_TABLE...), width/height en px
+constexpr uint8_t ENTITY_TYPE_FURNITURE = 8;
 
 // Estados del jugador
 constexpr uint8_t ENTITY_STATE_IDLE = 0;
@@ -171,6 +179,12 @@ constexpr uint16_t ITEM_SILVER = 32;
 constexpr uint16_t ITEM_GOLD_ORE = 33;
 constexpr uint16_t ITEM_MILK = 40;
 constexpr uint16_t ITEM_EGG = 41;
+// Muebles de decoracion (se compran a Robin y se colocan en la casa)
+constexpr uint16_t ITEM_TABLE = 50;
+constexpr uint16_t ITEM_CHAIR = 51;
+constexpr uint16_t ITEM_LAMP = 52;
+constexpr uint16_t ITEM_PLANT = 53;
+constexpr uint16_t ITEM_RUG = 54;
 
 // Calidades de items
 constexpr uint8_t QUALITY_BASE = 0;

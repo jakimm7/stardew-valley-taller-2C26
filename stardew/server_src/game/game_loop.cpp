@@ -207,6 +207,11 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
             for (const GiftDelivery& delivery: world.gift_action(player_id, dto))
                 clients_manager.send_to(delivery.player_id, delivery.response);
             break;
+        case DECORATION:
+            clients_manager.send_to(player_id, world.decoration_action(player_id, dto));
+            if (world.has_zone_changed())
+                send_zone_snapshots(world.get_player_zone(player_id));
+            break;
         case CHEST:
             clients_manager.send_to(player_id, world.chest_action(player_id, dto));
             break;
@@ -235,7 +240,11 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
             break;
         }
         case INVENTORY: {
-            clients_manager.send_to(player_id, world.use_item(player_id, dto.target_id));
+            clients_manager.send_to(
+                    player_id, dto.sub_action == FURNITURE ?
+                                       world.place_furniture_at(player_id, dto.target_id,
+                                                                dto.pos_x, dto.pos_y) :
+                                       world.use_item(player_id, dto.target_id));
             clients_manager.send_to(player_id, world.build_stats_update(player_id));
             const uint8_t zone = world.get_player_zone(player_id);
             send_to_zone_except(zone, player_id, world.build_player_update(player_id));

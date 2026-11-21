@@ -117,6 +117,12 @@ Interact_CS::Interact_CS(Protocol& protocol): ClientSerializer(protocol) {
     actionDispatcher[COMMUNITY_CENTER] = [this](const OperationDTO& operationDTO) {
         send_sub_action_and_id(operationDTO.sub_action, operationDTO.target_id);
     };
+
+    actionDispatcher[DECORATION] = [this](const OperationDTO& operationDTO) {
+        send_sub_action_and_id(operationDTO.sub_action, operationDTO.target_id);
+        this->protocol.send_uint16(operationDTO.pos_x);
+        this->protocol.send_uint16(operationDTO.pos_y);
+    };
 }
 
 Chat_CS::Chat_CS(Protocol& protocol): ClientSerializer(protocol) {

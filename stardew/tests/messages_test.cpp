@@ -84,7 +84,10 @@ TEST_F(MessagesTest, SnapshotDeZonaConTodosLosTiposDeEntidad) {
                    .kind = MINERAL_GOLD, .hp = 2, .max_hp = 5};
     EntityDTO npc{.entity_id = NPC_ROBIN, .type = ENTITY_TYPE_NPC, .pos_x = 130, .pos_y = 140};
     EntityDTO chest{.entity_id = 8, .type = ENTITY_TYPE_CHEST, .pos_x = 150, .pos_y = 160};
-    std::vector<EntityDTO> sent_entities = {player, bed, monster, soil, animal, rock, npc, chest};
+    EntityDTO table{.entity_id = 9, .type = ENTITY_TYPE_FURNITURE, .pos_x = 64, .pos_y = 96,
+                    .width = 64, .height = 64, .kind = ITEM_TABLE};
+    std::vector<EntityDTO> sent_entities = {player, bed,  monster, soil,
+                                            animal, rock, npc,     chest, table};
 
     ServerResponseDTO got = server_to_client(ServerResponseDTO{.domain = MAP,
                                                                .action = 5,
@@ -314,6 +317,23 @@ TEST_F(MessagesTest, RespuestasDeSettings) {
     expect_server_stream_ok();
 }
 
+TEST_F(MessagesTest, RespuestaDeMueble) {
+    ServerResponseDTO got = server_to_client(ServerResponseDTO{.domain = INTERACT,
+                                                               .action = DECORATION,
+                                                               .status = STATUS_OK,
+                                                               .sub_action = DECORATION_PICK_UP,
+                                                               .target_id = 12,
+                                                               .message = "Guardaste mesa",
+                                                               .items = SAMPLE_ITEMS});
+    EXPECT_EQ(got.action, DECORATION);
+    EXPECT_EQ(got.status, STATUS_OK);
+    EXPECT_EQ(got.sub_action, DECORATION_PICK_UP);
+    EXPECT_EQ(got.target_id, 12);
+    EXPECT_EQ(got.message, "Guardaste mesa");
+    expect_same_items(SAMPLE_ITEMS, got.items);
+    expect_server_stream_ok();
+}
+
 // ---------------------------------------------------------------- cliente -> servidor
 
 TEST_F(MessagesTest, MovimientoEnTodasLasDirecciones) {
@@ -412,5 +432,22 @@ TEST_F(MessagesTest, CheatsNoDesincronizan) {
     client_to_server(OperationDTO{.domain = CHEAT, .action = SET_HP, .cheat_amount = 5});
     client_to_server(OperationDTO{.domain = CHEAT, .action = COMPLETE_BUNDLE, .sub_action = 2});
     client_to_server(OperationDTO{.domain = CHEAT, .action = CARE_ALL_CROPS});
+    expect_client_stream_ok();
+}
+
+TEST_F(MessagesTest, RetirarMoverMuebleYMoverCama) {
+    for (uint8_t sub: {DECORATION_PICK_UP, DECORATION_MOVE, BED_MOVE}) {
+        OperationDTO got = client_to_server(OperationDTO{.domain = INTERACT,
+                                                         .action = DECORATION,
+                                                         .sub_action = sub,
+                                                         .target_id = 9,
+                                                         .pos_x = 320,
+                                                         .pos_y = 160});
+        EXPECT_EQ(got.action, DECORATION);
+        EXPECT_EQ(got.sub_action, sub);
+        EXPECT_EQ(got.target_id, 9);
+        EXPECT_EQ(got.pos_x, 320);
+        EXPECT_EQ(got.pos_y, 160);
+    }
     expect_client_stream_ok();
 }

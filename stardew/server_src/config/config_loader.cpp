@@ -117,6 +117,22 @@ HouseConfig ConfigLoader::load_house() const {
 
     if (cfg.bed_width == 0 || cfg.bed_height == 0)
         throw std::runtime_error("config: house.bed_width y bed_height deben ser mayores a 0");
+
+    if (const toml::table* furniture = section["furniture"].as_table()) {
+        for (const auto& [name, size]: *furniture) {
+            const std::optional<uint16_t> item = item_from_name(std::string(name.str()));
+            if (!item)
+                throw std::runtime_error("config: mueble desconocido en house.furniture: " +
+                                         std::string(name.str()));
+            auto entry = section["furniture"][name.str()];
+            const FurnitureSize parsed{.width = require<uint16_t>(entry, "w"),
+                                       .height = require<uint16_t>(entry, "h")};
+            if (parsed.width == 0 || parsed.height == 0)
+                throw std::runtime_error("config: house.furniture." + std::string(name.str()) +
+                                         " debe medir al menos 1x1");
+            cfg.furniture[*item] = parsed;
+        }
+    }
     return cfg;
 }
 

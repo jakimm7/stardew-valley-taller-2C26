@@ -9,6 +9,7 @@ target_sources(taller_tests
         mineral_test.cpp
         cheat_test.cpp
         messages_test.cpp
+        house_test.cpp
         # chest_test.cpp
         # vampire_test.cpp
         ../server_src/game/model/enemy.cpp
@@ -17,6 +18,9 @@ target_sources(taller_tests
         ../server_src/game/model/farm_land.cpp
         ../server_src/game/model/inventory.cpp
         ../server_src/game/model/furniture/bed.cpp
+        ../server_src/game/model/furniture/decoration.cpp
+        ../server_src/game/model/house.cpp
+        ../server_src/game/model/decorations.cpp
         ../server_src/game/player.cpp
         ../server_src/game/gift_exchange.cpp
         ../server_src/game/model/mineral.cpp

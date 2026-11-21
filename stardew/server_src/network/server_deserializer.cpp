@@ -158,6 +158,17 @@ Interact_SD::Interact_SD(Protocol& protocol): ServerDeserializer(protocol) {
         operationDTO.target_id = this->protocol.receive_uint16();
         return operationDTO;
     };
+
+    this->actionDispatcher[DECORATION] = [this]() {
+        OperationDTO operationDTO;
+        operationDTO.domain = INTERACT;
+        operationDTO.action = DECORATION;
+        operationDTO.sub_action = this->protocol.receive_uint8();  // PICK_UP, MOVE o BED_MOVE
+        operationDTO.target_id = this->protocol.receive_uint16();  // id del mueble
+        operationDTO.pos_x = this->protocol.receive_uint16();
+        operationDTO.pos_y = this->protocol.receive_uint16();
+        return operationDTO;
+    };
 }
 
 Chat_SD::Chat_SD(Protocol& protocol): ServerDeserializer(protocol) {

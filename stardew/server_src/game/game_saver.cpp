@@ -148,6 +148,21 @@ void GameSaver::save(const WorldSave& state) {
             write_value<uint8_t>(out, static_cast<uint8_t>(tile.last_watered_window));
         }
 
+        // Muebles y camas movidas (un save de antes termina antes)
+        write_value<uint16_t>(out, static_cast<uint16_t>(state.furniture.size()));
+        for (const FurnitureSave& f: state.furniture) {
+            write_value<uint8_t>(out, f.zone);
+            write_value<uint16_t>(out, f.item_type);
+            write_value<uint16_t>(out, f.x);
+            write_value<uint16_t>(out, f.y);
+        }
+        write_value<uint16_t>(out, static_cast<uint16_t>(state.beds.size()));
+        for (const BedSave& bed: state.beds) {
+            write_string(out, bed.player_name);
+            write_value<uint16_t>(out, bed.x);
+            write_value<uint16_t>(out, bed.y);
+        }
+
         if (!out) {
             std::cerr << "Error escribiendo " << tmp_path << "\n";
             return;
@@ -157,7 +172,8 @@ void GameSaver::save(const WorldSave& state) {
 
     std::cout << "Guardado dia " << state.day << " en " << path << ": " << state.players.size()
               << " jugadores, " << state.tilled_tiles.size() << " tiles tratados, "
-              << state.loot.size() << " items en el piso, " << state.chests.size() << " cofres, " << state.animals.size() << " animales\n";
+              << state.loot.size() << " items en el piso, " << state.chests.size() << " cofres, " << state.animals.size() << " animales, "
+              << state.furniture.size() << " muebles\n";
 }
 
 std::optional<WorldSave> GameSaver::load() const {
@@ -300,6 +316,25 @@ std::optional<WorldSave> GameSaver::load() const {
             state.tilled_tiles[i].waterings_today = waterings_today;
             state.tilled_tiles[i].last_watered_window = last_window;
         }
+    }
+
+    const bool has_furniture = in && in.peek() != std::ifstream::traits_type::eof();
+    const uint16_t furniture_count = has_furniture ? read_value<uint16_t>(in) : 0;
+    for (uint16_t i = 0; i < furniture_count; i++) {
+        FurnitureSave f{};
+        f.zone = read_value<uint8_t>(in);
+        f.item_type = read_value<uint16_t>(in);
+        f.x = read_value<uint16_t>(in);
+        f.y = read_value<uint16_t>(in);
+        state.furniture.push_back(f);
+    }
+    const uint16_t beds_count = has_furniture ? read_value<uint16_t>(in) : 0;
+    for (uint16_t i = 0; i < beds_count; i++) {
+        BedSave bed{};
+        bed.player_name = read_string(in);
+        bed.x = read_value<uint16_t>(in);
+        bed.y = read_value<uint16_t>(in);
+        state.beds.push_back(bed);
     }
 
     if (!in) {

@@ -28,6 +28,8 @@ beds = [
     { x = 320, y = 100 },
     { x = 480, y = 100 },
 ]
+# Muebles de decoracion: tamaño en baldosas. Se compran a Robin y se colocan en la casa
+furniture = { mesa = { w = 2, h = 2 }, silla = { w = 1, h = 1 }, lampara = { w = 1, h = 1 }, planta = { w = 1, h = 1 }, alfombra = { w = 3, h = 2 } }
 
 [npcs]
 interact_range = 48
@@ -77,7 +79,15 @@ buys = ["frutilla", "cebolla", "papa", "calabaza"]
 
 [shop.robin]
 offers_per_day = 1
-sells = [{ item = "cama", price = 200 }, { item = "cofre", price = 100 }]
+sells = [
+    { item = "cama", price = 200 },
+    { item = "cofre", price = 100 },
+    { item = "mesa", price = 150 },
+    { item = "silla", price = 60 },
+    { item = "lampara", price = 80 },
+    { item = "planta", price = 50 },
+    { item = "alfombra", price = 120 },
+]
 buys = []
 
 [shop.clint]
