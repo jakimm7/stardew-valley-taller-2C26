@@ -25,7 +25,7 @@ GameWorld::GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayou
         minute_is_10_multiple(false),
         new_day_started(false),
         farm(cfg, zones.get_farm()),
-        community_center(cfg.community_center),
+        community_center(cfg.community_center, cfg.prices),
         animals(cfg.animals, map.get_zone(zones.get_farm())),
         gifts(cfg.gifts, cfg.server.ticks_per_second),
         zone_changed(false),
@@ -796,7 +796,7 @@ ServerResponseDTO GameWorld::community_center_action(uint16_t player_id, const O
         response.message = community_center.progress_text();
     } else if (dto.sub_action == CC_DONATE_ITEM) {
         std::optional<Item> item = player.get_item(dto.target_id);
-        RewardContext context(players);
+        RewardContext context(players, animals, rng);
         DonationResult result = community_center.donate_item(player, dto.target_id, context);
         if (!item || result.accepted == 0) {
             response.message = "El centro comunitario no necesita ese item";

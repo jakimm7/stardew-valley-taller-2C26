@@ -1,6 +1,8 @@
 #include "reward_context.h"
 
-RewardContext::RewardContext(std::map<uint16_t, Player>& players): players(players) {}
+RewardContext::RewardContext(std::map<uint16_t, Player>& players, AnimalFarm& animals,
+                             std::mt19937& rng):
+        players(players), animals(animals), rng(rng) {}
 
 void RewardContext::give_gold_to_all(uint16_t amount) {
     for (auto& entry : players) {
@@ -19,6 +21,18 @@ void RewardContext::give_items_to_all(uint16_t type, uint8_t quality, uint8_t qu
                          .item = Item{.type = type, .quality = quality, .quantity = leftover}});
         }
 
+    }
+}
+
+void RewardContext::give_animals_to_all(uint8_t kind, uint16_t quantity, uint16_t price) {
+    for (auto& entry : players) {
+        Player& player = entry.second;
+        uint16_t added = animals.buy(kind, quantity, rng);
+        uint16_t missing = quantity - added;
+
+        if (missing > 0) { //si no entran más animales, le doy el equivalente en oro
+            player.add_gold(static_cast<uint16_t>(missing * price));
+        }
     }
 }
 

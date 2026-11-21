@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "../config/community_center_config.h"
+#include "../config/prices_config.h"
 #include "model/reward_context.h"
 #include "model/set.h"
 
@@ -23,7 +24,7 @@ private:
     std::vector<std::unique_ptr<Set>> sets;
 
 public:
-    explicit CommunityCenter(const CommunityCenterConfig& config);
+    CommunityCenter(const CommunityCenterConfig& config, const PricesConfig& prices);
 
     DonationResult donate_item(Player& player, size_t slot, RewardContext& context);
     bool is_complete() const;

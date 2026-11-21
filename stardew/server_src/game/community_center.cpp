@@ -3,6 +3,7 @@
 #include <optional>
 
 #include "../../common_src/protocol_constants.h"
+#include "model/sets/animal_product_set.h"
 #include "model/sets/item_set.h"
 #include "model/sets/crop_set.h"
 #include "model/sets/metal_set.h"
@@ -11,7 +12,7 @@ using namespace Protocol_constants;
 
 constexpr uint8_t EMPTY_DONATED = 0;
 
-CommunityCenter::CommunityCenter(const CommunityCenterConfig& config) {
+CommunityCenter::CommunityCenter(const CommunityCenterConfig& config, const PricesConfig& prices) {
     const MetalSetConfig& metals = config.metals;
     sets.push_back(std::make_unique<MetalSet>(
             std::vector<ItemRequirement>{{ITEM_COAL, QUALITY_BASE, metals.coal, EMPTY_DONATED},
@@ -28,6 +29,12 @@ CommunityCenter::CommunityCenter(const CommunityCenterConfig& config) {
                                          {ITEM_PUMPKIN, QUALITY_INCREDIBLE, crops.pumpkin, EMPTY_DONATED}},
             std::vector<uint16_t>{ITEM_STRAWBERRY_SEED, ITEM_SPRING_ONION_SEED, ITEM_POTATO_SEED, ITEM_PUMPKIN_SEED},
             crops.reward_seeds));
+
+    const AnimalProductSetConfig& animal_products = config.animal_products;
+    sets.push_back(std::make_unique<AnimalProductSet>(
+            std::vector<ItemRequirement>{{ITEM_MILK, QUALITY_BASE, animal_products.milk, EMPTY_DONATED},
+                                         {ITEM_EGG, QUALITY_BASE, animal_products.eggs, EMPTY_DONATED}},
+            animal_products.reward_cows, animal_products.reward_chickens, prices.cow, prices.chicken));
 }
 
 DonationResult CommunityCenter::donate_item(Player& player, size_t slot, RewardContext& context) {

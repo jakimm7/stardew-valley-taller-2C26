@@ -234,6 +234,8 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
                         clients_manager.send_to(stats.actor_id, world.build_loot_update(zone));
                     }
                 }
+                if (world.take_animals_changed())
+                    send_zone_snapshots(world.get_farm_zone());
             }
             break;
         case LOOT: {
