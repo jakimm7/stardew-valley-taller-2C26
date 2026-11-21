@@ -1,6 +1,7 @@
 #ifndef GAME_STATE_H
 #define GAME_STATE_H
 
+#include <chrono>
 #include <mutex>
 #include <optional>
 #include <string>
@@ -13,7 +14,7 @@
 
 class GameState {
 private:
-    std::mutex m;
+    mutable std::mutex m;
     std::unordered_map<int, EntityRender> entities;
 
     GameTime time;
@@ -25,6 +26,8 @@ private:
     std::optional<MerchantDialog> merchant_dialog;
 
     size_t selected_inventory_slot = 0;
+    std::chrono::steady_clock::time_point tool_swing_start{};
+
     std::unordered_map<int, std::vector<InventorySlotDTO>> players_inventories;
     std::vector<LootDTO> loot;
 
@@ -119,6 +122,8 @@ public:
 
     void set_selected_inventory_slot(size_t slot);
     size_t get_selected_inventory_slot();
+    void start_tool_swing();
+    std::chrono::steady_clock::time_point get_tool_swing_start() const;
 
     void update_entities(const std::vector<EntityDTO>& changed);
     void update_world(const std::vector<EntityDTO>& world);

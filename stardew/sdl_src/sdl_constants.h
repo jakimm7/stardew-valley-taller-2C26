@@ -277,6 +277,9 @@ constexpr int VAMPIRE_DEATH_DRAW_SCALE = 2;
 constexpr int ENEMY_HEALTH_BAR_WIDTH = 42;
 constexpr int ENEMY_HEALTH_BAR_HEIGHT = 5;
 constexpr int ENEMY_HEALTH_BAR_OFFSET = 7;
+constexpr int ORC_DEATH_FRAME_SIZE = 32;
+constexpr int ORC_DEATH_FRAME_LAST_X = 335;
+constexpr int ORC_DEATH_DRAW_SCALE = 2;
 
 // Rutas de los items
 constexpr char PATH_TOOL[] = "assets/img/Tools/item_";
