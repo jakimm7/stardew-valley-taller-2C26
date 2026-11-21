@@ -7,6 +7,7 @@
 #include "model/sets/item_set.h"
 #include "model/sets/crop_set.h"
 #include "model/sets/metal_set.h"
+#include "model/sets/money_set.h"
 
 using namespace Protocol_constants;
 
@@ -35,6 +36,8 @@ CommunityCenter::CommunityCenter(const CommunityCenterConfig& config, const Pric
             std::vector<ItemRequirement>{{ITEM_MILK, QUALITY_BASE, animal_products.milk, EMPTY_DONATED},
                                          {ITEM_EGG, QUALITY_BASE, animal_products.eggs, EMPTY_DONATED}},
             animal_products.reward_cows, animal_products.reward_chickens, prices.cow, prices.chicken));
+
+    sets.push_back(std::make_unique<MoneySet>(config.money.gold));
 }
 
 DonationResult CommunityCenter::donate_item(Player& player, size_t slot, RewardContext& context) {
@@ -62,6 +65,16 @@ DonationResult CommunityCenter::donate_item(Player& player, size_t slot, RewardC
     }
     return DonationResult{EMPTY_DONATED, false};
 
+}
+
+bool CommunityCenter::donate_gold(Player& player, RewardContext& context) {
+    for (auto& set : sets) {
+        if (set->accept_gold(player)) {
+            set->give_reward(context);
+            return true;
+        }
+    }
+    return false;
 }
 
 bool CommunityCenter::is_complete() const {

@@ -8,6 +8,7 @@
 #include "item.h"
 
 struct KillInfo;
+class Player;
 class RewardContext;
 
 class Set {
@@ -15,7 +16,7 @@ public:
     virtual ~Set() = default;
 
     virtual uint8_t accept_item(const Item&) { return 0; }
-    virtual uint32_t accept_gold(uint32_t) { return 0; }
+    virtual bool accept_gold(Player&) { return false; }
     virtual void record_kill(const KillInfo&) {}
     virtual void record_damage_taken(uint8_t) {}
 

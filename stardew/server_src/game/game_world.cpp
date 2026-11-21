@@ -813,6 +813,15 @@ ServerResponseDTO GameWorld::community_center_action(uint16_t player_id, const O
             }
 
         }
+    } else if (dto.sub_action == CC_DONATE_GOLD) {
+        RewardContext context(players, animals, rng);
+        if (community_center.donate_gold(player, context)) {
+            response.status = STATUS_OK;
+            response.message = "Completaste el set de dinero";
+            set_completed_pending = true;
+        } else {
+            response.message = "No te alcanza el oro para el set de dinero";
+        }
     }
 
     response.items = player.inventory_to_dto();

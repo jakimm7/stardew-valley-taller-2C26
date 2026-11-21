@@ -119,6 +119,7 @@ constexpr uint8_t CHEST_TAKE = 2;   // sacar: del slot del cofre al inventario
 
 constexpr uint8_t CC_STATUS = 0;
 constexpr uint8_t CC_DONATE_ITEM = 1;
+constexpr uint8_t CC_DONATE_GOLD = 2;
 
 // Sub-acciones de INTERACT/PLAYER (regalos). Tambien van en GIFT_RESULT para decir como termino.
 constexpr uint8_t GIFT_OFFER = 0;      // ofrecer el item del slot a otro jugador

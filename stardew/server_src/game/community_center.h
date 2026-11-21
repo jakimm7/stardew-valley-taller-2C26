@@ -27,6 +27,7 @@ public:
     CommunityCenter(const CommunityCenterConfig& config, const PricesConfig& prices);
 
     DonationResult donate_item(Player& player, size_t slot, RewardContext& context);
+    bool donate_gold(Player& player, RewardContext& context);
     bool is_complete() const;
     std::string progress_text() const;
 };
