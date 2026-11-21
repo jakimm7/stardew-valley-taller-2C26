@@ -1,8 +1,29 @@
 #ifndef __SET_H__
 #define __SET_H__
 
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "item.h"
+
+struct KillInfo;
+struct RewardContext;
+
 class Set {
-    //...
+public:
+    virtual ~Set() = default;
+
+    virtual uint8_t accept_item(const Item&) { return 0; }
+    virtual uint32_t accept_gold(uint32_t) { return 0; }
+    virtual void record_kill(const KillInfo&) {}
+    virtual void record_damage_taken(uint8_t) {}
+
+    virtual bool is_complete() const = 0;
+    virtual void give_reward(RewardContext&) = 0;
+    virtual std::string progress_text() const = 0;
+    virtual std::vector<uint32_t> progress() const = 0;
+    virtual void restore(const std::vector<uint32_t>& progress) = 0;
 };
 
 #endif
