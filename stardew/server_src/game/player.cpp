@@ -86,6 +86,13 @@ std::optional<Item> Player::get_item(size_t slot) const {
 
 bool Player::remove_item(size_t slot, uint8_t quantity) { return inventory.remove(slot, quantity); }
 
+
+
+bool Player::add_item(size_t slot, uint8_t quality, uint8_t quantity) {
+    return inventory.add(slot, quality, quantity);
+}
+
+
 std::vector<InventorySlotDTO> Player::inventory_to_dto() const { return inventory.to_dto(); }
 
 std::pair<int, int> Player::facing_tile() const {

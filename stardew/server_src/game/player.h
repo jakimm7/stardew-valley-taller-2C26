@@ -62,6 +62,7 @@ public:
     Inventory& get_inventory() { return inventory; }
     std::optional<Item> get_item(size_t slot) const;
     bool remove_item(size_t slot, uint8_t quantity);
+    bool add_item(size_t slot, uint8_t quality, uint8_t quantity);
     std::vector<InventorySlotDTO> inventory_to_dto() const;
 
     void add_gold(uint16_t amount);
