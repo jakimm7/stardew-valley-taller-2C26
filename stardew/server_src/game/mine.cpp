@@ -334,6 +334,13 @@ ServerResponseDTO Mine::build_enemy_update(uint8_t zone) {
 
 const std::unordered_set<uint16_t>& Mine::get_hurt_players() const { return hurt_players; }
 
+bool Mine::has_rock_at(uint8_t zone, int tile_x, int tile_y) const {
+    return std::any_of(rocks.begin(), rocks.end(), [&](const auto& rock) {
+        return rock->get_zone() == zone && rock->get_x() / TILE_SIZE == tile_x &&
+               rock->get_y() / TILE_SIZE == tile_y;
+    });
+}
+
 bool Mine::survived_room(const Player& player) {
     const bool was_hurt = hurt_in_room.erase(player.get_id()) > 0;
     if (was_hurt || player.is_unconscious())

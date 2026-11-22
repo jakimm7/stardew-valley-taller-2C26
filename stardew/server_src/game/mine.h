@@ -72,6 +72,7 @@ public:
     ServerResponseDTO build_enemy_update(uint8_t zone);
     const std::unordered_set<uint16_t>& get_hurt_players() const;
     bool survived_room(const Player& player);
+    bool has_rock_at(uint8_t zone, int tile_x, int tile_y) const;
 
     bool has_changed() const;
     std::set<uint8_t> take_flame_zones_changed();

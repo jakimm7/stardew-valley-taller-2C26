@@ -44,6 +44,7 @@ public:
 
     void move(uint8_t new_direction, uint16_t step);
     void clamp_position(int zone_width, int zone_height);
+    void place_at(uint16_t x, uint16_t y);
     void change_zone(uint8_t new_zone, uint16_t spawn_x, uint16_t spawn_y);
 
     ServerResponseDTO build_movement_dto() const;

@@ -15,6 +15,9 @@ using namespace Protocol_constants;
 using namespace MapConstants;
 
 namespace {
+constexpr int FEET_HEIGHT = 12;
+constexpr int FEET_INSET_X = 6;
+
 ServerResponseDTO combat_notice(uint16_t player_id, const std::string& message) {
     ServerResponseDTO notice{};
     notice.domain = SERVER_IMPULSE;
@@ -114,11 +117,32 @@ ServerResponseDTO GameWorld::move_player(uint16_t player_id, uint8_t direction) 
     Player& player = players.at(player_id);
     const int previous_tile_x = (player.get_x() + PLAYER_WIDTH / 2) / TILE_SIZE;
     const int previous_tile_y = (player.get_y() + PLAYER_HEIGHT - 1) / TILE_SIZE;
+    const uint16_t previous_x = player.get_x();
+    const uint16_t previous_y = player.get_y();
+    const bool was_blocked = feet_blocked(player);
     player.move(direction, config.player.player_step);
     const Zone& zone = map.get_zone(player.get_zone());
     player.clamp_position(zone.get_cols() * TILE_SIZE, zone.get_rows() * TILE_SIZE);
+    if (!was_blocked && feet_blocked(player))
+        player.place_at(previous_x, previous_y);
     take_warp(player_id, previous_tile_x, previous_tile_y);
     return player.build_movement_dto();
+}
+
+bool GameWorld::feet_blocked(const Player& player) const {
+    const Zone& zone = map.get_zone(player.get_zone());
+    const int left = (player.get_x() + FEET_INSET_X) / TILE_SIZE;
+    const int right = (player.get_x() + PLAYER_WIDTH - 1 - FEET_INSET_X) / TILE_SIZE;
+    const int top = (player.get_y() + PLAYER_HEIGHT - FEET_HEIGHT) / TILE_SIZE;
+    const int bottom = (player.get_y() + PLAYER_HEIGHT - 1) / TILE_SIZE;
+    for (int tile_y = top; tile_y <= bottom; tile_y++) {
+        for (int tile_x = left; tile_x <= right; tile_x++) {
+            if (!zone.is_walkable(tile_x, tile_y) ||
+                mine.has_rock_at(player.get_zone(), tile_x, tile_y))
+                return true;
+        }
+    }
+    return false;
 }
 
 void GameWorld::take_warp(uint16_t player_id, int previous_tile_x, int previous_tile_y) {
