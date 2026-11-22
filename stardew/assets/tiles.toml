@@ -2,6 +2,7 @@
 # - [[tiles]]: se pintan por celda. layer = "ground" (suelo) u "objects" (encima del suelo).
 # - [[entities]]: se colocan con una huella de foot_w x foot_h celdas (edificios, NPCs, portales...).
 # Rangos de ids: suelos 1-99, objetos 100-199. Un id no se cambia una vez que hay mapas que lo usan.
+# ground_01_16x16.png ahora es 4x (baldosas de 64 px): sus coordenadas estan en esa escala.
 # sheet es relativo a assets/img; x, y, w, h son el recorte en pixeles. Sin sheet se dibuja con `color`.
 
 [default_ground]
@@ -15,10 +16,10 @@ interior = 10
 id = 1
 name = "Grass (ground)"
 sheet = "Farm/Environment/ground_01_16x16.png"
-x = 32
-y = 112
-w = 16
-h = 16
+x = 128
+y = 448
+w = 64
+h = 64
 layer = "ground"
 walkable = true
 zones = ["farm", "town"]
@@ -28,22 +29,24 @@ color = [113, 171, 49]
 id = 2
 name = "Arable Land (ground)"
 sheet = "Farm/Environment/ground_01_16x16.png"
-x = 80
-y = 16
-w = 16
-h = 16
+x = 320
+y = 64
+w = 64
+h = 64
 layer = "ground"
 walkable = true
 zones = ["farm"]
 color = [181, 109, 86]
 # Bordes: tierra dentro de arena, sobre pasto oscuro y sobre pasto (bloque 3x3 + esquinas interiores)
 autotile = [
-    { over = 4, block_x = 176, block_y = 112, inner_x = 176, inner_y = 80 },
-    { over = 3, block_x = 48, block_y = 48, inner_x = 48, inner_y = 16 },
+    { over = 4, block_x = 704, block_y = 448, inner_x = 704, inner_y = 320 },
+    { over = 3, block_x = 192, block_y = 192, inner_x = 192, inner_y = 64 },
     # Contra el pasto: el borde de arena sobre pasto, con la arena cambiada por tierra
-    { over = 1, block_x = 0, block_y = 48, inner_x = 0, inner_y = 16, recolor = [
+    { over = 1, block_x = 0, block_y = 192, inner_x = 0, inner_y = 64, recolor = [
         { from = [238, 161, 96], to = [181, 109, 86] },
         { from = [191, 121, 88], to = [161, 90, 82] },
+        { from = [216, 140, 90], to = [158, 90, 80] },
+        { from = [248, 188, 126], to = [202, 130, 92] },
     ] },
 ]
 
@@ -51,31 +54,31 @@ autotile = [
 id = 3
 name = "Dark Grass (ground)"
 sheet = "Farm/Environment/ground_01_16x16.png"
-x = 32
-y = 96
-w = 16
-h = 16
+x = 128
+y = 384
+w = 64
+h = 64
 layer = "ground"
 walkable = true
 zones = ["farm", "town"]
 color = [54, 124, 66]
 # Borde: pasto oscuro sobre pasto
-autotile = [{ over = 1, block_x = 0, block_y = 128, inner_x = 0, inner_y = 96 }]
+autotile = [{ over = 1, block_x = 0, block_y = 512, inner_x = 0, inner_y = 384 }]
 
 [[tiles]]
 id = 4
 name = "Sand / Wood Path (ground)"
 sheet = "Farm/Environment/ground_01_16x16.png"
-x = 32
-y = 16
-w = 16
-h = 16
+x = 128
+y = 64
+w = 64
+h = 64
 layer = "ground"
 walkable = true
 zones = ["farm", "town", "interior"]
 color = [238, 161, 96]
 # Borde: arena sobre pasto
-autotile = [{ over = 1, block_x = 0, block_y = 48, inner_x = 0, inner_y = 16 }]
+autotile = [{ over = 1, block_x = 0, block_y = 192, inner_x = 0, inner_y = 64 }]
 
 [[tiles]]
 id = 20
