@@ -30,6 +30,7 @@ public:
 
     DonationResult donate_item(Player& player, size_t slot, RewardContext& context);
     bool donate_gold(Player& player, RewardContext& context);
+    bool start_combat();
     bool claim(RewardContext& context);
     std::optional<std::string> record_kill(const KillInfo& kill);
     std::optional<std::string> record_room_survived(uint16_t player_id);

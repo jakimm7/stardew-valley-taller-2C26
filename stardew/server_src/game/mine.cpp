@@ -59,6 +59,20 @@ void Mine::update(int ticks, std::map<uint16_t, Player>& players, std::mt19937& 
     shoot_flames(players, rng);
     move_flames(ticks, players);
     revive_fallen(ticks, players);
+    count_skull_room_time(ticks, players);
+}
+
+bool Mine::has_skull(uint8_t zone) const {
+    return std::any_of(enemies.begin(), enemies.end(), [zone](const auto& enemy) {
+        return enemy->get_zone() == zone && !enemy->is_killable();
+    });
+}
+
+void Mine::count_skull_room_time(int ticks, const std::map<uint16_t, Player>& players) {
+    for (const auto& [id, player]: players) {
+        if (has_skull(player.get_zone()))
+            skull_room_ticks[id] += ticks;
+    }
 }
 
 void Mine::shoot_flames(const std::map<uint16_t, Player>& players, std::mt19937& rng) {
@@ -349,11 +363,13 @@ bool Mine::has_rock_at(uint8_t zone, int tile_x, int tile_y) const {
 
 bool Mine::survived_room(const Player& player) {
     const bool was_hurt = hurt_in_room.erase(player.get_id()) > 0;
+    const auto time = skull_room_ticks.find(player.get_id());
+    const int ticks_in_room = time == skull_room_ticks.end() ? 0 : time->second;
+    skull_room_ticks.erase(player.get_id());
     if (was_hurt || player.is_unconscious())
         return false;
-    return std::any_of(enemies.begin(), enemies.end(), [&player](const auto& enemy) {
-        return enemy->get_zone() == player.get_zone() && !enemy->is_killable();
-    });
+    return has_skull(player.get_zone()) &&
+           ticks_in_room >= config.community_center.combat.skull_room_ticks;
 }
 
 uint8_t Mine::depth_of(uint8_t zone) const {

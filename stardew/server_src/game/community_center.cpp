@@ -80,6 +80,14 @@ bool CommunityCenter::donate_gold(Player& player, RewardContext& context) {
     return false;
 }
 
+bool CommunityCenter::start_combat() {
+    for (auto& set: sets) {
+        if (set->start())
+            return true;
+    }
+    return false;
+}
+
 bool CommunityCenter::claim(RewardContext& context) {
     for (auto& set: sets) {
         if (set->claim()) {

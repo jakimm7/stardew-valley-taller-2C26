@@ -219,6 +219,7 @@ constexpr uint8_t CC_STATUS = 0;
 constexpr uint8_t CC_DONATE_ITEM = 1;
 constexpr uint8_t CC_DONATE_GOLD = 2;
 constexpr uint8_t CC_CLAIM = 3;
+constexpr uint8_t CC_START_COMBAT = 4;
 
 }  // namespace Protocol_constants
 
