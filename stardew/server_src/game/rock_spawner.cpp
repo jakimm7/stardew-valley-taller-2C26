@@ -17,7 +17,7 @@ RockSpawner::RockSpawner(const MineralsConfig& config): config(config) {}
 bool RockSpawner::is_reserved(const Zone& level, int tile_x, int tile_y) {
     const auto& entities = level.get_entities();
     if (std::any_of(entities.begin(), entities.end(),
-                    [&](const EntityPlacement& e) { return covers(e, tile_x, tile_y); }))
+                    [&](const EntityPlacement& e) { return e.covers(tile_x, tile_y); }))
         return true;
     const auto& warps = level.get_warps();
     if (std::any_of(warps.begin(), warps.end(),

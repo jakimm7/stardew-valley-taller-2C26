@@ -1,6 +1,8 @@
 #include <atomic>
+#include <unordered_map>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <SDL2/SDL.h>
@@ -51,6 +53,15 @@ private:
     void handle_clicking_inventory_chest(const SDL_Event& event);
 
     void handle_mouse_click(const SDL_Event& event);
+    void handle_right_click(const SDL_Event& event);
+
+    // Punto del mundo (px) bajo el click, con la misma camara que dibuja CameraRenderer.
+    std::pair<int, int> to_world(const EntityRender& player, int screen_x, int screen_y) const;
+    // Clave en `entities` del mueble (o de la cama propia, si include_bed) bajo el punto.
+    std::optional<int> furniture_at(const std::unordered_map<int, EntityRender>& entities, int world_x,
+                                    int world_y, bool include_bed) const;
+    void move_selected_furniture(const EntityRender& selected, int world_x, int world_y);
+    void place_selected_furniture_item(int world_x, int world_y);
 
     void handle_chat_typing(const SDL_Event& event);
     void send_chat_message();

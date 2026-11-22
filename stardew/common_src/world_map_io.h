@@ -8,16 +8,16 @@
 
 #include "world_map.h"
 
-namespace WorldMapIO {
+// Lectura y escritura de mundos en TOML. Es la unica parte del codigo que conoce el formato.
+class WorldMapIO {
+public:
     // Guarda el mapa en formato TOML
-    // Aca lanzamos std::runtime_error si la estructura del mundo es invalido o falla de escritura.
-    void save (const std::string& filepath, const WorldMap& world);
+    static void save(const std::string& filepath, const WorldMap& world);
 
     // Carga y valida el mapa desde un archivo TOML
-    // Aca lanzamos std::runtime_error si el archivo no existe, el formato es invalido o falla la validación.
-    WorldMap load(const std::string& filepath);
+    static WorldMap load(const std::string& filepath);
 
     // Igual que load, pero parsea el TOML ya leido (por ejemplo, el recibido del servidor).
-    WorldMap load_from_string(const std::string& text);
-}
+    static WorldMap load_from_string(const std::string& text);
+};
 #endif //STARDEW_VALLEY_WORLD_MAP_IO_H

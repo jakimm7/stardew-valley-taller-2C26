@@ -33,6 +33,8 @@ private:
     void render_map_entities(const Zone& zone, const SDL2pp::Rect& camera);
 
     void render_bed(const EntityRender& bed, const SDL2pp::Rect& camera);
+    void render_furniture(const EntityRender& furniture, const SDL2pp::Rect& camera);
+    void render_selection(const EntityRender& entity, const SDL2pp::Rect& camera);
     void render_soil(const EntityRender& soil, const SDL2pp::Rect& camera);
     void render_crop(const EntityRender& soil, int x, int y);
     void render_thirst_marker(int x, int y);

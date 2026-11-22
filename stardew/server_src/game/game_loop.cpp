@@ -183,6 +183,7 @@ void GameLoop::handle_faint(uint16_t player_id) {
 void GameLoop::handle_join(uint16_t player_id, const OperationDTO& dto) {
     if (world.has_player(player_id))
         return;
+    paused = false;
     world.add_player(player_id, dto.player_name, dto.skin);
     world.set_player_movement(player_id, STOP);
     saver.save(world.build_save());
@@ -273,6 +274,7 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
 }
 
 void GameLoop::handle_leave(uint16_t player_id) {
+    paused = false;
     uint8_t zone = world.get_player_zone(player_id);
     world.remove_player(player_id);
     saver.save(world.build_save());

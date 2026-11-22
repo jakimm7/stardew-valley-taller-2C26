@@ -8,7 +8,7 @@
 #include "socket.h"
 
 class Protocol {
-protected:
+private:
     Socket socket;
     std::vector<uint8_t> send_buffer;
 
@@ -35,7 +35,7 @@ public:
 
     void shutdown();
 
-    virtual ~Protocol();
+    ~Protocol();
 };
 
 #endif

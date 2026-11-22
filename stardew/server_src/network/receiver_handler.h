@@ -32,7 +32,7 @@ private:
 
     void handle_game_message(OperationDTO operation);
     void enable_multiplayer();
-    void send_settings_response(uint8_t action, uint8_t sub_action);
+    void send_settings_response(uint8_t action);
     void leave_game();
 
 public:

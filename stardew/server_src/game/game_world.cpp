@@ -163,7 +163,7 @@ void GameWorld::take_warp(uint16_t player_id, int previous_tile_x, int previous_
     std::string stair_type;
     for (const EntityPlacement& entity: zone.get_entities()) {
         if ((entity.type == "ladder_up" || entity.type == "ladder_down") &&
-            covers(entity, tile_x, tile_y)) {
+            entity.covers(tile_x, tile_y)) {
             stair_type = entity.type;
             break;
         }

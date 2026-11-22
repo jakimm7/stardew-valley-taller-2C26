@@ -35,7 +35,7 @@ private:
     std::string name;
     std::string description;
     std::string author;
-    std::string start_zone = "farm";
+    std::string start_zone = FARM_ZONE_ID;
     std::vector<Zone> zones;
 };
 #endif
