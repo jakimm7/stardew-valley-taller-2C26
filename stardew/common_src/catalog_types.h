@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -64,6 +65,14 @@ struct TileDef {
     bool allowed_in(ZoneKind k) const { return std::find(zones.begin(), zones.end(), k) != zones.end(); }
 };
 
+// Rectangulo en celdas. En EntityDef es la parte de la huella que bloquea (relativa a su esquina
+// superior izquierda); CollisionCalculator lo usa tambien en coordenadas de la zona.
+struct SolidArea {
+    int x = 0;
+    int y = 0;
+    int w = 0;
+    int h = 0;
+};
 
 struct EntityDef {
     std::string type;
@@ -76,14 +85,14 @@ struct EntityDef {
     int door_x = -1;
     int door_w = 1;
     int door_column() const { return door_x >= 0 ? door_x : foot_w / 2; }
-    std::vector<std::string> collision;
 
-    bool blocks(int dx, int dy) const {
-        if (collision.empty()) return solid;
-        if (dy < 0 || dy >= static_cast<int>(collision.size())) return solid;
-        if (dx < 0 || dx >= static_cast<int>(collision[dy].size())) return solid;
-        return collision[dy][dx] == '#';
-    }
+    // Parte de la huella que bloquea. Sin solid_area, si es solid bloquea toda la huella
+    // (arboles, cercas...).
+    std::optional<SolidArea> solid_area;
+
+    // Fila (relativa a la huella) donde termina lo solido: un personaje con los pies mas arriba
+    // esta detras de la entidad.
+    int solid_bottom() const { return solid_area ? solid_area->y + solid_area->h : foot_h; }
     std::vector<ZoneKind> zones;
     Rgb color;
 

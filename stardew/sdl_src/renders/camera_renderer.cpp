@@ -268,43 +268,49 @@ void CameraRenderer::render_map(const Zone& zone, const SDL2pp::Rect& camera) {
     }
 }
 
+SDL2pp::Rect CameraRenderer::map_entity_area(const EntityPlacement& entity) const {
+    const int foot_width = entity.w * TILE_SIZE;
+    const int foot_height = entity.h * TILE_SIZE;
+    const EntityDef* definition = catalog.find_entity(entity.type);
+    if (!definition || definition->sprite.sheet.empty()) {
+        return SDL2pp::Rect(entity.x * TILE_SIZE, entity.y * TILE_SIZE, foot_width, foot_height);
+    }
+    const SpriteRef& sprite = definition->sprite;
+    const int width = std::max(foot_width, sprite.w * TILE_SIZE / 16);
+    const int height = std::max(foot_height, sprite.h * TILE_SIZE / 16);
+    return SDL2pp::Rect(entity.x * TILE_SIZE + (foot_width - width) / 2,
+        entity.y * TILE_SIZE + foot_height - height, width, height);
+}
+
+void CameraRenderer::render_map_entity(const EntityPlacement &entity, const SDL2pp::Rect &camera) {
+    if (entity.type.rfind("npc_", 0) == 0) return;
+    const EntityDef* definition = catalog.find_entity(entity.type);
+    if (!definition) {
+        return;
+    }
+    const SDL2pp::Rect area = map_entity_area(entity);
+    const SDL2pp::Rect destination(area.x - camera.x, area.y - camera.y, area.w, area.h);
+    if (destination.x + destination.w <= 0 || destination.y + destination.h <= 0 || destination.x >= camera.w || destination.y >= camera.h) {
+        return;
+    }
+    if (definition->sprite.sheet.empty()) {
+        renderer.SetDrawColor(definition->color.r, definition->color.g, definition->color.b, 255);
+        renderer.FillRect(destination);
+        return;
+    }
+    const SpriteRef& sprite = definition->sprite;
+    auto texture = texture_manager.get_texture("assets/img/" + sprite.sheet);
+    texture->SetColorMod(255, 255, 255);
+    renderer.Copy(*texture, SDL2pp::Rect(sprite.x, sprite.y, sprite.w, sprite.h), destination);
+}
+
 void CameraRenderer::render_map_entities(const Zone& zone, const SDL2pp::Rect& camera) {
     std::vector<const EntityPlacement*> ordered;
     for (const EntityPlacement& entity: zone.get_entities()) ordered.push_back(&entity);
     std::stable_sort(ordered.begin(), ordered.end(), [](const auto* first, const auto* second) {
         return first->y + first->h < second->y + second->h;
     });
-
-    auto render_entity = [this, &camera](const EntityPlacement& entity) {
-        if (entity.type.rfind("npc_", 0) == 0) return;
-        const EntityDef* definition = catalog.find_entity(entity.type);
-        if (!definition)
-            return;
-        const int foot_width = entity.w * TILE_SIZE;
-        const int foot_height = entity.h * TILE_SIZE;
-        const SpriteRef& sprite = definition->sprite;
-        if (sprite.sheet.empty()) {
-            renderer.SetDrawColor(definition->color.r, definition->color.g, definition->color.b,
-                                  255);
-            renderer.FillRect(SDL2pp::Rect(entity.x * TILE_SIZE - camera.x,
-                                           entity.y * TILE_SIZE - camera.y, foot_width,
-                                           foot_height));
-            return;
-        }
-        const int width = std::max(foot_width, sprite.w * TILE_SIZE / 16);
-        const int height = std::max(foot_height, sprite.h * TILE_SIZE / 16);
-        const SDL2pp::Rect destination(entity.x * TILE_SIZE + (foot_width - width) / 2 - camera.x,
-                                       entity.y * TILE_SIZE + foot_height - height - camera.y,
-                                       width, height);
-        if (destination.x + destination.w <= 0 || destination.y + destination.h <= 0 ||
-            destination.x >= camera.w || destination.y >= camera.h)
-            return;
-        auto texture = texture_manager.get_texture("assets/img/" + sprite.sheet);
-        texture->SetColorMod(255, 255, 255);
-        renderer.Copy(*texture, SDL2pp::Rect(sprite.x, sprite.y, sprite.w, sprite.h), destination);
-    };
-
-    for (const EntityPlacement* entity: ordered) render_entity(*entity);
+    for (const EntityPlacement* entity: ordered) render_map_entity(*entity, camera);
 
     if (zone.get_kind() != ZoneKind::Mine)
         return;
@@ -319,7 +325,37 @@ void CameraRenderer::render_map_entities(const Zone& zone, const SDL2pp::Rect& c
         ladder.x = zone.get_cols() / 2;
         ladder.y = type == "ladder_up" ? std::max(0, zone.get_rows() / 2 - 1) :
                                          std::min(zone.get_rows() - 1, zone.get_rows() / 2);
-        render_entity(ladder);
+        render_map_entity(ladder, camera);
+    }
+}
+
+void CameraRenderer::render_entities_in_front(const Zone& zone,
+                                              const std::unordered_map<int, EntityRender>& entities,
+                                              const SDL2pp::Rect& camera) {
+    for (const EntityPlacement& placed: zone.get_entities()) {
+        const EntityDef* definition = catalog.find_entity(placed.type);
+        if (!definition || !definition->solid)
+            continue;
+        const int base_y = (placed.y + definition->solid_bottom()) * TILE_SIZE;
+        const SDL2pp::Rect area = map_entity_area(placed);
+
+        for (const auto& [id, character]: entities) {
+            const bool is_character = character.type == ENTITY_TYPE_PLAYER ||
+                                      character.type == ENTITY_TYPE_NPC ||
+                                      character.type == ENTITY_TYPE_MONSTER ||
+                                      character.type == ENTITY_TYPE_ANIMAL;
+            if (!is_character)
+                continue;
+            const int feet_y = character.y + PLAYER_HEIGHT;
+            const bool behind = feet_y <= base_y;
+            const bool overlaps = character.x < area.x + area.w &&
+                                  character.x + PLAYER_WIDTH > area.x &&
+                                  character.y < area.y + area.h && feet_y > area.y;
+            if (behind && overlaps) {
+                render_map_entity(placed, camera);
+                break;
+            }
+        }
     }
 }
 
@@ -797,6 +833,9 @@ void CameraRenderer::render() {
         }
     }
 
+    // Arboles y techos que tienen a alguien detras se dibujan de nuevo, encima de los personajes.
+    if (zone)
+        render_entities_in_front(*zone, entities, camera);
 
     renderer.SetScale(scale_x, scale_y);
 }

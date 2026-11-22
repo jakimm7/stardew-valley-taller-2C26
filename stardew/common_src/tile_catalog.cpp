@@ -110,25 +110,17 @@ TileDef parse_tile(const toml::table& tbl) {
     return def;
 }
 
-// 'collision' opcional: foot_h textos de foot_w caracteres, cada uno '#' (bloquea) o '.' (se camina).
-std::vector<std::string> parse_collision(const toml::table& tbl, int foot_w, int foot_h) {
-    std::vector<std::string> rows;
-    const toml::array* arr = tbl["collision"].as_array();
-    if (!arr) return rows;
-    if (static_cast<int>(arr->size()) != foot_h) {
-        throw std::runtime_error("'collision' tiene que tener foot_h = " + std::to_string(foot_h) + " filas");
-    }
-    for (const auto& elem : *arr) {
-        const auto row = elem.value<std::string>();
-        if (!row || static_cast<int>(row->size()) != foot_w ||
-            row->find_first_not_of("#.") != std::string::npos) {
-            throw std::runtime_error("cada fila de 'collision' tiene que tener foot_w = " +
-                                     std::to_string(foot_w) + " caracteres, solo '#' o '.'");
-        }
-        rows.push_back(*row);
-    }
-    return rows;
+std::optional<SolidArea> parse_solid_area(const toml::table& tbl, int foot_w, int foot_h) {
+    const toml::table* area = tbl["solid_area"].as_table();
+    if (!area) return std::nullopt;
+    SolidArea a;
+    a.x = TomlRead::read_required_int(*area, "x", 0, foot_w - 1);
+    a.y = TomlRead::read_required_int(*area, "y", 0, foot_h - 1);
+    a.w = TomlRead::read_required_int(*area, "w", 1, foot_w - a.x);
+    a.h = TomlRead::read_required_int(*area, "h", 1, foot_h - a.y);
+    return a;
 }
+
 
 EntityDef parse_entity(const toml::table& tbl) {
     EntityDef def;
@@ -141,7 +133,7 @@ EntityDef parse_entity(const toml::table& tbl) {
         def.solid = TomlRead::read_bool(tbl, "solid", true);
         def.unique = TomlRead::read_bool(tbl, "unique", false);
         def.door_x = TomlRead::read_int(tbl, "door_x", -1, -1, MAX_FOOTPRINT - 1);
-        def.collision = parse_collision(tbl, def.foot_w, def.foot_h);
+        def.solid_area = parse_solid_area(tbl, def.foot_w, def.foot_h);
         def.door_w = TomlRead::read_int(tbl, "door_w", 1, 1, MAX_FOOTPRINT);
         if (def.door_column() + def.door_w > def.foot_w) {
             throw std::runtime_error("la puerta (door_x + door_w) se sale de la huella");
