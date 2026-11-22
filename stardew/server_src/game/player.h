@@ -6,6 +6,7 @@
 #include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "../../common_src/dtos.h"
 #include "model/furniture/bed.h"
@@ -43,6 +44,7 @@ public:
 
     void move(uint8_t new_direction, uint16_t step);
     void clamp_position(int zone_width, int zone_height);
+    void place_at(uint16_t x, uint16_t y);
     void change_zone(uint8_t new_zone, uint16_t spawn_x, uint16_t spawn_y);
 
     ServerResponseDTO build_movement_dto() const;
@@ -60,6 +62,8 @@ public:
     uint16_t get_energy() const { return energy; }
     uint16_t get_gold() const { return gold; }
     std::pair<int, int> facing_tile() const;
+    std::vector<std::pair<int, int>> reach_tiles() const;
+    std::pair<int, int> feet_center() const;
     const Inventory& get_inventory() const;
     Inventory& get_inventory() { return inventory; }
     std::optional<Item> get_item(size_t slot) const;

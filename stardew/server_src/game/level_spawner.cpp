@@ -5,6 +5,7 @@
 #include "../../common_src/map_constants.h"
 #include "model/enemies/orc.h"
 #include "model/enemies/skeleton.h"
+#include "model/enemies/skull.h"
 #include "model/enemies/vampire_female.h"
 #include "model/enemies/vampire_male.h"
 
@@ -63,6 +64,13 @@ void LevelSpawner::populate(const Zone& level, uint8_t zone, int depth, uint16_t
         if (auto position = random_free_position(level, rng))
             spawn_orc_pack(level, zone, position->first / TILE_SIZE, position->second / TILE_SIZE,
                            roll_orc_pack_size(rng), next_id, rng, enemies);
+    }
+
+    std::bernoulli_distribution has_skull(config.skull.spawn_chance);
+    if (has_skull(rng)) {
+        if (auto position = random_free_position(level, rng))
+            enemies.push_back(std::make_unique<Skull>(next_id++, zone, position->first,
+                                                      position->second, config.skull));
     }
 }
 

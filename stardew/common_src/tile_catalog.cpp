@@ -110,6 +110,18 @@ TileDef parse_tile(const toml::table& tbl) {
     return def;
 }
 
+std::optional<SolidArea> parse_solid_area(const toml::table& tbl, int foot_w, int foot_h) {
+    const toml::table* area = tbl["solid_area"].as_table();
+    if (!area) return std::nullopt;
+    SolidArea a;
+    a.x = TomlRead::read_required_int(*area, "x", 0, foot_w - 1);
+    a.y = TomlRead::read_required_int(*area, "y", 0, foot_h - 1);
+    a.w = TomlRead::read_required_int(*area, "w", 1, foot_w - a.x);
+    a.h = TomlRead::read_required_int(*area, "h", 1, foot_h - a.y);
+    return a;
+}
+
+
 EntityDef parse_entity(const toml::table& tbl) {
     EntityDef def;
     def.type = TomlRead::read_required_string(tbl, "type");
@@ -121,8 +133,10 @@ EntityDef parse_entity(const toml::table& tbl) {
         def.solid = TomlRead::read_bool(tbl, "solid", true);
         def.unique = TomlRead::read_bool(tbl, "unique", false);
         def.door_x = TomlRead::read_int(tbl, "door_x", -1, -1, MAX_FOOTPRINT - 1);
-        if (def.door_x >= def.foot_w) {
-            throw std::runtime_error("door_x tiene que ser menor que foot_w");
+        def.solid_area = parse_solid_area(tbl, def.foot_w, def.foot_h);
+        def.door_w = TomlRead::read_int(tbl, "door_w", 1, 1, MAX_FOOTPRINT);
+        if (def.door_column() + def.door_w > def.foot_w) {
+            throw std::runtime_error("la puerta (door_x + door_w) se sale de la huella");
         }
         def.zones = parse_zones(tbl);
         def.color = parse_color(tbl);

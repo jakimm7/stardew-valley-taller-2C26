@@ -15,6 +15,9 @@ using namespace Protocol_constants;
 using namespace MapConstants;
 
 namespace {
+constexpr int FEET_HEIGHT = 12;
+constexpr int FEET_INSET_X = 6;
+
 ServerResponseDTO combat_notice(uint16_t player_id, const std::string& message) {
     ServerResponseDTO notice{};
     notice.domain = SERVER_IMPULSE;
@@ -24,6 +27,17 @@ ServerResponseDTO combat_notice(uint16_t player_id, const std::string& message) 
     notice.sender_name = "Centro comunitario";
     notice.message = message;
     return notice;
+}
+
+std::pair<uint16_t, uint16_t> npc_position(const Zone& market, const std::string& type, uint16_t fallback_x, uint16_t fallback_y) {
+    for (const EntityPlacement& e : market.get_entities()) {
+        if (e.type == type) {
+            const int x = e.x * TILE_SIZE + (TILE_SIZE - PLAYER_WIDTH) / 2;
+            const int y = std::max(0, e.y * TILE_SIZE + TILE_SIZE - PLAYER_HEIGHT);
+            return {static_cast<uint16_t>(x), static_cast<uint16_t>(y)};
+        }
+    }
+    return {fallback_x, fallback_y};
 }
 }  // namespace
 
@@ -45,13 +59,23 @@ GameWorld::GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayou
         gifts(cfg.gifts, cfg.server.ticks_per_second),
         zone_changed(false),
         loot_changed(false) {
-    npcs.push_back(std::make_unique<Marnie>(NPC_MARNIE, cfg.npcs.marnie.x, cfg.npcs.marnie.y,
+    const Zone& market_zone = map.get_zone(zones.get_market());
+    const auto [marnie_x, marnie_y] =
+        npc_position(market_zone, "npc_marnie", cfg.npcs.marnie.x, cfg.npcs.marnie.y);
+    const auto [clint_x, clint_y] =
+            npc_position(market_zone, "npc_clint", cfg.npcs.clint.x, cfg.npcs.clint.y);
+    const auto [pierre_x, pierre_y] =
+            npc_position(market_zone, "npc_pierre", cfg.npcs.pierre.x, cfg.npcs.pierre.y);
+    const auto [robin_x, robin_y] =
+            npc_position(market_zone, "npc_robin", cfg.npcs.robin.x, cfg.npcs.robin.y);
+
+    npcs.push_back(std::make_unique<Marnie>(NPC_MARNIE, marnie_x, marnie_y,
                                             cfg.shop.marnie, cfg.prices, market, animals, rng));
-    npcs.push_back(std::make_unique<Clint>(NPC_CLINT, cfg.npcs.clint.x, cfg.npcs.clint.y,
+    npcs.push_back(std::make_unique<Clint>(NPC_CLINT, clint_x, clint_y,
                                            cfg.shop.clint, cfg.prices, market));
-    npcs.push_back(std::make_unique<Pierre>(NPC_PIERRE, cfg.npcs.pierre.x, cfg.npcs.pierre.y,
+    npcs.push_back(std::make_unique<Pierre>(NPC_PIERRE, pierre_x, pierre_y,
                                             cfg.shop.pierre, cfg.prices, market));
-    npcs.push_back(std::make_unique<Robin>(NPC_ROBIN, cfg.npcs.robin.x, cfg.npcs.robin.y,
+    npcs.push_back(std::make_unique<Robin>(NPC_ROBIN, robin_x, robin_y,
                                            cfg.shop.robin, cfg.prices, market));
     restock_merchants();
     restock_chests();
@@ -114,11 +138,32 @@ ServerResponseDTO GameWorld::move_player(uint16_t player_id, uint8_t direction) 
     Player& player = players.at(player_id);
     const int previous_tile_x = (player.get_x() + PLAYER_WIDTH / 2) / TILE_SIZE;
     const int previous_tile_y = (player.get_y() + PLAYER_HEIGHT - 1) / TILE_SIZE;
+    const uint16_t previous_x = player.get_x();
+    const uint16_t previous_y = player.get_y();
+    const bool was_blocked = feet_blocked(player);
     player.move(direction, config.player.player_step);
     const Zone& zone = map.get_zone(player.get_zone());
     player.clamp_position(zone.get_cols() * TILE_SIZE, zone.get_rows() * TILE_SIZE);
+    if (!was_blocked && feet_blocked(player))
+        player.place_at(previous_x, previous_y);
     take_warp(player_id, previous_tile_x, previous_tile_y);
     return player.build_movement_dto();
+}
+
+bool GameWorld::feet_blocked(const Player& player) const {
+    const Zone& zone = map.get_zone(player.get_zone());
+    const int left = (player.get_x() + FEET_INSET_X) / TILE_SIZE;
+    const int right = (player.get_x() + PLAYER_WIDTH - 1 - FEET_INSET_X) / TILE_SIZE;
+    const int top = (player.get_y() + PLAYER_HEIGHT - FEET_HEIGHT) / TILE_SIZE;
+    const int bottom = (player.get_y() + PLAYER_HEIGHT - 1) / TILE_SIZE;
+    for (int tile_y = top; tile_y <= bottom; tile_y++) {
+        for (int tile_x = left; tile_x <= right; tile_x++) {
+            if (!zone.is_walkable(tile_x, tile_y) ||
+                mine.has_rock_at(player.get_zone(), tile_x, tile_y))
+                return true;
+        }
+    }
+    return false;
 }
 
 void GameWorld::take_warp(uint16_t player_id, int previous_tile_x, int previous_tile_y) {
@@ -133,85 +178,15 @@ void GameWorld::take_warp(uint16_t player_id, int previous_tile_x, int previous_
     auto warp = std::find_if(warps.begin(), warps.end(), [tile_x, tile_y](const Warp& w) {
         return w.x == tile_x && w.y == tile_y;
     });
-    if (warp != warps.end()) {
-        const int destination = map.zone_index(warp->to_zone);
-        if (destination != -1) {
-            change_zone(player_id, static_cast<uint8_t>(destination),
-                        static_cast<uint16_t>(warp->to_x * TILE_SIZE),
-                        static_cast<uint16_t>(warp->to_y * TILE_SIZE));
-            return;
-        }
-    }
-
-    const std::vector<uint8_t>& levels = zones.get_mine_levels();
-    const auto current_level = std::find(levels.begin(), levels.end(), player.get_zone());
-    if (current_level == levels.end())
+    if (warp == warps.end())
         return;
-    const size_t depth = static_cast<size_t>(current_level - levels.begin());
-
-    auto has_ladder = [&zone](const std::string& type) {
-        return std::any_of(zone.get_entities().begin(), zone.get_entities().end(),
-                           [&type](const EntityPlacement& entity) { return entity.type == type; });
-    };
-    auto fallback_ladder_tile = [](const Zone& level, const std::string& type) {
-        const int x = level.get_cols() / 2;
-        const int y = type == "ladder_up" ? std::max(0, level.get_rows() / 2 - 1) :
-                                            std::min(level.get_rows() - 1, level.get_rows() / 2);
-        return std::pair{x, y};
-    };
-
-    std::string stair_type;
-    for (const EntityPlacement& entity: zone.get_entities()) {
-        if ((entity.type == "ladder_up" || entity.type == "ladder_down") &&
-            entity.covers(tile_x, tile_y)) {
-            stair_type = entity.type;
-            break;
-        }
-    }
-    if (stair_type.empty()) {
-        for (const std::string type: {"ladder_up", "ladder_down"}) {
-            if (has_ladder(type))
-                continue;
-            const auto [fallback_x, fallback_y] = fallback_ladder_tile(zone, type);
-            if (tile_x == fallback_x && tile_y == fallback_y) {
-                stair_type = type;
-                break;
-            }
-        }
-    }
-    if (stair_type.empty())
+    const int destination = map.zone_index(warp->to_zone);
+    if (destination == -1)
         return;
-
-    uint8_t destination_zone = 0;
-    std::string destination_ladder;
-    if (stair_type == "ladder_up") {
-        if (depth == 0) {
-            destination_zone = zones.get_farm();
-            change_zone(player_id, destination_zone, config.player.spawn_x, config.player.spawn_y);
-            return;
-        }
-        destination_zone = levels[depth - 1];
-        destination_ladder = "ladder_down";
-    } else {
-        if (depth + 1 >= levels.size())
-            return;
-        destination_zone = levels[depth + 1];
-        destination_ladder = "ladder_up";
-    }
-
-    const Zone& target = map.get_zone(destination_zone);
-    const auto target_stair =
-            std::find_if(target.get_entities().begin(), target.get_entities().end(),
-                         [&destination_ladder](const EntityPlacement& entity) {
-                             return entity.type == destination_ladder;
-                         });
-    const auto [target_x, target_y] = target_stair != target.get_entities().end() ?
-                                              std::pair{target_stair->x, target_stair->y} :
-                                              fallback_ladder_tile(target, destination_ladder);
-    const int spawn_x = target_x * TILE_SIZE + (TILE_SIZE - PLAYER_WIDTH) / 2;
-    const int spawn_y = std::max(0, target_y * TILE_SIZE + TILE_SIZE - PLAYER_HEIGHT);
-    change_zone(player_id, destination_zone, static_cast<uint16_t>(spawn_x),
-                static_cast<uint16_t>(spawn_y));
+    const int arrival_x = warp->to_x * TILE_SIZE + (TILE_SIZE - PLAYER_WIDTH) / 2;
+    const int arrival_y = std::max(0, warp->to_y * TILE_SIZE + TILE_SIZE - PLAYER_HEIGHT);
+    change_zone(player_id, static_cast<uint8_t>(destination), static_cast<uint16_t>(arrival_x),
+                static_cast<uint16_t>(arrival_y));
 }
 
 bool GameWorld::apply_cheat(uint16_t player_id, const OperationDTO& dto) {
@@ -496,6 +471,7 @@ ServerResponseDTO GameWorld::build_rest_notice(uint16_t player_id) const {
     ServerResponseDTO notice{};
     notice.domain = SERVER_IMPULSE;
     notice.action = CHAT_UPDATE;
+    notice.sub_action = PUBLIC_CHAT;
     notice.sender_name = player.get_name();
     notice.message = notice.sender_name + action + std::to_string(ready) + "/" +
                      std::to_string(players.size()) + ")";
@@ -550,9 +526,10 @@ ServerResponseDTO GameWorld::pick_up_loot(uint16_t player_id, uint16_t loot_id) 
     auto drop = std::find_if(loot.begin(), loot.end(),
                              [loot_id](const LootDrop& d) { return d.id == loot_id; });
     const uint16_t range = config.player.loot_pickup_range;
+    const auto [feet_x, feet_y] = player.feet_center();
     const bool reachable = drop != loot.end() && drop->zone == player.get_zone() &&
-                           std::abs(drop->pos_x - player.get_x()) <= range &&
-                           std::abs(drop->pos_y - player.get_y()) <= range;
+                           std::abs(drop->pos_x + TILE_SIZE / 2 - feet_x) <= range &&
+                           std::abs(drop->pos_y + TILE_SIZE / 2 - feet_y) <= range;
     if (reachable && drop->zone == zones.get_mine_levels().front() &&
         drop->item.type == ITEM_CHEST) {
         std::uniform_int_distribution<uint16_t> gold(config.chests.min_gold,
@@ -581,12 +558,15 @@ ServerResponseDTO GameWorld::build_enemy_update(uint8_t zone) {
     return mine.build_enemy_update(zone);
 }
 
+std::set<uint8_t> GameWorld::take_flame_zones_changed() { return mine.take_flame_zones_changed(); }
+
 std::vector<ServerResponseDTO> GameWorld::build_night_faint_notices() const {
     std::vector<ServerResponseDTO> notices;
     for (const std::string& name: fainted_at_night) {
         ServerResponseDTO notice{};
         notice.domain = SERVER_IMPULSE;
         notice.action = CHAT_UPDATE;
+        notice.sub_action = PUBLIC_CHAT;
         notice.sender_name = name;
         notice.message = name + " se desmayo por no llegar a su cama a las 2:00";
         notices.push_back(notice);

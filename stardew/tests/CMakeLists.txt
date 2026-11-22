@@ -8,6 +8,7 @@ target_sources(taller_tests
         gift_test.cpp
         mineral_test.cpp
         combat_conditions_test.cpp
+        knockback_test.cpp
         game_saver_test.cpp
         cheat_test.cpp
         messages_test.cpp
@@ -37,6 +38,8 @@ target_sources(taller_tests
         ../server_src/game/model/enemies/vampire.cpp
         ../server_src/game/model/enemies/vampire_female.cpp
         ../server_src/game/model/enemies/vampire_male.cpp
+        ../server_src/game/model/enemies/skull.cpp
+        ../server_src/game/model/flame.cpp
         ../server_src/game/model/sets/combat_conditions.cpp
         ../server_src/game/game_saver.cpp
         # Protocolo del servidor

@@ -32,6 +32,7 @@ void Mine::refresh_levels(const std::map<uint16_t, Player>& players, std::mt1993
             std::erase_if(enemies, [zone](const auto& enemy) { return enemy->get_zone() == zone; });
             std::erase_if(fallen, [zone](const auto& enemy) { return enemy->get_zone() == zone; });
             std::erase_if(rocks, [zone](const auto& rock) { return rock->get_zone() == zone; });
+            std::erase_if(flames, [zone](const Flame& flame) { return flame.get_zone() == zone; });
         }
     }
 }
@@ -43,13 +44,70 @@ void Mine::update(int ticks, std::map<uint16_t, Player>& players, std::mt19937& 
     for (auto& enemy: enemies) {
         // Solo persiguen los que pegan cuerpo a cuerpo (la calavera no)
         const Player* target = enemy->melee_damage() > 0 ? chase_target(*enemy, players) : nullptr;
+        const uint8_t zone = enemy->get_zone();
+        auto can_stand = [this, zone](int tile_x, int tile_y) {
+            return can_stand_at(zone, tile_x, tile_y);
+        };
+        if (enemy->tick_stun(ticks))
+            continue;
         if (target)
-            enemy->chase(target->get_x(), target->get_y(), ticks, stop_distance, movement);
+            enemy->chase(target->get_x(), target->get_y(), ticks, stop_distance, movement,
+                         can_stand);
         else
-            enemy->wander(ticks, rng, movement);
+            enemy->wander(ticks, rng, movement, can_stand);
     }
     enemies_attack(ticks, players);
+    shoot_flames(players, rng);
+    move_flames(ticks, players);
     revive_fallen(ticks, players);
+}
+
+void Mine::shoot_flames(const std::map<uint16_t, Player>& players, std::mt19937& rng) {
+    for (auto& enemy: enemies) {
+        const Player* target = closest_player(*enemy, players, config.enemies.skull.shoot_range);
+        if (!target)
+            continue;
+        std::optional<Flame> flame =
+                enemy->try_shoot(target->get_x() + PLAYER_WIDTH / 2,
+                                 target->get_y() + PLAYER_HEIGHT / 2, next_flame_id, rng);
+        if (flame) {
+            flame_zones_changed.insert(flame->get_zone());
+            flames.push_back(*flame);
+        }
+    }
+}
+
+void Mine::move_flames(int ticks, std::map<uint16_t, Player>& players) {
+    std::erase_if(flames, [&](Flame& flame) {
+        flame.advance(ticks);
+        bool gone = flame.is_spent() || hits_wall(flame);
+        for (auto& [id, player]: players) {
+            if (gone)
+                break;
+            if (player.get_zone() != flame.get_zone() || player.is_unconscious() ||
+                !flame.hits(player.get_x() + PLAYER_WIDTH / 2, player.get_y() + PLAYER_HEIGHT / 2,
+                            config.enemies.skull.flame_hit_range))
+                continue;
+            player.decrease_hp(flame.get_damage());
+            hurt_players.insert(id);
+            hurt_in_room.insert(id);
+            gone = true;
+        }
+        if (gone)
+            flame_zones_changed.insert(flame.get_zone());
+        return gone;
+    });
+}
+
+bool Mine::hits_wall(const Flame& flame) const {
+    return !map.get_zone(flame.get_zone())
+                    .is_walkable(flame.get_x() / TILE_SIZE, flame.get_y() / TILE_SIZE);
+}
+
+std::set<uint8_t> Mine::take_flame_zones_changed() {
+    std::set<uint8_t> changed_zones = std::move(flame_zones_changed);
+    flame_zones_changed.clear();
+    return changed_zones;
 }
 
 void Mine::enemies_attack(int ticks, std::map<uint16_t, Player>& players) {
@@ -72,6 +130,10 @@ void Mine::enemies_attack(int ticks, std::map<uint16_t, Player>& players) {
     }
 }
 
+bool Mine::can_stand_at(uint8_t zone, int tile_x, int tile_y) const {
+    return map.get_zone(zone).is_walkable(tile_x, tile_y) && !has_rock_at(zone, tile_x, tile_y);
+}
+
 std::vector<PendingDrop> Mine::attack(Player& player, std::mt19937& rng, ServerResponseDTO& response,
                                       std::vector<KillInfo>& kills) {
     std::vector<PendingDrop> drops;
@@ -83,6 +145,15 @@ std::vector<PendingDrop> Mine::attack(Player& player, std::mt19937& rng, ServerR
             enemy->is_near(player.get_x(), player.get_y(), config.player.sword_range)) {
             enemy->take_damage(damage);
             hit = true;
+            if (!enemy->is_dead() && enemy->can_be_knocked_back()) {
+                const uint8_t zone = enemy->get_zone();
+                enemy->knock_back(player.get_x() + PLAYER_WIDTH / 2.0f,
+                                  player.get_y() + PLAYER_HEIGHT / 2.0f,
+                                  config.enemies.knockback_px, config.enemies.knockback_stun_ticks,
+                                  [this, zone](int tile_x, int tile_y) {
+                                      return can_stand_at(zone, tile_x, tile_y);
+                                  });
+            }
         }
     }
 
@@ -105,7 +176,6 @@ std::vector<PendingDrop> Mine::attack(Player& player, std::mt19937& rng, ServerR
 
     remove_dead_enemies();
     player.spend_energy(config.player.sword_energy_cost);
-    player.decrease_hp(config.player.sword_hp_cost);
     response.status = STATUS_OK;
     return drops;
 }
@@ -118,11 +188,15 @@ std::vector<PendingDrop> Mine::mine_rock(Player& player, std::mt19937& rng,
         response.message = "Solo se puede picar en la mina";
         return {};
     }
-    const auto [tile_x, tile_y] = player.facing_tile();
-    auto rock = std::find_if(rocks.begin(), rocks.end(), [&](const auto& r) {
-        return r->get_zone() == player.get_zone() && r->get_x() / TILE_SIZE == tile_x &&
-               r->get_y() / TILE_SIZE == tile_y;
-    });
+    auto rock = rocks.end();
+    for (const auto& [reach_x, reach_y]: player.reach_tiles()) {
+        rock = std::find_if(rocks.begin(), rocks.end(), [&](const auto& r) {
+            return r->get_zone() == player.get_zone() && r->get_x() / TILE_SIZE == reach_x &&
+                   r->get_y() / TILE_SIZE == reach_y;
+        });
+        if (rock != rocks.end())
+            break;
+    }
     if (rock == rocks.end()) {
         response.message = "No hay ninguna piedra adelante";
         return {};
@@ -151,7 +225,8 @@ std::vector<PendingDrop> Mine::mine_rock(Player& player, std::mt19937& rng,
         response.message = "El " + name + " se rompio y no dejo nada";
     }
     if ((*rock)->summons_orc_pack(rng)) {
-        spawner.spawn_orc_pack(map.get_zone(player.get_zone()), player.get_zone(), tile_x, tile_y,
+        spawner.spawn_orc_pack(map.get_zone(player.get_zone()), player.get_zone(),
+                               (*rock)->get_x() / TILE_SIZE, (*rock)->get_y() / TILE_SIZE,
                                spawner.roll_orc_pack_size(rng), next_enemy_id, rng, enemies);
         response.message += ". Aparecio una manada de orcos!";
     }
@@ -213,8 +288,13 @@ bool Mine::has_hurt_player_near(const Enemy& enemy,
 
 const Player* Mine::chase_target(const Enemy& enemy,
                                  const std::map<uint16_t, Player>& players) const {
+    return closest_player(enemy, players, config.enemies.movement.chase_radius);
+}
+
+const Player* Mine::closest_player(const Enemy& enemy, const std::map<uint16_t, Player>& players,
+                                   float range) const {
     const Player* target = nullptr;
-    float best_distance = config.enemies.movement.chase_radius;
+    float best_distance = range;
     for (const auto& [id, player]: players) {
         if (player.get_zone() != enemy.get_zone() || player.is_unconscious() ||
             player.is_sleeping_right_now())
@@ -243,6 +323,10 @@ std::vector<EntityDTO> Mine::to_entity_dtos(uint8_t zone) const {
         if (rock->get_zone() == zone)
             entities.push_back(rock->to_entity_dto());
     }
+    for (const Flame& flame: flames) {
+        if (flame.get_zone() == zone)
+            entities.push_back(flame.to_entity_dto());
+    }
     return entities;
 }
 
@@ -260,10 +344,21 @@ ServerResponseDTO Mine::build_enemy_update(uint8_t zone) {
         if (enemy->get_zone() == zone)
             dto.entities.push_back(enemy->to_entity_dto());
     }
+    for (const Flame& flame: flames) {
+        if (flame.get_zone() == zone)
+            dto.entities.push_back(flame.to_entity_dto());
+    }
     return dto;
 }
 
 const std::unordered_set<uint16_t>& Mine::get_hurt_players() const { return hurt_players; }
+
+bool Mine::has_rock_at(uint8_t zone, int tile_x, int tile_y) const {
+    return std::any_of(rocks.begin(), rocks.end(), [&](const auto& rock) {
+        return rock->get_zone() == zone && rock->get_x() / TILE_SIZE == tile_x &&
+               rock->get_y() / TILE_SIZE == tile_y;
+    });
+}
 
 bool Mine::survived_room(const Player& player) {
     const bool was_hurt = hurt_in_room.erase(player.get_id()) > 0;

@@ -19,6 +19,7 @@ constexpr int CHEST_RENDER_ID_OFFSET = 5000;
 constexpr int ANIMAL_RENDER_ID_OFFSET = 6000;
 constexpr int ROCK_RENDER_ID_OFFSET = 7000;
 constexpr int FURNITURE_RENDER_ID_OFFSET = 8000;
+constexpr int FLAME_RENDER_ID_OFFSET = 9000;
 
 constexpr uint8_t SOIL_COLOR_R = 110;
 constexpr uint8_t SOIL_COLOR_G = 70;
@@ -93,7 +94,8 @@ constexpr int SKIN_HAT_COLS = 12;
 constexpr int LOOT_DRAW_SIZE = 16;
 
 // Ruta de la fuente
-constexpr char CHAT_FONT_PATH[] = "assets/fonts/chat_font.ttf";
+constexpr char CHAT_FONT_PATH[] = "assets/fonts/PixelifySans.ttf";
+constexpr char CLOCK_FONT_PATH[] = "assets/fonts/chat_font.ttf";
 
 // Ruta del fondo
 constexpr char BACKGROUND_PATH[] = "assets/img/map/map.jpg";
@@ -135,19 +137,19 @@ constexpr int BAR_PADDING = 20;
 constexpr int FRAME_X = WINDOW_WIDTH - BAR_WIDTH - BAR_PADDING;
 constexpr int FRAME_Y = WINDOW_HEIGHT - BAR_HEIGHT - BAR_PADDING;
 
-// Recorte para la barra de energia
-constexpr int SOURCE_X_ENERGY = 6;
-constexpr int SOURCE_Y_ENERGY = 49;
-constexpr int SOURCE_WIDTH_ENERGY = 12;
-constexpr int SOURCE_HEIGHT_ENERGY = 67;
+// Recorte para la barra de energia (la de la derecha, con la "E")
+constexpr int SOURCE_X_ENERGY = 29;
+constexpr int SOURCE_Y_ENERGY = 22;
+constexpr int SOURCE_WIDTH_ENERGY = 11;
+constexpr int SOURCE_HEIGHT_ENERGY = 94;
 constexpr int FRAME_SOURCE_WIDTH_ENERGY = 43;
 constexpr int FRAME_SOURCE_HEIGHT_ENERGY = 119;
 
-// Recorte para la barra de vida
-constexpr int SOURCE_X_HP = 29;
-constexpr int SOURCE_Y_HP = 22;
-constexpr int SOURCE_WIDTH_HP = 11;
-constexpr int SOURCE_HEIGHT_HP = 94;
+// Recorte para la barra de vida (la de la izquierda, con la "H")
+constexpr int SOURCE_X_HP = 6;
+constexpr int SOURCE_Y_HP = 49;
+constexpr int SOURCE_WIDTH_HP = 12;
+constexpr int SOURCE_HEIGHT_HP = 67;
 constexpr int FRAME_SOURCE_WIDTH_HP = 43;
 constexpr int FRAME_SOURCE_HEIGHT_HP = 119;
 
@@ -280,6 +282,10 @@ constexpr SDL_Color ENEMY_HEALTH_BAR_RED = {220, 45, 40, 255};
 
 // Mobs: se dibuja el primer cuadro de su hoja al doble de tamano, como el jugador.
 constexpr int ENEMY_DRAW_SCALE = 3;
+constexpr char FLAME_SPRITE_PATH[] = "assets/img/Caverns/Enemies/Skull/fire/fire_skull.png";
+constexpr int FLAME_DRAW_SIZE = 24;
+constexpr Uint8 GREEN_FLAME_TINT_RED = 90;
+constexpr Uint8 GREEN_FLAME_TINT_BLUE = 90;
 constexpr int VAMPIRE_DEATH_FRAME_SIZE = 32;
 constexpr int VAMPIRE_DEATH_FRAME_LAST_X = 416;
 constexpr int VAMPIRE_DEATH_DRAW_SCALE = 2;

@@ -29,7 +29,8 @@ Enemy::Enemy(uint16_t id, uint8_t kind, uint8_t zone, uint16_t x, uint16_t y,
         moved(false),
         attack_cooldown(0),
         revive_ticks_left(0),
-        reviving(false) {}
+        reviving(false),
+        stun_ticks(0) {}
 
 uint8_t Enemy::get_zone() const { return this->zone; }
 uint16_t Enemy::get_x() const { return static_cast<uint16_t>(std::lround(this->x)); }
@@ -51,6 +52,39 @@ void Enemy::take_damage(uint16_t damage) {
 }
 
 void Enemy::on_death() {}
+
+bool Enemy::can_be_knocked_back() const { return true; }
+
+void Enemy::knock_back(float from_x, float from_y, float distance, int stun,
+                       const std::function<bool(int, int)>& can_stand) {
+    float dx = x + TILE_SIZE / 2.0f - from_x;
+    float dy = y + TILE_SIZE / 2.0f - from_y;
+    const float length = std::hypot(dx, dy);
+    if (length < 0.01f) {  // justo encima del jugador: lo empuja hacia abajo
+        dx = 0.0f;
+        dy = 1.0f;
+    } else {
+        dx /= length;
+        dy /= length;
+    }
+    for (int step = 0; step < static_cast<int>(distance); step++) {
+        const float from_step_x = x;
+        const float from_step_y = y;
+        set_position(x + dx, y + dy);
+        if (!stands_on_free_tile(can_stand)) {
+            set_position(from_step_x, from_step_y);
+            break;
+        }
+    }
+    stun_ticks = stun;
+}
+
+bool Enemy::tick_stun(int ticks) {
+    if (stun_ticks <= 0)
+        return false;
+    stun_ticks -= ticks;
+    return true;
+}
 
 uint16_t Enemy::get_id() const { return this->id; }
 
@@ -120,12 +154,27 @@ void Enemy::set_position(float new_x, float new_y) {
     y = new_y;
 }
 
-void Enemy::wander(int ticks, std::mt19937& rng, const EnemyMovementConfig& cfg) {
+bool Enemy::stands_on_free_tile(const std::function<bool(int, int)>& can_stand) const {
+    return can_stand((get_x() + TILE_SIZE / 2) / TILE_SIZE, (get_y() + TILE_SIZE / 2) / TILE_SIZE);
+}
+
+void Enemy::wander(int ticks, std::mt19937& rng, const EnemyMovementConfig& cfg,
+                   const std::function<bool(int, int)>& can_stand) {
     if (wait_ticks > 0) {
         wait_ticks -= ticks;
         return;
     }
-    if (move_towards(target_x, target_y, cfg.wander_speed * speed_factor() * ticks)) {
+    const float from_x = x;
+    const float from_y = y;
+    const bool arrived =
+            move_towards(target_x, target_y, cfg.wander_speed * speed_factor() * ticks);
+    if (!stands_on_free_tile(can_stand)) {
+        set_position(from_x, from_y);
+        target_x = x;
+        target_y = y;
+        return;
+    }
+    if (arrived) {
         std::uniform_int_distribution<int> wait(cfg.wander_min_wait_ticks,
                                                 cfg.wander_max_wait_ticks);
         std::uniform_real_distribution<float> offset(-cfg.wander_radius, cfg.wander_radius);
@@ -136,7 +185,7 @@ void Enemy::wander(int ticks, std::mt19937& rng, const EnemyMovementConfig& cfg)
 }
 
 void Enemy::chase(uint16_t px, uint16_t py, int ticks, float stop_distance,
-                  const EnemyMovementConfig& cfg) {
+                  const EnemyMovementConfig& cfg, const std::function<bool(int, int)>& can_stand) {
     wait_ticks = 0;
     target_x = spawn_x;
     target_y = spawn_y;
@@ -148,8 +197,12 @@ void Enemy::chase(uint16_t px, uint16_t py, int ticks, float stop_distance,
         direction = std::abs(dx) > std::abs(dy) ? (dx > 0 ? RIGHT : LEFT) : (dy > 0 ? DOWN : UP);
         return;
     }
+    const float from_x = x;
+    const float from_y = y;
     move_towards(px, py,
                  std::min(cfg.chase_speed * speed_factor() * ticks, distance - stop_distance));
+    if (!stands_on_free_tile(can_stand))
+        set_position(from_x, from_y);
 }
 
 EntityDTO Enemy::to_entity_dto() const {
@@ -163,4 +216,9 @@ EntityDTO Enemy::to_entity_dto() const {
     ent.hp = this->hp;
     ent.state = is_dead() ? ENTITY_STATE_REVIVING : ENTITY_STATE_IDLE;
     return ent;
+}
+
+std::optional<Flame> Enemy::try_shoot(uint16_t /*target_x*/, uint16_t /*target_y*/,
+                                      uint16_t& /*next_flame_id*/, std::mt19937& /*rng*/) {
+    return std::nullopt;
 }

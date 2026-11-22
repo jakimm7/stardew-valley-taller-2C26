@@ -98,6 +98,7 @@ constexpr uint8_t ENTITY_TYPE_ANIMAL = 6;
 constexpr uint8_t ENTITY_TYPE_ROCK = 7;
 // Mueble colocado en la casa. kind: el item del mueble (ITEM_TABLE...), width/height en px
 constexpr uint8_t ENTITY_TYPE_FURNITURE = 8;
+constexpr uint8_t ENTITY_TYPE_FLAME = 9;
 
 // Estados del jugador
 constexpr uint8_t ENTITY_STATE_IDLE = 0;
@@ -123,6 +124,10 @@ constexpr uint8_t CROP_STATE_SPROUT = 0;
 constexpr uint8_t CROP_STATE_GROWING = 1;
 constexpr uint8_t CROP_STATE_MATURE = 2;
 constexpr uint8_t CROP_STATE_WITHERED = 3;
+
+// Tipos de ENTITY_TYPE_FLAME
+constexpr uint8_t FLAME_BLUE = 0;
+constexpr uint8_t FLAME_GREEN = 1;
 
 // Tipos de ENTITY_TYPE_ANIMAL
 constexpr uint8_t ANIMAL_COW = 0;

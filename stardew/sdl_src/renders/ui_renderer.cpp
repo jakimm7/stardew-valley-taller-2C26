@@ -16,7 +16,8 @@ UIRenderer::UIRenderer(int id, SDL2pp::Renderer& renderer, TextureManager& textu
                        GameState& game_state):
         my_id(id),
         renderer(renderer),
-        clock_font(CHAT_FONT_PATH, CLOCK_FONT_SIZE),
+        clock_font(CLOCK_FONT_PATH, CLOCK_FONT_SIZE),
+        chat_font(CHAT_FONT_PATH, CLOCK_FONT_SIZE),
         texture_manager(texture_manager),
         game_state(game_state) {};
 
@@ -181,7 +182,7 @@ void UIRenderer::render_chat() const {
 // Dibuja el texto con fondo, cortado en varias lineas si no entra en CHAT_MAX_WIDTH, apoyado
 // sobre bottom_y (crece hacia arriba). Devuelve la y del borde de arriba del fondo.
 int UIRenderer::render_chat_box(const std::string& text, int bottom_y) const {
-    SDL2pp::Surface surface(TTF_RenderUTF8_Blended_Wrapped(clock_font.Get(), text.c_str(),
+    SDL2pp::Surface surface(TTF_RenderUTF8_Blended_Wrapped(chat_font.Get(), text.c_str(),
                                                            CHAT_COLOUR, CHAT_MAX_WIDTH));
     SDL2pp::Texture text_texture(renderer, surface);
     SDL2pp::Rect dst_rect(POS_X_CHAT, bottom_y - text_texture.GetHeight(), text_texture.GetWidth(),

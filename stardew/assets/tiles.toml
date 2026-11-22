@@ -143,8 +143,9 @@ y = 0
 w = 80
 h = 112
 foot_w = 5
-foot_h = 6
+foot_h = 7
 door_x = 3
+solid_area = { x = 0, y = 4, w = 5, h = 2 }
 solid = true
 unique = true
 zones = ["farm"]
@@ -168,15 +169,16 @@ color = [180, 120, 60]
 [[entities]]
 type = "market"
 name = "Market (Pierre's)"
-# Sale de PelicanTown_Buildings.png (80,176), con el techo completado a mano: en la hoja, la
-# clinica y la casa azul tapan esos bordes
 sheet = "Market/World/pierre_store.png"
 x = 0
 y = 0
 w = 160
 h = 162
 foot_w = 10
-foot_h = 4
+foot_h = 10
+door_x = 5
+door_w = 2
+solid_area = { x = 0, y = 4, w = 10, h = 6 }
 solid = true
 unique = true
 zones = ["town"]
@@ -191,7 +193,10 @@ y = 640
 w = 192
 h = 160
 foot_w = 12
-foot_h = 5
+foot_h = 10
+door_x = 5
+door_w = 2
+solid_area = { x = 0, y = 5, w = 12, h = 5 }
 solid = true
 unique = true
 zones = ["town"]
@@ -351,8 +356,6 @@ color = [140, 100, 180]
 [[tiles]]
 id = 5
 name = "Water"
-# Agua plana hecha con el centro de la arena recoloreado, y orillas reusando los bordes de
-# arena/tierra con los mismos azules (relleno y sombra de la orilla)
 sheet = "Farm/Environment/ground_01_16x16.png"
 x = 64
 y = 256
@@ -364,7 +367,7 @@ zones = ["farm", "town"]
 color = [74, 144, 214]
 recolor = [
     { from = [238, 161, 96], to = [74, 144, 214] },
-    { from = [216, 140, 90], to = [66, 132, 204] },
+        { from = [216, 140, 90], to = [66, 132, 204] },
     { from = [248, 188, 126], to = [96, 164, 226] },
 ]
 autotile = [
@@ -372,7 +375,7 @@ autotile = [
     { over = 1, block_x = 0, block_y = 192, inner_x = 0, inner_y = 64, recolor = [
         { from = [238, 161, 96], to = [74, 144, 214] },
         { from = [191, 121, 88], to = [44, 98, 168] },
-    { from = [216, 140, 90], to = [66, 132, 204] },
+        { from = [216, 140, 90], to = [66, 132, 204] },
         { from = [248, 188, 126], to = [96, 164, 226] },
     ] },
     # Contra el pasto oscuro: borde de tierra sobre pasto oscuro

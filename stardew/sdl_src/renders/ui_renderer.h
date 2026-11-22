@@ -13,6 +13,7 @@ private:
     int my_id;
     SDL2pp::Renderer& renderer;
     mutable SDL2pp::Font clock_font;
+    mutable SDL2pp::Font chat_font;
     TextureManager& texture_manager;
     GameState& game_state;
 

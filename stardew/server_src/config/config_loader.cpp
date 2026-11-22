@@ -73,7 +73,6 @@ PlayerConfig ConfigLoader::load_player() const {
     cfg.player_step = require<uint16_t>(section, "player_step");
     cfg.sword_damage = require<uint16_t>(section, "sword_damage");
     cfg.sword_range = require<uint16_t>(section, "sword_range");
-    cfg.sword_hp_cost = require<uint16_t>(section, "sword_hp_cost");
     cfg.sword_energy_cost = require<uint16_t>(section, "sword_energy_cost");
     cfg.shovel_energy_cost = require<uint16_t>(section, "shovel_energy_cost");
     cfg.watering_energy_cost = require<uint16_t>(section, "watering_energy_cost");
@@ -298,7 +297,21 @@ EnemiesConfig ConfigLoader::load_enemies() const {
     if (cfg.vampire_revive_ticks < 0)
         throw std::runtime_error("config: vampire_revive_ticks debe ser >= 0");
     cfg.vampire_revive_range = require<uint16_t>(section, "vampire_revive_range");
-    cfg.skull_flame_damage = require<uint16_t>(section["skull"], "flame_damage");
+    cfg.knockback_px = load_positive(section, "knockback_px");
+    cfg.knockback_stun_ticks = require<int>(section, "knockback_stun_ticks");
+    if (cfg.knockback_stun_ticks < 0)
+        throw std::runtime_error("config: knockback_stun_ticks debe ser >= 0");
+    auto skull = section["skull"];
+    cfg.skull.spawn_chance = load_chance(skull, "spawn_chance");
+    cfg.skull.shoot_range = require<uint16_t>(skull, "shoot_range");
+    cfg.skull.cooldown_ticks = require<int>(skull, "cooldown_ticks");
+    cfg.skull.flame_damage = require<uint16_t>(skull, "flame_damage");
+    cfg.skull.flame_speed = load_positive(skull, "flame_speed");
+    cfg.skull.flame_max_distance = load_positive(skull, "flame_max_distance");
+    cfg.skull.flame_hit_range = require<uint16_t>(skull, "flame_hit_range");
+    cfg.skull.green_flame_chance = load_chance(skull, "green_flame_chance");
+    if (cfg.skull.cooldown_ticks <= 0)
+        throw std::runtime_error("config: enemies.skull.cooldown_ticks debe ser mayor a 0");
     cfg.spawn.skeleton = load_spawn_count(section["spawn"]["skeleton"]);
     cfg.spawn.orc_packs = load_spawn_count(section["spawn"]["orc_packs"]);
     cfg.spawn.vampires = load_spawn_count(section["spawn"]["vampires"]);

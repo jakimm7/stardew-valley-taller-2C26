@@ -95,8 +95,10 @@ void InputHandler::pick_up_nearest_loot() {
     long best_distance = 0;
     const std::vector<LootDTO> loot = game_state.get_loot();
     for (const LootDTO& drop: loot) {
-        const long dx = drop.pos_x - me->second.x;
-        const long dy = drop.pos_y - me->second.y;
+        const long dx = (drop.pos_x + MapConstants::TILE_SIZE / 2) -
+                        (me->second.x + MapConstants::PLAYER_WIDTH / 2);
+        const long dy = (drop.pos_y + MapConstants::TILE_SIZE / 2) -
+                        (me->second.y + MapConstants::PLAYER_HEIGHT - MapConstants::TILE_SIZE / 2);
         const long distance = dx * dx + dy * dy;  // al cuadrado: alcanza para comparar
         if (nearest == nullptr || distance < best_distance) {
             nearest = &drop;
