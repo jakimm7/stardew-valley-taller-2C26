@@ -35,6 +35,10 @@ void MapCanvas::setTool(Tool tool) {
     active_tool = tool;
 }
 
+void MapCanvas::registerFencePieces(const std::array<QPixmap, FENCE_PIECE_COUNT>& pieces) {
+    fence_pieces = pieces;
+}
+
 void MapCanvas::registerTilePixmap(uint16_t tile_id, const QPixmap& pixmap) {
     tile_pixmaps[tile_id] = pixmap;
     update();
@@ -169,7 +173,11 @@ void MapCanvas::paintEvent(QPaintEvent* /*event*/) {
             drawGround(painter, x, y, rect);
 
             const uint16_t obj_id = active_zone->object_at(x, y);
-            if (obj_id != EMPTY_TILE && tile_pixmaps.contains(obj_id)) {
+            const bool fence = obj_id == FENCE_TILE_ID && !fence_pieces[0].isNull();
+            if (fence) {
+                painter.drawPixmap(
+                        rect, fence_pieces[static_cast<size_t>(fence_piece(*active_zone, x, y))]);
+            } else if (obj_id != EMPTY_TILE && tile_pixmaps.contains(obj_id)) {
                 painter.drawPixmap(rect, tile_pixmaps[obj_id]);
             }
             painter.setPen(QPen(QColor(0, 0, 0, 22), 1, Qt::SolidLine));

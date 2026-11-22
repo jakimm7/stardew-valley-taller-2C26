@@ -98,6 +98,9 @@ TileDef parse_tile(const toml::table& tbl) {
         def.walkable = TomlRead::read_bool(tbl, "walkable", true);
         def.zones = parse_zones(tbl);
         def.color = parse_color(tbl);
+        TomlRead::for_each_table(tbl, "recolor", "recolor", [&def](const toml::table& swap) {
+            def.recolor.push_back(ColorSwap{parse_rgb(swap, "from"), parse_rgb(swap, "to")});
+        });
         TomlRead::for_each_table(tbl, "autotile", "autotile", [&def](const toml::table& t) {
             def.autotiles.push_back(parse_autotile(t));
         });

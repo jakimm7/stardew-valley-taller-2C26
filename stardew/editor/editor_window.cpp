@@ -166,8 +166,18 @@ void EditorWindow::buildPixmaps() {
     SpriteLoader loader(QStringLiteral(ASSETS_DIR));
 
     for (const TileDef& def : catalog.tiles()) {
-        canvas->registerTilePixmap(def.id, to_cell(loader.crop(def.sprite, def.color)));
+        canvas->registerTilePixmap(
+                def.id, to_cell(loader.crop_at(def.sprite, def.sprite.x, def.sprite.y, def.color,
+                                               def.recolor)));
         registerAutotiles(loader, def);
+    }
+    if (const TileDef* fence = catalog.find_tile(FENCE_TILE_ID)) {
+        std::array<QPixmap, FENCE_PIECE_COUNT> pieces;
+        for (int i = 0; i < FENCE_PIECE_COUNT; i++) {
+            const SheetPoint origin = fence_piece_origin(static_cast<FencePiece>(i));
+            pieces[i] = to_cell(loader.crop_at(fence->sprite, origin.x, origin.y, fence->color, {}));
+        }
+        canvas->registerFencePieces(pieces);
     }
     for (const EntityDef& def : catalog.entities()) {
         canvas->registerEntityPixmap(QString::fromStdString(def.type), loader.crop(def.sprite, def.color));

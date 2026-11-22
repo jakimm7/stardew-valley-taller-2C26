@@ -58,6 +58,7 @@ struct TileDef {
     bool walkable = true;
     std::vector<ZoneKind> zones;
     Rgb color;
+    std::vector<ColorSwap> recolor;  // colores que se cambian en el sprite base
     std::vector<AutotileDef> autotiles;
 
     bool allowed_in(ZoneKind k) const { return std::find(zones.begin(), zones.end(), k) != zones.end(); }
