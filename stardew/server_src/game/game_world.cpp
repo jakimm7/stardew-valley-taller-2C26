@@ -136,10 +136,12 @@ void GameWorld::take_warp(uint16_t player_id, int previous_tile_x, int previous_
     if (warp == warps.end())
         return;
     const int destination = map.zone_index(warp->to_zone);
-    if (destination != -1)
-        change_zone(player_id, static_cast<uint8_t>(destination),
-                    static_cast<uint16_t>(warp->to_x * TILE_SIZE),
-                    static_cast<uint16_t>(warp->to_y * TILE_SIZE));
+    if (destination == -1)
+        return;
+    const int arrival_x = warp->to_x * TILE_SIZE + (TILE_SIZE - PLAYER_WIDTH) / 2;
+    const int arrival_y = std::max(0, warp->to_y * TILE_SIZE + TILE_SIZE - PLAYER_HEIGHT);
+    change_zone(player_id, static_cast<uint8_t>(destination), static_cast<uint16_t>(arrival_x),
+                static_cast<uint16_t>(arrival_y));
 }
 
 bool GameWorld::apply_cheat(uint16_t player_id, const OperationDTO& dto) {
