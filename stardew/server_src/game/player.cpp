@@ -108,8 +108,10 @@ std::vector<std::pair<int, int>> Player::reach_tiles() const {
     return {{tile_x, tile_y}, {tile_x, tile_y - 1}};
 }
 
-std::pair<int, int> Player::feet_center() const {
-    return {this->pos_x + PLAYER_WIDTH / 2, this->pos_y + PLAYER_HEIGHT - TILE_SIZE / 2};
+std::pair<int, int> Player::closest_body_point(int y) const {
+    const int head_y = this->pos_y + TILE_SIZE / 2;
+    const int feet_y = this->pos_y + PLAYER_HEIGHT - TILE_SIZE / 2;
+    return {this->pos_x + PLAYER_WIDTH / 2, std::clamp(y, head_y, feet_y)};
 }
 
 std::pair<int, int> Player::facing_tile() const {

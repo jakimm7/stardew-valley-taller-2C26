@@ -63,7 +63,7 @@ public:
     uint16_t get_gold() const { return gold; }
     std::pair<int, int> facing_tile() const;
     std::vector<std::pair<int, int>> reach_tiles() const;
-    std::pair<int, int> feet_center() const;
+    std::pair<int, int> closest_body_point(int y) const;
     const Inventory& get_inventory() const;
     Inventory& get_inventory() { return inventory; }
     std::optional<Item> get_item(size_t slot) const;
