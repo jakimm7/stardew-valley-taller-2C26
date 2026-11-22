@@ -13,7 +13,8 @@ Mine::Mine(const GameConfig& config, const WorldMap& map, const ZoneLayout& zone
         map(map),
         zones(zones),
         spawner(config.enemies),
-        rock_spawner(config.minerals) {}
+        rock_spawner(config.minerals),
+        trap_spawner(config.traps) {}
 
 void Mine::refresh_levels(const std::map<uint16_t, Player>& players, std::mt19937& rng) {
     const std::vector<uint8_t>& levels = zones.get_mine_levels();
@@ -27,11 +28,13 @@ void Mine::refresh_levels(const std::map<uint16_t, Player>& players, std::mt1993
                              enemies);
             rock_spawner.populate(map.get_zone(zone), zone, static_cast<int>(depth), next_rock_id,
                                   rng, rocks);
+            trap_spawner.populate(map.get_zone(zone), zone, next_trap_id, rng, traps);
             populated_levels.insert(zone);
         } else if (!occupied && populated_levels.erase(zone) > 0) {
             std::erase_if(enemies, [zone](const auto& enemy) { return enemy->get_zone() == zone; });
             std::erase_if(fallen, [zone](const auto& enemy) { return enemy->get_zone() == zone; });
             std::erase_if(rocks, [zone](const auto& rock) { return rock->get_zone() == zone; });
+            std::erase_if(traps, [zone](const auto& trap) { return trap->get_zone() == zone; });
             std::erase_if(flames, [zone](const Flame& flame) { return flame.get_zone() == zone; });
         }
     }
@@ -59,6 +62,7 @@ void Mine::update(int ticks, std::map<uint16_t, Player>& players, std::mt19937& 
     enemies_attack(ticks, players);
     shoot_flames(players, rng);
     move_flames(ticks, players);
+    update_traps(ticks, players);
     revive_fallen(ticks, players);
     count_skull_room_time(ticks, players);
 }
@@ -85,7 +89,7 @@ void Mine::shoot_flames(const std::map<uint16_t, Player>& players, std::mt19937&
                 enemy->try_shoot(target->get_x() + PLAYER_WIDTH / 2,
                                  target->get_y() + PLAYER_HEIGHT / 2, next_flame_id, rng);
         if (flame) {
-            flame_zones_changed.insert(flame->get_zone());
+            hazard_zones_changed.insert(flame->get_zone());
             flames.push_back(*flame);
         }
     }
@@ -108,9 +112,24 @@ void Mine::move_flames(int ticks, std::map<uint16_t, Player>& players) {
             gone = true;
         }
         if (gone)
-            flame_zones_changed.insert(flame.get_zone());
+            hazard_zones_changed.insert(flame.get_zone());
         return gone;
     });
+}
+
+void Mine::update_traps(int ticks, std::map<uint16_t, Player>& players) {
+    for (auto& trap: traps) {
+        if (trap->advance(ticks))
+            hazard_zones_changed.insert(trap->get_zone());
+        for (auto& [id, player]: players) {
+            if (player.get_zone() != trap->get_zone() || player.is_unconscious() ||
+                !trap->try_hit(id, player.get_x() + PLAYER_WIDTH / 2,
+                               player.get_y() + PLAYER_HEIGHT / 2))
+                continue;
+            player.decrease_hp(trap->get_damage());
+            hurt_players.insert(id);
+        }
+    }
 }
 
 bool Mine::hits_wall(const Flame& flame) const {
@@ -118,9 +137,9 @@ bool Mine::hits_wall(const Flame& flame) const {
                     .is_walkable(flame.get_x() / TILE_SIZE, flame.get_y() / TILE_SIZE);
 }
 
-std::set<uint8_t> Mine::take_flame_zones_changed() {
-    std::set<uint8_t> changed_zones = std::move(flame_zones_changed);
-    flame_zones_changed.clear();
+std::set<uint8_t> Mine::take_hazard_zones_changed() {
+    std::set<uint8_t> changed_zones = std::move(hazard_zones_changed);
+    hazard_zones_changed.clear();
     return changed_zones;
 }
 
@@ -329,6 +348,10 @@ std::vector<EntityDTO> Mine::to_entity_dtos(uint8_t zone) const {
     for (const Flame& flame: flames) {
         if (flame.get_zone() == zone)
             entities.push_back(flame.to_entity_dto());
+    }
+    for (const auto& trap: traps) {
+        if (trap->get_zone() == zone)
+            entities.push_back(trap->to_entity_dto());
     }
     return entities;
 }
