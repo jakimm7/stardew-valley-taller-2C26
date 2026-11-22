@@ -1,10 +1,10 @@
 #include "camera_renderer.h"
 
 #include <algorithm>
-#include <optional>
 #include <array>
 #include <chrono>
 #include <cmath>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -137,14 +137,9 @@ int CameraRenderer::crop_row(uint8_t seed) const {
     }
 }
 
-void CameraRenderer::set_color_entity(int id, SDL2pp::Texture& texture, EntityRender entity) const {
-    if ((id == my_id) || (entity.type == ENTITY_TYPE_NPC) || (entity.type == ENTITY_TYPE_MONSTER)) {
-        texture.SetColorMod(255, 255, 255);
-    } else if (id != my_id) {
-        texture.SetColorMod(255, 100, 100);
-    }
-
-    if (entity.state == ENTITY_STATE_UNCONSCIOUS || entity.hp == ENTITY_STATE_SLEEPING) {
+void CameraRenderer::set_color_entity(SDL2pp::Texture& texture, EntityRender entity) const {
+    texture.SetColorMod(255, 255, 255);
+    if (entity.state == ENTITY_STATE_UNCONSCIOUS || entity.state == ENTITY_STATE_SLEEPING) {
         texture.SetColorMod(150, 150, 150);
     }
 }
@@ -304,7 +299,7 @@ void CameraRenderer::render_map_entities(const Zone& zone, const SDL2pp::Rect& c
     }
 }
 
-void CameraRenderer::render_pj(EntityRender entity, int id, SDL2pp::Texture& texture,
+void CameraRenderer::render_pj(EntityRender entity, SDL2pp::Texture& texture,
                                const SDL2pp::Rect& camera) {
     int direction_row = render_direction(entity.direction);
 
@@ -314,7 +309,7 @@ void CameraRenderer::render_pj(EntityRender entity, int id, SDL2pp::Texture& tex
     SDL2pp::Rect dst_rect((entity.x) - camera.x, ((entity.y) + SPRITE_DRAW_OFFSET_Y) - camera.y,
                           SPRITE_DRAW_WIDTH, SPRITE_DRAW_HEIGHT);
 
-    set_color_entity(id, texture, entity);
+    set_color_entity(texture, entity);
 
     renderer.Copy(texture, src_rect, dst_rect);
 }
@@ -366,15 +361,11 @@ std::array<uint16_t, SKIN_LAYER_COUNT> CameraRenderer::skin_ids(
 // Jugador con su skin del lobby: 6 capas superpuestas, mirando hacia su direccion.
 // Los recortes son los mismos que usa SkinRender en el lobby, pero eligiendo la fila de la
 // direccion en vez de dibujar siempre de frente.
-void CameraRenderer::render_player(const EntityRender& player, int id, const SDL2pp::Rect& camera) {
+void CameraRenderer::render_player(const EntityRender& player, const SDL2pp::Rect& camera) {
     const std::array<uint16_t, SKIN_LAYER_COUNT> ids = skin_ids(player.skin);
 
-    // Tinte: los demas jugadores en rojo; dormidos o desmayados en gris
+    // Tinte: dormidos o desmayados en gris
     Uint8 tint_r = 255, tint_g = 255, tint_b = 255;
-    if (id != my_id) {
-        tint_g = 100;
-        tint_b = 100;
-    }
     if (player.state == ENTITY_STATE_UNCONSCIOUS || player.state == ENTITY_STATE_SLEEPING)
         tint_r = tint_g = tint_b = 150;
     if (is_damage_flash_active(player)) {
@@ -606,7 +597,13 @@ void CameraRenderer::render_animal(const EntityRender& animal, const SDL2pp::Rec
 
     auto texture = texture_manager.get_texture(cow ? PATH_COW : PATH_CHICKEN);
     texture->SetColorMod(255, 255, 255);
-    const SDL2pp::Rect source(0, row * frame_size, frame_size, frame_size);
+    const auto elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+                                    std::chrono::steady_clock::now().time_since_epoch())
+                                    .count();
+    const int column = is_walking(animal) ?
+                               static_cast<int>((elapsed_ms / ANIMAL_FRAME_MS) % ANIMAL_FRAMES) :
+                               0;
+    const SDL2pp::Rect source(column * frame_size, row * frame_size, frame_size, frame_size);
     const SDL2pp::Rect destination(animal.x - camera.x, animal.y - camera.y,
                                    frame_size * ANIMAL_DRAW_SCALE, frame_size * ANIMAL_DRAW_SCALE);
     renderer.Copy(
@@ -699,9 +696,8 @@ void CameraRenderer::render_selected_item(const EntityRender& player, const SDL2
     const auto elapsed = std::chrono::steady_clock::now() - swing_start;
     if (elapsed >= std::chrono::milliseconds(TOOL_SWING_MS))
         return;
-    const double progress =
-            std::chrono::duration_cast<std::chrono::milliseconds>(elapsed).count() /
-            static_cast<double>(TOOL_SWING_MS);
+    const double progress = std::chrono::duration_cast<std::chrono::milliseconds>(elapsed).count() /
+                            static_cast<double>(TOOL_SWING_MS);
     const double angle = base_angle - 70.0 * std::sin(progress * 3.141592653589793);
 
     renderer.Copy(*item_texture.texture,
@@ -718,10 +714,15 @@ void CameraRenderer::render_flame(const EntityRender& flame, const SDL2pp::Rect&
         texture->SetColorMod(GREEN_FLAME_TINT_RED, 255, GREEN_FLAME_TINT_BLUE);
     else
         texture->SetColorMod(255, 255, 255);
-    renderer.Copy(*texture, SDL2pp::NullOpt,
-                  SDL2pp::Rect(flame.x - camera.x - FLAME_DRAW_SIZE / 2,
-                               flame.y - camera.y - FLAME_DRAW_SIZE / 2, FLAME_DRAW_SIZE,
-                               FLAME_DRAW_SIZE));
+    const auto elapsed_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+                                    std::chrono::steady_clock::now().time_since_epoch())
+                                    .count();
+    const bool flicker = (elapsed_ms / FLAME_FLICKER_MS + flame.id) % 2 == 1;
+    const int size = FLAME_DRAW_SIZE + (flicker ? FLAME_PULSE_PX : 0);
+    renderer.Copy(
+            *texture, SDL2pp::NullOpt,
+            SDL2pp::Rect(flame.x - camera.x - size / 2, flame.y - camera.y - size / 2, size, size),
+            0.0, SDL2pp::NullOpt, flicker ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
 }
 
 void CameraRenderer::render_rock(const EntityRender& rock, const SDL2pp::Rect& camera) {
@@ -843,7 +844,7 @@ void CameraRenderer::render() {
         const int id = entry.id;
         const EntityRender& entity = *entry.entity;
         if (entity.type == ENTITY_TYPE_PLAYER) {
-            render_player(entity, id, camera);
+            render_player(entity, camera);
             if (id == my_id)
                 render_selected_item(entity, camera);
         } else if (entity.type == ENTITY_TYPE_MONSTER) {
@@ -855,7 +856,7 @@ void CameraRenderer::render() {
         } else if (entity.type == ENTITY_TYPE_NPC) {
             // texture_path_for_entity elige por id: solo vale para los NPC (ids 0 a 3)
             auto textura = texture_manager.get_texture(texture_path_for_entity(entity));
-            render_pj(entity, id, *textura, camera);
+            render_pj(entity, *textura, camera);
         }
     }
 

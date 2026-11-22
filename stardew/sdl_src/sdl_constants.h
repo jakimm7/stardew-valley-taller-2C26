@@ -302,6 +302,8 @@ constexpr int ENEMY_DRAW_SCALE = 3;
 constexpr int ENEMY_FRAME_MS = 120;
 constexpr char FLAME_SPRITE_PATH[] = "assets/img/Caverns/Enemies/Skull/fire/fire_skull.png";
 constexpr int FLAME_DRAW_SIZE = 24;
+constexpr int FLAME_FLICKER_MS = 90;
+constexpr int FLAME_PULSE_PX = 4;
 constexpr Uint8 GREEN_FLAME_TINT_RED = 90;
 constexpr Uint8 GREEN_FLAME_TINT_BLUE = 90;
 constexpr int VAMPIRE_DEATH_FRAME_SIZE = 32;
@@ -339,6 +341,8 @@ constexpr char PATH_CHICKEN[] = "assets/img/Farm/Animals/Chicken Blonde Green.pn
 constexpr int COW_FRAME_SIZE = 32;
 constexpr int CHICKEN_FRAME_SIZE = 16;
 constexpr int ANIMAL_DRAW_SCALE = 2;
+constexpr int ANIMAL_FRAMES = 4;
+constexpr int ANIMAL_FRAME_MS = 160;
 constexpr int ANIMAL_READY_MARKER_SIZE = 16;
 
 // Ventana de pausa
