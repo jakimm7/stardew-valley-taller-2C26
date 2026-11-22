@@ -94,7 +94,8 @@ constexpr int SKIN_HAT_COLS = 12;
 constexpr int LOOT_DRAW_SIZE = 16;
 
 // Ruta de la fuente
-constexpr char CHAT_FONT_PATH[] = "assets/fonts/chat_font.ttf";
+constexpr char CHAT_FONT_PATH[] = "assets/fonts/PixelifySans.ttf";
+constexpr char CLOCK_FONT_PATH[] = "assets/fonts/chat_font.ttf";
 
 // Ruta del fondo
 constexpr char BACKGROUND_PATH[] = "assets/img/map/map.jpg";
