@@ -15,9 +15,6 @@ using namespace Protocol_constants;
 using namespace MapConstants;
 
 namespace {
-constexpr int FEET_HEIGHT = 12;
-constexpr int FEET_INSET_X = 6;
-
 ServerResponseDTO combat_notice(uint16_t player_id, const std::string& message) {
     ServerResponseDTO notice{};
     notice.domain = SERVER_IMPULSE;

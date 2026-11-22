@@ -346,10 +346,12 @@ void CameraRenderer::render_entities_in_front(const Zone& zone,
                                       character.type == ENTITY_TYPE_ANIMAL;
             if (!is_character)
                 continue;
+            // Con la misma caja de pies con la que choca en el servidor: pegado a una pared, el
+            // borde del sprite se mete en el dibujo del edificio pero no por eso esta detras
             const int feet_y = character.y + PLAYER_HEIGHT;
             const bool behind = feet_y <= base_y;
-            const bool overlaps = character.x < area.x + area.w &&
-                                  character.x + PLAYER_WIDTH > area.x &&
+            const bool overlaps = character.x + FEET_INSET_X < area.x + area.w &&
+                                  character.x + PLAYER_WIDTH - FEET_INSET_X > area.x &&
                                   character.y < area.y + area.h && feet_y > area.y;
             if (behind && overlaps) {
                 render_map_entity(placed, camera);
