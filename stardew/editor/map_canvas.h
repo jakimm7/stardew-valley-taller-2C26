@@ -92,6 +92,11 @@ private:
     bool cellAt(const QPoint& pos, int& grid_x, int& grid_y) const;
     void applyToolAt(int x_pixels, int y_pixels);
     void eraseAt(int grid_x, int grid_y);
+    // Borra con el click derecho, una sola vez por celda en cada arrastre: si no, al pasar varias
+    // veces sobre la misma celda se borraria el objeto y despues tambien el suelo.
+    void eraseDragAt(const QPoint& pos);
+    int last_erased_x = -1;
+    int last_erased_y = -1;
     std::string generateNextEntityId(const std::string& type_prefix) const;
     QRect spriteRect(const EntityPlacement& e) const;
     void drawGround(QPainter& painter, int x, int y, const QRect& rect) const;

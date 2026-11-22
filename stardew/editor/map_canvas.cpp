@@ -342,13 +342,22 @@ void MapCanvas::mousePressEvent(QMouseEvent* event) {
     if (event->button() == Qt::LeftButton) {
         applyToolAt(event->pos().x(), event->pos().y());
     } else if (event->button() == Qt::RightButton) {
-        int gx = 0;
-        int gy = 0;
-        if (cellAt(event->pos(), gx, gy)) {
-            eraseAt(gx, gy);
-            update();
-        }
+        last_erased_x = -1;
+        last_erased_y = -1;
+        eraseDragAt(event->pos());
     }
+}
+
+void MapCanvas::eraseDragAt(const QPoint& pos) {
+    int gx = 0;
+    int gy = 0;
+    if (!cellAt(pos, gx, gy) || (gx == last_erased_x && gy == last_erased_y))
+        return;
+    last_erased_x = gx;
+    last_erased_y = gy;
+    eraseAt(gx, gy);
+    updateCanvasSize();
+    update();
 }
 
 void MapCanvas::mouseMoveEvent(QMouseEvent* event) {
@@ -361,6 +370,8 @@ void MapCanvas::mouseMoveEvent(QMouseEvent* event) {
 
     if (event->buttons() & Qt::LeftButton && active_tool != Tool::Entity) {
         applyToolAt(event->pos().x(), event->pos().y());
+    } else if (event->buttons() & Qt::RightButton) {
+        eraseDragAt(event->pos());
     } else {
         update();
     }
