@@ -12,7 +12,7 @@ InventoryRenderer::InventoryRenderer(int id, SDL2pp::Renderer& renderer,
         renderer(renderer),
         texture_manager(texture_manager),
         game_state(game_state),
-        quantity_font(CHAT_FONT_PATH, 11) {}
+        quantity_font(CHAT_FONT_PATH, INVENTORY_QUANTITY_SIZE) {}
 
 void InventoryRenderer::render_inventory_bar() const {
     auto inventory_bar = texture_manager.get_texture(INVENTORY_BAR);

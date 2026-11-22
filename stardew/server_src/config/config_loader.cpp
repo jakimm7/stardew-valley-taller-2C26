@@ -497,6 +497,9 @@ CommunityCenterConfig ConfigLoader::load_community_center() const {
     cfg.combat.skeletons = require_quantity(combat, "combat", "skeletons");
     cfg.combat.orcs = require_quantity(combat, "combat", "orcs");
     cfg.combat.stats_bonus_percent = require<uint8_t>(combat, "stats_bonus_percent");
+    cfg.combat.skull_room_ticks = require<int>(combat, "skull_room_ticks");
+    if (cfg.combat.skull_room_ticks <= 0)
+        throw std::runtime_error("config: community_center.combat.skull_room_ticks debe ser positivo");
 
     auto money = section["money"];
     cfg.money.gold = require<uint16_t>(money, "gold");

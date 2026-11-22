@@ -230,6 +230,7 @@ reward_chickens = 2
 skeletons = 3
 orcs = 4
 stats_bonus_percent = 25
+skull_room_ticks = 900
 
 [community_center.money]
 gold = 10000

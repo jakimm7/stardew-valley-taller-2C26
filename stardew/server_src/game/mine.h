@@ -41,6 +41,7 @@ private:
     std::set<uint8_t> flame_zones_changed;
     std::unordered_set<uint16_t> hurt_players;
     std::unordered_set<uint16_t> hurt_in_room;
+    std::map<uint16_t, int> skull_room_ticks;
     bool changed = false;
 
     void enemies_attack(int ticks, std::map<uint16_t, Player>& players);
@@ -49,6 +50,8 @@ private:
     void remove_dead_enemies();
     uint8_t depth_of(uint8_t zone) const;
     void revive_fallen(int ticks, const std::map<uint16_t, Player>& players);
+    void count_skull_room_time(int ticks, const std::map<uint16_t, Player>& players);
+    bool has_skull(uint8_t zone) const;
     bool has_hurt_player_near(const Enemy& enemy,
                               const std::map<uint16_t, Player>& players) const;
     void shoot_flames(const std::map<uint16_t, Player>& players, std::mt19937& rng);

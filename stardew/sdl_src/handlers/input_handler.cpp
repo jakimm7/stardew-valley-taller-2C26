@@ -219,6 +219,11 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
                 .domain = INTERACT, .action = COMMUNITY_CENTER, .sub_action = CC_CLAIM});
         return;
     }
+    if (event.key.keysym.sym == SDLK_i) {
+        outgoing.push(OperationDTO{
+                .domain = INTERACT, .action = COMMUNITY_CENTER, .sub_action = CC_START_COMBAT});
+        return;
+    }
     if (event.key.keysym.sym == SDLK_g) {
         outgoing.push(OperationDTO{
                 .domain = INTERACT, .action = COMMUNITY_CENTER, .sub_action = CC_DONATE_GOLD});

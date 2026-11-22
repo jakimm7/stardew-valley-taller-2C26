@@ -33,6 +33,8 @@ std::optional<std::string> CombatSet::with_ready_notice(std::optional<std::strin
 }
 
 std::optional<std::string> CombatSet::record_kill(const KillInfo& kill) {
+    if (!started)
+        return std::nullopt;
     for (auto& condition: conditions) {
         if (std::optional<std::string> notice = condition->record_kill(kill))
             return with_ready_notice(notice);
@@ -41,6 +43,8 @@ std::optional<std::string> CombatSet::record_kill(const KillInfo& kill) {
 }
 
 std::optional<std::string> CombatSet::record_room_survived(uint16_t player_id) {
+    if (!started)
+        return std::nullopt;
     for (auto& condition: conditions) {
         if (std::optional<std::string> notice = condition->record_room_survived(player_id))
             return with_ready_notice(notice);
@@ -48,8 +52,15 @@ std::optional<std::string> CombatSet::record_room_survived(uint16_t player_id) {
     return std::nullopt;
 }
 
+bool CombatSet::start() {
+    if (started)
+        return false;
+    started = true;
+    return started;
+}
+
 bool CombatSet::claim() {
-    if (claimed || !conditions_met())
+    if (!started || claimed || !conditions_met())
         return false;
     claimed = true;
     return true;
@@ -68,7 +79,9 @@ std::string CombatSet::progress_text() const {
             text += ", ";
         text += condition->progress_text();
     }
-    if (!claimed && conditions_met())
+    if (!started)
+        text += " (sin empezar)";
+    else if (!claimed && conditions_met())
         text += " (listo para reclamar)";
     return text;
 }
@@ -77,6 +90,7 @@ std::vector<uint32_t> CombatSet::progress() const {
     std::vector<uint32_t> saved{claimed ? SET_COMPLETED : SET_PENDING};
     for (const auto& condition: conditions)
         saved.push_back(condition->is_complete() ? SET_COMPLETED : SET_PENDING);
+    saved.push_back(started ? SET_COMPLETED : SET_PENDING);
     return saved;
 }
 
@@ -86,4 +100,7 @@ void CombatSet::restore(const std::vector<uint32_t>& progress) {
     claimed = progress[0] == SET_COMPLETED;
     const size_t count = std::min(progress.size() - 1, conditions.size());
     for (size_t i = 0; i < count; i++) conditions[i]->restore(progress[i + 1] == SET_COMPLETED);
+    started = claimed ||
+              (progress.size() > conditions.size() + 1 &&
+               progress[conditions.size() + 1] == SET_COMPLETED);
 }

@@ -1028,6 +1028,13 @@ ServerResponseDTO GameWorld::community_center_action(uint16_t player_id, const O
         } else {
             response.message = "No hay ningun set listo para reclamar";
         }
+    } else if (dto.sub_action == CC_START_COMBAT) {
+        if (community_center.start_combat()) {
+            response.status = STATUS_OK;
+            response.message = "Empezo la busqueda del set de pelea";
+        } else {
+            response.message = "El set de pelea ya estaba empezado";
+        }
     } else if (dto.sub_action == CC_DONATE_GOLD) {
         RewardContext context(players, animals, market, rng);
         if (community_center.donate_gold(player, context)) {

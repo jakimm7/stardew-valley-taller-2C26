@@ -30,6 +30,7 @@ struct CombatSetConfig {
     uint8_t skeletons;
     uint8_t orcs;
     uint8_t stats_bonus_percent;
+    int skull_room_ticks;
 };
 
 struct MoneySetConfig {
