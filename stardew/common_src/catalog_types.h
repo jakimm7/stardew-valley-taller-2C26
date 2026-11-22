@@ -73,6 +73,8 @@ struct EntityDef {
     int foot_h = 1;
     bool solid = true;
     bool unique = false;
+    int door_x = -1;
+    int door_column() const { return door_x >= 0 ? door_x : foot_w / 2; }
     std::vector<ZoneKind> zones;
     Rgb color;
 

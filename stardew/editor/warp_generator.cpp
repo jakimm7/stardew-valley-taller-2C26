@@ -6,7 +6,7 @@
 
 #include <stdexcept>
 
-WarpGenerator::WarpGenerator(WorldMap& world) : world(world) {}
+WarpGenerator::WarpGenerator(WorldMap& world, const TileCatalog& catalog) : world(world), catalog(catalog) {}
 
 Zone& WarpGenerator::zone(const std::string& id) {
     Zone* z = world.find_zone(id);
@@ -29,7 +29,12 @@ const EntityPlacement& WarpGenerator::entity(const Zone& zone, const std::string
     throw std::logic_error("WarpGenerator: falta '" + type + "' en '" + zone.get_id() + "'");
 }
 
-std::pair<int, int> WarpGenerator::arrival(const Zone& zone, const EntityPlacement& e) {
+int WarpGenerator::door_x(const EntityPlacement& e) const {
+    const EntityDef* def = catalog.find_entity(e.type);
+    return e.x + (def ? def->door_column() : e.w / 2);
+}
+
+std::pair<int, int> WarpGenerator::arrival(const Zone& zone, const EntityPlacement& e) const{
     const std::pair<int, int> below{door_x(e), e.y + e.h};
     const std::pair<int, int> candidates[] = {
             below, {door_x(e), e.y - 1}, {e.x - 1, door_y(e)}, {e.x + e.w, door_y(e)}};

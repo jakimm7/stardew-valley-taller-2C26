@@ -374,7 +374,7 @@ void EditorWindow::exportToml() {
             }
         };
         compute_collisions();
-        WarpGenerator(world).generate();
+        WarpGenerator(world, catalog).generate();
         compute_collisions();
         errors = MapValidator(world).validate_with_catalog(catalog);
     }

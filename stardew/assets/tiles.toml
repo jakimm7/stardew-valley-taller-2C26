@@ -141,6 +141,7 @@ w = 80
 h = 112
 foot_w = 5
 foot_h = 6
+door_x = 3
 solid = true
 unique = true
 zones = ["farm"]

@@ -319,7 +319,7 @@ void MapCanvas::applyToolAt(int x_pixels, int y_pixels) {
         try {
             active_zone->place_entity(placed);
             if (placed.type == CABIN) {  // la granja arranca delante de la puerta
-                const int sx = std::clamp(grid_x + placed.w / 2, 0, active_zone->get_cols() - 1);
+                const int sx = std::clamp(grid_x + current_entity.door_column(), 0, active_zone->get_cols() - 1);
                 const int sy = std::clamp(grid_y + placed.h, 0, active_zone->get_rows() - 1);
                 active_zone->set_spawn(sx, sy);
             }
