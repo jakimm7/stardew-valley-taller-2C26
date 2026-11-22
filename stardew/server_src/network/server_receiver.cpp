@@ -18,6 +18,8 @@ void ServerReceiver::run() {
         while (should_keep_running() && handler.handle(protocol.receive_operation())) {}
     } catch (const ConnectionClosed&) {
         // El cliente se fue (o cerramos nosotros): salida normal.
+    } catch (const ClosedQueue&){
+        // Desconexión por mala conectividad
     } catch (const ProtocolError& e) {
         std::cerr << "Cliente " << client_id << " desconectado: " << e.what() << "\n";
     } catch (const std::exception& e) {

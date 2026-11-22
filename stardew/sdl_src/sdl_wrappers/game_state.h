@@ -26,6 +26,7 @@ private:
     std::optional<MerchantDialog> merchant_dialog;
 
     size_t selected_inventory_slot = 0;
+    std::optional<int> selected_furniture;  // clave en `entities` del mueble o cama a mover
     std::chrono::steady_clock::time_point tool_swing_start{};
 
     std::unordered_map<int, std::vector<InventorySlotDTO>> players_inventories;
@@ -122,6 +123,8 @@ public:
 
     void set_selected_inventory_slot(size_t slot);
     size_t get_selected_inventory_slot();
+    void set_selected_furniture(std::optional<int> render_id);
+    std::optional<int> get_selected_furniture() const;
     void start_tool_swing();
     std::chrono::steady_clock::time_point get_tool_swing_start() const;
 

@@ -31,6 +31,7 @@ private:
     void set_interact_merchant_handler(const ServerResponseDTO& response);
     void set_interact_inventory_handler(const ServerResponseDTO& response);
     void set_interact_bed_handler(const ServerResponseDTO& response);
+    void set_interact_decoration_handler(const ServerResponseDTO& response);
     void set_interact_player_handler(const ServerResponseDTO& response);
     void set_interact_handler();
 

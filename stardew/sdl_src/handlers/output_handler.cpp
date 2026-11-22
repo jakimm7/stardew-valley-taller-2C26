@@ -122,6 +122,14 @@ void OutputHandler::set_interact_bed_handler(const ServerResponseDTO& response) 
     }
 }
 
+void OutputHandler::set_interact_decoration_handler(const ServerResponseDTO& response) {
+    if (response.action == DECORATION) {
+        game_state.update_inventory(my_id, response.items);
+        if (!response.message.empty())
+            game_state.add_chat_message(response.message);
+    }
+}
+
 void OutputHandler::set_interact_player_handler(const ServerResponseDTO& response) {
     if (response.action == PLAYER) {
         game_state.update_inventory(my_id, response.items);
@@ -143,6 +151,7 @@ void OutputHandler::set_interact_handler() {
         set_interact_inventory_handler(response);
         set_interact_bed_handler(response);
         set_interact_player_handler(response);
+        set_interact_decoration_handler(response);
         return;
     };
 }

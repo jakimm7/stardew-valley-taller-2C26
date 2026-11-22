@@ -1,6 +1,7 @@
 #include "camera_renderer.h"
 
 #include <algorithm>
+#include <optional>
 #include <array>
 #include <chrono>
 #include <cmath>
@@ -56,6 +57,26 @@ void CameraRenderer::render_bed(const EntityRender& bed, const SDL2pp::Rect& cam
     SDL2pp::Rect src_rect(BED_SRC_X, BED_SRC_Y, BED_SRC_W, BED_SRC_H);
     SDL2pp::Rect dst_rect(bed.x - camera.x, bed.y - camera.y, bed.width, bed.height);
     renderer.Copy(*textura, src_rect, dst_rect);
+}
+
+// El sprite se escala x2 (16 px del tileset = 1 baldosa) y se apoya sobre la base del mueble,
+// como las entidades del mapa: puede sobresalir hacia arriba de la baldosa que ocupa.
+void CameraRenderer::render_furniture(const EntityRender& furniture, const SDL2pp::Rect& camera) {
+    const ItemTexture sprite = texture_manager.get_item_texture(furniture.kind);
+    sprite.texture->SetColorMod(255, 255, 255);
+    const int width = std::max(furniture.width, sprite.source.w * 2);
+    const int height = std::max(furniture.height, sprite.source.h * 2);
+    const SDL2pp::Rect destination(furniture.x + (furniture.width - width) / 2 - camera.x,
+                                   furniture.y + furniture.height - height - camera.y, width,
+                                   height);
+    renderer.Copy(*sprite.texture, sprite.source, destination);
+}
+
+void CameraRenderer::render_selection(const EntityRender& entity, const SDL2pp::Rect& camera) {
+    renderer.SetDrawColor(FURNITURE_SELECTED_COLOR[0], FURNITURE_SELECTED_COLOR[1],
+                          FURNITURE_SELECTED_COLOR[2], 255);
+    renderer.DrawRect(
+            SDL2pp::Rect(entity.x - camera.x, entity.y - camera.y, entity.width, entity.height));
 }
 
 void CameraRenderer::render_soil(const EntityRender& soil, const SDL2pp::Rect& camera) {
@@ -623,8 +644,22 @@ void CameraRenderer::render() {
             render_soil(entity, camera);
 
     for (const auto& [id, entity]: entities)
+        if (entity.type == ENTITY_TYPE_FURNITURE && entity.kind == ITEM_RUG)
+            render_furniture(entity, camera);
+
+    for (const auto& [id, entity]: entities)
         if (entity.type == ENTITY_TYPE_BED)
             render_bed(entity, camera);
+
+    for (const auto& [id, entity]: entities)
+        if (entity.type == ENTITY_TYPE_FURNITURE && entity.kind != ITEM_RUG)
+            render_furniture(entity, camera);
+
+    if (const std::optional<int> selected = game_state.get_selected_furniture()) {
+        auto entity = entities.find(*selected);
+        if (entity != entities.end())
+            render_selection(entity->second, camera);
+    }
 
     for (const auto& [id, entity]: entities)
         if (entity.type == ENTITY_TYPE_ROCK)

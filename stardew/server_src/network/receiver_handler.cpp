@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "../../common_src/protocol_constants.h"
+#include "../../common_src/protocol_error.h"
 
 using namespace Protocol_constants;
 
@@ -18,27 +19,28 @@ ReceiverHandler::ReceiverHandler(GamesManager& games, Queue<ServerResponseDTO>& 
 
     settings_actions[EXIT_GAME] = [this](const OperationDTO&) {
         leave_game();
-        send_settings_response(EXIT_GAME, 0);
+        send_settings_response(EXIT_GAME);
     };
 
-    settings_actions[PAUSE_GAME] = [this](const OperationDTO& operation) {
-        session->push_command(PlayerOperation{player_id, operation});
-    };
-    settings_actions[RESUME_GAME] = [this](const OperationDTO& operation) {
-        session->push_command(PlayerOperation{player_id, operation});
-    };
+    for (uint8_t action: {PAUSE_GAME, RESUME_GAME}) {
+        settings_actions[action] = [this](const OperationDTO& operation_dto) {
+            session->push_command(PlayerOperation{player_id, operation_dto});
+        };
+    }
 }
 
 bool ReceiverHandler::handle(OperationDTO operation) {
+    if (operation.domain == SESSION_ADMIN && operation.action == EXIT_CLIENT)
+        return false;
+
     if (session != nullptr) {
-        handle_game_message(std::move(operation));
+        if (operation.domain != SESSION_ADMIN)
+            handle_game_message(std::move(operation));
         return true;
     }
+
     if (operation.domain != SESSION_ADMIN)
         return true;  // en el lobby solo se aceptan mensajes de SESSION_ADMIN
-
-    if (operation.action == EXIT_CLIENT)
-        return false;  // el cliente se va desde el lobby: termina el loop
 
     if (std::optional<JoinedGame> joined = lobby.handle(operation)) {
         session = joined->session;
@@ -59,7 +61,10 @@ void ReceiverHandler::disconnect() {
 
 void ReceiverHandler::handle_game_message(OperationDTO operation) {
     if (operation.domain == SETTINGS) {
-        settings_actions.at(operation.action)(operation);
+        auto it = settings_actions.find(operation.action);
+        if (it == settings_actions.end())
+            throw ProtocolError::unknown_action(SETTINGS, operation.action);
+        it->second(operation);
         return;
     }
     session->push_command(PlayerOperation{player_id, std::move(operation)});
@@ -74,12 +79,11 @@ void ReceiverHandler::enable_multiplayer() {
     outgoing.push(response);
 }
 
-void ReceiverHandler::send_settings_response(uint8_t action, uint8_t sub_action) {
+void ReceiverHandler::send_settings_response(uint8_t action) {
     ServerResponseDTO response{};
     response.domain = SETTINGS;
     response.action = action;
     response.status = STATUS_OK;
-    response.sub_action = sub_action;
     outgoing.push(response);
 }
 

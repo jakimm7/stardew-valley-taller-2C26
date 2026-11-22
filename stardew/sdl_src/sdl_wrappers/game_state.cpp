@@ -401,6 +401,16 @@ std::vector<InventorySlotDTO> GameState::get_chest_inventory() {
     return chest_inventory;
 }
 
+void GameState::set_selected_furniture(std::optional<int> render_id) {
+    std::lock_guard<std::mutex> lock(m);
+    selected_furniture = render_id;
+}
+
+std::optional<int> GameState::get_selected_furniture() const {
+    std::lock_guard<std::mutex> lock(m);
+    return selected_furniture;
+}
+
 void GameState::set_selected_inventory_slot(size_t slot) {
     std::lock_guard<std::mutex> lock(m);
     selected_inventory_slot = slot;

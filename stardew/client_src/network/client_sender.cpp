@@ -25,6 +25,6 @@ void ClientSender::send_message_handler(const OperationDTO& operation_dto) {
     try {
         protocol_client.send_operation(operation_dto);
     } catch (const ProtocolError& e) {
-        std::cerr << "Discarted message: " << e.what() << "\n";
+        std::cerr << "Discarded message: " << e.what() << "\n";
     }
 }

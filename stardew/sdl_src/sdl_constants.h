@@ -158,6 +158,14 @@ constexpr int BED_SRC_Y = 1024;
 constexpr int BED_SRC_W = 32;
 constexpr int BED_SRC_H = 64;
 
+// Recortes de los muebles de decoracion en Tilesets_Furniture.png (x, y, ancho, alto)
+constexpr int TABLE_SRC[] = {0, 569, 32, 39};
+constexpr int CHAIR_SRC[] = {0, 0, 16, 32};
+constexpr int LAMP_SRC[] = {50, 733, 13, 34};
+constexpr int PLANT_SRC[] = {0, 688, 15, 32};
+constexpr int RUG_SRC[] = {176, 720, 48, 32};
+constexpr int FURNITURE_SELECTED_COLOR[] = {255, 220, 80};
+
 // Ruta del reloj
 constexpr char CLOCK_HAND[] = "assets/img/Clock/hand.png";
 constexpr char CLOCK[] = "assets/img/Clock/clock_base.png";

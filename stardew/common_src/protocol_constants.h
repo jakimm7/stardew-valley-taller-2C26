@@ -58,7 +58,6 @@ constexpr uint8_t BED_MOVE = 2;  // mueve la cama propia (target_id no se usa)
 // Targets del dominio de CHAT
 constexpr uint8_t MERCHANT_CHAT = 0;
 constexpr uint8_t PLAYER_CHAT = 1;
-constexpr uint8_t OPEN_CHAT = 2;
 
 // Opciones para los settings
 constexpr uint8_t MULTIPLAYER = 0;
@@ -71,10 +70,9 @@ constexpr uint8_t TIME_UPDATE = 0;
 constexpr uint8_t STATS_UPDATE = 1;
 constexpr uint8_t CHAT_UPDATE = 2;
 constexpr uint8_t ENTITY_UPDATE = 3;
-constexpr uint8_t DAY_UPDATE = 4;
-constexpr uint8_t LOOT_UPDATE = 5;
-constexpr uint8_t GIFT_OFFERED = 6;  // a quien recibe: alguien le ofrece un regalo
-constexpr uint8_t GIFT_RESULT = 7;   // como termino un regalo (aceptado, rechazado, vencido...)
+constexpr uint8_t LOOT_UPDATE = 4;
+constexpr uint8_t GIFT_OFFERED = 5;  // a quien recibe: alguien le ofrece un regalo
+constexpr uint8_t GIFT_RESULT = 6;   // como termino un regalo (aceptado, rechazado, vencido...)
 
 // Tipos de cheats
 constexpr uint8_t SET_HP = 0;
@@ -192,10 +190,6 @@ constexpr uint8_t QUALITY_GOOD = 1;
 constexpr uint8_t QUALITY_EXCELLENT = 2;
 constexpr uint8_t QUALITY_INCREDIBLE = 3;
 constexpr uint8_t QUALITY_PERFECT = 4;
-
-// Modos de interactuar con parcela
-constexpr uint8_t TILL = 0;
-constexpr uint8_t CULTIVATE = 1;
 
 // skin Layers
 constexpr uint8_t LAYER_BODY = 0;

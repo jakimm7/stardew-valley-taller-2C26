@@ -166,6 +166,12 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
         return;
     }
 
+    if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE &&
+        game_state.get_selected_furniture()) {
+        game_state.set_selected_furniture(std::nullopt);
+        return;
+    }
+
     if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE) {
         menu_open = true;
         sound_settings_open = false;
@@ -425,24 +431,16 @@ void InputHandler::handle_mouse_click(const SDL_Event& event) {
     if (player == entities.end())
         return;
 
-    // Logica para calcular la posicion de la camara y convertir las coordenadas del click a
-    // coordenadas del mundo.
-    const int logical_width = static_cast<int>(WINDOW_WIDTH / CAMERA_ZOOM);
-    const int logical_height = static_cast<int>(WINDOW_HEIGHT / CAMERA_ZOOM);
-    int camera_x = player->second.x + SPRITE_DRAW_WIDTH / 2 - logical_width / 2;
-    int camera_y = player->second.y + SPRITE_DRAW_HEIGHT / 2 - logical_height / 2;
-    const size_t zone_index = game_state.get_current_zone();
-    const Zone* zone =
-            zone_index < world_map.zone_count() ? &world_map.get_zone(zone_index) : nullptr;
-    const int zone_width =
-            zone ? zone->get_cols() * MapConstants::TILE_SIZE : MapConstants::MAP_WIDTH;
-    const int zone_height =
-            zone ? zone->get_rows() * MapConstants::TILE_SIZE : MapConstants::MAP_HEIGHT;
-    camera_x = std::clamp(camera_x, 0, std::max(0, zone_width - logical_width));
-    camera_y = std::clamp(camera_y, 0, std::max(0, zone_height - logical_height));
+    const auto [world_x, world_y] = to_world(player->second, event.button.x, event.button.y);
 
-    const int world_x = static_cast<int>(event.button.x / CAMERA_ZOOM) + camera_x;
-    const int world_y = static_cast<int>(event.button.y / CAMERA_ZOOM) + camera_y;
+    if (const std::optional<int> selected = game_state.get_selected_furniture()) {
+        auto furniture = entities.find(*selected);
+        if (furniture != entities.end())
+            move_selected_furniture(furniture->second, world_x, world_y);
+        game_state.set_selected_furniture(std::nullopt);
+        return;
+    }
+
     for (const auto& [render_id, entity]: entities) {
         if (entity.type == ENTITY_TYPE_CHEST) {
             handle_clicking_chest(world_x, world_y, entity, player->second);
@@ -468,6 +466,95 @@ void InputHandler::handle_mouse_click(const SDL_Event& event) {
             return;
         }
     }
+    if (chest_open)
+        return;
+
+    if (const std::optional<int> furniture = furniture_at(entities, world_x, world_y, true)) {
+        game_state.set_selected_furniture(furniture);
+        game_state.add_chat_message("Hace click donde lo queres mover (Esc cancela)");
+        return;
+    }
+    place_selected_furniture_item(world_x, world_y);
+}
+
+void InputHandler::handle_right_click(const SDL_Event& event) {
+    if (menu_open || chest_open)
+        return;
+    if (game_state.get_selected_furniture()) {
+        game_state.set_selected_furniture(std::nullopt);
+        return;
+    }
+    auto entities = game_state.get_copy();
+    const auto player = entities.find(my_id);
+    if (player == entities.end())
+        return;
+    const auto [world_x, world_y] = to_world(player->second, event.button.x, event.button.y);
+    const std::optional<int> furniture = furniture_at(entities, world_x, world_y, false);
+    if (!furniture)
+        return;
+    outgoing.push(OperationDTO{.domain = INTERACT,
+                               .action = DECORATION,
+                               .sub_action = DECORATION_PICK_UP,
+                               .target_id = static_cast<uint16_t>(entities.at(*furniture).id)});
+}
+
+std::pair<int, int> InputHandler::to_world(const EntityRender& player, int screen_x,
+                                           int screen_y) const {
+    const int logical_width = static_cast<int>(WINDOW_WIDTH / CAMERA_ZOOM);
+    const int logical_height = static_cast<int>(WINDOW_HEIGHT / CAMERA_ZOOM);
+    int camera_x = player.x + SPRITE_DRAW_WIDTH / 2 - logical_width / 2;
+    int camera_y = player.y + SPRITE_DRAW_HEIGHT / 2 - logical_height / 2;
+    const size_t zone_index = game_state.get_current_zone();
+    const Zone* zone =
+            zone_index < world_map.zone_count() ? &world_map.get_zone(zone_index) : nullptr;
+    const int zone_width =
+            zone ? zone->get_cols() * MapConstants::TILE_SIZE : MapConstants::MAP_WIDTH;
+    const int zone_height =
+            zone ? zone->get_rows() * MapConstants::TILE_SIZE : MapConstants::MAP_HEIGHT;
+    camera_x = std::clamp(camera_x, 0, std::max(0, zone_width - logical_width));
+    camera_y = std::clamp(camera_y, 0, std::max(0, zone_height - logical_height));
+    return {static_cast<int>(screen_x / CAMERA_ZOOM) + camera_x,
+            static_cast<int>(screen_y / CAMERA_ZOOM) + camera_y};
+}
+
+std::optional<int> InputHandler::furniture_at(const std::unordered_map<int, EntityRender>& entities,
+                                              int world_x, int world_y, bool include_bed) const {
+    for (const auto& [render_id, entity]: entities) {
+        const bool own_bed = include_bed && entity.type == ENTITY_TYPE_BED && entity.id == my_id;
+        if (entity.type != ENTITY_TYPE_FURNITURE && !own_bed)
+            continue;
+        if (world_x >= entity.x && world_x < entity.x + entity.width && world_y >= entity.y &&
+            world_y < entity.y + entity.height)
+            return render_id;
+    }
+    return std::nullopt;
+}
+
+void InputHandler::move_selected_furniture(const EntityRender& selected, int world_x,
+                                           int world_y) {
+    const bool is_bed = selected.type == ENTITY_TYPE_BED;
+    outgoing.push(OperationDTO{.domain = INTERACT,
+                               .action = DECORATION,
+                               .sub_action = is_bed ? BED_MOVE : DECORATION_MOVE,
+                               .target_id = static_cast<uint16_t>(is_bed ? 0 : selected.id),
+                               .pos_x = static_cast<uint16_t>(std::max(0, world_x)),
+                               .pos_y = static_cast<uint16_t>(std::max(0, world_y))});
+}
+
+void InputHandler::place_selected_furniture_item(int world_x, int world_y) {
+    const size_t slot = game_state.get_selected_inventory_slot();
+    const std::vector<InventorySlotDTO> inventory = game_state.get_player_inventory(my_id);
+    if (slot >= inventory.size() || inventory[slot].quantity == 0)
+        return;
+    const uint16_t item = inventory[slot].item_id;
+    if (item < ITEM_TABLE || item > ITEM_RUG)
+        return;
+    outgoing.push(OperationDTO{.domain = INTERACT,
+                               .action = INVENTORY,
+                               .sub_action = FURNITURE,
+                               .target_id = static_cast<uint16_t>(slot),
+                               .pos_x = static_cast<uint16_t>(std::max(0, world_x)),
+                               .pos_y = static_cast<uint16_t>(std::max(0, world_y))});
 }
 
 
@@ -482,6 +569,8 @@ void InputHandler::poll_events() {
             release_movement_key(event.key.keysym.sym);
         } else if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
             handle_mouse_click(event);
+        } else if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_RIGHT) {
+            handle_right_click(event);
         }
     }
     sync_movement();
