@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <optional>
 #include <random>
 #include <set>
 #include <string>
@@ -15,6 +16,7 @@
 #include "../../common_src/world_map.h"
 #include "../config/game_config.h"
 #include "model/animal_farm.h"
+#include "model/decorations.h"
 #include "model/house.h"
 #include "model/loot.h"
 #include "model/npc.h"
@@ -38,6 +40,8 @@ private:
     std::map<std::string, PlayerSave> offline_players;
     House house;
     MarketModifiers market;
+    Decorations decorations;                     // muebles colocados en la casa y la granja
+    std::map<std::string, BedPosition> bed_spots;  // donde dejo su cama cada jugador
     std::vector<std::unique_ptr<NPC>> npcs;
     Mine mine;
     std::vector<LootDrop> loot;  // items tirados en el piso, de todas las zonas
@@ -65,6 +69,19 @@ private:
     void take_warp(uint16_t player_id, int previous_tile_x, int previous_tile_y);
 
     void use_tool(Player& player, uint16_t tool_type, ServerResponseDTO& response);
+    void place_furniture(Player& player, uint16_t slot, int tile_x, int tile_y,
+                         ServerResponseDTO& response);
+    // Motivo por el que no se puede poner algo de w x h baldosas en (tile_x, tile_y) de la
+    // zona, o nullopt si se puede. Los ignore son el mueble o la cama que se esta moviendo.
+    std::optional<std::string> check_furniture_spot(uint8_t zone, int tile_x, int tile_y, int w,
+                                                    int h,
+                                                    std::optional<uint16_t> ignore_decoration,
+                                                    std::optional<uint16_t> ignore_bed) const;
+    bool decoration_at_tile(uint8_t zone, int tile_x, int tile_y) const;
+    void pick_up_decoration(Player& player, uint16_t id, ServerResponseDTO& response);
+    void move_decoration(Player& player, uint16_t id, uint16_t x, uint16_t y,
+                         ServerResponseDTO& response);
+    void move_bed(uint16_t player_id, uint16_t x, uint16_t y, ServerResponseDTO& response);
     // Si hay una vaca lista en la baldosa de adelante, la ordena y devuelve true.
     bool try_milk(Player& player, ServerResponseDTO& response);
 
@@ -79,9 +96,8 @@ public:
     std::vector<uint16_t> players_in_zone(uint8_t zone) const;
 
     ServerResponseDTO move_player(uint16_t player_id, uint8_t direction);
-    ServerResponseDTO decrease_player_hp(uint16_t player_id, uint16_t damage);
-    ServerResponseDTO decrease_player_energy(uint16_t player_id, uint16_t reason);
-    ServerResponseDTO increase_player_gold(uint16_t player_id, uint16_t amount);
+    // Devuelve false si el cheat todavia no esta implementado.
+    bool apply_cheat(uint16_t player_id, const OperationDTO& dto);
     void change_zone(uint16_t player_id, uint8_t new_zone);
     void change_zone(uint16_t player_id, uint8_t new_zone, uint16_t x, uint16_t y);
     ServerResponseDTO player_sleep(uint16_t player_id);
@@ -149,6 +165,10 @@ public:
     void load_save(const WorldSave& save);
 
     ServerResponseDTO use_item(uint16_t player_id, uint16_t slot_id);
+    // INVENTORY/FURNITURE: coloca el mueble del slot en la baldosa de (x, y) px de su zona.
+    ServerResponseDTO place_furniture_at(uint16_t player_id, uint16_t slot, uint16_t x, uint16_t y);
+    // INTERACT/DECORATION: retirar o mover un mueble, o mover la cama propia.
+    ServerResponseDTO decoration_action(uint16_t player_id, const OperationDTO& dto);
     // INTERACT/CHEST: ver, guardar o sacar items de un cofre que el jugador tiene cerca.
     ServerResponseDTO chest_action(uint16_t player_id, const OperationDTO& dto);
     ServerResponseDTO community_center_action(uint16_t player_id, const OperationDTO& dto);

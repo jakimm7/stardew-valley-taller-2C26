@@ -15,6 +15,7 @@ target_sources(taller_server PRIVATE
         game/rock_spawner.cpp
         game/player.cpp
         game/model/house.cpp
+        game/model/decorations.cpp
         game/model/inventory.cpp
         game/model/item.cpp
         game/model/npc.cpp
@@ -23,6 +24,7 @@ target_sources(taller_server PRIVATE
         game/model/npcs/pierre.cpp
         game/model/npcs/robin.cpp
         game/model/furniture/bed.cpp
+        game/model/furniture/decoration.cpp
         game/model/enemy.cpp
         game/model/enemies/orc.cpp
         game/model/enemies/skeleton.cpp

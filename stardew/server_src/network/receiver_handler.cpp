@@ -8,10 +8,10 @@
 
 using namespace Protocol_constants;
 
-ReceiverHandler::ReceiverHandler(GamesManager& games, Queue<ServerResponseDTO>& responses_queue):
+ReceiverHandler::ReceiverHandler(GamesManager& games, Queue<ServerResponseDTO>& outgoing):
         games(games),
-        responses_queue(responses_queue),
-        lobby(games, responses_queue),
+        outgoing(outgoing),
+        lobby(games, outgoing),
         session(nullptr),
         player_id(0) {
     settings_actions[MULTIPLAYER] = [this](const OperationDTO&) { enable_multiplayer(); };
@@ -27,12 +27,6 @@ ReceiverHandler::ReceiverHandler(GamesManager& games, Queue<ServerResponseDTO>& 
     settings_actions[RESUME_GAME] = [this](const OperationDTO& operation) {
         session->push_command(PlayerOperation{player_id, operation});
     };
-
-    for (uint8_t action: {SOUND_CONTROL, MUSIC_CONTROL}) {
-        settings_actions[action] = [this, action](const OperationDTO& operation) {
-            send_settings_response(action, operation.sub_action);
-        };
-    }
 }
 
 bool ReceiverHandler::handle(OperationDTO operation) {
@@ -77,7 +71,7 @@ void ReceiverHandler::enable_multiplayer() {
     response.action = MULTIPLAYER;
     response.status = STATUS_OK;
     response.join_code = session->enable_multiplayer();
-    responses_queue.push(response);
+    outgoing.push(response);
 }
 
 void ReceiverHandler::send_settings_response(uint8_t action, uint8_t sub_action) {
@@ -86,7 +80,7 @@ void ReceiverHandler::send_settings_response(uint8_t action, uint8_t sub_action)
     response.action = action;
     response.status = STATUS_OK;
     response.sub_action = sub_action;
-    responses_queue.push(response);
+    outgoing.push(response);
 }
 
 void ReceiverHandler::leave_game() {

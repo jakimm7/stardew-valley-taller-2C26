@@ -9,6 +9,9 @@ target_sources(taller_tests
         mineral_test.cpp
         combat_conditions_test.cpp
         game_saver_test.cpp
+        cheat_test.cpp
+        messages_test.cpp
+        house_test.cpp
         # chest_test.cpp
         # vampire_test.cpp
         ../server_src/game/model/enemy.cpp
@@ -17,6 +20,9 @@ target_sources(taller_tests
         ../server_src/game/model/farm_land.cpp
         ../server_src/game/model/inventory.cpp
         ../server_src/game/model/furniture/bed.cpp
+        ../server_src/game/model/furniture/decoration.cpp
+        ../server_src/game/model/house.cpp
+        ../server_src/game/model/decorations.cpp
         ../server_src/game/player.cpp
         ../server_src/game/gift_exchange.cpp
         ../server_src/game/model/mineral.cpp
@@ -41,6 +47,7 @@ target_sources(taller_tests
         ../client_src/network/client_deserializer.cpp
         ../client_src/network/client_protocol.cpp
         ../client_src/network/client_serializer.cpp
+        ../client_src/chat/chatParser.cpp
         PUBLIC
         test_connection.h
         ../server_src/network/server_deserializer.h
@@ -57,11 +64,12 @@ if(TALLER_CLIENT)
             gift_sdl_test.cpp
             ../client_src/chat/chatParser.cpp
             ../sdl_src/sdl_wrappers/game_state.cpp
-            ../sdl_src/sdl_wrappers/input_handler.cpp
-            ../sdl_src/sdl_wrappers/output_handler.cpp
+            ../sdl_src/handlers/input_handler.cpp
+            ../sdl_src/handlers/output_handler.cpp
             ../sdl_src/sdl_wrappers/texture_manager.cpp
             ../sdl_src/renders/dialogue_renderer.cpp
-            ../sdl_src/audio/sound_manager.cpp)
+            ../sdl_src/audio/sound_manager.cpp
+            ../sdl_src/sdl_wrappers/video_settings.cpp)
     target_link_libraries(taller_tests SDL2pp::SDL2pp SDL2_image::SDL2_image
             SDL2_mixer::SDL2_mixer)
 endif()

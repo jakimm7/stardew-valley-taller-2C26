@@ -18,6 +18,7 @@ constexpr int SOIL_RENDER_ID_OFFSET = 4000;
 constexpr int CHEST_RENDER_ID_OFFSET = 5000;
 constexpr int ANIMAL_RENDER_ID_OFFSET = 6000;
 constexpr int ROCK_RENDER_ID_OFFSET = 7000;
+constexpr int FURNITURE_RENDER_ID_OFFSET = 8000;
 
 constexpr uint8_t SOIL_COLOR_R = 110;
 constexpr uint8_t SOIL_COLOR_G = 70;
@@ -271,9 +272,15 @@ constexpr SDL_Color ENEMY_HEALTH_BAR_RED = {220, 45, 40, 255};
 
 // Mobs: se dibuja el primer cuadro de su hoja al doble de tamano, como el jugador.
 constexpr int ENEMY_DRAW_SCALE = 3;
+constexpr int VAMPIRE_DEATH_FRAME_SIZE = 32;
+constexpr int VAMPIRE_DEATH_FRAME_LAST_X = 416;
+constexpr int VAMPIRE_DEATH_DRAW_SCALE = 2;
 constexpr int ENEMY_HEALTH_BAR_WIDTH = 42;
 constexpr int ENEMY_HEALTH_BAR_HEIGHT = 5;
 constexpr int ENEMY_HEALTH_BAR_OFFSET = 7;
+constexpr int ORC_DEATH_FRAME_SIZE = 32;
+constexpr int ORC_DEATH_FRAME_LAST_X = 335;
+constexpr int ORC_DEATH_DRAW_SCALE = 2;
 
 // Rutas de los items
 constexpr char PATH_TOOL[] = "assets/img/Tools/item_";
@@ -318,16 +325,16 @@ constexpr char MAKE_MULTIPLAYER[] = "Hacer multijugador";
 constexpr char BACK_TO_LOBBY[] = "Volver al lobby";
 constexpr char EXIT_GAME[] = "Salir al escritorio";
 constexpr char SOUND_SETTINGS[] = "Sonido";
-constexpr char PAUSE[] = "Pausa";
+constexpr char CONFIGURATION[] = "Configuracion";
 constexpr int PAUSE_PADDING = 24;
 constexpr int PAUSE_SIZE = 26;
 constexpr int PAUSE_POS_Y = MENU_DIALOG_Y + PAUSE_PADDING;
 constexpr char MULTIPLAYER_CODE[] = "Codigo multiplayer: ";
 constexpr int SOUND_ROW_X = MENU_DIALOG_X + 100;
-constexpr int SOUND_ROW_Y = MENU_DIALOG_Y + 105;
-constexpr int SOUND_ROW_GAP = 55;
+constexpr int SOUND_ROW_Y = MENU_DIALOG_Y + 67;
+constexpr int SOUND_ROW_GAP = 43;
 constexpr int SOUND_BUTTON_WIDTH = 44;
-constexpr int SOUND_BUTTON_HEIGHT = 38;
+constexpr int SOUND_BUTTON_HEIGHT = 34;
 constexpr int SOUND_MINUS_X = MENU_DIALOG_X + 610;
 constexpr int SOUND_PLUS_X = MENU_DIALOG_X + 680;
 constexpr int SOUND_BACK_Y = MENU_DIALOG_Y + 290;

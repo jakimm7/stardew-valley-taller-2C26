@@ -15,7 +15,7 @@
 class ClientHandler {
 private:
     ServerProtocol protocol;
-    Queue<ServerResponseDTO> exit_queue;
+    Queue<ServerResponseDTO> outgoing;
     ServerSender sender;
     ServerReceiver receiver;
     bool started;

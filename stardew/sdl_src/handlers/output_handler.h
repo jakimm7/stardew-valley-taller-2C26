@@ -7,8 +7,7 @@
 
 #include "../../common_src/dtos.h"
 #include "../../common_src/queue.h"
-
-#include "game_state.h"
+#include "../sdl_wrappers/game_state.h"
 
 class OutputHandler {
 private:
@@ -26,12 +25,6 @@ private:
     void set_map_handler();
 
     void set_settings_handler();
-
-    void set_decrease_hp_handler();
-
-    void set_decrease_energy_handler();
-
-    void set_increase_gold_handler();
 
     void set_interact_chest_handler(const ServerResponseDTO& response);
     void merchant_dialogue(const ServerResponseDTO& response);

@@ -26,7 +26,7 @@ private:
     using Action = std::function<std::optional<JoinedGame>(const OperationDTO&)>;
 
     GamesManager& games;
-    Queue<ServerResponseDTO>& responses_queue;
+    Queue<ServerResponseDTO>& outgoing;
     std::string player_name;
     std::unordered_map<uint8_t, Action> actions;
 
@@ -43,7 +43,7 @@ private:
     std::optional<JoinedGame> fail_response(uint8_t action, const std::string& message);
 
 public:
-    LobbyHandler(GamesManager& games, Queue<ServerResponseDTO>& responses_queue);
+    LobbyHandler(GamesManager& games, Queue<ServerResponseDTO>& outgoing);
 
     LobbyHandler(const LobbyHandler&) = delete;
     LobbyHandler& operator=(const LobbyHandler&) = delete;

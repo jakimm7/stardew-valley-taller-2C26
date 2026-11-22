@@ -13,12 +13,12 @@ Acceptor::Acceptor(const char* port, GamesManager& games_manager):
 void Acceptor::run() {
     try {
         while (should_keep_running()) {
+            reap_dead();
             Socket peer = skt.accept();
             auto client = std::make_unique<ClientHandler>(std::move(peer), games_manager,
                                                           next_client_id++);
             client->start();
             clients.push_back(std::move(client));
-            reap_dead();
         }
     } catch (const LibError& e) {
         if (should_keep_running())
@@ -36,8 +36,14 @@ void Acceptor::stop() {
 }
 
 void Acceptor::reap_dead() {
-    clients.remove_if(
-            [](const std::unique_ptr<ClientHandler>& client) { return client->is_dead(); });
+    auto it = clients.begin();
+    while (it != clients.end()) {
+        if ((*it)->is_dead()) {
+            it = clients.erase(it);
+        } else {
+            ++it;
+        }
+    }
 }
 
 void Acceptor::kill_all() {

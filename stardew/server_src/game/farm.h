@@ -41,6 +41,8 @@ public:
                      ServerResponseDTO& response);
     // Coloca el cofre del slot en la baldosa de adelante (solo en la granja).
     void place_chest(Player& player, uint16_t slot, ServerResponseDTO& response);
+    // No hay tierra arada ni cofres en ese rectangulo de baldosas (para colocar un mueble).
+    bool is_area_free(int tile_x, int tile_y, int width, int height) const;
     // INTERACT/CHEST: ver, guardar o sacar items de un cofre que el jugador tiene cerca.
     ServerResponseDTO chest_action(Player& player, const OperationDTO& dto);
 

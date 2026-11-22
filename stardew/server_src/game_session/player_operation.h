@@ -1,9 +1,9 @@
-#ifndef CLIENT_OPERATION_H
-#define CLIENT_OPERATION_H
+#ifndef PLAYER_OPERATION_H
+#define PLAYER_OPERATION_H
 
 #include <cstdint>
 
-#include "dtos.h"
+#include "../../common_src/dtos.h"
 struct PlayerOperation {
     uint16_t player_id;
     OperationDTO dto;

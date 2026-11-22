@@ -177,6 +177,36 @@ AnimalSave GameSaver::read_animal(std::ifstream& in) {
     return animal;
 }
 
+void GameSaver::write_furniture(std::ofstream& out, const FurnitureSave& furniture) {
+    write_value<uint8_t>(out, furniture.zone);
+    write_value<uint16_t>(out, furniture.item_type);
+    write_value<uint16_t>(out, furniture.x);
+    write_value<uint16_t>(out, furniture.y);
+}
+
+FurnitureSave GameSaver::read_furniture(std::ifstream& in) {
+    FurnitureSave furniture;
+    furniture.zone = read_value<uint8_t>(in);
+    furniture.item_type = read_value<uint16_t>(in);
+    furniture.x = read_value<uint16_t>(in);
+    furniture.y = read_value<uint16_t>(in);
+    return furniture;
+}
+
+void GameSaver::write_bed(std::ofstream& out, const BedSave& bed) {
+    write_string(out, bed.player_name);
+    write_value<uint16_t>(out, bed.x);
+    write_value<uint16_t>(out, bed.y);
+}
+
+BedSave GameSaver::read_bed(std::ifstream& in) {
+    BedSave bed;
+    bed.player_name = read_string(in);
+    bed.x = read_value<uint16_t>(in);
+    bed.y = read_value<uint16_t>(in);
+    return bed;
+}
+
 void GameSaver::write_community_center(std::ofstream& out, const WorldSave& state) {
     write_value<uint16_t>(out, static_cast<uint16_t>(state.community_center.size()));
     for (const std::vector<uint32_t>& set_progress: state.community_center) {
@@ -233,6 +263,12 @@ void GameSaver::save(const WorldSave& state) {
 
         write_community_center(out, state);
 
+        write_value<uint16_t>(out, static_cast<uint16_t>(state.furniture.size()));
+        for (const FurnitureSave& furniture: state.furniture) write_furniture(out, furniture);
+
+        write_value<uint16_t>(out, static_cast<uint16_t>(state.beds.size()));
+        for (const BedSave& bed: state.beds) write_bed(out, bed);
+
         if (!out) {
             std::cerr << "Error escribiendo " << tmp_path << "\n";
             return;
@@ -243,7 +279,7 @@ void GameSaver::save(const WorldSave& state) {
     std::cout << "Guardado dia " << state.day << " en " << path << ": " << state.players.size()
               << " jugadores, " << state.tilled_tiles.size() << " tiles tratados, "
               << state.loot.size() << " items en el piso, " << state.chests.size() << " cofres, "
-              << state.animals.size() << " animales\n";
+              << state.animals.size() << " animales, " << state.furniture.size() << " muebles\n";
 }
 
 std::optional<WorldSave> GameSaver::load() const {
@@ -271,6 +307,12 @@ std::optional<WorldSave> GameSaver::load() const {
     for (AnimalSave& animal: state.animals) animal = read_animal(in);
 
     read_community_center(in, state);
+
+    state.furniture.resize(read_value<uint16_t>(in));
+    for (FurnitureSave& furniture: state.furniture) furniture = read_furniture(in);
+
+    state.beds.resize(read_value<uint16_t>(in));
+    for (BedSave& bed: state.beds) bed = read_bed(in);
 
     if (!in) {
         std::cerr << "Archivo de guardado corrupto: " << path << "\n";

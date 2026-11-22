@@ -17,9 +17,6 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
     set_movement_handler();
     set_map_handler();
     set_settings_handler();
-    set_decrease_hp_handler();
-    set_decrease_energy_handler();
-    set_increase_gold_handler();
     set_interact_handler();
     set_server_impulse_handler();
     set_chat_handler();
@@ -44,24 +41,6 @@ void OutputHandler::set_settings_handler() {
         if (response.action == MULTIPLAYER) {
             set_title(response);
         }
-    };
-}
-
-void OutputHandler::set_decrease_hp_handler() {
-    domain_handlers[DECREASE_HP] = [this](const ServerResponseDTO& response) {
-        game_state.update_entity_health(my_id, static_cast<uint8_t>(response.hp));
-    };
-}
-
-void OutputHandler::set_decrease_energy_handler() {
-    domain_handlers[DECREASE_ENERGY] = [this](const ServerResponseDTO& response) {
-        game_state.update_entity_energy(my_id, static_cast<uint8_t>(response.energy));
-    };
-}
-
-void OutputHandler::set_increase_gold_handler() {
-    domain_handlers[INCREASE_GOLD] = [this](const ServerResponseDTO& response) {
-        game_state.update_entity_gold(my_id, static_cast<uint16_t>(response.gold));
     };
 }
 
@@ -114,6 +93,8 @@ void OutputHandler::set_interact_merchant_handler(const ServerResponseDTO& respo
 
 void OutputHandler::set_interact_inventory_handler(const ServerResponseDTO& response) {
     if (response.action == INVENTORY) {
+        if (response.status == STATUS_OK)
+            game_state.start_tool_swing();
         game_state.update_inventory(my_id, response.items);
         if (response.status == STATUS_OK && response.message == "Regaste el cultivo")
             game_state.set_water_flag();

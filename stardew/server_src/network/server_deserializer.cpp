@@ -131,16 +131,14 @@ Interact_SD::Interact_SD(Protocol& protocol): ServerDeserializer(protocol) {
         return operationDTO;
     };
 
-    for (uint8_t entity: {MERCHANT, MONSTER, COW, MINE}) {  // tema bed
-        this->actionDispatcher[entity] = [this, entity]() {
-            OperationDTO operationDTO;
-            operationDTO.domain = INTERACT;
-            operationDTO.action = entity;
-            operationDTO.target_id =
-                    this->protocol.receive_uint16();  // ID del mercader/monstruo/vaca/mina
-            return operationDTO;
-        };
-    }
+    this->actionDispatcher[MERCHANT] = [this]() {
+        OperationDTO operationDTO;
+        operationDTO.domain = INTERACT;
+        operationDTO.action = MERCHANT;
+        operationDTO.target_id =
+                this->protocol.receive_uint16();
+        return operationDTO;
+    };
 
     this->actionDispatcher[BED] = []() { return OperationDTO{.domain = INTERACT, .action = BED}; };
 
@@ -160,6 +158,17 @@ Interact_SD::Interact_SD(Protocol& protocol): ServerDeserializer(protocol) {
         operationDTO.target_id = this->protocol.receive_uint16();
         return operationDTO;
     };
+
+    this->actionDispatcher[DECORATION] = [this]() {
+        OperationDTO operationDTO;
+        operationDTO.domain = INTERACT;
+        operationDTO.action = DECORATION;
+        operationDTO.sub_action = this->protocol.receive_uint8();  // PICK_UP, MOVE o BED_MOVE
+        operationDTO.target_id = this->protocol.receive_uint16();  // id del mueble
+        operationDTO.pos_x = this->protocol.receive_uint16();
+        operationDTO.pos_y = this->protocol.receive_uint16();
+        return operationDTO;
+    };
 }
 
 Chat_SD::Chat_SD(Protocol& protocol): ServerDeserializer(protocol) {
@@ -176,9 +185,7 @@ Chat_SD::Chat_SD(Protocol& protocol): ServerDeserializer(protocol) {
     chat_modes[PRIVATE_CHAT] = [this](OperationDTO& operationDTO) {
         operationDTO.player_name = this->protocol.receive_string();  // nombre del destinatario
     };
-    for (uint8_t mode: {PUBLIC_CHAT, CHEAT}) {  // mensaje publico o cheat
-        chat_modes[mode] = [](OperationDTO& operationDTO) { operationDTO.target_id = NONE_ID; };
-    }
+    chat_modes[PUBLIC_CHAT] = [](OperationDTO& operationDTO) { operationDTO.target_id = NONE_ID; };
 
     this->actionDispatcher[PLAYER_CHAT] = [this, chat_modes = std::move(chat_modes)]() {
         OperationDTO operationDTO;
@@ -192,15 +199,6 @@ Chat_SD::Chat_SD(Protocol& protocol): ServerDeserializer(protocol) {
 }
 
 Settings_SD::Settings_SD(Protocol& protocol): ServerDeserializer(protocol) {
-    for (uint8_t action: {SOUND_CONTROL, MUSIC_CONTROL}) {
-        this->actionDispatcher[action] = [this, action]() {
-            OperationDTO operationDTO;
-            operationDTO.domain = SETTINGS;
-            operationDTO.action = action;
-            operationDTO.sub_action = this->protocol.receive_uint8();  // subir o bajar el volumen
-            return operationDTO;
-        };
-    }
     for (uint8_t action: {MULTIPLAYER, EXIT_GAME, PAUSE_GAME, RESUME_GAME}) {
         this->actionDispatcher[action] = [action]() {
             return OperationDTO{.domain = SETTINGS, .action = action};
@@ -208,20 +206,20 @@ Settings_SD::Settings_SD(Protocol& protocol): ServerDeserializer(protocol) {
     }
 }
 
-DecreaseLife_SD::DecreaseLife_SD(Protocol& protocol): ServerDeserializer(protocol) {
-    this->actionDispatcher[DECREASE_HP_ACT] = []() {
-        return OperationDTO{.domain = DECREASE_HP, .action = DECREASE_HP_ACT};
-    };
-}
+Cheats_SD::Cheats_SD(Protocol& protocol): ServerDeserializer(protocol) {
+    for (uint8_t action: {SET_HP, SET_ENERGY, ADD_GOLD, REMOVE_GOLD}) {
+        this->actionDispatcher[action] = [this, action]() {
+            return OperationDTO{.domain = CHEAT, .action = action, .cheat_amount = this->protocol.receive_uint16()};
+        };
+    }
 
-DecreaseEnergy_SD::DecreaseEnergy_SD(Protocol& protocol): ServerDeserializer(protocol) {
-    this->actionDispatcher[DECREASE_ENERGY_ACT] = []() {
-        return OperationDTO{.domain = DECREASE_ENERGY, .action = DECREASE_ENERGY_ACT};
+    this->actionDispatcher[COMPLETE_BUNDLE] = [this]() {
+        return OperationDTO{.domain = CHEAT, .action = COMPLETE_BUNDLE, .sub_action = this->protocol.receive_uint8()};
     };
-}
 
-IncreaseGold_SD::IncreaseGold_SD(Protocol& protocol): ServerDeserializer(protocol) {
-    this->actionDispatcher[INCREASE_GOLD_ACT] = []() {
-        return OperationDTO{.domain = INCREASE_GOLD, .action = INCREASE_GOLD_ACT};
-    };
+    for (uint8_t action: {COMPLETE_ALL_BUNDLES, COMPLETE_DUNGEON_LVL, CARE_ALL_CROPS, CARE_ALL_ANIMALS}) {
+        this->actionDispatcher[action] = [this, action]() {
+            return OperationDTO{.domain = CHEAT, .action = action};
+        };
+    }
 }

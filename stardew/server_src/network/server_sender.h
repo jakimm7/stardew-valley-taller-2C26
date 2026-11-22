@@ -11,12 +11,12 @@
 class ServerSender: public Thread {
 private:
     ServerProtocol& protocol;
-    Queue<ServerResponseDTO>& exit_queue;
+    Queue<ServerResponseDTO>& outgoing;
 
     void send_message_handler(const ServerResponseDTO& operation_dto);
 
 public:
-    ServerSender(ServerProtocol& protocol, Queue<ServerResponseDTO>& exit_queue);
+    ServerSender(ServerProtocol& protocol, Queue<ServerResponseDTO>& outgoing);
 
     ServerSender(const ServerSender&) = delete;
     ServerSender& operator=(const ServerSender&) = delete;

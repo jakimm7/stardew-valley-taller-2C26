@@ -3,7 +3,7 @@
 
 #include <map>
 
-#include "../../common_src/player_operation.h"
+#include "../game_session/player_operation.h"
 #include "../../common_src/queue.h"
 #include "../../common_src/thread.h"
 #include "../config/game_config.h"
@@ -16,7 +16,7 @@
 
 class GameLoop: public Thread {
 private:
-    Queue<PlayerOperation>& command_queue;
+    Queue<PlayerOperation>& incoming;
     ClientsManager& clients_manager;
     const ZoneLayout& zones;
     const std::map<uint8_t, uint8_t> zone_shortcuts;
@@ -45,7 +45,7 @@ private:
     void step_player(uint16_t player_id);
 
 public:
-    GameLoop(Queue<PlayerOperation>& queue, ClientsManager& monitor, const GameConfig& cfg,
+    GameLoop(Queue<PlayerOperation>& incoming, ClientsManager& monitor, const GameConfig& cfg,
              GameSaver& saver, const WorldMap& map, const ZoneLayout& zones);
     void load_save(const WorldSave& save);
     void run() override;

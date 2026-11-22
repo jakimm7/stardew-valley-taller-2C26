@@ -104,7 +104,8 @@ std::vector<PendingDrop> Mine::attack(Player& player, std::mt19937& rng, ServerR
     }
 
     remove_dead_enemies();
-    player.decrease_hp(config.player.sword_hp_cost);  // pelear cuesta vida, no energia
+    player.spend_energy(config.player.sword_energy_cost);
+    player.decrease_hp(config.player.sword_hp_cost);
     response.status = STATUS_OK;
     return drops;
 }
@@ -234,6 +235,10 @@ std::vector<EntityDTO> Mine::to_entity_dtos(uint8_t zone) const {
         if (enemy->get_zone() == zone)
             entities.push_back(enemy->to_entity_dto());
     }
+    for (const auto& enemy: fallen) {
+        if (enemy->get_zone() == zone)
+            entities.push_back(enemy->to_entity_dto());
+    }
     for (const auto& rock: rocks) {
         if (rock->get_zone() == zone)
             entities.push_back(rock->to_entity_dto());
@@ -250,6 +255,10 @@ ServerResponseDTO Mine::build_enemy_update(uint8_t zone) {
             dto.entities.push_back(enemy->to_entity_dto());
             enemy->clear_moved();
         }
+    }
+    for (const auto& enemy: fallen) {
+        if (enemy->get_zone() == zone)
+            dto.entities.push_back(enemy->to_entity_dto());
     }
     return dto;
 }

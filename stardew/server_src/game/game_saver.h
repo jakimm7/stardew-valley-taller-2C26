@@ -66,6 +66,21 @@ struct MarketSave {
     bool active = false;
 };
 
+// Mueble de decoracion colocado en la casa o la granja (posicion en px).
+struct FurnitureSave {
+    uint8_t zone;
+    uint16_t item_type;
+    uint16_t x;
+    uint16_t y;
+};
+
+// Donde dejo su cama cada jugador, si la movio (posicion en px).
+struct BedSave {
+    std::string player_name;
+    uint16_t x;
+    uint16_t y;
+};
+
 struct WorldSave {
     uint16_t day;
     std::vector<PlayerSave> players;
@@ -75,6 +90,8 @@ struct WorldSave {
     std::vector<AnimalSave> animals;
     std::vector<std::vector<uint32_t>> community_center;
     MarketSave market;
+    std::vector<FurnitureSave> furniture;
+    std::vector<BedSave> beds;
 };
 
 struct SaveHeader {
@@ -120,6 +137,10 @@ private:
     static ChestSave read_chest(std::ifstream& in);
     static void write_animal(std::ofstream& out, const AnimalSave& animal);
     static AnimalSave read_animal(std::ifstream& in);
+    static void write_furniture(std::ofstream& out, const FurnitureSave& furniture);
+    static FurnitureSave read_furniture(std::ifstream& in);
+    static void write_bed(std::ofstream& out, const BedSave& bed);
+    static BedSave read_bed(std::ifstream& in);
     static void write_community_center(std::ofstream& out, const WorldSave& state);
     static void read_community_center(std::ifstream& in, WorldSave& state);
 

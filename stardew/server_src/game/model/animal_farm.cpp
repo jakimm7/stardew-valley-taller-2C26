@@ -4,7 +4,6 @@
 
 #include "../../../common_src/map_constants.h"
 #include "../../../common_src/protocol_constants.h"
-
 #include "animals/chicken.h"
 #include "animals/cow.h"
 
@@ -19,8 +18,9 @@ AnimalFarm::AnimalFarm(const AnimalsConfig& config, const Zone& farm_zone):
         config(config), farm_zone(farm_zone) {}
 
 uint16_t AnimalFarm::count(uint8_t kind) const {
-    return static_cast<uint16_t>(std::count_if(animals.begin(), animals.end(),
-                                               [kind](const auto& a) { return a->get_kind() == kind; }));
+    return static_cast<uint16_t>(
+            std::count_if(animals.begin(), animals.end(),
+                          [kind](const auto& a) { return a->get_kind() == kind; }));
 }
 
 uint16_t AnimalFarm::max(uint8_t kind) const {
@@ -37,8 +37,9 @@ std::optional<std::pair<uint16_t, uint16_t>> AnimalFarm::random_free_position(
         const int tile_x = col(rng);
         const int tile_y = row(rng);
         if (farm_zone.is_walkable(tile_x, tile_y))
-            return std::make_pair(static_cast<uint16_t>(std::min<int>(tile_x * TILE_SIZE, MAX_POS_X)),
-                                  static_cast<uint16_t>(std::min<int>(tile_y * TILE_SIZE, MAX_POS_Y)));
+            return std::make_pair(
+                    static_cast<uint16_t>(std::min<int>(tile_x * TILE_SIZE, MAX_POS_X)),
+                    static_cast<uint16_t>(std::min<int>(tile_y * TILE_SIZE, MAX_POS_Y)));
     }
     return std::nullopt;
 }

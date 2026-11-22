@@ -10,17 +10,18 @@
 #include "../../common_src/queue.h"
 #include "../../common_src/world_map.h"
 #include "../audio/sound_manager.h"
-
-#include "game_state.h"
+#include "../sdl_wrappers/game_state.h"
+#include "../sdl_wrappers/video_settings.h"
 
 class InputHandler {
 private:
     int my_id;
-    Queue<OperationDTO>& outgoing_queue;
+    Queue<OperationDTO>& outgoing;
     std::atomic<bool>& is_running;
     GameState& game_state;
     const WorldMap& world_map;
     SoundManager& sound_manager;
+    VideoSettings& video_settings;
     bool& menu_open;
     bool& sound_settings_open;
     bool& chest_open;
@@ -59,10 +60,10 @@ private:
     void pick_up_nearest_loot();
 
 public:
-    InputHandler(int id, Queue<OperationDTO>& queue, std::atomic<bool>& running_flag,
+    InputHandler(int id, Queue<OperationDTO>& outgoing, std::atomic<bool>& running_flag,
                  GameState& game_state, const WorldMap& world_map, SoundManager& sound_manager,
-                 bool& menu_open, bool& sound_settings_open, bool& chest_open,
-                 bool& return_to_lobby);
+                 VideoSettings& video_settings, bool& menu_open, bool& sound_settings_open,
+                 bool& chest_open, bool& return_to_lobby);
 
     void poll_events();
 };
