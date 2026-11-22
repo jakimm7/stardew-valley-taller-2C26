@@ -71,13 +71,25 @@ bool Animal::move_towards(float tx, float ty, float step) {
     return arrived;
 }
 
-void Animal::wander(int ticks, std::mt19937& rng, const AnimalsConfig& cfg) {
+void Animal::wander(int ticks, std::mt19937& rng, const AnimalsConfig& cfg,
+                    const std::function<bool(int, int)>& can_stand) {
     if (wait_ticks > 0) {
         wait_ticks -= ticks;
         return;
     }
-    if (move_towards(target_x, target_y, cfg.wander_speed * ticks)) {
-        std::uniform_int_distribution<int> wait(cfg.wander_min_wait_ticks, cfg.wander_max_wait_ticks);
+    const float from_x = x;
+    const float from_y = y;
+    const bool arrived = move_towards(target_x, target_y, cfg.wander_speed * ticks);
+    if (!can_stand((get_x() + TILE_SIZE / 2) / TILE_SIZE, (get_y() + TILE_SIZE / 2) / TILE_SIZE)) {
+        x = from_x;
+        y = from_y;
+        target_x = x;
+        target_y = y;
+        return;
+    }
+    if (arrived) {
+        std::uniform_int_distribution<int> wait(cfg.wander_min_wait_ticks,
+                                                cfg.wander_max_wait_ticks);
         std::uniform_real_distribution<float> offset(-cfg.wander_radius, cfg.wander_radius);
         wait_ticks = wait(rng);
         target_x = std::clamp(home_x + offset(rng), 0.0f, float(MAX_POS_X));

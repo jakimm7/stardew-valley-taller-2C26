@@ -2,6 +2,7 @@
 #define __ANIMAL_H__
 
 #include <cstdint>
+#include <functional>
 #include <random>
 
 #include "../../../common_src/dtos.h"
@@ -48,7 +49,8 @@ public:
     // Restaura el estado guardado.
     void restore(uint16_t days_since, bool ready);
 
-    void wander(int ticks, std::mt19937& rng, const AnimalsConfig& cfg);
+    void wander(int ticks, std::mt19937& rng, const AnimalsConfig& cfg,
+                const std::function<bool(int, int)>& can_stand);
     // Si el centro del animal esta a `range` px o menos de (px, py) en cada eje.
     bool is_near(int px, int py, int range) const;
 

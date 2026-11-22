@@ -81,7 +81,10 @@ uint16_t AnimalFarm::sell(uint8_t kind, uint16_t quantity) {
 }
 
 void AnimalFarm::update(int ticks, std::mt19937& rng) {
-    for (auto& animal: animals) animal->wander(ticks, rng, config);
+    auto can_stand = [this](int tile_x, int tile_y) {
+        return farm_zone.is_walkable(tile_x, tile_y);
+    };
+    for (auto& animal: animals) animal->wander(ticks, rng, config, can_stand);
 }
 
 AnimalsDayResult AnimalFarm::advance_day() {

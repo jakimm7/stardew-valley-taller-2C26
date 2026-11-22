@@ -120,12 +120,27 @@ void Enemy::set_position(float new_x, float new_y) {
     y = new_y;
 }
 
-void Enemy::wander(int ticks, std::mt19937& rng, const EnemyMovementConfig& cfg) {
+bool Enemy::stands_on_free_tile(const std::function<bool(int, int)>& can_stand) const {
+    return can_stand((get_x() + TILE_SIZE / 2) / TILE_SIZE, (get_y() + TILE_SIZE / 2) / TILE_SIZE);
+}
+
+void Enemy::wander(int ticks, std::mt19937& rng, const EnemyMovementConfig& cfg,
+                   const std::function<bool(int, int)>& can_stand) {
     if (wait_ticks > 0) {
         wait_ticks -= ticks;
         return;
     }
-    if (move_towards(target_x, target_y, cfg.wander_speed * speed_factor() * ticks)) {
+    const float from_x = x;
+    const float from_y = y;
+    const bool arrived =
+            move_towards(target_x, target_y, cfg.wander_speed * speed_factor() * ticks);
+    if (!stands_on_free_tile(can_stand)) {
+        set_position(from_x, from_y);
+        target_x = x;
+        target_y = y;
+        return;
+    }
+    if (arrived) {
         std::uniform_int_distribution<int> wait(cfg.wander_min_wait_ticks,
                                                 cfg.wander_max_wait_ticks);
         std::uniform_real_distribution<float> offset(-cfg.wander_radius, cfg.wander_radius);
@@ -136,7 +151,7 @@ void Enemy::wander(int ticks, std::mt19937& rng, const EnemyMovementConfig& cfg)
 }
 
 void Enemy::chase(uint16_t px, uint16_t py, int ticks, float stop_distance,
-                  const EnemyMovementConfig& cfg) {
+                  const EnemyMovementConfig& cfg, const std::function<bool(int, int)>& can_stand) {
     wait_ticks = 0;
     target_x = spawn_x;
     target_y = spawn_y;
@@ -148,8 +163,12 @@ void Enemy::chase(uint16_t px, uint16_t py, int ticks, float stop_distance,
         direction = std::abs(dx) > std::abs(dy) ? (dx > 0 ? RIGHT : LEFT) : (dy > 0 ? DOWN : UP);
         return;
     }
+    const float from_x = x;
+    const float from_y = y;
     move_towards(px, py,
                  std::min(cfg.chase_speed * speed_factor() * ticks, distance - stop_distance));
+    if (!stands_on_free_tile(can_stand))
+        set_position(from_x, from_y);
 }
 
 EntityDTO Enemy::to_entity_dto() const {
