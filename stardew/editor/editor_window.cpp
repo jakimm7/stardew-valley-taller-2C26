@@ -355,9 +355,7 @@ void EditorWindow::deleteCurrentZone() {
     activateZone(0);
 }
 
-// Guardar: reglas -> warps -> colision -> validacion completa -> archivo.
-// Se valida dos veces porque WarpGenerator necesita que existan los portales, y la validacion
-// final (spawn y llegadas caminables) necesita los warps y la colision ya calculados.
+// Guardar: reglas -> colision -> warps -> colision -> validacion completa -> archivo.
 void EditorWindow::exportToml() {
     const std::string map_name = input_map_name->text().trimmed().toStdString();
     if (map_name.empty()) {
@@ -368,12 +366,16 @@ void EditorWindow::exportToml() {
 
     std::vector<std::string> errors = MapValidator(world).validate_rules();
     if (errors.empty()) {
-        WarpGenerator(world).generate();
         const CollisionCalculator collisions(catalog);
-        for (size_t i = 0; i < world.zone_count(); i++) {
-            Zone& zone = world.get_zone(i);
-            zone.set_collision(collisions.compute(zone));
-        }
+        auto compute_collisions = [&]() {
+            for (size_t i = 0; i < world.zone_count(); i++) {
+                Zone& zone = world.get_zone(i);
+                zone.set_collision(collisions.compute(zone));
+            }
+        };
+        compute_collisions();
+        WarpGenerator(world).generate();
+        compute_collisions();
         errors = MapValidator(world).validate_with_catalog(catalog);
     }
     canvas->update();
