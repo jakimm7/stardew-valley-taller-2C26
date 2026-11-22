@@ -28,6 +28,7 @@ private:
     void set_color_entity(int id, SDL2pp::Texture& texture, EntityRender entity) const;
 
     void draw_tile(uint16_t tile_id, const SDL2pp::Rect& destination);
+    void draw_ground(const Zone& zone, int tile_x, int tile_y, const SDL2pp::Rect& destination);
     void render_map(const Zone& zone, const SDL2pp::Rect& camera);
     void render_map_entities(const Zone& zone, const SDL2pp::Rect& camera);
 
@@ -40,6 +41,7 @@ private:
     void render_pj(EntityRender entity, int id, SDL2pp::Texture& texture,
                    const SDL2pp::Rect& camera);
     bool is_damage_flash_active(const EntityRender& entity) const;
+    bool is_walking(const EntityRender& entity) const;
     int walk_frame_column(const EntityRender& entity) const;
     std::array<uint16_t, SKIN_LAYER_COUNT> skin_ids(const std::vector<SkinLayerDTO>& skin) const;
     void render_player(const EntityRender& player, int id, const SDL2pp::Rect& camera);

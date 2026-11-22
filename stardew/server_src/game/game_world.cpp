@@ -496,6 +496,7 @@ ServerResponseDTO GameWorld::build_rest_notice(uint16_t player_id) const {
     ServerResponseDTO notice{};
     notice.domain = SERVER_IMPULSE;
     notice.action = CHAT_UPDATE;
+    notice.sub_action = PUBLIC_CHAT;
     notice.sender_name = player.get_name();
     notice.message = notice.sender_name + action + std::to_string(ready) + "/" +
                      std::to_string(players.size()) + ")";
@@ -589,6 +590,7 @@ std::vector<ServerResponseDTO> GameWorld::build_night_faint_notices() const {
         ServerResponseDTO notice{};
         notice.domain = SERVER_IMPULSE;
         notice.action = CHAT_UPDATE;
+        notice.sub_action = PUBLIC_CHAT;
         notice.sender_name = name;
         notice.message = name + " se desmayo por no llegar a su cama a las 2:00";
         notices.push_back(notice);

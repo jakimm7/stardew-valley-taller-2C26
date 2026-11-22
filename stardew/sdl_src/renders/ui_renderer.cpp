@@ -2,8 +2,10 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include <SDL2/SDL_ttf.h>
 
@@ -16,7 +18,8 @@ UIRenderer::UIRenderer(int id, SDL2pp::Renderer& renderer, TextureManager& textu
                        GameState& game_state):
         my_id(id),
         renderer(renderer),
-        clock_font(CHAT_FONT_PATH, CLOCK_FONT_SIZE),
+        clock_font(CLOCK_FONT_PATH, CLOCK_FONT_SIZE),
+        chat_font(CHAT_FONT_PATH, CHAT_FONT_SIZE),
         texture_manager(texture_manager),
         game_state(game_state) {};
 
@@ -164,39 +167,107 @@ void UIRenderer::render_ui_clock() const {
     render_hand();
 }
 
-// El borrador queda abajo y los mensajes se apilan por encima, creciendo hacia arriba.
-void UIRenderer::render_chat() const {
-    int bottom_y = CHAT_BOTTOM_Y;
-
-    const std::optional<std::string> draft = game_state.get_chat_draft();
-    if (draft)
-        bottom_y = render_chat_box("> " + *draft + "_", bottom_y) - CHAT_LINE_GAP;
-
-    const std::vector<std::string> messages = game_state.get_chat_messages();
-    for (auto message = messages.rbegin(); message != messages.rend(); ++message) {
-        bottom_y = render_chat_box(*message, bottom_y) - CHAT_LINE_GAP;
-    }
+SDL2pp::Texture UIRenderer::chat_text(const std::string& text, SDL_Color colour,
+                                      int wrap_width) const {
+    SDL2pp::Surface surface(TTF_RenderUTF8_Blended_Wrapped(
+            chat_font.Get(), text.empty() ? " " : text.c_str(), colour, wrap_width));
+    return SDL2pp::Texture(renderer, surface);
 }
 
-// Dibuja el texto con fondo, cortado en varias lineas si no entra en CHAT_MAX_WIDTH, apoyado
-// sobre bottom_y (crece hacia arriba). Devuelve la y del borde de arriba del fondo.
-int UIRenderer::render_chat_box(const std::string& text, int bottom_y) const {
-    SDL2pp::Surface surface(TTF_RenderUTF8_Blended_Wrapped(clock_font.Get(), text.c_str(),
-                                                           CHAT_COLOUR, CHAT_MAX_WIDTH));
-    SDL2pp::Texture text_texture(renderer, surface);
-    SDL2pp::Rect dst_rect(POS_X_CHAT, bottom_y - text_texture.GetHeight(), text_texture.GetWidth(),
-                          text_texture.GetHeight());
+Uint8 UIRenderer::chat_alpha(const ChatMessage& message, bool chat_open) const {
+    if (chat_open)
+        return 255;
+    const auto age = std::chrono::duration_cast<std::chrono::milliseconds>(
+                             std::chrono::steady_clock::now() - message.created_at)
+                             .count();
+    if (age >= CHAT_VISIBLE_MS)
+        return 0;
+    if (age <= CHAT_VISIBLE_MS - CHAT_FADE_MS)
+        return 255;
+    return static_cast<Uint8>(255 * (CHAT_VISIBLE_MS - age) / CHAT_FADE_MS);
+}
 
+void UIRenderer::render_chat() const {
+    struct ChatLine {
+        std::optional<SDL2pp::Texture> sender;
+        SDL2pp::Texture text;
+        Uint8 alpha;
+    };
+
+    const std::optional<std::string> draft = game_state.get_chat_draft();
+    const bool chat_open = draft.has_value();
+    const std::vector<ChatMessage> history = game_state.get_chat_messages();
+    const size_t max_lines = chat_open ? CHAT_HISTORY_SIZE : CHAT_VISIBLE_LINES;
+
+    std::vector<ChatLine> lines;
+    const size_t first = history.size() > max_lines ? history.size() - max_lines : 0;
+    for (size_t i = first; i < history.size(); i++) {
+        const ChatMessage& message = history[i];
+        const Uint8 alpha = chat_alpha(message, chat_open);
+        if (alpha == 0)
+            continue;
+        if (message.sender.empty()) {
+            lines.push_back({std::nullopt,
+                             chat_text(message.text, CHAT_SYSTEM_COLOUR, CHAT_TEXT_WIDTH), alpha});
+            continue;
+        }
+        SDL2pp::Texture sender = chat_text(
+                message.sender + ": ",
+                message.is_private ? CHAT_PRIVATE_COLOUR : CHAT_SENDER_COLOUR, CHAT_TEXT_WIDTH);
+        const int text_width = std::max(1, CHAT_TEXT_WIDTH - sender.GetWidth());
+        SDL2pp::Texture text = chat_text(message.text, CHAT_TEXT_COLOUR, text_width);
+        lines.push_back({std::move(sender), std::move(text), alpha});
+    }
+    std::optional<SDL2pp::Texture> draft_line;
+    if (chat_open)
+        draft_line = chat_text("> " + *draft + "_", CHAT_DRAFT_COLOUR, CHAT_TEXT_WIDTH);
+    if (lines.empty() && !draft_line)
+        return;
+
+    int content_height = 0;
+    Uint8 panel_alpha = draft_line ? 255 : 0;
+    for (const ChatLine& line: lines) {
+        content_height +=
+                std::max(line.text.GetHeight(), line.sender ? line.sender->GetHeight() : 0) +
+                CHAT_LINE_GAP;
+        panel_alpha = std::max(panel_alpha, line.alpha);
+    }
+    if (draft_line)
+        content_height += draft_line->GetHeight();
+    else
+        content_height -= CHAT_LINE_GAP;
+
+    const SDL2pp::Rect panel(POS_X_CHAT, POS_Y_CHAT, CHAT_PANEL_WIDTH,
+                             content_height + 2 * CHAT_PANEL_PADDING);
     renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
-    renderer.SetDrawColor(0, 0, 0, 150);
+    renderer.SetDrawColor(CHAT_BORDER_COLOUR.r, CHAT_BORDER_COLOUR.g, CHAT_BORDER_COLOUR.b,
+                          panel_alpha * CHAT_BORDER_COLOUR.a / 255);
+    renderer.FillRect(SDL2pp::Rect(panel.x - CHAT_PANEL_BORDER, panel.y - CHAT_PANEL_BORDER,
+                                   panel.w + 2 * CHAT_PANEL_BORDER,
+                                   panel.h + 2 * CHAT_PANEL_BORDER));
+    renderer.SetDrawColor(CHAT_PANEL_COLOUR.r, CHAT_PANEL_COLOUR.g, CHAT_PANEL_COLOUR.b,
+                          panel_alpha * CHAT_PANEL_COLOUR.a / 255);
+    renderer.FillRect(panel);
 
-    SDL2pp::Rect bg_rect(dst_rect.x - CHAT_BACKGROUND_PADDING, dst_rect.y - CHAT_BACKGROUND_PADDING,
-                         dst_rect.w + (CHAT_BACKGROUND_PADDING * 2),
-                         dst_rect.h + (CHAT_BACKGROUND_PADDING * 2));
-
-    renderer.FillRect(bg_rect);
-    renderer.Copy(text_texture, SDL2pp::NullOpt, dst_rect);
-    return bg_rect.y;
+    int y = panel.y + CHAT_PANEL_PADDING;
+    const int x = panel.x + CHAT_PANEL_PADDING;
+    for (ChatLine& line: lines) {
+        int text_x = x;
+        if (line.sender) {
+            line.sender->SetAlphaMod(line.alpha);
+            renderer.Copy(*line.sender, SDL2pp::NullOpt,
+                          SDL2pp::Rect(x, y, line.sender->GetWidth(), line.sender->GetHeight()));
+            text_x += line.sender->GetWidth();
+        }
+        line.text.SetAlphaMod(line.alpha);
+        renderer.Copy(line.text, SDL2pp::NullOpt,
+                      SDL2pp::Rect(text_x, y, line.text.GetWidth(), line.text.GetHeight()));
+        y += std::max(line.text.GetHeight(), line.sender ? line.sender->GetHeight() : 0) +
+             CHAT_LINE_GAP;
+    }
+    if (draft_line)
+        renderer.Copy(*draft_line, SDL2pp::NullOpt,
+                      SDL2pp::Rect(x, y, draft_line->GetWidth(), draft_line->GetHeight()));
 }
 
 void UIRenderer::render() {

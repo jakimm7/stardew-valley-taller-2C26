@@ -112,3 +112,39 @@ std::shared_ptr<SDL2pp::Texture> TextureManager::get_texture(const std::string& 
     textures[path] = nueva_textura;
     return nueva_textura;
 }
+
+std::shared_ptr<SDL2pp::Texture> TextureManager::get_recolored_texture(
+        const std::string& path, const std::vector<ColorSwap>& swaps) {
+    std::string key = path;
+    for (const ColorSwap& swap: swaps) {
+        key += "#" + std::to_string(swap.from.r) + "," + std::to_string(swap.from.g) + "," +
+               std::to_string(swap.from.b) + ">" + std::to_string(swap.to.r) + "," +
+               std::to_string(swap.to.g) + "," + std::to_string(swap.to.b);
+    }
+    auto it = textures.find(key);
+    if (it != textures.end())
+        return it->second;
+
+    SDL2pp::Surface surface =
+            SDL2pp::Surface(IMG_Load(path.c_str())).Convert(SDL_PIXELFORMAT_RGBA32);
+    {
+        SDL2pp::Surface::LockHandle lock = surface.Lock();
+        auto* pixels = static_cast<Uint8*>(lock.GetPixels());
+        for (int y = 0; y < surface.GetHeight(); y++) {
+            auto* row = reinterpret_cast<Uint32*>(pixels + y * lock.GetPitch());
+            for (int x = 0; x < surface.GetWidth(); x++) {
+                Uint8 r, g, b, a;
+                SDL_GetRGBA(row[x], &lock.GetFormat(), &r, &g, &b, &a);
+                for (const ColorSwap& swap: swaps) {
+                    if (a > 0 && r == swap.from.r && g == swap.from.g && b == swap.from.b) {
+                        row[x] = SDL_MapRGBA(&lock.GetFormat(), swap.to.r, swap.to.g, swap.to.b, a);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    auto recolored = std::make_shared<SDL2pp::Texture>(renderer, surface);
+    textures[key] = recolored;
+    return recolored;
+}

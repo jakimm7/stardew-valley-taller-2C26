@@ -57,6 +57,7 @@ constexpr int SPRITE_DRAW_OFFSET_Y = 0;
 constexpr int WALK_FRAME_MS = 150;
 constexpr int WALK_STOP_MS = 150;
 constexpr std::array<int, 4> WALK_CYCLE_COLUMNS = {0, 1, 0, 2};
+constexpr std::array<int, 3> WALK_HEAD_OFFSET_Y = {0, 1, 1};
 constexpr int TOOL_SWING_MS = 480;
 
 // Jugadores: hoja del granjero (cuerpo base, sin la skin elegida en el lobby).
@@ -100,7 +101,8 @@ constexpr int SKIN_HAT_COLS = 12;
 constexpr int LOOT_DRAW_SIZE = 16;
 
 // Ruta de la fuente
-constexpr char CHAT_FONT_PATH[] = "assets/fonts/chat_font.ttf";
+constexpr char CHAT_FONT_PATH[] = "assets/fonts/PixelifySans.ttf";
+constexpr char CLOCK_FONT_PATH[] = "assets/fonts/chat_font.ttf";
 
 // Ruta del fondo
 constexpr char BACKGROUND_PATH[] = "assets/img/map/map.jpg";
@@ -200,14 +202,24 @@ constexpr int POS_Y_HAND_CLOCK = 40;
 
 // Recorte para el chat
 constexpr int POS_X_CHAT = 20;
-constexpr int CHAT_PADDING = 110;
-constexpr int POS_Y_CHAT = WINDOW_HEIGHT - CHAT_PADDING;
-constexpr SDL_Color CHAT_COLOUR = {255, 255, 255, 255};
-constexpr int CHAT_BACKGROUND_PADDING = 6;
-constexpr int CHAT_BOTTOM_Y =
-        POS_Y_CHAT + 30;          // base del ultimo mensaje: el chat crece hacia arriba
+constexpr int POS_Y_CHAT = 20;
 constexpr int CHAT_LINE_GAP = 4;  // separacion entre el mensaje y el borrador
-constexpr int CHAT_MAX_WIDTH = WINDOW_WIDTH - 2 * POS_X_CHAT;  // ancho maximo antes de cortar
+constexpr int CHAT_FONT_SIZE = 16;
+constexpr int CHAT_PANEL_WIDTH = 480;
+constexpr int CHAT_PANEL_PADDING = 10;
+constexpr int CHAT_PANEL_BORDER = 3;
+constexpr int CHAT_TEXT_WIDTH = CHAT_PANEL_WIDTH - 2 * CHAT_PANEL_PADDING;
+constexpr size_t CHAT_HISTORY_SIZE = 12;
+constexpr size_t CHAT_VISIBLE_LINES = 5;
+constexpr int CHAT_VISIBLE_MS = 8000;
+constexpr int CHAT_FADE_MS = 1500;
+constexpr SDL_Color CHAT_PANEL_COLOUR = {20, 15, 10, 120};
+constexpr SDL_Color CHAT_BORDER_COLOUR = {0, 0, 0, 90};
+constexpr SDL_Color CHAT_TEXT_COLOUR = {255, 250, 235, 255};
+constexpr SDL_Color CHAT_SENDER_COLOUR = {140, 205, 255, 255};
+constexpr SDL_Color CHAT_PRIVATE_COLOUR = {245, 160, 230, 255};
+constexpr SDL_Color CHAT_SYSTEM_COLOUR = {255, 220, 120, 255};
+constexpr SDL_Color CHAT_DRAFT_COLOUR = {255, 255, 255, 255};
 
 // Ventana de interacción con comerciantes
 constexpr int MERCHANT_DIALOG_X = 170;
@@ -279,6 +291,7 @@ constexpr SDL_Color ENEMY_HEALTH_BAR_RED = {220, 45, 40, 255};
 
 // Mobs: se dibuja el primer cuadro de su hoja al doble de tamano, como el jugador.
 constexpr int ENEMY_DRAW_SCALE = 3;
+constexpr int ENEMY_FRAME_MS = 120;
 constexpr char FLAME_SPRITE_PATH[] = "assets/img/Caverns/Enemies/Skull/fire/fire_skull.png";
 constexpr int FLAME_DRAW_SIZE = 24;
 constexpr Uint8 GREEN_FLAME_TINT_RED = 90;
