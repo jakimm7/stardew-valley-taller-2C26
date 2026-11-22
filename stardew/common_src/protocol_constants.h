@@ -76,6 +76,7 @@ constexpr uint8_t LOOT_UPDATE = 5;
 constexpr uint8_t GIFT_OFFERED = 6;  // a quien recibe: alguien le ofrece un regalo
 constexpr uint8_t GIFT_RESULT = 7;   // como termino un regalo (aceptado, rechazado, vencido...)
 constexpr uint8_t INVENTORY_UPDATE = 8;
+constexpr uint8_t CENTER_COMPLETED = 9;
 
 // Tipos de cheats
 constexpr uint8_t SET_HP = 0;

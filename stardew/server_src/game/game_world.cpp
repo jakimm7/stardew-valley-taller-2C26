@@ -1059,6 +1059,9 @@ ServerResponseDTO GameWorld::community_center_action(uint16_t player_id, const O
         }
     }
 
+    if (set_completed_pending && community_center.is_complete())
+        center_completed_pending = true;
+
     response.items = player.inventory_to_dto();
     response.gold = player.get_gold();
     return response;
@@ -1068,6 +1071,22 @@ bool GameWorld::take_set_completed() {
     const bool completed = set_completed_pending;
     set_completed_pending = false;
     return completed;
+}
+
+bool GameWorld::take_center_completed() {
+    const bool completed = center_completed_pending;
+    center_completed_pending = false;
+    return completed;
+}
+
+bool GameWorld::is_center_complete() const { return community_center.is_complete(); }
+
+ServerResponseDTO GameWorld::build_center_completed() const {
+    ServerResponseDTO dto{};
+    dto.domain = SERVER_IMPULSE;
+    dto.action = CENTER_COMPLETED;
+    dto.message = "El centro comunitario fue completado!";
+    return dto;
 }
 
 std::vector<ServerResponseDTO> GameWorld::build_farm_notices() const {

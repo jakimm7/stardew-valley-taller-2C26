@@ -192,6 +192,10 @@ ServerImpulse_SS::ServerImpulse_SS(Protocol& protocol): ServerSerializer(protoco
         this->dto_codec.send_items(dto.items);
     };
 
+    actionDispatcher[CENTER_COMPLETED] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_string(dto.message);
+    };
+
     // A quien recibe: alguien le ofrece un regalo (para mostrar aceptar/rechazar)
     actionDispatcher[GIFT_OFFERED] = [this](const ServerResponseDTO& dto) {
         this->protocol.send_uint16(dto.actor_id);     // quien regala: target_id al responder

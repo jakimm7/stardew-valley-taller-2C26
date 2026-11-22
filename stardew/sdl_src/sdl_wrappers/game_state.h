@@ -20,6 +20,7 @@ private:
     GameTime time;
     uint8_t current_zone = 0;
     bool waiting_for_day = false;
+    bool center_completed = false;
 
     std::vector<ChatMessage> chat_messages;
     std::optional<std::string> chat_draft;
@@ -60,6 +61,8 @@ public:
     bool is_chest_active();
 
     void set_water_flag();
+    void set_center_completed();
+    bool is_center_completed();
     void set_menu_open_flag();
     void set_click_flag();
     void set_pickup_item_flag();

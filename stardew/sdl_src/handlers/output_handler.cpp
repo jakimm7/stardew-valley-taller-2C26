@@ -203,6 +203,10 @@ void OutputHandler::set_server_impulse_handler() {
         if (response.action == INVENTORY_UPDATE) {
             game_state.update_inventory(my_id, response.items);
         }
+        if (response.action == CENTER_COMPLETED) {
+            game_state.set_center_completed();
+            game_state.add_chat_message(response.message);
+        }
         if (response.action == CHAT_UPDATE) {
             game_state.add_chat_message(response.sender_name + ": " + response.message);
         }

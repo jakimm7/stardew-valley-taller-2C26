@@ -53,6 +53,7 @@ private:
     Farm farm;
     CommunityCenter community_center;
     bool set_completed_pending = false;
+    bool center_completed_pending = false;
     AnimalFarm animals;                 // vacas y gallinas de la granja
     uint16_t cows_ready_today = 0;      // para avisar por el chat al empezar el dia
     uint16_t crops_withered_today = 0;  // idem: cultivos que se resecaron anoche
@@ -173,6 +174,9 @@ public:
     ServerResponseDTO chest_action(uint16_t player_id, const OperationDTO& dto);
     ServerResponseDTO community_center_action(uint16_t player_id, const OperationDTO& dto);
     bool take_set_completed();
+    bool take_center_completed();
+    bool is_center_complete() const;
+    ServerResponseDTO build_center_completed() const;
     void set_player_movement(uint16_t id, uint8_t action);
     std::vector<uint16_t> get_moving_players() const;
 };

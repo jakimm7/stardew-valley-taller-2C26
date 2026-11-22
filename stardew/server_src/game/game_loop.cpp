@@ -188,6 +188,8 @@ void GameLoop::handle_join(uint16_t player_id, const OperationDTO& dto) {
     saver.save(world.build_save());
     clients_manager.send_to(player_id, world.build_time_change());
     send_zone_snapshots(world.get_player_zone(player_id));
+    if (world.is_center_complete())
+        clients_manager.send_to(player_id, world.build_center_completed());
 }
 
 void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
@@ -224,11 +226,14 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
                     clients_manager.send_to(stats.actor_id,
                                             world.build_inventory_update(stats.actor_id));
                     const uint8_t zone = world.get_player_zone(stats.actor_id);
-                    clients_manager.send_to(stats.actor_id, world.build_zone_snapshot(stats.actor_id));
+                    clients_manager.send_to(stats.actor_id,
+                                            world.build_zone_snapshot(stats.actor_id));
                     clients_manager.send_to(stats.actor_id, world.build_loot_update(zone));
                 }
                 world.take_animals_changed();
             }
+            if (world.take_center_completed())
+                clients_manager.broadcast(world.build_center_completed());
             break;
         case LOOT: {
             ServerResponseDTO response = world.pick_up_loot(player_id, dto.target_id);
