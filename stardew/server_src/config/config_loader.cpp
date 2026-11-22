@@ -36,7 +36,8 @@ GameConfig ConfigLoader::load() const {
                    .animals = load_animals(),
                    .gifts = load_gifts(),
                    .minerals = load_minerals(),
-                   .community_center = load_community_center()};
+                   .community_center = load_community_center(),
+                   .traps = load_traps()};
 
     if (cfg.community_center.combat.orcs > cfg.enemies.orc_pack_max)
         throw std::runtime_error(
@@ -512,5 +513,28 @@ CommunityCenterConfig ConfigLoader::load_community_center() const {
     if (cfg.money.market_discount_percent > 100)
         throw std::runtime_error(
                 "config: community_center.money.market_discount_percent debe ser <= 100");
+    return cfg;
+}
+
+TrapStats load_trap_stats(const toml::node_view<const toml::node>& section, const char* key) {
+    auto trap = section[key];
+    TrapStats stats{.count = load_spawn_count(trap),
+                    .damage = require<uint16_t>(trap, "damage"),
+                    .period_ticks = require<int>(trap, "period_ticks"),
+                    .active_ticks = require<int>(trap, "active_ticks")};
+    if (stats.active_ticks <= 0 || stats.active_ticks > stats.period_ticks)
+        throw std::runtime_error(std::string("config: traps.") + key +
+                                 ": active_ticks debe ser mayor a 0 y <= period_ticks");
+    return stats;
+}
+
+TrapsConfig ConfigLoader::load_traps() const {
+    auto section = data["traps"];
+    TrapsConfig cfg{.spikes = load_trap_stats(section, "spikes"),
+                    .flamethrower = load_trap_stats(section, "flamethrower"),
+                    .flamethrower_range_tiles =
+                            require<uint16_t>(section["flamethrower"], "range_tiles")};
+    if (cfg.flamethrower_range_tiles == 0)
+        throw std::runtime_error("config: traps.flamethrower.range_tiles debe ser mayor a 0");
     return cfg;
 }
