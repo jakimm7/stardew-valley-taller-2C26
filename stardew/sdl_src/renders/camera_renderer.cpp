@@ -276,6 +276,7 @@ void CameraRenderer::render_map_entities(const Zone& zone, const SDL2pp::Rect& c
     });
 
     auto render_entity = [this, &camera](const EntityPlacement& entity) {
+        if (entity.type.rfind("npc_", 0) == 0) return;
         const EntityDef* definition = catalog.find_entity(entity.type);
         if (!definition)
             return;
