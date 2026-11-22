@@ -28,6 +28,7 @@ private:
     static const EntityPlacement& entity(const Zone& zone, const std::string& type);
 
     int door_x(const EntityPlacement& e) const;
+    int door_w(const EntityPlacement& e) const;
     static int door_y(const EntityPlacement& e) { return e.y + e.h - 1; }
 
     // Celda donde aparece el jugador al llegar a la entidad e: la primera caminable entre
