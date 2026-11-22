@@ -28,9 +28,7 @@ struct AnimalProductSetConfig {
 
 struct CombatSetConfig {
     uint8_t skeletons;
-    uint8_t vampires;
     uint8_t orcs;
-    uint8_t skulls;
     uint8_t stats_bonus_percent;
 };
 

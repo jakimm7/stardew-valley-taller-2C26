@@ -17,8 +17,6 @@ struct MineralsConfig {
     MineralStats gold;
     double lapislazuli_break_chance;
     double silver_orc_pack_chance;
-    uint16_t orc_pack_min;
-    uint16_t orc_pack_max;
     uint16_t gold_min_level;
 };
 

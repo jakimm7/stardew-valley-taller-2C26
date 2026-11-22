@@ -5,8 +5,7 @@
 
 using namespace Protocol_constants;
 
-CropSet::CropSet(std::vector<ItemRequirement> req, std::vector<uint16_t> seed_types,
-                 uint8_t seeds):
+CropSet::CropSet(std::vector<ItemRequirement> req, std::vector<uint16_t> seed_types, uint8_t seeds):
         ItemSet(req), reward_seed_types(seed_types), reward_seeds(seeds) {}
 
 void CropSet::give_reward(RewardContext& context) {

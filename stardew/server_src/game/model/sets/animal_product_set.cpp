@@ -5,8 +5,8 @@
 
 using namespace Protocol_constants;
 
-AnimalProductSet::AnimalProductSet(std::vector<ItemRequirement> req, uint8_t cows,
-                                   uint8_t chickens, uint16_t cow_price, uint16_t chicken_price):
+AnimalProductSet::AnimalProductSet(std::vector<ItemRequirement> req, uint8_t cows, uint8_t chickens,
+                                   uint16_t cow_price, uint16_t chicken_price):
         ItemSet(req),
         reward_cows(cows),
         reward_chickens(chickens),

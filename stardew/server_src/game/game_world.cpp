@@ -800,7 +800,7 @@ ServerResponseDTO GameWorld::community_center_action(uint16_t player_id, const O
         std::optional<Item> item = player.get_item(dto.target_id);
         RewardContext context(players, animals, market, rng);
         DonationResult result = community_center.donate_item(player, dto.target_id, context);
-        if (!item || result.accepted == 0) {
+        if (!item || result.accepted == NOTHING_ACCEPTED) {
             response.message = "El centro comunitario no necesita ese item";
         } else {
             response.status = STATUS_OK;

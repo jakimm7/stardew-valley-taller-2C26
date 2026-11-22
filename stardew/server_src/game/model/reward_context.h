@@ -6,6 +6,7 @@
 #include <random>
 
 #include "../player.h"
+
 #include "animal_farm.h"
 #include "loot.h"
 #include "market_modifiers.h"
@@ -16,10 +17,11 @@ private:
     AnimalFarm& animals;
     MarketModifiers& market;
     std::mt19937& rng;
-    std::vector<PendingDrop> drops; // si un jugador tenía el inventario lleno al momento de la recompensa
+    std::vector<PendingDrop>
+            drops;  // si un jugador tenía el inventario lleno al momento de la recompensa
 public:
-    RewardContext(std::map<uint16_t, Player>& players, AnimalFarm& animals,
-                  MarketModifiers& market, std::mt19937& rng);
+    RewardContext(std::map<uint16_t, Player>& players, AnimalFarm& animals, MarketModifiers& market,
+                  std::mt19937& rng);
 
     void give_gold_to_all(uint16_t amount);
     void give_items_to_all(uint16_t type, uint8_t quality, uint8_t quantity);

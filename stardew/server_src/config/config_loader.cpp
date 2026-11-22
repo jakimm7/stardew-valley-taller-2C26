@@ -38,6 +38,9 @@ GameConfig ConfigLoader::load() const {
                    .minerals = load_minerals(),
                    .community_center = load_community_center()};
 
+    if (cfg.community_center.combat.orcs > cfg.enemies.orc_pack_max)
+        throw std::runtime_error(
+                "config: community_center.combat.orcs no puede superar a enemies.orc.pack_max");
     if (cfg.house.beds.size() < cfg.server.max_players)
         throw std::runtime_error("config: house.beds debe tener al menos max_players camas");
     return cfg;
@@ -263,6 +266,11 @@ EnemiesConfig ConfigLoader::load_enemies() const {
     cfg.skeleton = load_enemy(section["skeleton"]);
     cfg.orc = load_enemy(section["orc"]);
     cfg.orc_silver_drop_chance = load_chance(section["orc"], "silver_drop_chance");
+    cfg.orc_pack_min = require<uint16_t>(section["orc"], "pack_min");
+    cfg.orc_pack_max = require<uint16_t>(section["orc"], "pack_max");
+    cfg.orc_pack_radius = require<uint16_t>(section["orc"], "pack_radius");
+    if (cfg.orc_pack_min == 0 || cfg.orc_pack_min > cfg.orc_pack_max)
+        throw std::runtime_error("config: enemies.orc: debe ser 0 < pack_min <= pack_max");
     cfg.vampire_female = load_enemy(section["vampire_female"]);
     cfg.vampire_male = load_enemy(section["vampire_male"]);
     cfg.vampire_female_speed_factor = load_positive(section["vampire_female"], "speed_factor");
@@ -273,7 +281,7 @@ EnemiesConfig ConfigLoader::load_enemies() const {
     cfg.vampire_revive_range = require<uint16_t>(section, "vampire_revive_range");
     cfg.skull_flame_damage = require<uint16_t>(section["skull"], "flame_damage");
     cfg.spawn.skeleton = load_spawn_count(section["spawn"]["skeleton"]);
-    cfg.spawn.orc = load_spawn_count(section["spawn"]["orc"]);
+    cfg.spawn.orc_packs = load_spawn_count(section["spawn"]["orc_packs"]);
     cfg.spawn.vampires = load_spawn_count(section["spawn"]["vampires"]);
     return cfg;
 }
@@ -413,10 +421,6 @@ MineralsConfig ConfigLoader::load_minerals() const {
     cfg.gold = load_mineral_stats(section, "gold");
     cfg.lapislazuli_break_chance = load_chance(section["lapislazuli"], "break_chance");
     cfg.silver_orc_pack_chance = load_chance(section["silver"], "orc_pack_chance");
-    cfg.orc_pack_min = require<uint16_t>(section["silver"], "orc_pack_min");
-    cfg.orc_pack_max = require<uint16_t>(section["silver"], "orc_pack_max");
-    if (cfg.orc_pack_min == 0 || cfg.orc_pack_min > cfg.orc_pack_max)
-        throw std::runtime_error("config: minerals.silver: debe ser 0 < orc_pack_min <= orc_pack_max");
     cfg.gold_min_level = require<uint16_t>(section["gold"], "min_level");
     if (cfg.coal.weight + cfg.lapislazuli.weight + cfg.silver.weight == 0)
         throw std::runtime_error("config: minerals: carbon, lapislazuli y plata no pueden pesar 0 a la vez");
@@ -458,9 +462,7 @@ CommunityCenterConfig ConfigLoader::load_community_center() const {
 
     auto combat = section["combat"];
     cfg.combat.skeletons = require_quantity(combat, "combat", "skeletons");
-    cfg.combat.vampires = require_quantity(combat, "combat", "vampires");
     cfg.combat.orcs = require_quantity(combat, "combat", "orcs");
-    cfg.combat.skulls = require_quantity(combat, "combat", "skulls");
     cfg.combat.stats_bonus_percent = require<uint8_t>(combat, "stats_bonus_percent");
 
     auto money = section["money"];
@@ -469,6 +471,8 @@ CommunityCenterConfig ConfigLoader::load_community_center() const {
     cfg.money.sell_multiplier = require<uint8_t>(money, "sell_multiplier");
     if (cfg.money.gold == 0)
         throw std::runtime_error("config: community_center.money.gold debe ser mayor a 0");
+    if (cfg.money.sell_multiplier == 0)
+        throw std::runtime_error("config: community_center.money.sell_multiplier debe ser mayor a 0");
     if (cfg.money.market_discount_percent > 100)
         throw std::runtime_error(
                 "config: community_center.money.market_discount_percent debe ser <= 100");

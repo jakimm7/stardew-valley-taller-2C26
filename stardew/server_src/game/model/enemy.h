@@ -12,6 +12,7 @@
 class Enemy {
 private:
     uint16_t id;
+    uint16_t group_id;
     uint8_t kind;  // MONSTER_*: que monstruo es
     uint8_t zone;
     float x, y; // posicion exacta
@@ -42,6 +43,9 @@ public:
     // Camina hacia el jugador (px, py) y frena a `stop_distance` de el.
     void chase(uint16_t px, uint16_t py, int ticks, float stop_distance,
                const EnemyMovementConfig& cfg);
+    uint16_t get_id() const;
+    uint16_t get_group_id() const;
+    void join_group(uint16_t group);
     uint8_t get_zone() const;
     uint16_t get_x() const;
     uint16_t get_y() const;

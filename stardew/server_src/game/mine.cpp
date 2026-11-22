@@ -8,10 +8,6 @@
 using namespace Protocol_constants;
 using namespace MapConstants;
 
-namespace {
-constexpr int ORC_PACK_RADIUS = 2;
-}
-
 Mine::Mine(const GameConfig& config, const WorldMap& map, const ZoneLayout& zones):
         config(config),
         map(map),
@@ -23,9 +19,9 @@ void Mine::refresh_levels(const std::map<uint16_t, Player>& players, std::mt1993
     const std::vector<uint8_t>& levels = zones.get_mine_levels();
     for (size_t depth = 0; depth < levels.size(); depth++) {
         const uint8_t zone = levels[depth];
-        const bool occupied = std::any_of(players.begin(), players.end(), [zone](const auto& entry) {
-            return entry.second.get_zone() == zone;
-        });
+        const bool occupied =
+                std::any_of(players.begin(), players.end(),
+                            [zone](const auto& entry) { return entry.second.get_zone() == zone; });
         if (occupied && !populated_levels.contains(zone)) {
             spawner.populate(map.get_zone(zone), zone, static_cast<int>(depth), next_enemy_id, rng,
                              enemies);
@@ -146,10 +142,8 @@ std::vector<PendingDrop> Mine::mine_rock(Player& player, std::mt19937& rng,
         response.message = "El " + name + " se rompio y no dejo nada";
     }
     if ((*rock)->summons_orc_pack(rng)) {
-        std::uniform_int_distribution<int> size(config.minerals.orc_pack_min,
-                                                 config.minerals.orc_pack_max);
         spawner.spawn_orc_pack(map.get_zone(player.get_zone()), player.get_zone(), tile_x, tile_y,
-                               size(rng), ORC_PACK_RADIUS, next_enemy_id, rng, enemies);
+                               spawner.roll_orc_pack_size(rng), next_enemy_id, rng, enemies);
         response.message += ". Aparecio una manada de orcos!";
     }
     rocks.erase(rock);

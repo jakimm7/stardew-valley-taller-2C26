@@ -100,7 +100,7 @@ gold_drop_chance = 0.5
 min_gold_drop = 5
 max_gold_drop = 20
 skeleton = { hp = 40, damage = 5 }
-orc = { hp = 60, damage = 10, silver_drop_chance = 0.2 }
+orc = { hp = 60, damage = 10, silver_drop_chance = 0.2, pack_min = 3, pack_max = 6, pack_radius = 2 }
 vampire_female = { hp = 80, damage = 8, speed_factor = 1.5 }
 vampire_male = { hp = 100, damage = 15 }
 vampire_frenzy_multiplier = 2.0
@@ -110,7 +110,7 @@ skull = { flame_damage = 10 }
 
 [enemies.spawn]
 skeleton = { base = 2, per_level = 1 }
-orc = { base = 0, per_level = 1 }
+orc_packs = { base = 1, per_level = 0 }
 vampires = { base = 0, per_level = 1 }
 
 [crops]
@@ -187,7 +187,7 @@ rocks_per_level = 8
 energy_per_hit = 2
 coal = { weight = 50, hits = 2 }
 lapislazuli = { weight = 30, hits = 4, break_chance = 0.15 }
-silver = { weight = 15, hits = 6, orc_pack_chance = 0.1, orc_pack_min = 3, orc_pack_max = 6 }
+silver = { weight = 15, hits = 6, orc_pack_chance = 0.1 }
 gold = { weight = 5, hits = 10, min_level = 5 }
 
 # Centro comunitario: cantidades a donar o enemigos a vencer en cada set, y su recompensa.
@@ -213,9 +213,7 @@ reward_chickens = 2
 
 [community_center.combat]
 skeletons = 3
-vampires = 2
 orcs = 4
-skulls = 1
 stats_bonus_percent = 25
 
 [community_center.money]

@@ -8,8 +8,8 @@
 class MarketModifiers {
 private:
     const MoneySetConfig& config;
-    bool pending = false; // se completó el set, se activa al otro dóia
-    bool active = false; // se activa hoy
+    bool pending = false;  // se completó el set, se activa al otro dóia
+    bool active = false;   // se activa hoy
 
 public:
     explicit MarketModifiers(const MoneySetConfig& cfg);

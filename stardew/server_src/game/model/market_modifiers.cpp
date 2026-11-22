@@ -1,6 +1,6 @@
 #include "market_modifiers.h"
 
-MarketModifiers::MarketModifiers(const MoneySetConfig& cfg) : config(cfg) {}
+MarketModifiers::MarketModifiers(const MoneySetConfig& cfg): config(cfg) {}
 
 
 void MarketModifiers::schedule() { pending = true; }

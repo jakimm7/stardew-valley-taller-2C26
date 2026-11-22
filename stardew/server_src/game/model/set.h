@@ -11,11 +11,13 @@ struct KillInfo;
 class Player;
 class RewardContext;
 
+constexpr uint8_t NOTHING_ACCEPTED = 0;
+
 class Set {
 public:
     virtual ~Set() = default;
 
-    virtual uint8_t accept_item(const Item&) { return 0; }
+    virtual uint8_t accept_item(const Item&) { return NOTHING_ACCEPTED; }
     virtual bool accept_gold(Player&) { return false; }
     virtual void record_kill(const KillInfo&) {}
     virtual void record_damage_taken(uint8_t) {}
