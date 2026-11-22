@@ -46,9 +46,10 @@ void Mine::update(int ticks, std::map<uint16_t, Player>& players, std::mt19937& 
         const Player* target = enemy->melee_damage() > 0 ? chase_target(*enemy, players) : nullptr;
         const uint8_t zone = enemy->get_zone();
         auto can_stand = [this, zone](int tile_x, int tile_y) {
-            return map.get_zone(zone).is_walkable(tile_x, tile_y) &&
-                   !has_rock_at(zone, tile_x, tile_y);
+            return can_stand_at(zone, tile_x, tile_y);
         };
+        if (enemy->tick_stun(ticks))
+            continue;
         if (target)
             enemy->chase(target->get_x(), target->get_y(), ticks, stop_distance, movement,
                          can_stand);
@@ -129,6 +130,10 @@ void Mine::enemies_attack(int ticks, std::map<uint16_t, Player>& players) {
     }
 }
 
+bool Mine::can_stand_at(uint8_t zone, int tile_x, int tile_y) const {
+    return map.get_zone(zone).is_walkable(tile_x, tile_y) && !has_rock_at(zone, tile_x, tile_y);
+}
+
 std::vector<PendingDrop> Mine::attack(Player& player, std::mt19937& rng, ServerResponseDTO& response,
                                       std::vector<KillInfo>& kills) {
     std::vector<PendingDrop> drops;
@@ -140,6 +145,15 @@ std::vector<PendingDrop> Mine::attack(Player& player, std::mt19937& rng, ServerR
             enemy->is_near(player.get_x(), player.get_y(), config.player.sword_range)) {
             enemy->take_damage(damage);
             hit = true;
+            if (!enemy->is_dead() && enemy->can_be_knocked_back()) {
+                const uint8_t zone = enemy->get_zone();
+                enemy->knock_back(player.get_x() + PLAYER_WIDTH / 2.0f,
+                                  player.get_y() + PLAYER_HEIGHT / 2.0f,
+                                  config.enemies.knockback_px, config.enemies.knockback_stun_ticks,
+                                  [this, zone](int tile_x, int tile_y) {
+                                      return can_stand_at(zone, tile_x, tile_y);
+                                  });
+            }
         }
     }
 
@@ -162,7 +176,6 @@ std::vector<PendingDrop> Mine::attack(Player& player, std::mt19937& rng, ServerR
 
     remove_dead_enemies();
     player.spend_energy(config.player.sword_energy_cost);
-    player.decrease_hp(config.player.sword_hp_cost);
     response.status = STATUS_OK;
     return drops;
 }

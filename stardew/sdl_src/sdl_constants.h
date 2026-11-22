@@ -137,19 +137,19 @@ constexpr int BAR_PADDING = 20;
 constexpr int FRAME_X = WINDOW_WIDTH - BAR_WIDTH - BAR_PADDING;
 constexpr int FRAME_Y = WINDOW_HEIGHT - BAR_HEIGHT - BAR_PADDING;
 
-// Recorte para la barra de energia
-constexpr int SOURCE_X_ENERGY = 6;
-constexpr int SOURCE_Y_ENERGY = 49;
-constexpr int SOURCE_WIDTH_ENERGY = 12;
-constexpr int SOURCE_HEIGHT_ENERGY = 67;
+// Recorte para la barra de energia (la de la derecha, con la "E")
+constexpr int SOURCE_X_ENERGY = 29;
+constexpr int SOURCE_Y_ENERGY = 22;
+constexpr int SOURCE_WIDTH_ENERGY = 11;
+constexpr int SOURCE_HEIGHT_ENERGY = 94;
 constexpr int FRAME_SOURCE_WIDTH_ENERGY = 43;
 constexpr int FRAME_SOURCE_HEIGHT_ENERGY = 119;
 
-// Recorte para la barra de vida
-constexpr int SOURCE_X_HP = 29;
-constexpr int SOURCE_Y_HP = 22;
-constexpr int SOURCE_WIDTH_HP = 11;
-constexpr int SOURCE_HEIGHT_HP = 94;
+// Recorte para la barra de vida (la de la izquierda, con la "H")
+constexpr int SOURCE_X_HP = 6;
+constexpr int SOURCE_Y_HP = 49;
+constexpr int SOURCE_WIDTH_HP = 12;
+constexpr int SOURCE_HEIGHT_HP = 67;
 constexpr int FRAME_SOURCE_WIDTH_HP = 43;
 constexpr int FRAME_SOURCE_HEIGHT_HP = 119;
 

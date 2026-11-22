@@ -29,7 +29,8 @@ Enemy::Enemy(uint16_t id, uint8_t kind, uint8_t zone, uint16_t x, uint16_t y,
         moved(false),
         attack_cooldown(0),
         revive_ticks_left(0),
-        reviving(false) {}
+        reviving(false),
+        stun_ticks(0) {}
 
 uint8_t Enemy::get_zone() const { return this->zone; }
 uint16_t Enemy::get_x() const { return static_cast<uint16_t>(std::lround(this->x)); }
@@ -51,6 +52,39 @@ void Enemy::take_damage(uint16_t damage) {
 }
 
 void Enemy::on_death() {}
+
+bool Enemy::can_be_knocked_back() const { return true; }
+
+void Enemy::knock_back(float from_x, float from_y, float distance, int stun,
+                       const std::function<bool(int, int)>& can_stand) {
+    float dx = x + TILE_SIZE / 2.0f - from_x;
+    float dy = y + TILE_SIZE / 2.0f - from_y;
+    const float length = std::hypot(dx, dy);
+    if (length < 0.01f) {  // justo encima del jugador: lo empuja hacia abajo
+        dx = 0.0f;
+        dy = 1.0f;
+    } else {
+        dx /= length;
+        dy /= length;
+    }
+    for (int step = 0; step < static_cast<int>(distance); step++) {
+        const float from_step_x = x;
+        const float from_step_y = y;
+        set_position(x + dx, y + dy);
+        if (!stands_on_free_tile(can_stand)) {
+            set_position(from_step_x, from_step_y);
+            break;
+        }
+    }
+    stun_ticks = stun;
+}
+
+bool Enemy::tick_stun(int ticks) {
+    if (stun_ticks <= 0)
+        return false;
+    stun_ticks -= ticks;
+    return true;
+}
 
 uint16_t Enemy::get_id() const { return this->id; }
 

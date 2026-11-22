@@ -18,6 +18,7 @@ public:
     uint16_t melee_damage() const override;
     std::optional<Flame> try_shoot(uint16_t target_x, uint16_t target_y, uint16_t& next_flame_id,
                                    std::mt19937& rng) override;
+    bool can_be_knocked_back() const override;  // en stand by: no retrocede
 };
 
 #endif

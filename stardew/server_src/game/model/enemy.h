@@ -29,6 +29,7 @@ private:
     int attack_cooldown;
     int revive_ticks_left;
     bool reviving;
+    int stun_ticks;  // ticks que sigue aturdido por un espadazo: no se mueve
 
     bool stands_on_free_tile(const std::function<bool(int, int)>& can_stand) const;
 
@@ -59,6 +60,13 @@ public:
     void clear_moved();
     bool is_near(uint16_t px, uint16_t py, uint16_t range) const;
     void take_damage(uint16_t damage);
+    virtual bool can_be_knocked_back() const;
+    // Lo empuja `distance` px alejandolo de (from_x, from_y), de a 1 px y frenando antes de una
+    // baldosa ocupada, y lo deja aturdido `stun` ticks.
+    void knock_back(float from_x, float from_y, float distance, int stun,
+                    const std::function<bool(int, int)>& can_stand);
+    // Descuenta el aturdimiento. Devuelve true si este tick todavia no se puede mover.
+    bool tick_stun(int ticks);
     bool is_dead() const;
     virtual bool is_killable() const;
     virtual uint16_t melee_damage() const;

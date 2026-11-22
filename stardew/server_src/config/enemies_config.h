@@ -60,6 +60,8 @@ struct EnemiesConfig {
     float vampire_frenzy_multiplier;
     int vampire_revive_ticks;
     uint16_t vampire_revive_range;
+    float knockback_px;        // cuanto retrocede un enemigo al recibir un espadazo
+    int knockback_stun_ticks;  // cuanto se queda quieto despues del golpe
     SkullConfig skull;
     EnemySpawnConfig spawn;
 };

@@ -8,6 +8,7 @@ target_sources(taller_tests
         gift_test.cpp
         mineral_test.cpp
         combat_conditions_test.cpp
+        knockback_test.cpp
         game_saver_test.cpp
         cheat_test.cpp
         messages_test.cpp

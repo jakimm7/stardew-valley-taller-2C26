@@ -32,3 +32,5 @@ std::optional<Flame> Skull::try_shoot(uint16_t target_x, uint16_t target_y, uint
     return Flame(next_flame_id++, kind, get_zone(), get_x(), get_y(), target_x, target_y, speed,
                  damage, config.flame_max_distance);
 }
+
+bool Skull::can_be_knocked_back() const { return false; }
