@@ -30,7 +30,6 @@ target_sources(taller_common
         protocol.h
         protocol_constants.h
         connection_closed.h
-        player_operation.h
         responses_msg.h
         map_constants.h
         map_types.h

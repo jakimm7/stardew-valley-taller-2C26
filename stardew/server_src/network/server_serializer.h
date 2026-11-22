@@ -77,27 +77,4 @@ public:
     ~ServerImpulse_SS() override = default;
 };
 
-// PROVISORIO
-
-class DecreaseLife_SS: public ServerSerializer {
-public:
-    explicit DecreaseLife_SS(Protocol& protocol);
-
-    ~DecreaseLife_SS() override = default;
-};
-
-class DecreaseEnergy_SS: public ServerSerializer {
-public:
-    explicit DecreaseEnergy_SS(Protocol& protocol);
-
-    ~DecreaseEnergy_SS() override = default;
-};
-
-class IncreaseGold_SS: public ServerSerializer {
-public:
-    explicit IncreaseGold_SS(Protocol& protocol);
-
-    ~IncreaseGold_SS() override = default;
-};
-
 #endif

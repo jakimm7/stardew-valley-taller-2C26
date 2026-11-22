@@ -31,7 +31,7 @@ public:
     ServerDeserializer& operator=(const ServerDeserializer&) = delete;
     ServerDeserializer(ServerDeserializer&&) = delete;
     ServerDeserializer& operator=(ServerDeserializer&&) = delete;
-    OperationDTO deserialize();
+    OperationDTO deserialize(uint8_t domain);
     virtual ~ServerDeserializer() = default;
 };
 
@@ -77,27 +77,11 @@ public:
     ~Settings_SD() override = default;
 };
 
-// PROVISORIO
-
-class DecreaseLife_SD: public ServerDeserializer {
+class Cheats_SD: public ServerDeserializer {
 public:
-    explicit DecreaseLife_SD(Protocol& protocol);
+    explicit Cheats_SD(Protocol& protocol);
 
-    ~DecreaseLife_SD() override = default;
-};
-
-class DecreaseEnergy_SD: public ServerDeserializer {
-public:
-    explicit DecreaseEnergy_SD(Protocol& protocol);
-
-    ~DecreaseEnergy_SD() override = default;
-};
-
-class IncreaseGold_SD: public ServerDeserializer {
-public:
-    explicit IncreaseGold_SD(Protocol& protocol);
-
-    ~IncreaseGold_SD() override = default;
+    ~Cheats_SD() override = default;
 };
 
 #endif

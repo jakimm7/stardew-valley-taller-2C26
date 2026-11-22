@@ -1,0 +1,284 @@
+#include "mine.h"
+
+#include <algorithm>
+#include <cmath>
+
+#include "../../common_src/map_constants.h"
+#include "../../common_src/protocol_constants.h"
+using namespace Protocol_constants;
+using namespace MapConstants;
+
+Mine::Mine(const GameConfig& config, const WorldMap& map, const ZoneLayout& zones):
+        config(config),
+        map(map),
+        zones(zones),
+        spawner(config.enemies),
+        rock_spawner(config.minerals) {}
+
+void Mine::refresh_levels(const std::map<uint16_t, Player>& players, std::mt19937& rng) {
+    const std::vector<uint8_t>& levels = zones.get_mine_levels();
+    for (size_t depth = 0; depth < levels.size(); depth++) {
+        const uint8_t zone = levels[depth];
+        const bool occupied =
+                std::any_of(players.begin(), players.end(),
+                            [zone](const auto& entry) { return entry.second.get_zone() == zone; });
+        if (occupied && !populated_levels.contains(zone)) {
+            spawner.populate(map.get_zone(zone), zone, static_cast<int>(depth), next_enemy_id, rng,
+                             enemies);
+            rock_spawner.populate(map.get_zone(zone), zone, static_cast<int>(depth), next_rock_id,
+                                  rng, rocks);
+            populated_levels.insert(zone);
+        } else if (!occupied && populated_levels.erase(zone) > 0) {
+            std::erase_if(enemies, [zone](const auto& enemy) { return enemy->get_zone() == zone; });
+            std::erase_if(fallen, [zone](const auto& enemy) { return enemy->get_zone() == zone; });
+            std::erase_if(rocks, [zone](const auto& rock) { return rock->get_zone() == zone; });
+        }
+    }
+}
+
+void Mine::update(int ticks, std::map<uint16_t, Player>& players, std::mt19937& rng) {
+    // Frena antes del rango de ataque (que es por eje) para quedar seguro dentro
+    const EnemyMovementConfig& movement = config.enemies.movement;
+    const float stop_distance = config.enemies.attack_range * movement.chase_stop_ratio;
+    for (auto& enemy: enemies) {
+        // Solo persiguen los que pegan cuerpo a cuerpo (la calavera no)
+        const Player* target = enemy->melee_damage() > 0 ? chase_target(*enemy, players) : nullptr;
+        if (target)
+            enemy->chase(target->get_x(), target->get_y(), ticks, stop_distance, movement);
+        else
+            enemy->wander(ticks, rng, movement);
+    }
+    enemies_attack(ticks, players);
+    revive_fallen(ticks, players);
+}
+
+void Mine::enemies_attack(int ticks, std::map<uint16_t, Player>& players) {
+    hurt_players.clear();
+    for (auto& enemy: enemies) {
+        enemy->cool_down(ticks);
+        const uint16_t damage = enemy->melee_damage();
+        if (damage == 0 || !enemy->can_attack())
+            continue;
+        for (auto& [id, player]: players) {
+            if (player.get_zone() == enemy->get_zone() && !player.is_unconscious() &&
+                enemy->is_near(player.get_x(), player.get_y(), config.enemies.attack_range)) {
+                player.decrease_hp(damage);
+                hurt_players.insert(id);
+                hurt_in_room.insert(id);
+                enemy->start_attack_cooldown(config.enemies.attack_cooldown_ticks);
+                break;
+            }
+        }
+    }
+}
+
+std::vector<PendingDrop> Mine::attack(Player& player, std::mt19937& rng, ServerResponseDTO& response,
+                                      std::vector<KillInfo>& kills) {
+    std::vector<PendingDrop> drops;
+    const uint16_t damage =
+            player.is_badly_hurt() ? config.player.sword_damage / 2 : config.player.sword_damage;
+    bool hit = false;
+    for (auto& enemy: enemies) {
+        if (enemy->is_killable() && enemy->get_zone() == player.get_zone() &&
+            enemy->is_near(player.get_x(), player.get_y(), config.player.sword_range)) {
+            enemy->take_damage(damage);
+            hit = true;
+        }
+    }
+
+    if (!hit) {
+        response.status = STATUS_ERROR;
+        response.message = "No hay ningun enemigo cerca";
+        return drops;
+    }
+
+    for (const auto& enemy: enemies) {
+        if (!enemy->is_dead())
+            continue;
+        reward_kill(player, *enemy, rng, drops);
+        kills.push_back(KillInfo{.player_id = player.get_id(),
+                                 .kind = enemy->get_kind(),
+                                 .enemy_id = enemy->get_id(),
+                                 .group_id = enemy->get_group_id(),
+                                 .depth = depth_of(enemy->get_zone())});
+    }
+
+    remove_dead_enemies();
+    player.spend_energy(config.player.sword_energy_cost);
+    player.decrease_hp(config.player.sword_hp_cost);
+    response.status = STATUS_OK;
+    return drops;
+}
+
+std::vector<PendingDrop> Mine::mine_rock(Player& player, std::mt19937& rng,
+                                         ServerResponseDTO& response) {
+    response.status = STATUS_ERROR;
+    const auto& levels = zones.get_mine_levels();
+    if (std::find(levels.begin(), levels.end(), player.get_zone()) == levels.end()) {
+        response.message = "Solo se puede picar en la mina";
+        return {};
+    }
+    const auto [tile_x, tile_y] = player.facing_tile();
+    auto rock = std::find_if(rocks.begin(), rocks.end(), [&](const auto& r) {
+        return r->get_zone() == player.get_zone() && r->get_x() / TILE_SIZE == tile_x &&
+               r->get_y() / TILE_SIZE == tile_y;
+    });
+    if (rock == rocks.end()) {
+        response.message = "No hay ninguna piedra adelante";
+        return {};
+    }
+
+    player.spend_energy(config.minerals.energy_per_hit);
+    changed = true;
+    response.status = STATUS_OK;
+    response.sub_action = MINERAL_ROCK_HIT;
+    const std::string name = item_name((*rock)->item_type());
+    if (!(*rock)->hit()) {
+        response.message = "Golpeaste la piedra de " + name + " (faltan " +
+                           std::to_string((*rock)->get_hits_left()) + " golpes)";
+        return {};
+    }
+
+    std::vector<PendingDrop> drops;
+    if (const std::optional<Item> drop = (*rock)->roll_drop(rng)) {
+        drops.push_back(PendingDrop{.zone = (*rock)->get_zone(),
+                                    .pos_x = (*rock)->get_x(),
+                                    .pos_y = (*rock)->get_y(),
+                                    .item = *drop});
+        response.message = "Sacaste " + name;
+        response.sub_action = MINERAL_DISCOVERED;
+    } else {
+        response.message = "El " + name + " se rompio y no dejo nada";
+    }
+    if ((*rock)->summons_orc_pack(rng)) {
+        spawner.spawn_orc_pack(map.get_zone(player.get_zone()), player.get_zone(), tile_x, tile_y,
+                               spawner.roll_orc_pack_size(rng), next_enemy_id, rng, enemies);
+        response.message += ". Aparecio una manada de orcos!";
+    }
+    rocks.erase(rock);
+    return drops;
+}
+
+void Mine::reward_kill(Player& killer, const Enemy& enemy, std::mt19937& rng,
+                       std::vector<PendingDrop>& drops) const {
+    std::bernoulli_distribution drops_gold(
+            config.enemies.gold_drop_chance);  // éxito (q dropee) = config.enemies.gold_drop_chance
+    if (drops_gold(rng)) {  // fracaso ( q no dropee) = 1 - config.enemies.gold_drop_chance
+        std::uniform_int_distribution<uint16_t> amount(config.enemies.min_gold_drop,
+                                                       config.enemies.max_gold_drop);
+        killer.add_gold(amount(rng));
+    }
+
+    if (const std::optional<Item> drop = enemy.roll_drop(rng))
+        drops.push_back(PendingDrop{.zone = enemy.get_zone(),
+                                    .pos_x = enemy.get_x(),
+                                    .pos_y = enemy.get_y(),
+                                    .item = *drop});
+}
+
+void Mine::remove_dead_enemies() {
+    auto first_dead = std::stable_partition(enemies.begin(), enemies.end(),
+                                            [](const auto& enemy) { return !enemy->is_dead(); });
+    if (first_dead == enemies.end())
+        return;
+    for (auto it = first_dead; it != enemies.end(); ++it) {
+        if ((*it)->can_revive())
+            fallen.push_back(std::move(*it));
+    }
+    enemies.erase(first_dead, enemies.end());
+    changed = true;
+}
+
+void Mine::revive_fallen(int ticks, const std::map<uint16_t, Player>& players) {
+    for (auto& enemy: fallen) {
+        if (!enemy->is_reviving() && has_hurt_player_near(*enemy, players))
+            enemy->start_revival(config.enemies.vampire_revive_ticks);
+        if (enemy->advance_revival(ticks)) {
+            enemies.push_back(std::move(enemy));
+            changed = true;
+        }
+    }
+    std::erase(fallen, nullptr);
+}
+
+bool Mine::has_hurt_player_near(const Enemy& enemy,
+                                const std::map<uint16_t, Player>& players) const {
+    return std::any_of(players.begin(), players.end(), [this, &enemy](const auto& entry) {
+        const Player& player = entry.second;
+        return player.get_zone() == enemy.get_zone() &&
+               (player.is_badly_hurt() || player.is_unconscious()) &&
+               enemy.is_near(player.get_x(), player.get_y(), config.enemies.vampire_revive_range);
+    });
+}
+
+const Player* Mine::chase_target(const Enemy& enemy,
+                                 const std::map<uint16_t, Player>& players) const {
+    const Player* target = nullptr;
+    float best_distance = config.enemies.movement.chase_radius;
+    for (const auto& [id, player]: players) {
+        if (player.get_zone() != enemy.get_zone() || player.is_unconscious() ||
+            player.is_sleeping_right_now())
+            continue;
+        const float distance = std::hypot(float(player.get_x()) - enemy.get_x(),
+                                          float(player.get_y()) - enemy.get_y());
+        if (distance <= best_distance) {
+            best_distance = distance;
+            target = &player;
+        }
+    }
+    return target;
+}
+
+std::vector<EntityDTO> Mine::to_entity_dtos(uint8_t zone) const {
+    std::vector<EntityDTO> entities;
+    for (const auto& enemy: enemies) {
+        if (enemy->get_zone() == zone)
+            entities.push_back(enemy->to_entity_dto());
+    }
+    for (const auto& enemy: fallen) {
+        if (enemy->get_zone() == zone)
+            entities.push_back(enemy->to_entity_dto());
+    }
+    for (const auto& rock: rocks) {
+        if (rock->get_zone() == zone)
+            entities.push_back(rock->to_entity_dto());
+    }
+    return entities;
+}
+
+ServerResponseDTO Mine::build_enemy_update(uint8_t zone) {
+    ServerResponseDTO dto{};
+    dto.domain = SERVER_IMPULSE;
+    dto.action = ENTITY_UPDATE;
+    for (auto& enemy: enemies) {
+        if (enemy->get_zone() == zone && enemy->has_moved()) {
+            dto.entities.push_back(enemy->to_entity_dto());
+            enemy->clear_moved();
+        }
+    }
+    for (const auto& enemy: fallen) {
+        if (enemy->get_zone() == zone)
+            dto.entities.push_back(enemy->to_entity_dto());
+    }
+    return dto;
+}
+
+const std::unordered_set<uint16_t>& Mine::get_hurt_players() const { return hurt_players; }
+
+bool Mine::survived_room(const Player& player) {
+    const bool was_hurt = hurt_in_room.erase(player.get_id()) > 0;
+    if (was_hurt || player.is_unconscious())
+        return false;
+    return std::any_of(enemies.begin(), enemies.end(), [&player](const auto& enemy) {
+        return enemy->get_zone() == player.get_zone() && !enemy->is_killable();
+    });
+}
+
+uint8_t Mine::depth_of(uint8_t zone) const {
+    const std::vector<uint8_t>& levels = zones.get_mine_levels();
+    return static_cast<uint8_t>(std::find(levels.begin(), levels.end(), zone) - levels.begin());
+}
+
+bool Mine::has_changed() const { return changed; }
+
+void Mine::reset_changed() { changed = false; }

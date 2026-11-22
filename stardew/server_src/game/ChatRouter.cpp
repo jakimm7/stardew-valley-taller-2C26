@@ -45,11 +45,11 @@ std::vector<ChatDelivery> ChatRouter::route_message(
         uint16_t sender_id, const std::string& sender_name, const OperationDTO& op,
         const std::unordered_map<std::string, uint16_t>& connected_players) const {
     if (op.message.empty()) {
-        return {make_error_delivery(sender_id, op.sub_action, "The message cannot be empty.")};
+        return {make_error_delivery(sender_id, op.sub_action, "El mensaje no puede estar vacio")};
     }
     if (op.message.size() > MAX_CHAT_LEN) {
         return {make_error_delivery(sender_id, op.sub_action,
-                                    "The message exceeds the 200-character limit")};
+                                    "El mensaje supera los 200 caracteres")};
     }
 
     if (op.sub_action == PUBLIC_CHAT) {
@@ -67,17 +67,17 @@ std::vector<ChatDelivery> ChatRouter::route_message(
         const std::string& target_name = op.player_name;
 
         if (target_name.empty()) {
-            return {make_error_delivery(sender_id, PRIVATE_CHAT, "You must specify a recipient")};
+            return {make_error_delivery(sender_id, PRIVATE_CHAT, "Tenes que indicar a quien va el mensaje: @jugador")};
         }
         if (target_name == sender_name) {
             return {make_error_delivery(sender_id, PRIVATE_CHAT,
-                                        "You can't send a private message to yourself.")};
+                                        "No podes mandarte un mensaje privado a vos mismo")};
         }
 
         auto it = connected_players.find(target_name);
         if (it == connected_players.end()) {
             return {make_error_delivery(sender_id, PRIVATE_CHAT,
-                                        "The player @" + target_name + " is not online")};
+                                        "El jugador @" + target_name + " no esta conectado")};
         }
 
         uint16_t target_id = it->second;

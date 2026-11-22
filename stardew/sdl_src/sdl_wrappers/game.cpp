@@ -19,27 +19,30 @@ Game::Game(int id_jugador, ClientProtocol& protocol, const WorldMap& world_map):
         ttf(),
         window("Cliente Multijugador - Jugador " + std::to_string(id_jugador),
                SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, WINDOW_WIDTH, WINDOW_HEIGHT,
-               SDL_WINDOW_SHOWN),
+               SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE),
         renderer(window, -1, SDL_RENDERER_PRESENTVSYNC),
+        video_settings(window),
+        sound_manager(),
         texture_manager(renderer),
         game_state(),
         camera_renderer(renderer, texture_manager, game_state, id_jugador, world_map),
         inventory_renderer(my_id, renderer, texture_manager, game_state),
-        shop_renderer(renderer, game_state),
-        ui_renderer(my_id, renderer, texture_manager, game_state, menu_open),
+        dialogue_renderer(renderer, game_state, texture_manager, sound_manager, video_settings,
+                          menu_open, sound_settings_open),
+        ui_renderer(my_id, renderer, texture_manager, game_state),
         protocol(protocol),
         sender(protocol, outgoing),
         receiver(protocol, incoming),
-        input_handler(my_id, outgoing, running, game_state, world_map, menu_open, chest_open,
-                      return_to_lobby),
+        input_handler(my_id, outgoing, running, game_state, world_map, sound_manager,
+                      video_settings, menu_open, sound_settings_open, chest_open, return_to_lobby),
         output_handler(id_jugador, window, running, incoming, game_state),
-        sound_manager(),
-        sound_player(sound_manager, game_state) {
+        sound_player(sound_manager, game_state, world_map) {
 
+    renderer.SetLogicalSize(WINDOW_WIDTH, WINDOW_HEIGHT);
     renderers.push_back(&camera_renderer);
     renderers.push_back(&ui_renderer);
     renderers.push_back(&inventory_renderer);
-    renderers.push_back(&shop_renderer);
+    renderers.push_back(&dialogue_renderer);
 
     SDL_Surface* cursor_surface = IMG_Load(NORMAL_CURSOR_PATH);
     if (cursor_surface != nullptr) {

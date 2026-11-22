@@ -5,13 +5,40 @@ target_sources(taller_tests
         test_connection.cpp
         session_admin_test.cpp
         crop_test.cpp
+        gift_test.cpp
+        mineral_test.cpp
+        combat_conditions_test.cpp
+        game_saver_test.cpp
+        cheat_test.cpp
+        messages_test.cpp
+        house_test.cpp
         # chest_test.cpp
         # vampire_test.cpp
         ../server_src/game/model/enemy.cpp
         ../server_src/game/model/item.cpp
+        ../server_src/game/model/crop.cpp
+        ../server_src/game/model/farm_land.cpp
+        ../server_src/game/model/inventory.cpp
+        ../server_src/game/model/furniture/bed.cpp
+        ../server_src/game/model/furniture/decoration.cpp
+        ../server_src/game/model/house.cpp
+        ../server_src/game/model/decorations.cpp
+        ../server_src/game/player.cpp
+        ../server_src/game/gift_exchange.cpp
+        ../server_src/game/model/mineral.cpp
+        ../server_src/game/rock_spawner.cpp
+        ../server_src/game/level_spawner.cpp
+        ../server_src/game/model/enemies/orc.cpp
+        ../server_src/game/model/enemies/skeleton.cpp
+        ../server_src/game/model/minerals/coal.cpp
+        ../server_src/game/model/minerals/lapislazuli.cpp
+        ../server_src/game/model/minerals/silver.cpp
+        ../server_src/game/model/minerals/gold.cpp
         ../server_src/game/model/enemies/vampire.cpp
         ../server_src/game/model/enemies/vampire_female.cpp
         ../server_src/game/model/enemies/vampire_male.cpp
+        ../server_src/game/model/sets/combat_conditions.cpp
+        ../server_src/game/game_saver.cpp
         # Protocolo del servidor
         ../server_src/network/server_deserializer.cpp
         ../server_src/network/server_protocol.cpp
@@ -20,6 +47,7 @@ target_sources(taller_tests
         ../client_src/network/client_deserializer.cpp
         ../client_src/network/client_protocol.cpp
         ../client_src/network/client_serializer.cpp
+        ../client_src/chat/chatParser.cpp
         PUBLIC
         test_connection.h
         ../server_src/network/server_deserializer.h
@@ -29,3 +57,19 @@ target_sources(taller_tests
         ../client_src/network/client_protocol.h
         ../client_src/network/client_serializer.h
         )
+
+if(TALLER_CLIENT)
+        target_compile_definitions(taller_tests PRIVATE SDL_TEST_PROJECT_DIR="${PROJECT_SOURCE_DIR}")
+    target_sources(taller_tests PRIVATE
+            gift_sdl_test.cpp
+            ../client_src/chat/chatParser.cpp
+            ../sdl_src/sdl_wrappers/game_state.cpp
+            ../sdl_src/handlers/input_handler.cpp
+            ../sdl_src/handlers/output_handler.cpp
+            ../sdl_src/sdl_wrappers/texture_manager.cpp
+            ../sdl_src/renders/dialogue_renderer.cpp
+            ../sdl_src/audio/sound_manager.cpp
+            ../sdl_src/sdl_wrappers/video_settings.cpp)
+    target_link_libraries(taller_tests SDL2pp::SDL2pp SDL2_image::SDL2_image
+            SDL2_mixer::SDL2_mixer)
+endif()

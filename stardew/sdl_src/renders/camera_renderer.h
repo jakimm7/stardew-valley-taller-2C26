@@ -4,12 +4,15 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../../common_src/dtos.h"
+#include "../../common_src/protocol_constants.h"
 #include "../../common_src/tile_catalog.h"
 #include "../../common_src/world_map.h"
 #include "../sdl_wrappers/game_state.h"
 #include "../sdl_wrappers/texture_manager.h"
 
 #include "i_renderer.h"
+
+using namespace Protocol_constants;
 
 class CameraRenderer: public IRenderer {
 private:
@@ -33,6 +36,8 @@ private:
     void render_map_entities(const Zone& zone, const SDL2pp::Rect& camera);
 
     void render_bed(const EntityRender& bed, const SDL2pp::Rect& camera);
+    void render_furniture(const EntityRender& furniture, const SDL2pp::Rect& camera);
+    void render_selection(const EntityRender& entity, const SDL2pp::Rect& camera);
     void render_soil(const EntityRender& soil, const SDL2pp::Rect& camera);
     void render_crop(const EntityRender& soil, int x, int y);
     void render_thirst_marker(int x, int y);
@@ -40,14 +45,21 @@ private:
 
     void render_pj(EntityRender entity, int id, SDL2pp::Texture& texture,
                    const SDL2pp::Rect& camera);
+    bool is_damage_flash_active(const EntityRender& entity) const;
+    std::array<uint16_t, SKIN_LAYER_COUNT> skin_ids(const std::vector<SkinLayerDTO>& skin) const;
     void render_player(const EntityRender& player, int id, const SDL2pp::Rect& camera);
 
     SDL_Color calc_enemy_health_bar(const float health_ratio);
+    EnemySprite sprite_for_enemy(uint8_t kind) const;
+    int max_hp_for_enemy(uint8_t kind) const;
+    void render_vampire_death(const EntityRender& enemy, const SDL2pp::Rect& camera);
     void render_enemy(const EntityRender& enemy, const SDL2pp::Rect& camera);
     void render_animal(const EntityRender& animal, const SDL2pp::Rect& camera);
 
     void render_loot(const SDL2pp::Rect& camera);
     void render_selected_item(const EntityRender& player, const SDL2pp::Rect& camera);
+
+    void render_rock(const EntityRender& rock, const SDL2pp::Rect& camera);
 
 public:
     CameraRenderer(SDL2pp::Renderer& renderer, TextureManager& texture_manager,

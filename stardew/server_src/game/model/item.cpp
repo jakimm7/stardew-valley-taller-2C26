@@ -38,19 +38,25 @@ bool is_starter_item(uint16_t type) {
     }
 }
 
-float quality_multiplier(uint8_t quality) {
+std::string quality_name(uint8_t quality) {
     switch (quality) {
         case QUALITY_GOOD:
-            return MULTIPLIER_GOOD;
+            return "buena";
         case QUALITY_EXCELLENT:
-            return MULTIPLIER_EXCELLENT;
+            return "excelente";
         case QUALITY_INCREDIBLE:
-            return MULTIPLIER_INCREDIBLE;
+            return "increible";
         case QUALITY_PERFECT:
-            return MULTIPLIER_PERFECT;
+            return "perfecta";
         default:
-            return MULTIPLIER_BASE;
+            return "";
     }
+}
+
+float quality_multiplier(uint8_t quality, const PricesConfig& prices) {
+    if (quality >= prices.quality_multipliers.size())
+        return prices.quality_multipliers[QUALITY_BASE];
+    return prices.quality_multipliers[quality];
 }
 
 std::optional<uint16_t> unit_sell_price(const Item& item, const PricesConfig& prices) {
@@ -89,7 +95,7 @@ std::optional<uint16_t> unit_sell_price(const Item& item, const PricesConfig& pr
         default:
             return std::nullopt;
     }
-    return static_cast<uint16_t>(base * quality_multiplier(item.quality));
+    return static_cast<uint16_t>(base * quality_multiplier(item.quality, prices));
 }
 
 namespace {
@@ -119,6 +125,11 @@ constexpr ItemName ITEM_NAMES[] = {
         {ITEM_GOLD_ORE, "oro"},
         {ITEM_MILK, "leche"},
         {ITEM_EGG, "huevo"},
+        {ITEM_TABLE, "mesa"},
+        {ITEM_CHAIR, "silla"},
+        {ITEM_LAMP, "lampara"},
+        {ITEM_PLANT, "planta"},
+        {ITEM_RUG, "alfombra"},
 };
 }  // namespace
 

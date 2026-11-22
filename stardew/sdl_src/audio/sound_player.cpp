@@ -1,7 +1,24 @@
 #include "sound_player.h"
 
-SoundPlayer::SoundPlayer(SoundManager& sound_manager, GameState& game_stat):
-        sound_manager(sound_manager), game_state(game_stat) {
+std::string SoundPlayer::music_zone_key(const WorldMap& world_map, uint8_t zone_index) {
+    if (zone_index >= world_map.zone_count())
+        return {};
+
+    const Zone& zone = world_map.get_zone(zone_index);
+    if (zone.get_id() == world_map.get_start_zone())
+        return "farm";
+    if (zone.get_kind() == ZoneKind::Mine)
+        return "mine";
+    if (zone.get_id() == "market" || zone.get_id() == "town")
+        return "market";
+    if (zone.get_id() == "home" || zone.get_kind() == ZoneKind::Interior)
+        return "home";
+    return {};
+}
+
+SoundPlayer::SoundPlayer(SoundManager& sound_manager, GameState& game_stat,
+                         const WorldMap& world_map):
+        sound_manager(sound_manager), game_state(game_stat), world_map(world_map) {
 
     triggers.push_back({[this]() {
                             if (game_state.did_player_take_damage()) {
@@ -47,6 +64,7 @@ SoundPlayer::SoundPlayer(SoundManager& sound_manager, GameState& game_stat):
                             return false;
                         },
                         "click"});
+
     triggers.push_back({[this]() {
                             if (game_state.did_player_pickup_item()) {
                                 game_state.clear_pickup_item_flag();
@@ -64,9 +82,27 @@ SoundPlayer::SoundPlayer(SoundManager& sound_manager, GameState& game_stat):
                             return false;
                         },
                         "milk"});
+
+    triggers.push_back({[this]() {
+                            if (game_state.did_player_cut()) {
+                                game_state.clear_cut_flag();
+                                return true;
+                            }
+                            return false;
+                        },
+                        "cut"});
+
+    triggers.push_back({[this]() {
+                            if (game_state.did_player_discover_mineral()) {
+                                game_state.clear_discover_mineral_flag();
+                                return true;
+                            }
+                            return false;
+                        },
+                        "discover_mineral"});
 }
 
-void SoundPlayer::update() {
+void SoundPlayer::update_triggers() {
     for (const auto& trigger: triggers) {
         if (trigger.check_and_clear_condition()) {
             sound_manager.play_sound(trigger.sound_id);
@@ -74,12 +110,19 @@ void SoundPlayer::update() {
                 menu_sound_playing = true;
         }
     }
+}
 
-    if (game_state.is_menu_active() && !menu_sound_playing) {
-        sound_manager.play_sound("menu");
-        menu_sound_playing = true;
-    } else if (menu_sound_playing && !game_state.is_menu_active()) {
-        sound_manager.stop_sound("menu");
+void SoundPlayer::update_music() {
+    if (game_state.is_menu_active()) {
+        if (zone_music_playing) {
+            sound_manager.stop_music();
+            zone_music_playing = false;
+        }
+        if (!menu_sound_playing) {
+            menu_sound_playing = sound_manager.play_music("menu", -1);
+        }
+    } else if (menu_sound_playing) {
+        sound_manager.stop_music();
         menu_sound_playing = false;
     }
 
@@ -90,4 +133,35 @@ void SoundPlayer::update() {
         sound_manager.play_sound("close_chest");
         chest_sound_playing = false;
     }
+
+    if (game_state.is_menu_active())
+        return;
+
+    const std::string zone = music_zone_key(world_map, game_state.get_current_zone());
+    if (zone != current_music_zone) {
+        if (zone_music_playing)
+            sound_manager.stop_music();
+        current_music_zone = zone;
+        music_track_index = 0;
+        zone_music_playing = false;
+    }
+
+    const std::vector<std::string> tracks = sound_manager.get_zone_music(zone);
+    if (tracks.empty())
+        return;
+
+    if (zone_music_playing && !sound_manager.is_music_playing()) {
+        zone_music_playing = false;
+        music_track_index = (music_track_index + 1) % tracks.size();
+    }
+    if (!zone_music_playing) {
+        zone_music_playing = sound_manager.play_music(tracks[music_track_index]);
+        if (!zone_music_playing)
+            music_track_index = (music_track_index + 1) % tracks.size();
+    }
+}
+
+void SoundPlayer::update() {
+    update_triggers();
+    update_music();
 }

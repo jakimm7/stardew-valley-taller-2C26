@@ -1,6 +1,5 @@
 #include "game_clock.h"
 
-constexpr int DAY_GAME_MINUTES = 1200;  // de 6 a 2 son 20 hs = 1200 minutos
 constexpr int START_HOUR = 6;
 
 GameClock::GameClock(int ticks_per_second, uint16_t real_minutes_per_day):
@@ -16,8 +15,12 @@ void GameClock::update_time(int ticks_to_advance) {
     }
 }
 
+uint16_t GameClock::minutes_today() const {
+    return static_cast<uint16_t>((static_cast<int64_t>(ticks_today) * DAY_MINUTES) / ticks_per_day);
+}
+
 DayTime GameClock::get_day_time() const {
-    int elapsed_minutes = (ticks_today * DAY_GAME_MINUTES) / ticks_per_day;
+    int elapsed_minutes = minutes_today();
     DayTime dt;
     dt.day = this->current_day;
     dt.hour = (START_HOUR + elapsed_minutes / 60) % 24;

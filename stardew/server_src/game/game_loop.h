@@ -3,7 +3,7 @@
 
 #include <map>
 
-#include "../../common_src/player_operation.h"
+#include "../game_session/player_operation.h"
 #include "../../common_src/queue.h"
 #include "../../common_src/thread.h"
 #include "../config/game_config.h"
@@ -16,7 +16,7 @@
 
 class GameLoop: public Thread {
 private:
-    Queue<PlayerOperation>& command_queue;
+    Queue<PlayerOperation>& incoming;
     ClientsManager& clients_manager;
     const ZoneLayout& zones;
     const std::map<uint8_t, uint8_t> zone_shortcuts;
@@ -30,17 +30,22 @@ private:
     void handle_operation(const PlayerOperation& operation);
     void handle_join(uint16_t player_id, const OperationDTO& dto);
     void handle_leave(uint16_t player_id);
+    // Manda los avisos de regalos que vencieron o se cancelaron.
+    void send_gift_notices();
+    void send_combat_notices();
     void handle_interact(uint16_t player_id, const OperationDTO& dto);
     void handle_faint(uint16_t player_id);
     void update_game_state(int ticks_to_advance);
     void handle_new_day();
+    bool has_several_players() const;
 
     void send_to_zone(uint8_t zone, const ServerResponseDTO& dto);
     void send_to_zone_except(uint8_t zone, uint16_t excluded, const ServerResponseDTO& dto);
     void send_zone_snapshots(uint8_t zone);
+    void step_player(uint16_t player_id);
 
 public:
-    GameLoop(Queue<PlayerOperation>& queue, ClientsManager& monitor, const GameConfig& cfg,
+    GameLoop(Queue<PlayerOperation>& incoming, ClientsManager& monitor, const GameConfig& cfg,
              GameSaver& saver, const WorldMap& map, const ZoneLayout& zones);
     void load_save(const WorldSave& save);
     void run() override;

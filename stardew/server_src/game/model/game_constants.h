@@ -49,13 +49,6 @@ inline constexpr const char* STATE_EXCELLENT = "excellent";
 inline constexpr const char* STATE_INCREDIBLE = "incredible";
 inline constexpr const char* STATE_PERFECT = "perfect";
 
-// Crop price multipliers
-inline constexpr float MULTIPLIER_BASE = 1.0f;
-inline constexpr float MULTIPLIER_GOOD = 1.25f;
-inline constexpr float MULTIPLIER_EXCELLENT = 2.0f;
-inline constexpr float MULTIPLIER_INCREDIBLE = 4.0f;
-inline constexpr float MULTIPLIER_PERFECT = 8.0f;
-
 // Inventory
 inline constexpr int PLAYER_INVENTORY_SLOTS = 9;
 inline constexpr int CHEST_INVENTORY_SLOTS = 30;

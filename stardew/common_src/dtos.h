@@ -17,8 +17,9 @@ struct OperationDTO {
     uint8_t action = 0;
     uint8_t sub_action = 0;
     uint16_t target_id = 0;
-    uint16_t sub_target_id = 0;  // CHEST: id del cofre. PARCEL/cultivar: slot de la semilla
-    uint8_t moved_quantity = 0;  // CHEST: unidades a mover
+    uint16_t sub_target_id = 0;
+    uint8_t moved_quantity = 0;
+    uint16_t cheat_amount = 0;
     uint16_t pos_x = 0;          // INVENTORY/mueble
     uint16_t pos_y = 0;          // INVENTORY/mueble
     std::string game_name = "";
@@ -108,44 +109,6 @@ struct ServerResponseDTO {
     std::vector<LootDTO> loot = {};       // SERVER_IMPULSE/LOOT_UPDATE: todo el loot de la zona
     std::vector<SkinLayerDTO> skin = {};  // muchas capas (layer) de skin hacen a la skin
     std::string map_data = "";            // SESSION_ADMIN: TOML del mapa de la partida
-};
-
-struct EntityRender {
-    int id;
-    uint8_t type;
-    uint8_t kind;
-    int x;
-    int y;
-    int width;
-    int height;
-    int hp;
-    int energy;
-    int max_hp;
-    int max_energy;
-    int gold;
-    std::string direction;
-    uint8_t state;
-    bool watered = false;
-    std::chrono::steady_clock::time_point damaged_at{};
-    std::vector<SkinLayerDTO>
-            skin;  // solo jugadores; viaja en el snapshot MAP, no en ENTITY_UPDATE
-};
-
-struct MerchantDialog {
-    uint16_t id = 0;
-    std::string name;
-    std::string greeting;
-    std::vector<std::string> commands;
-};
-
-struct ChatMessage {
-    std::string text;
-    std::chrono::steady_clock::time_point created_at;
-};
-
-struct SoundTrigger {
-    std::function<bool()> check_and_clear_condition;
-    std::string sound_id;
 };
 
 #endif

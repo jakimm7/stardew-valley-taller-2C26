@@ -9,7 +9,7 @@
 #include <string>
 
 #include "../../common_src/dtos.h"
-#include "../../common_src/player_operation.h"
+#include "player_operation.h"
 #include "../../common_src/queue.h"
 #include "../../common_src/world_map.h"
 #include "../config/game_config.h"
@@ -51,7 +51,7 @@ private:
     uint16_t next_player_id;
     std::map<std::string, Member> members;
 
-    Queue<PlayerOperation> commands;
+    Queue<PlayerOperation> incoming;
     ClientsManager clients;
     GameSaver saver;
     GameLoop loop;
@@ -67,7 +67,7 @@ public:
     GameSession& operator=(const GameSession&) = delete;
 
     JoinResult add_player(const std::string& player_name, std::vector<SkinLayerDTO> skin, uint8_t action,
-                          Queue<ServerResponseDTO>& client_queue);
+                          Queue<ServerResponseDTO>& outgoing);
     void remove_player(uint16_t player_id);
     void push_command(const PlayerOperation& operation);
 

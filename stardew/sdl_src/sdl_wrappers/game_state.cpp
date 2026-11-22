@@ -27,131 +27,174 @@ std::string GameState::direction_to_state(uint8_t direction) {
 
 bool GameState::did_player_take_damage() {
     std::lock_guard<std::mutex> lock(m);
-    return player_took_damage_flag;
+    return sound_chart.player_took_damage_flag;
 }
 
 bool GameState::did_enemy_take_damage() {
     std::lock_guard<std::mutex> lock(m);
-    return enemy_took_damage_flag;
+    return sound_chart.enemy_took_damage_flag;
 }
 
 bool GameState::did_player_exchange_money() {
     std::lock_guard<std::mutex> lock(m);
-    return player_do_money_exchange;
+    return sound_chart.player_do_money_exchange;
 }
 
 bool GameState::is_menu_open() {
     std::lock_guard<std::mutex> lock(m);
-    return open_menu;
+    return sound_chart.open_menu;
 }
 
 bool GameState::is_menu_active() {
     std::lock_guard<std::mutex> lock(m);
-    return menu_active;
+    return sound_chart.menu_active;
 }
 
 bool GameState::did_player_water() {
     std::lock_guard<std::mutex> lock(m);
-    return player_water_flag;
+    return sound_chart.player_water_flag;
 }
 
 bool GameState::did_player_click() {
     std::lock_guard<std::mutex> lock(m);
-    return player_click;
+    return sound_chart.player_click;
 }
 
 bool GameState::did_player_pickup_item() {
     std::lock_guard<std::mutex> lock(m);
-    return player_pickup_item;
+    return sound_chart.player_pickup_item;
 }
 
 bool GameState::did_player_milk() {
     std::lock_guard<std::mutex> lock(m);
-    return player_milk;
+    return sound_chart.player_milk;
+}
+
+bool GameState::did_player_cut() {
+    std::lock_guard<std::mutex> lock(m);
+    return sound_chart.player_cut;
+}
+
+bool GameState::did_player_discover_mineral() {
+    std::lock_guard<std::mutex> lock(m);
+    return sound_chart.player_discover_mineral;
+}
+
+void GameState::set_center_completed() {
+    std::lock_guard<std::mutex> lock(m);
+    center_completed = true;
+}
+
+bool GameState::is_center_completed() {
+    std::lock_guard<std::mutex> lock(m);
+    return center_completed;
 }
 
 void GameState::set_water_flag() {
     std::lock_guard<std::mutex> lock(m);
-    player_water_flag = true;
+    sound_chart.player_water_flag = true;
 }
 
 void GameState::set_menu_open_flag() {
     std::lock_guard<std::mutex> lock(m);
-    open_menu = true;
-    menu_active = true;
+    sound_chart.open_menu = true;
+    sound_chart.menu_active = true;
+}
+
+void GameState::set_cut_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    sound_chart.player_cut = true;
+}
+
+void GameState::set_discover_mineral_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    sound_chart.player_discover_mineral = true;
 }
 
 void GameState::close_menu() {
     std::lock_guard<std::mutex> lock(m);
-    open_menu = false;
-    menu_active = false;
+    sound_chart.open_menu = false;
+    sound_chart.menu_active = false;
 }
 
 void GameState::clear_player_damage_flag() {
     std::lock_guard<std::mutex> lock(m);
-    player_took_damage_flag = false;
+    sound_chart.player_took_damage_flag = false;
 }
 
 void GameState::clear_enemy_damage_flag() {
     std::lock_guard<std::mutex> lock(m);
-    enemy_took_damage_flag = false;
+    sound_chart.enemy_took_damage_flag = false;
 }
 
 void GameState::clear_money_exchange_flag() {
     std::lock_guard<std::mutex> lock(m);
-    player_do_money_exchange = false;
+    sound_chart.player_do_money_exchange = false;
 }
 
 void GameState::clear_menu_open_flag() {
     std::lock_guard<std::mutex> lock(m);
-    open_menu = false;
+    sound_chart.open_menu = false;
 }
 
 void GameState::clear_water_flag() {
     std::lock_guard<std::mutex> lock(m);
-    player_water_flag = false;
+    sound_chart.player_water_flag = false;
 }
 
 bool GameState::is_chest_active() {
     std::lock_guard<std::mutex> lock(m);
-    return chest_active;
+    return sound_chart.chest_active;
 }
 
 void GameState::set_click_flag() {
     std::lock_guard<std::mutex> lock(m);
-    player_click = true;
+    sound_chart.player_click = true;
 }
 
 void GameState::clear_click_flag() {
     std::lock_guard<std::mutex> lock(m);
-    player_click = false;
+    sound_chart.player_click = false;
 }
 
 void GameState::set_pickup_item_flag() {
     std::lock_guard<std::mutex> lock(m);
-    player_pickup_item = true;
+    sound_chart.player_pickup_item = true;
 }
 
 void GameState::clear_pickup_item_flag() {
     std::lock_guard<std::mutex> lock(m);
-    player_pickup_item = false;
+    sound_chart.player_pickup_item = false;
 }
 
 void GameState::set_milk_flag() {
     std::lock_guard<std::mutex> lock(m);
-    player_milk = true;
+    sound_chart.player_milk = true;
 }
 
 void GameState::clear_milk_flag() {
     std::lock_guard<std::mutex> lock(m);
-    player_milk = false;
+    sound_chart.player_milk = false;
+}
+
+void GameState::clear_cut_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    sound_chart.player_cut = false;
+}
+
+void GameState::clear_discover_mineral_flag() {
+    std::lock_guard<std::mutex> lock(m);
+    sound_chart.player_discover_mineral = false;
 }
 
 void GameState::update_entity_position(int id, int x, int y, uint8_t direction) {
     std::lock_guard<std::mutex> lock(m);
-    entities[id].x = x;
-    entities[id].y = y;
-    entities[id].direction = direction_to_state(direction);
+    EntityRender& entity = entities[id];
+    if (entity.x != x || entity.y != y)
+        entity.moving_since = std::chrono::steady_clock::now();
+    entity.x = x;
+    entity.y = y;
+    entity.direction = direction_to_state(direction);
 }
 
 void GameState::update_entity_health(int id, uint8_t health) {
@@ -171,7 +214,7 @@ void GameState::update_entity_gold(int id, uint16_t gold) {
     std::lock_guard<std::mutex> lock(m);
     auto entity = entities.find(id);
     if (entity != entities.end() && static_cast<int>(gold) != entity->second.gold) {
-        player_do_money_exchange = true;
+        sound_chart.player_do_money_exchange = true;
     }
     entities[id].gold = static_cast<int>(gold);
 }
@@ -222,9 +265,9 @@ void GameState::update_entity_stats(int id, uint16_t hp, uint16_t energy, uint16
         if (static_cast<int>(hp) < hp_viejo) {
             entities[id].damaged_at = std::chrono::steady_clock::now();
             if (entities[id].type == ENTITY_TYPE_PLAYER) {
-                player_took_damage_flag = true;
+                sound_chart.player_took_damage_flag = true;
             } else if (entities[id].type == ENTITY_TYPE_MONSTER) {
-                enemy_took_damage_flag = true;
+                sound_chart.enemy_took_damage_flag = true;
             }
         }
     }
@@ -310,6 +353,10 @@ static int render_id_for(const EntityDTO& entity) {
             return CHEST_RENDER_ID_OFFSET + entity.entity_id;
         case ENTITY_TYPE_ANIMAL:
             return ANIMAL_RENDER_ID_OFFSET + entity.entity_id;
+        case ENTITY_TYPE_ROCK:
+            return ROCK_RENDER_ID_OFFSET + entity.entity_id;
+        case ENTITY_TYPE_FURNITURE:
+            return FURNITURE_RENDER_ID_OFFSET + entity.entity_id;
         default:
             return static_cast<int>(entity.entity_id);
     }
@@ -339,13 +386,13 @@ void GameState::open_chest(uint16_t chest_id, const std::vector<InventorySlotDTO
     chest_inventory = items;
     chest_inventory.resize(CHEST_SLOT_COUNT);
     chest_open = true;
-    chest_active = true;
+    sound_chart.chest_active = true;
 }
 
 void GameState::close_chest() {
     std::lock_guard<std::mutex> lock(m);
     chest_open = false;
-    chest_active = false;
+    sound_chart.chest_active = false;
     chest_inventory.clear();
 }
 
@@ -362,6 +409,16 @@ uint16_t GameState::get_open_chest_id() {
 std::vector<InventorySlotDTO> GameState::get_chest_inventory() {
     std::lock_guard<std::mutex> lock(m);
     return chest_inventory;
+}
+
+void GameState::set_selected_furniture(std::optional<int> render_id) {
+    std::lock_guard<std::mutex> lock(m);
+    selected_furniture = render_id;
+}
+
+std::optional<int> GameState::get_selected_furniture() const {
+    std::lock_guard<std::mutex> lock(m);
+    return selected_furniture;
 }
 
 void GameState::set_selected_inventory_slot(size_t slot) {
@@ -408,14 +465,18 @@ void GameState::update_entities(const std::vector<EntityDTO>& changed) {
                 static_cast<int>(entity.hp) < existing->second.hp) {
                 damaged_at = std::chrono::steady_clock::now();
                 if (entity.type == ENTITY_TYPE_MONSTER)
-                    enemy_took_damage_flag = true;
+                    sound_chart.enemy_took_damage_flag = true;
             }
         }
         EntityRender& current = entities[render_id];
+        if (current.x != static_cast<int>(entity.pos_x) ||
+            current.y != static_cast<int>(entity.pos_y))
+            current.moving_since = std::chrono::steady_clock::now();
         // ENTITY_UPDATE viaja sin skin: se conserva la que llego en el snapshot
         std::vector<SkinLayerDTO> skin = std::move(current.skin);
+        auto moving_since = current.moving_since;
         current = to_render(entity, direction_to_state(entity.direction));
-        current.damaged_at = damaged_at;
+        current.moving_since = moving_since;
         if (current.skin.empty())
             current.skin = std::move(skin);
     }
@@ -441,6 +502,27 @@ std::string GameState::get_multiplayer_code() {
     return multiplayer_code;
 }
 
+void GameState::open_gift_offer(const GiftOffer& offer) {
+    std::lock_guard<std::mutex> lock(m);
+    gift_offer = offer;
+}
+
+void GameState::close_gift_offer() {
+    std::lock_guard<std::mutex> lock(m);
+    gift_offer.reset();
+}
+
+void GameState::set_gift_offer_error(const std::string& message) {
+    std::lock_guard<std::mutex> lock(m);
+    if (gift_offer)
+        gift_offer->error_message = message;
+}
+
+std::optional<GiftOffer> GameState::get_gift_offer() {
+    std::lock_guard<std::mutex> lock(m);
+    return gift_offer;
+}
+
 void GameState::update_world(const std::vector<EntityDTO>& world) {
     std::lock_guard<std::mutex> lock(m);
     std::unordered_map<int, EntityRender> updated;
@@ -457,4 +539,14 @@ void GameState::update_world(const std::vector<EntityDTO>& world) {
         updated.emplace(render_id, std::move(render));
     }
     entities = std::move(updated);
+}
+
+void GameState::start_tool_swing() {
+    std::lock_guard<std::mutex> lock(m);
+    tool_swing_start = std::chrono::steady_clock::now();
+}
+
+std::chrono::steady_clock::time_point GameState::get_tool_swing_start() const {
+    std::lock_guard<std::mutex> lock(m);
+    return tool_swing_start;
 }

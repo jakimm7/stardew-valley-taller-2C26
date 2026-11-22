@@ -25,4 +25,11 @@ struct LootDrop {
     }
 };
 
+struct PendingDrop {
+    uint8_t zone;
+    uint16_t pos_x;
+    uint16_t pos_y;
+    Item item;
+};
+
 #endif

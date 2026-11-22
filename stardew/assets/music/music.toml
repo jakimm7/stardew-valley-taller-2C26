@@ -1,0 +1,9 @@
+# Rutas relativas a assets/music. Deja una lista vacia para silenciar esa zona.
+[music]
+menu = "menu.wav"
+
+[music.zones]
+farm = ["background_music.wav", "spring_day.wav"]
+market = ["background_music_market.wav"]
+mine = ["background_music_mine.wav"]
+home = ["background_music_home.wav", "spring_day.wav"]

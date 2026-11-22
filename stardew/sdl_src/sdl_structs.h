@@ -1,0 +1,93 @@
+#ifndef SDL_STRUCTS_H
+#define SDL_STRUCTS_H
+
+#include <chrono>
+#include <cstdint>
+#include <memory>
+#include <string>
+
+#include <SDL2pp/SDL2pp.hh>
+
+struct ItemTexture {
+    std::shared_ptr<SDL2pp::Texture> texture;
+    SDL2pp::Rect source;
+    bool has_source_rect;
+};
+
+struct ChatMessage {
+    std::string text;
+    std::chrono::steady_clock::time_point created_at;
+};
+
+struct GameTime {
+    uint16_t day = 1;
+    uint8_t hour = 6;
+    uint8_t minute = 0;
+};
+
+struct MerchantDialog {
+    uint16_t id = 0;
+    std::string name;
+    std::string greeting;
+    std::vector<std::string> commands;
+};
+
+struct EntityRender {
+    int id;
+    uint8_t type;
+    uint8_t kind;
+    int x;
+    int y;
+    int width;
+    int height;
+    int hp;
+    int energy;
+    int max_hp;
+    int max_energy;
+    int gold;
+    std::string direction;
+    uint8_t state;
+    bool watered = false;
+    std::chrono::steady_clock::time_point damaged_at{};
+    std::chrono::steady_clock::time_point moving_since{};
+    std::vector<SkinLayerDTO> skin;
+};
+
+struct SoundChart {
+    bool player_took_damage_flag = false;
+    bool enemy_took_damage_flag = false;
+    bool player_do_money_exchange = false;
+    bool open_menu = false;
+    bool menu_active = false;
+    bool player_water_flag = false;
+    bool chest_active = false;
+    bool player_click = false;
+    bool player_pickup_item = false;
+    bool player_milk = false;
+    bool player_cut = false;
+    bool player_discover_mineral = false;
+};
+
+struct EnemySprite {
+    const char* path;
+    int x, y, width, height;
+};
+
+struct RockFrame {
+    int x, dy, w, h;
+};
+
+struct GiftOffer {
+    uint16_t giver_id = 0;
+    std::string giver_name;
+    InventorySlotDTO item;
+    std::string message;
+    std::string error_message;
+};
+
+struct SoundTrigger {
+    std::function<bool()> check_and_clear_condition;
+    std::string sound_id;
+};
+
+#endif

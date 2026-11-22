@@ -3,11 +3,7 @@
 
 #include <SDL2/SDL.h>  // Si no lo pongo no me corre las flags
 
-struct GameTime {
-    uint16_t day = 1;
-    uint8_t hour = 6;
-    uint8_t minute = 0;
-};
+#include "sdl_structs.h"
 
 namespace SDL_Constants {
 // Tamaño de pantalla
@@ -21,14 +17,18 @@ constexpr int MONSTER_RENDER_ID_OFFSET = 3000;
 constexpr int SOIL_RENDER_ID_OFFSET = 4000;
 constexpr int CHEST_RENDER_ID_OFFSET = 5000;
 constexpr int ANIMAL_RENDER_ID_OFFSET = 6000;
+constexpr int ROCK_RENDER_ID_OFFSET = 7000;
+constexpr int FURNITURE_RENDER_ID_OFFSET = 8000;
 
 constexpr uint8_t SOIL_COLOR_R = 110;
 constexpr uint8_t SOIL_COLOR_G = 70;
 constexpr uint8_t SOIL_COLOR_B = 40;
+
 // Tierra regada: mas oscura que la seca
 constexpr uint8_t SOIL_WET_COLOR_R = 70;
 constexpr uint8_t SOIL_WET_COLOR_G = 44;
 constexpr uint8_t SOIL_WET_COLOR_B = 28;
+
 // Aviso sobre el cultivo que hay que regar (la hoja mide 4x9)
 constexpr char PATH_ALERT_ICON[] = "assets/img/Misc/expression_alerted.png";
 constexpr int ALERT_ICON_WIDTH = 4;
@@ -151,11 +151,20 @@ constexpr int SOURCE_HEIGHT_HP = 94;
 constexpr int FRAME_SOURCE_WIDTH_HP = 43;
 constexpr int FRAME_SOURCE_HEIGHT_HP = 119;
 
+// Recorte para la cama
 constexpr char FURNITURE_PATH[] = "assets/img/Farm/Environment/Tilesets_Furniture.png";
 constexpr int BED_SRC_X = 0;
 constexpr int BED_SRC_Y = 1024;
 constexpr int BED_SRC_W = 32;
 constexpr int BED_SRC_H = 64;
+
+// Recortes de los muebles de decoracion en Tilesets_Furniture.png (x, y, ancho, alto)
+constexpr int TABLE_SRC[] = {0, 569, 32, 39};
+constexpr int CHAIR_SRC[] = {0, 0, 16, 32};
+constexpr int LAMP_SRC[] = {50, 733, 13, 34};
+constexpr int PLANT_SRC[] = {0, 688, 15, 32};
+constexpr int RUG_SRC[] = {176, 720, 48, 32};
+constexpr int FURNITURE_SELECTED_COLOR[] = {255, 220, 80};
 
 // Ruta del reloj
 constexpr char CLOCK_HAND[] = "assets/img/Clock/hand.png";
@@ -271,9 +280,15 @@ constexpr SDL_Color ENEMY_HEALTH_BAR_RED = {220, 45, 40, 255};
 
 // Mobs: se dibuja el primer cuadro de su hoja al doble de tamano, como el jugador.
 constexpr int ENEMY_DRAW_SCALE = 3;
+constexpr int VAMPIRE_DEATH_FRAME_SIZE = 32;
+constexpr int VAMPIRE_DEATH_FRAME_LAST_X = 416;
+constexpr int VAMPIRE_DEATH_DRAW_SCALE = 2;
 constexpr int ENEMY_HEALTH_BAR_WIDTH = 42;
 constexpr int ENEMY_HEALTH_BAR_HEIGHT = 5;
 constexpr int ENEMY_HEALTH_BAR_OFFSET = 7;
+constexpr int ORC_DEATH_FRAME_SIZE = 32;
+constexpr int ORC_DEATH_FRAME_LAST_X = 335;
+constexpr int ORC_DEATH_DRAW_SCALE = 2;
 
 // Rutas de los items
 constexpr char PATH_TOOL[] = "assets/img/Tools/item_";
@@ -308,20 +323,46 @@ constexpr int MENU_DIALOG_Y = MERCHANT_DIALOG_Y;
 constexpr int MENU_DIALOG_WIDTH = MERCHANT_DIALOG_WIDTH;
 constexpr int MENU_DIALOG_HEIGHT = MERCHANT_DIALOG_HEIGHT;
 constexpr int MENU_OPTION_WIDTH = 500;
-constexpr int MENU_OPTION_HEIGHT = 38;
+constexpr int MENU_OPTION_HEIGHT = 32;
 constexpr int MENU_OPTION_X = MENU_DIALOG_X + (MENU_DIALOG_WIDTH - MENU_OPTION_WIDTH) / 2;
 constexpr int MENU_OPTION_Y = MENU_DIALOG_Y + 105;
-constexpr int MENU_OPTION_GAP = 12;
+constexpr int MENU_OPTION_GAP = 6;
 constexpr int CODE_PADDING = 315;
 constexpr char RETURN_GAME[] = "Reanudar juego";
 constexpr char MAKE_MULTIPLAYER[] = "Hacer multijugador";
 constexpr char BACK_TO_LOBBY[] = "Volver al lobby";
 constexpr char EXIT_GAME[] = "Salir al escritorio";
-constexpr char PAUSE[] = "Pausa";
+constexpr char SOUND_SETTINGS[] = "Sonido";
+constexpr char CONFIGURATION[] = "Configuracion";
 constexpr int PAUSE_PADDING = 24;
 constexpr int PAUSE_SIZE = 26;
 constexpr int PAUSE_POS_Y = MENU_DIALOG_Y + PAUSE_PADDING;
 constexpr char MULTIPLAYER_CODE[] = "Codigo multiplayer: ";
+constexpr int SOUND_ROW_X = MENU_DIALOG_X + 100;
+constexpr int SOUND_ROW_Y = MENU_DIALOG_Y + 67;
+constexpr int SOUND_ROW_GAP = 43;
+constexpr int SOUND_BUTTON_WIDTH = 44;
+constexpr int SOUND_BUTTON_HEIGHT = 34;
+constexpr int SOUND_MINUS_X = MENU_DIALOG_X + 610;
+constexpr int SOUND_PLUS_X = MENU_DIALOG_X + 680;
+constexpr int SOUND_BACK_Y = MENU_DIALOG_Y + 290;
+
+// Recorte para los regalos
+constexpr int BUTTON_Y = MERCHANT_DIALOG_Y + 260;
+constexpr int BUTTON_WIDTH = 220;
+constexpr int BUTTON_HEIGHT = MERCHANT_DIALOG_COMMAND_HEIGHT;
+constexpr int BUTTON_GAP = 20;
+constexpr int BUTTON_X =
+        MERCHANT_DIALOG_X + (MERCHANT_DIALOG_WIDTH - 2 * BUTTON_WIDTH - BUTTON_GAP) / 2;
+constexpr int INFO_OFFER = MERCHANT_DIALOG_X + MERCHANT_DIALOG_PADDING;
+constexpr char ACCEPT_GIFT_STR[] = "[S] Aceptar";
+constexpr char REJECT_GIFT_STR[] = "[N] Rechazar";
+
+// Recorte para minerales
+constexpr char PATH_ORE_ROCKS[] = "assets/img/Caverns/Mining/ore.png";
+constexpr int ORE_ROW_HEIGHT = 32;
+constexpr int ORE_FIRST_ROW_Y = 2;
+constexpr RockFrame FRAMES[] = {{4, 0, 26, 25}, {37, 3, 24, 22}, {72, 9, 18, 16}};
 }  // namespace SDL_Constants
 
 #endif  // SDL_CONSTANTS_H

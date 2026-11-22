@@ -1,6 +1,7 @@
 #ifndef GAME_STATE_H
 #define GAME_STATE_H
 
+#include <chrono>
 #include <mutex>
 #include <optional>
 #include <string>
@@ -9,39 +10,41 @@
 
 #include "../../common_src/dtos.h"
 #include "../../sdl_src/sdl_constants.h"
+#include "../sdl_structs.h"
 
 class GameState {
 private:
+    mutable std::mutex m;
     std::unordered_map<int, EntityRender> entities;
+
     GameTime time;
     uint8_t current_zone = 0;
+    bool waiting_for_day = false;
+    bool center_completed = false;
+
     std::vector<ChatMessage> chat_messages;
     std::optional<std::string> chat_draft;
-    bool waiting_for_day = false;
-    size_t selected_inventory_slot = 0;
-    std::unordered_map<int, std::vector<InventorySlotDTO>> players_inventories;
     std::optional<MerchantDialog> merchant_dialog;
-    std::vector<LootDTO> loot;  // loot del piso de la zona actual
+
+    size_t selected_inventory_slot = 0;
+    std::optional<int> selected_furniture;  // clave en `entities` del mueble o cama a mover
+    std::chrono::steady_clock::time_point tool_swing_start{};
+
+    std::unordered_map<int, std::vector<InventorySlotDTO>> players_inventories;
+    std::vector<LootDTO> loot;
+
     bool chest_open = false;
     uint16_t open_chest_id = 0;
     std::vector<InventorySlotDTO> chest_inventory;
+
     std::string multiplayer_code;
-    std::mutex m;
 
     std::string direction_to_state(uint8_t direction);
 
+    std::optional<GiftOffer> gift_offer;
+
     // Flags para los sonidos de daño
-    // DESPUES PINTARIA HACER UN DTO
-    bool player_took_damage_flag = false;
-    bool enemy_took_damage_flag = false;
-    bool player_do_money_exchange = false;
-    bool open_menu = false;
-    bool menu_active = false;
-    bool player_water_flag = false;
-    bool chest_active = false;
-    bool player_click = false;
-    bool player_pickup_item = false;
-    bool player_milk = false;
+    SoundChart sound_chart;
 
 public:
     // Metodos para el sound player
@@ -51,24 +54,34 @@ public:
     bool did_player_click();
     bool did_player_pickup_item();
     bool did_player_milk();
+    bool did_player_cut();
+    bool did_player_discover_mineral();
     bool is_menu_open();
     bool is_menu_active();
     bool did_player_water();
     bool is_chest_active();
+
     void set_water_flag();
+    void set_center_completed();
+    bool is_center_completed();
     void set_menu_open_flag();
+    void set_click_flag();
+    void set_pickup_item_flag();
+    void set_milk_flag();
+    void set_cut_flag();
+    void set_discover_mineral_flag();
+
     void close_menu();
     void clear_player_damage_flag();
     void clear_enemy_damage_flag();
     void clear_money_exchange_flag();
     void clear_menu_open_flag();
     void clear_water_flag();
-    void set_click_flag();
     void clear_click_flag();
-    void set_pickup_item_flag();
     void clear_pickup_item_flag();
-    void set_milk_flag();
     void clear_milk_flag();
+    void clear_cut_flag();
+    void clear_discover_mineral_flag();
 
     void update_entity_position(int id, int x, int y, uint8_t direction);
 
@@ -113,6 +126,10 @@ public:
 
     void set_selected_inventory_slot(size_t slot);
     size_t get_selected_inventory_slot();
+    void set_selected_furniture(std::optional<int> render_id);
+    std::optional<int> get_selected_furniture() const;
+    void start_tool_swing();
+    std::chrono::steady_clock::time_point get_tool_swing_start() const;
 
     void update_entities(const std::vector<EntityDTO>& changed);
     void update_world(const std::vector<EntityDTO>& world);
@@ -123,6 +140,11 @@ public:
 
     void set_multiplayer_code(const std::string& code);
     std::string get_multiplayer_code();
+
+    void open_gift_offer(const GiftOffer& offer);
+    void close_gift_offer();
+    void set_gift_offer_error(const std::string& message);
+    std::optional<GiftOffer> get_gift_offer();
 };
 
 #endif

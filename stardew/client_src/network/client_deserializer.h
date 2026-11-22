@@ -26,7 +26,7 @@ public:
     ClientDeserializer(ClientDeserializer&&) = delete;
     ClientDeserializer& operator=(ClientDeserializer&&) = delete;
 
-    ServerResponseDTO deserialize();
+    ServerResponseDTO deserialize(uint8_t domain);
     virtual ~ClientDeserializer() = default;
 };
 
@@ -64,26 +64,6 @@ class Settings_CD: public ClientDeserializer {
 public:
     explicit Settings_CD(Protocol& protocol);
     ~Settings_CD() override = default;
-};
-
-// PROVISORIO
-
-class DecreaseLife_CD: public ClientDeserializer {
-public:
-    explicit DecreaseLife_CD(Protocol& protocol);
-    ~DecreaseLife_CD() override = default;
-};
-
-class DecreaseEnergy_CD: public ClientDeserializer {
-public:
-    explicit DecreaseEnergy_CD(Protocol& protocol);
-    ~DecreaseEnergy_CD() override = default;
-};
-
-class IncreaseGold_CD: public ClientDeserializer {
-public:
-    explicit IncreaseGold_CD(Protocol& protocol);
-    ~IncreaseGold_CD() override = default;
 };
 
 class ServerImpulse_CD: public ClientDeserializer {

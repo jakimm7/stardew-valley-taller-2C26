@@ -15,6 +15,7 @@ Vampire::~Vampire() {
 void Vampire::pair_with(Vampire& other) {
     partner = &other;
     other.partner = this;
+    other.join_group(get_group_id());
 }
 
 void Vampire::on_death() {

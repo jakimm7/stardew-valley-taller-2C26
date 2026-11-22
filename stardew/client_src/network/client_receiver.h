@@ -11,11 +11,11 @@
 
 class ClientReceiver: public Thread {
 private:
-    Queue<ServerResponseDTO>& entry_queue;
+    Queue<ServerResponseDTO>& incoming;
     ClientProtocol& protocol_client;
 
 public:
-    ClientReceiver(ClientProtocol& protocol_client, Queue<ServerResponseDTO>& entry_queue);
+    ClientReceiver(ClientProtocol& protocol_client, Queue<ServerResponseDTO>& incoming);
 
     void run() override;
 

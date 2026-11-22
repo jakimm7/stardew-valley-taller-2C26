@@ -6,7 +6,11 @@
 #include <sys/socket.h>
 
 #include "connection_closed.h"
+#include "protocol_error.h"
 #include "liberror.h"
+#include "protocol_constants.h"
+
+using namespace Protocol_constants;
 
 Protocol::Protocol(Socket&& socket): socket(std::move(socket)) {}
 
@@ -19,8 +23,10 @@ void Protocol::send_uint16(const uint16_t& value) {
 }
 
 void Protocol::send_string(const std::string& str) {
-    uint16_t length = str.size();
-    send_uint16(length);
+    if (str.size() > UINT16_MAX)
+        throw ProtocolError("string de " + std::to_string(str.size()) +
+                            " bytes: supera el maximo de un string corto");
+    send_uint16(static_cast<uint16_t>(str.size()));
     send_buffer.insert(send_buffer.end(), str.begin(), str.end());
 }
 
@@ -79,6 +85,9 @@ uint32_t Protocol::receive_uint32() {
 
 std::string Protocol::receive_long_string() {
     uint32_t length = receive_uint32();
+    if (length > MAX_LONG_STRING)
+        throw ProtocolError("string de " + std::to_string(length) + " bytes supera el maximo");
+
     std::string str(length, '\0');
 
     if (length > 0 && socket.recvall(str.data(), length) != static_cast<int>(length))

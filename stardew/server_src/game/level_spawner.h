@@ -23,6 +23,7 @@ private:
         EnemyFactory create;
     };
 
+    const EnemiesConfig& config;
     std::vector<SpawnRule> rules;
 
     static std::optional<std::pair<uint16_t, uint16_t>> random_free_position(const Zone& level,
@@ -31,8 +32,15 @@ private:
 public:
     explicit LevelSpawner(const EnemiesConfig& cfg);
 
+    int roll_orc_pack_size(std::mt19937& rng) const;
+
     void populate(const Zone& level, uint8_t zone, int depth, uint16_t& next_id, std::mt19937& rng,
                   std::vector<std::unique_ptr<Enemy>>& enemies) const;
+    // `count` orcos en baldosas caminables a `orc_pack_radius` baldosas o menos de (tile_x,
+    // tile_y).
+    void spawn_orc_pack(const Zone& level, uint8_t zone, int tile_x, int tile_y, int count,
+                        uint16_t& next_id, std::mt19937& rng,
+                        std::vector<std::unique_ptr<Enemy>>& enemies) const;
 };
 
 #endif

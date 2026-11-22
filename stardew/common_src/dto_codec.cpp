@@ -37,12 +37,13 @@ void DtoCodec::send_entities(const std::vector<EntityDTO>& entities, bool with_s
         protocol.send_uint8(entity.type);
         protocol.send_uint16(entity.pos_x);
         protocol.send_uint16(entity.pos_y);
-        if (entity.type == ENTITY_TYPE_BED) {
+        if (entity.type == ENTITY_TYPE_BED || entity.type == ENTITY_TYPE_FURNITURE) {
             protocol.send_uint16(entity.width);
             protocol.send_uint16(entity.height);
         }
         if (entity.type == ENTITY_TYPE_MONSTER || entity.type == ENTITY_TYPE_SOIL ||
-            entity.type == ENTITY_TYPE_ANIMAL)  // ANIMAL: ANIMAL_COW / ANIMAL_CHICKEN
+            entity.type == ENTITY_TYPE_ANIMAL || entity.type == ENTITY_TYPE_ROCK ||
+            entity.type == ENTITY_TYPE_FURNITURE)
             protocol.send_uint8(entity.kind);
         if (entity.type == ENTITY_TYPE_SOIL)
             protocol.send_uint8(entity.watered ? 1 : 0);
@@ -54,6 +55,8 @@ void DtoCodec::send_entities(const std::vector<EntityDTO>& entities, bool with_s
             protocol.send_uint16(entity.max_hp);
             protocol.send_uint16(entity.max_energy);
         }
+        if (entity.type == ENTITY_TYPE_ROCK)
+            protocol.send_uint16(entity.max_hp);
         protocol.send_uint16(entity.gold);
         if (with_skin && entity.type == ENTITY_TYPE_PLAYER)
             send_skin(entity.skin);
@@ -70,12 +73,13 @@ std::vector<EntityDTO> DtoCodec::receive_entities(bool with_skin) {
         entity.type = protocol.receive_uint8();
         entity.pos_x = protocol.receive_uint16();
         entity.pos_y = protocol.receive_uint16();
-        if (entity.type == ENTITY_TYPE_BED) {
+        if (entity.type == ENTITY_TYPE_BED || entity.type == ENTITY_TYPE_FURNITURE) {
             entity.width = protocol.receive_uint16();
             entity.height = protocol.receive_uint16();
         }
         if (entity.type == ENTITY_TYPE_MONSTER || entity.type == ENTITY_TYPE_SOIL ||
-            entity.type == ENTITY_TYPE_ANIMAL)
+            entity.type == ENTITY_TYPE_ANIMAL || entity.type == ENTITY_TYPE_ROCK ||
+            entity.type == ENTITY_TYPE_FURNITURE)
             entity.kind = protocol.receive_uint8();
         if (entity.type == ENTITY_TYPE_SOIL)
             entity.watered = protocol.receive_uint8() != 0;
@@ -87,6 +91,8 @@ std::vector<EntityDTO> DtoCodec::receive_entities(bool with_skin) {
             entity.max_hp = protocol.receive_uint16();
             entity.max_energy = protocol.receive_uint16();
         }
+        if (entity.type == ENTITY_TYPE_ROCK)
+            entity.max_hp = protocol.receive_uint16();
         entity.gold = protocol.receive_uint16();
         if (with_skin && entity.type == ENTITY_TYPE_PLAYER)
             entity.skin = receive_skin();

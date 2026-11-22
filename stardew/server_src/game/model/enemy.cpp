@@ -1,6 +1,8 @@
 #include "enemy.h"
+
 #include <algorithm>
 #include <cmath>
+
 #include "../../../common_src/map_constants.h"
 #include "../../../common_src/protocol_constants.h"
 
@@ -10,6 +12,7 @@ using namespace Protocol_constants;
 Enemy::Enemy(uint16_t id, uint8_t kind, uint8_t zone, uint16_t x, uint16_t y,
              const EnemyStats& stats):
         id(id),
+        group_id(id),
         kind(kind),
         zone(zone),
         x(x),
@@ -49,6 +52,14 @@ void Enemy::take_damage(uint16_t damage) {
 
 void Enemy::on_death() {}
 
+uint16_t Enemy::get_id() const { return this->id; }
+
+uint16_t Enemy::get_group_id() const { return this->group_id; }
+
+uint8_t Enemy::get_kind() const { return this->kind; }
+
+void Enemy::join_group(uint16_t group) { this->group_id = group; }
+
 bool Enemy::is_dead() const { return this->hp == 0; }
 
 bool Enemy::is_killable() const { return true; }
@@ -57,7 +68,9 @@ uint16_t Enemy::melee_damage() const { return this->damage; }
 
 float Enemy::speed_factor() const { return 1.0f; }
 
-void Enemy::cool_down(int ticks) { this->attack_cooldown = std::max(0, this->attack_cooldown - ticks); }
+void Enemy::cool_down(int ticks) {
+    this->attack_cooldown = std::max(0, this->attack_cooldown - ticks);
+}
 
 bool Enemy::can_attack() const { return this->attack_cooldown == 0; }
 
@@ -91,19 +104,18 @@ bool Enemy::move_towards(float tx, float ty, float step) {
     const float dx = tx - x;
     const float dy = ty - y;
     const float distance = std::hypot(dx, dy);
-    if (distance <= step) {        // llega en este tick
+    if (distance <= step) {  // llega en este tick
         set_position(tx, ty);
         return true;
     }
     set_position(x + dx / distance * step, y + dy / distance * step);
-    direction = std::abs(dx) > std::abs(dy) ? (dx > 0 ? RIGHT : LEFT)
-                                            : (dy > 0 ? DOWN : UP);
+    direction = std::abs(dx) > std::abs(dy) ? (dx > 0 ? RIGHT : LEFT) : (dy > 0 ? DOWN : UP);
     return false;
 }
 
 void Enemy::set_position(float new_x, float new_y) {
     if (std::lround(new_x) != std::lround(x) || std::lround(new_y) != std::lround(y))
-            moved = true;
+        moved = true;
     x = new_x;
     y = new_y;
 }
@@ -114,7 +126,8 @@ void Enemy::wander(int ticks, std::mt19937& rng, const EnemyMovementConfig& cfg)
         return;
     }
     if (move_towards(target_x, target_y, cfg.wander_speed * speed_factor() * ticks)) {
-        std::uniform_int_distribution<int> wait(cfg.wander_min_wait_ticks, cfg.wander_max_wait_ticks);
+        std::uniform_int_distribution<int> wait(cfg.wander_min_wait_ticks,
+                                                cfg.wander_max_wait_ticks);
         std::uniform_real_distribution<float> offset(-cfg.wander_radius, cfg.wander_radius);
         wait_ticks = wait(rng);
         target_x = std::clamp(spawn_x + offset(rng), 0.0f, float(MAX_POS_X));
@@ -135,7 +148,8 @@ void Enemy::chase(uint16_t px, uint16_t py, int ticks, float stop_distance,
         direction = std::abs(dx) > std::abs(dy) ? (dx > 0 ? RIGHT : LEFT) : (dy > 0 ? DOWN : UP);
         return;
     }
-    move_towards(px, py, std::min(cfg.chase_speed * speed_factor() * ticks, distance - stop_distance));
+    move_towards(px, py,
+                 std::min(cfg.chase_speed * speed_factor() * ticks, distance - stop_distance));
 }
 
 EntityDTO Enemy::to_entity_dto() const {
@@ -147,7 +161,6 @@ EntityDTO Enemy::to_entity_dto() const {
     ent.pos_y = get_y();
     ent.direction = this->direction;
     ent.hp = this->hp;
-    ent.state = ENTITY_STATE_IDLE;
+    ent.state = is_dead() ? ENTITY_STATE_REVIVING : ENTITY_STATE_IDLE;
     return ent;
 }
-

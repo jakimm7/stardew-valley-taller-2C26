@@ -11,10 +11,12 @@
 class ClientSender: public Thread {
 private:
     ClientProtocol& protocol_client;
-    Queue<OperationDTO>& exit_queue;
+    Queue<OperationDTO>& outgoing;
+
+    void send_message_handler(const OperationDTO& operation_dto);
 
 public:
-    ClientSender(ClientProtocol& protocol_client, Queue<OperationDTO>& exit_queue);
+    ClientSender(ClientProtocol& protocol_client, Queue<OperationDTO>& outgoing);
 
     void run() override;
 

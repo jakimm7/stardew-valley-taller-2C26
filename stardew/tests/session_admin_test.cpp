@@ -2,24 +2,18 @@
 #include <vector>
 
 #include "../common_src/protocol_constants.h"
+#include "../common_src/protocol_error.h"
 
 #include "test_connection.h"
 
 using namespace Protocol_constants;
 
-// Skin completa de 6 capas, con valores distintos para detectar capas cruzadas.
 static std::vector<SkinLayerDTO> sample_skin() {
     std::vector<SkinLayerDTO> skin;
     for (uint8_t i = 0; i < SKIN_LAYER_COUNT; i++)
         skin.push_back(SkinLayerDTO{.layer_id = i, .custo_id = static_cast<uint16_t>(100 + i)});
     return skin;
 }
-
-// =====================================================================
-// CLIENTE -> SERVIDOR  (OperationDTO)
-// Patron: armo el DTO que manda el cliente, lo paso por client_to_server
-// y verifico que el servidor reconstruya los mismos campos.
-// =====================================================================
 
 TEST_F(ProtocolTest, CreateGameLlegaConNombresMapaYSkin) {
     OperationDTO sent{.domain = SESSION_ADMIN,
@@ -193,12 +187,22 @@ TEST_F(ProtocolTest, ListGamesLlegaConDatosDeCadaPartida) {
     EXPECT_TRUE(got.games[0].is_multiplayer);
 }
 
-// =====================================================================
-// CASOS DE ERROR
-// =====================================================================
-
-TEST_F(ProtocolTest, DominioDesconocidoAlMandarTira) {
-    // ClientProtocol busca el serializer con .at(): un dominio que no existe tira out_of_range.
-    EXPECT_THROW(client->send_operation(OperationDTO{.domain = 250, .action = 0}),
-                 std::out_of_range);
+// Al enviar un dominio desconocido, se descarta y lanza una excepción previo a mandarlo
+// vía socket
+TEST_F(ProtocolTest, UnknownDomainThrows) {
+    EXPECT_THROW(client->send_operation(OperationDTO{.domain = 250, .action = 0}), ProtocolError);
 }
+
+// Si una excepción de error de protocolo es lanzada, al enviar el siguiente mensaje
+// no se corrompe el mismo.
+TEST_F(ProtocolTest, NormalFlowAfterProtocolExcepption) {
+    EXPECT_THROW(client->send_operation(OperationDTO{.domain = INTERACT, .action = 200}),
+                 ProtocolError);
+
+    OperationDTO got =
+            client_to_server(OperationDTO{.domain = INTERACT, .action = LOOT, .target_id = 42});
+    EXPECT_EQ(got.domain, INTERACT);
+    EXPECT_EQ(got.action, LOOT);
+    EXPECT_EQ(got.target_id, 42);
+}
+
