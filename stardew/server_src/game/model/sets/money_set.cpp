@@ -3,8 +3,6 @@
 #include "../../player.h"
 #include "../reward_context.h"
 
-constexpr uint32_t SET_PENDING = 0;
-constexpr uint32_t SET_COMPLETED = 1;
 
 MoneySet::MoneySet(uint16_t gold): required(gold) {}
 

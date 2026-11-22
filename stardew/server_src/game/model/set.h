@@ -13,6 +13,8 @@ class Player;
 class RewardContext;
 
 constexpr uint8_t NOTHING_ACCEPTED = 0;
+constexpr uint32_t SET_PENDING = 0;
+constexpr uint32_t SET_COMPLETED = 1;
 
 class Set {
 public:

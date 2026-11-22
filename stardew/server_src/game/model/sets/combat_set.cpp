@@ -8,8 +8,6 @@
 using namespace Protocol_constants;
 
 constexpr uint8_t VAMPIRES_PER_PAIR = 2;
-constexpr uint32_t SET_PENDING = 0;
-constexpr uint32_t SET_COMPLETED = 1;
 
 CombatSet::CombatSet(const CombatSetConfig& config):
         stats_bonus_percent(config.stats_bonus_percent) {

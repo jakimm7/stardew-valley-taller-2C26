@@ -620,6 +620,8 @@ WorldSave GameWorld::build_save() const {
                                      .quantity = drop.item.quantity});
     }
     save.animals = animals.to_save();
+    save.community_center = community_center.progress();
+    save.market = market.to_save();
     return save;
 }
 
@@ -636,6 +638,8 @@ void GameWorld::load_save(const WorldSave& save) {
         }))
         restock_chests();
     animals.load(save.animals);
+    community_center.restore(save.community_center);
+    market.load(save.market);
     offline_players.clear();
     for (const PlayerSave& player: save.players) {
         offline_players[player.name] = player;

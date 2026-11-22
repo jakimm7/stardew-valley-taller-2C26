@@ -3,8 +3,7 @@
 #include <filesystem>
 #include <iostream>
 
-GameSaver::GameSaver(const SaveHeader& header):
-        header(header), path(path_for(header.join_code)) {}
+GameSaver::GameSaver(const SaveHeader& header): header(header), path(path_for(header.join_code)) {}
 
 std::string GameSaver::path_for(const std::string& join_code) {
     return std::string(SAVES_DIR) + "/" + join_code + SAVE_EXTENSION;
@@ -141,12 +140,15 @@ void GameSaver::save(const WorldSave& state) {
             write_value<uint16_t>(out, tile.days_waiting_harvest);
         }
 
-        // Riegos de hoy por ventana de cada tile, en el mismo orden (un save de antes termina antes)
+        // Riegos de hoy por ventana de cada tile, en el mismo orden (un save de antes termina
+        // antes)
         write_value<uint16_t>(out, static_cast<uint16_t>(state.tilled_tiles.size()));
         for (const TileSave& tile: state.tilled_tiles) {
             write_value<uint8_t>(out, tile.waterings_today);
             write_value<uint8_t>(out, static_cast<uint8_t>(tile.last_watered_window));
         }
+
+        write_community_center(out, state);
 
         if (!out) {
             std::cerr << "Error escribiendo " << tmp_path << "\n";
@@ -157,7 +159,8 @@ void GameSaver::save(const WorldSave& state) {
 
     std::cout << "Guardado dia " << state.day << " en " << path << ": " << state.players.size()
               << " jugadores, " << state.tilled_tiles.size() << " tiles tratados, "
-              << state.loot.size() << " items en el piso, " << state.chests.size() << " cofres, " << state.animals.size() << " animales\n";
+              << state.loot.size() << " items en el piso, " << state.chests.size() << " cofres, "
+              << state.animals.size() << " animales\n";
 }
 
 std::optional<WorldSave> GameSaver::load() const {
@@ -302,9 +305,53 @@ std::optional<WorldSave> GameSaver::load() const {
         }
     }
 
+    if (has_more_data(in))
+        read_community_center(in, state);
+
     if (!in) {
         std::cerr << "Archivo de guardado corrupto: " << path << "\n";
         return std::nullopt;
     }
     return state;
+}
+
+bool GameSaver::has_more_data(std::ifstream& in) {
+    return in && in.peek() != std::ifstream::traits_type::eof();
+}
+
+void GameSaver::write_community_center(std::ofstream& out, const WorldSave& state) {
+    write_value<uint16_t>(out, static_cast<uint16_t>(state.community_center.size()));
+    for (const std::vector<uint32_t>& set_progress: state.community_center) {
+        write_value<uint16_t>(out, static_cast<uint16_t>(set_progress.size()));
+        for (uint32_t value: set_progress) write_value<uint32_t>(out, value);
+    }
+
+    write_value<uint8_t>(out, state.market.pending ? 1 : 0);
+    write_value<uint8_t>(out, state.market.active ? 1 : 0);
+
+    write_value<uint16_t>(out, static_cast<uint16_t>(state.players.size()));
+    for (const PlayerSave& player: state.players) {
+        write_value<uint16_t>(out, player.max_hp);
+        write_value<uint16_t>(out, player.max_energy);
+    }
+}
+
+void GameSaver::read_community_center(std::ifstream& in, WorldSave& state) {
+    const uint16_t sets_count = read_value<uint16_t>(in);
+    for (uint16_t i = 0; i < sets_count; i++) {
+        const uint16_t values_count = read_value<uint16_t>(in);
+        std::vector<uint32_t> set_progress;
+        for (uint16_t j = 0; j < values_count; j++)
+            set_progress.push_back(read_value<uint32_t>(in));
+        state.community_center.push_back(set_progress);
+    }
+
+    state.market.pending = read_value<uint8_t>(in) != 0;
+    state.market.active = read_value<uint8_t>(in) != 0;
+
+    const uint16_t players_count = read_value<uint16_t>(in);
+    for (uint16_t i = 0; i < players_count && i < state.players.size(); i++) {
+        state.players[i].max_hp = read_value<uint16_t>(in);
+        state.players[i].max_energy = read_value<uint16_t>(in);
+    }
 }

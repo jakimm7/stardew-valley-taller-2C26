@@ -23,3 +23,12 @@ uint32_t MarketModifiers::sell_price(uint16_t base) const {
     }
     return base * config.sell_multiplier;
 }
+
+MarketSave MarketModifiers::to_save() const {
+    return MarketSave{.pending = pending, .active = active};
+}
+
+void MarketModifiers::load(const MarketSave& saved) {
+    pending = saved.pending;
+    active = saved.active;
+}

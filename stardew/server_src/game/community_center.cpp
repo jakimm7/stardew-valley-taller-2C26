@@ -1,5 +1,6 @@
 #include "community_center.h"
 
+#include <algorithm>
 #include <optional>
 
 #include "../../common_src/protocol_constants.h"
@@ -123,4 +124,15 @@ std::string CommunityCenter::progress_text() const {
         text += set->progress_text();
     }
     return text;
+}
+
+std::vector<std::vector<uint32_t>> CommunityCenter::progress() const {
+    std::vector<std::vector<uint32_t>> saved;
+    for (const auto& set: sets) saved.push_back(set->progress());
+    return saved;
+}
+
+void CommunityCenter::restore(const std::vector<std::vector<uint32_t>>& progress) {
+    const size_t count = std::min(progress.size(), sets.size());
+    for (size_t i = 0; i < count; i++) sets[i]->restore(progress[i]);
 }

@@ -4,6 +4,7 @@
 #include <cstdint>
 
 #include "../../config/community_center_config.h"
+#include "../game_saver.h"
 
 class MarketModifiers {
 private:
@@ -19,6 +20,9 @@ public:
 
     uint32_t buy_price(uint16_t base) const;
     uint32_t sell_price(uint16_t base) const;
+
+    MarketSave to_save() const;
+    void load(const MarketSave& saved);
 };
 
 #endif

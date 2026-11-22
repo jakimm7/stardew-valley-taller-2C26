@@ -46,8 +46,8 @@ Player::Player(uint16_t id, const PlayerSave& save, uint8_t initial_zone, uint16
         energy(save.energy),
         gold(save.gold),
         skin(save.skin),
-        max_hp(max_hp),
-        max_energy(max_energy),
+        max_hp(save.max_hp != 0 ? save.max_hp : max_hp),
+        max_energy(save.max_energy != 0 ? save.max_energy : max_energy),
         is_sleeping(false),
         inventory(PLAYER_INVENTORY_SLOTS) {
     for (size_t i = 0; i < save.inventory.size() && i < inventory.capacity(); i++) {
@@ -273,5 +273,7 @@ PlayerSave Player::to_save() const {
                       .hp = hp,
                       .energy = energy,
                       .gold = gold,
-                      .inventory = inventory.to_dto()};
+                      .inventory = inventory.to_dto(),
+                      .max_hp = max_hp,
+                      .max_energy = max_energy};
 }

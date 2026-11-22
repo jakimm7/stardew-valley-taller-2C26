@@ -35,6 +35,8 @@ public:
     std::optional<std::string> record_room_survived(uint16_t player_id);
     bool is_complete() const;
     std::string progress_text() const;
+    std::vector<std::vector<uint32_t>> progress() const;
+    void restore(const std::vector<std::vector<uint32_t>>& progress);
 };
 
 #endif
