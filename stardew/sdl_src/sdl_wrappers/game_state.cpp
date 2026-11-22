@@ -80,6 +80,16 @@ bool GameState::did_player_discover_mineral() {
     return sound_chart.player_discover_mineral;
 }
 
+void GameState::set_center_completed() {
+    std::lock_guard<std::mutex> lock(m);
+    center_completed = true;
+}
+
+bool GameState::is_center_completed() {
+    std::lock_guard<std::mutex> lock(m);
+    return center_completed;
+}
+
 void GameState::set_water_flag() {
     std::lock_guard<std::mutex> lock(m);
     sound_chart.player_water_flag = true;

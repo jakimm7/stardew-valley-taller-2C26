@@ -26,6 +26,7 @@ private:
     AnimalsConfig load_animals() const;
     GiftsConfig load_gifts() const;
     MineralsConfig load_minerals() const;
+    CommunityCenterConfig load_community_center() const;
 
 public:
     explicit ConfigLoader(const std::string& path);

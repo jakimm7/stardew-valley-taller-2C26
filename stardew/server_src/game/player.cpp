@@ -46,8 +46,8 @@ Player::Player(uint16_t id, const PlayerSave& save, uint8_t initial_zone, uint16
         energy(save.energy),
         gold(save.gold),
         skin(save.skin),
-        max_hp(max_hp),
-        max_energy(max_energy),
+        max_hp(save.max_hp != 0 ? save.max_hp : max_hp),
+        max_energy(save.max_energy != 0 ? save.max_energy : max_energy),
         is_sleeping(false),
         inventory(PLAYER_INVENTORY_SLOTS) {
     for (size_t i = 0; i < save.inventory.size() && i < inventory.capacity(); i++) {
@@ -91,6 +91,13 @@ std::optional<Item> Player::get_item(size_t slot) const {
 }
 
 bool Player::remove_item(size_t slot, uint8_t quantity) { return inventory.remove(slot, quantity); }
+
+
+
+bool Player::add_item(size_t slot, uint8_t quality, uint8_t quantity) {
+    return inventory.add(slot, quality, quantity);
+}
+
 
 std::vector<InventorySlotDTO> Player::inventory_to_dto() const { return inventory.to_dto(); }
 
@@ -189,6 +196,15 @@ ServerResponseDTO Player::build_stats_dto() const {
     return dto;
 }
 
+ServerResponseDTO Player::build_inventory_dto() const {
+    ServerResponseDTO dto{};
+    dto.domain = SERVER_IMPULSE;
+    dto.action = INVENTORY_UPDATE;
+    dto.actor_id = this->id;
+    dto.items = inventory.to_dto();
+    return dto;
+}
+
 EntityDTO Player::to_entity_dto() const {
     EntityDTO ent{};
     ent.entity_id = this->id;
@@ -227,6 +243,15 @@ bool Player::is_badly_hurt() const { return this->hp * 100 <= this->max_hp * BAD
 
 bool Player::is_unconscious() const { return this->hp == 0 or this->energy == 0; }
 
+void Player::boost_max_stats(uint8_t percent) {
+    const uint16_t extra_hp = static_cast<uint16_t>(this->max_hp * percent / 100);
+    const uint16_t extra_energy = static_cast<uint16_t>(this->max_energy * percent / 100);
+    this->max_hp += extra_hp;
+    this->max_energy += extra_energy;
+    this->hp += extra_hp;
+    this->energy += extra_energy;
+}
+
 void Player::restore_full() {
     this->hp = this->max_hp;
     this->energy = this->max_energy;
@@ -254,5 +279,7 @@ PlayerSave Player::to_save() const {
                       .hp = hp,
                       .energy = energy,
                       .gold = gold,
-                      .inventory = inventory.to_dto()};
+                      .inventory = inventory.to_dto(),
+                      .max_hp = max_hp,
+                      .max_energy = max_energy};
 }

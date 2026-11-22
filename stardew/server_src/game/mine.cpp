@@ -8,10 +8,6 @@
 using namespace Protocol_constants;
 using namespace MapConstants;
 
-namespace {
-constexpr int ORC_PACK_RADIUS = 2;
-}
-
 Mine::Mine(const GameConfig& config, const WorldMap& map, const ZoneLayout& zones):
         config(config),
         map(map),
@@ -68,6 +64,7 @@ void Mine::enemies_attack(int ticks, std::map<uint16_t, Player>& players) {
                 enemy->is_near(player.get_x(), player.get_y(), config.enemies.attack_range)) {
                 player.decrease_hp(damage);
                 hurt_players.insert(id);
+                hurt_in_room.insert(id);
                 enemy->start_attack_cooldown(config.enemies.attack_cooldown_ticks);
                 break;
             }
@@ -75,8 +72,9 @@ void Mine::enemies_attack(int ticks, std::map<uint16_t, Player>& players) {
     }
 }
 
-std::vector<LootDrop> Mine::attack(Player& player, std::mt19937& rng, ServerResponseDTO& response) {
-    std::vector<LootDrop> drops;
+std::vector<PendingDrop> Mine::attack(Player& player, std::mt19937& rng, ServerResponseDTO& response,
+                                      std::vector<KillInfo>& kills) {
+    std::vector<PendingDrop> drops;
     const uint16_t damage =
             player.is_badly_hurt() ? config.player.sword_damage / 2 : config.player.sword_damage;
     bool hit = false;
@@ -94,9 +92,16 @@ std::vector<LootDrop> Mine::attack(Player& player, std::mt19937& rng, ServerResp
         return drops;
     }
 
-    for (const auto& enemy: enemies)
-        if (enemy->is_dead())
-            reward_kill(player, *enemy, rng, drops);
+    for (const auto& enemy: enemies) {
+        if (!enemy->is_dead())
+            continue;
+        reward_kill(player, *enemy, rng, drops);
+        kills.push_back(KillInfo{.player_id = player.get_id(),
+                                 .kind = enemy->get_kind(),
+                                 .enemy_id = enemy->get_id(),
+                                 .group_id = enemy->get_group_id(),
+                                 .depth = depth_of(enemy->get_zone())});
+    }
 
     remove_dead_enemies();
     player.spend_energy(config.player.sword_energy_cost);
@@ -105,8 +110,8 @@ std::vector<LootDrop> Mine::attack(Player& player, std::mt19937& rng, ServerResp
     return drops;
 }
 
-std::vector<LootDrop> Mine::mine_rock(Player& player, std::mt19937& rng,
-                                      ServerResponseDTO& response) {
+std::vector<PendingDrop> Mine::mine_rock(Player& player, std::mt19937& rng,
+                                         ServerResponseDTO& response) {
     response.status = STATUS_ERROR;
     const auto& levels = zones.get_mine_levels();
     if (std::find(levels.begin(), levels.end(), player.get_zone()) == levels.end()) {
@@ -134,23 +139,20 @@ std::vector<LootDrop> Mine::mine_rock(Player& player, std::mt19937& rng,
         return {};
     }
 
-    std::vector<LootDrop> drops;
+    std::vector<PendingDrop> drops;
     if (const std::optional<Item> drop = (*rock)->roll_drop(rng)) {
-        drops.push_back(LootDrop{.id = 0,
-                                 .zone = (*rock)->get_zone(),
-                                 .pos_x = (*rock)->get_x(),
-                                 .pos_y = (*rock)->get_y(),
-                                 .item = *drop});
+        drops.push_back(PendingDrop{.zone = (*rock)->get_zone(),
+                                    .pos_x = (*rock)->get_x(),
+                                    .pos_y = (*rock)->get_y(),
+                                    .item = *drop});
         response.message = "Sacaste " + name;
         response.sub_action = MINERAL_DISCOVERED;
     } else {
         response.message = "El " + name + " se rompio y no dejo nada";
     }
     if ((*rock)->summons_orc_pack(rng)) {
-        std::uniform_int_distribution<int> size(config.minerals.orc_pack_min,
-                                                config.minerals.orc_pack_max);
         spawner.spawn_orc_pack(map.get_zone(player.get_zone()), player.get_zone(), tile_x, tile_y,
-                               size(rng), ORC_PACK_RADIUS, next_enemy_id, rng, enemies);
+                               spawner.roll_orc_pack_size(rng), next_enemy_id, rng, enemies);
         response.message += ". Aparecio una manada de orcos!";
     }
     rocks.erase(rock);
@@ -158,7 +160,7 @@ std::vector<LootDrop> Mine::mine_rock(Player& player, std::mt19937& rng,
 }
 
 void Mine::reward_kill(Player& killer, const Enemy& enemy, std::mt19937& rng,
-                       std::vector<LootDrop>& drops) const {
+                       std::vector<PendingDrop>& drops) const {
     std::bernoulli_distribution drops_gold(
             config.enemies.gold_drop_chance);  // éxito (q dropee) = config.enemies.gold_drop_chance
     if (drops_gold(rng)) {  // fracaso ( q no dropee) = 1 - config.enemies.gold_drop_chance
@@ -168,11 +170,10 @@ void Mine::reward_kill(Player& killer, const Enemy& enemy, std::mt19937& rng,
     }
 
     if (const std::optional<Item> drop = enemy.roll_drop(rng))
-        drops.push_back(LootDrop{.id = 0,
-                                 .zone = enemy.get_zone(),
-                                 .pos_x = enemy.get_x(),
-                                 .pos_y = enemy.get_y(),
-                                 .item = *drop});
+        drops.push_back(PendingDrop{.zone = enemy.get_zone(),
+                                    .pos_x = enemy.get_x(),
+                                    .pos_y = enemy.get_y(),
+                                    .item = *drop});
 }
 
 void Mine::remove_dead_enemies() {
@@ -263,6 +264,20 @@ ServerResponseDTO Mine::build_enemy_update(uint8_t zone) {
 }
 
 const std::unordered_set<uint16_t>& Mine::get_hurt_players() const { return hurt_players; }
+
+bool Mine::survived_room(const Player& player) {
+    const bool was_hurt = hurt_in_room.erase(player.get_id()) > 0;
+    if (was_hurt || player.is_unconscious())
+        return false;
+    return std::any_of(enemies.begin(), enemies.end(), [&player](const auto& enemy) {
+        return enemy->get_zone() == player.get_zone() && !enemy->is_killable();
+    });
+}
+
+uint8_t Mine::depth_of(uint8_t zone) const {
+    const std::vector<uint8_t>& levels = zones.get_mine_levels();
+    return static_cast<uint8_t>(std::find(levels.begin(), levels.end(), zone) - levels.begin());
+}
 
 bool Mine::has_changed() const { return changed; }
 

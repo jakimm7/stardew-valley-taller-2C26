@@ -26,7 +26,7 @@ struct SpawnCount {
 
 struct EnemySpawnConfig {
     SpawnCount skeleton;
-    SpawnCount orc;
+    SpawnCount orc_packs;
     SpawnCount vampires;
 };
 
@@ -40,6 +40,9 @@ struct EnemiesConfig {
     EnemyStats skeleton;
     EnemyStats orc;
     double orc_silver_drop_chance;
+    uint16_t orc_pack_min;
+    uint16_t orc_pack_max;
+    uint16_t orc_pack_radius;
     EnemyStats vampire_female;
     EnemyStats vampire_male;
     float vampire_female_speed_factor;

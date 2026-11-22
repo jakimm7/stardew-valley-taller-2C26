@@ -155,6 +155,7 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
                 player_id)) {  // le mando a todos q un jugador esta inconsciente
         handle_faint(player_id);
     }
+    send_combat_notices();
 }
 
 void GameLoop::step_player(uint16_t player_id) {
@@ -188,6 +189,8 @@ void GameLoop::handle_join(uint16_t player_id, const OperationDTO& dto) {
     saver.save(world.build_save());
     clients_manager.send_to(player_id, world.build_time_change());
     send_zone_snapshots(world.get_player_zone(player_id));
+    if (world.is_center_complete())
+        clients_manager.send_to(player_id, world.build_center_completed());
 }
 
 void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
@@ -219,9 +222,19 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
         case COMMUNITY_CENTER:
             clients_manager.send_to(player_id, world.community_center_action(player_id, dto));
             if (world.take_set_completed()) {
-                for (const ServerResponseDTO& stats: world.build_stats_updates())
+                for (const ServerResponseDTO& stats: world.build_stats_updates()) {
                     clients_manager.send_to(stats.actor_id, stats);
+                    clients_manager.send_to(stats.actor_id,
+                                            world.build_inventory_update(stats.actor_id));
+                    const uint8_t zone = world.get_player_zone(stats.actor_id);
+                    clients_manager.send_to(stats.actor_id,
+                                            world.build_zone_snapshot(stats.actor_id));
+                    clients_manager.send_to(stats.actor_id, world.build_loot_update(zone));
+                }
+                world.take_animals_changed();
             }
+            if (world.take_center_completed())
+                clients_manager.broadcast(world.build_center_completed());
             break;
         case LOOT: {
             ServerResponseDTO response = world.pick_up_loot(player_id, dto.target_id);
@@ -269,6 +282,11 @@ void GameLoop::handle_leave(uint16_t player_id) {
     send_gift_notices();  // al otro jugador de un regalo pendiente: se cancelo
 }
 
+void GameLoop::send_combat_notices() {
+    for (const ServerResponseDTO& notice: world.take_combat_notices())
+        clients_manager.send_to(notice.actor_id, notice);
+}
+
 void GameLoop::send_gift_notices() {
     for (const GiftDelivery& notice: world.take_gift_notices())
         clients_manager.send_to(notice.player_id, notice.response);
@@ -300,6 +318,7 @@ void GameLoop::update_game_state(int ticks_to_advance) {
         send_to_zone(world.get_farm_zone(), animals);
 
     send_gift_notices();
+    send_combat_notices();
 
     // Empezo una ventana de riego: los cultivos vuelven a pedir agua
     for (const ServerResponseDTO& notice: world.take_thirst_notices())

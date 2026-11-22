@@ -73,6 +73,8 @@ constexpr uint8_t ENTITY_UPDATE = 3;
 constexpr uint8_t LOOT_UPDATE = 4;
 constexpr uint8_t GIFT_OFFERED = 5;  // a quien recibe: alguien le ofrece un regalo
 constexpr uint8_t GIFT_RESULT = 6;   // como termino un regalo (aceptado, rechazado, vencido...)
+constexpr uint8_t INVENTORY_UPDATE = 7;
+constexpr uint8_t CENTER_COMPLETED = 8;
 
 // Tipos de cheats
 constexpr uint8_t SET_HP = 0;
@@ -210,6 +212,8 @@ constexpr uint8_t MINERAL_DISCOVERED = 3;  // la piedra se rompio y solto el min
 // Sub-acciones de INTERACT/COMMUNITY_CENTER
 constexpr uint8_t CC_STATUS = 0;
 constexpr uint8_t CC_DONATE_ITEM = 1;
+constexpr uint8_t CC_DONATE_GOLD = 2;
+constexpr uint8_t CC_CLAIM = 3;
 
 }  // namespace Protocol_constants
 

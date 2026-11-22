@@ -144,6 +144,16 @@ void OutputHandler::set_interact_player_handler(const ServerResponseDTO& respons
     }
 }
 
+void OutputHandler::set_interact_community_center_handler(const ServerResponseDTO& response) {
+    if (response.action != COMMUNITY_CENTER)
+        return;
+    game_state.update_entity_gold(my_id, response.gold);
+    game_state.update_inventory(my_id, response.items);
+    std::istringstream lines(response.message);
+    std::string line;
+    while (std::getline(lines, line)) game_state.add_chat_message(line);
+}
+
 void OutputHandler::set_interact_handler() {
     domain_handlers[INTERACT] = [this](const ServerResponseDTO& response) {
         set_interact_chest_handler(response);
@@ -152,6 +162,7 @@ void OutputHandler::set_interact_handler() {
         set_interact_bed_handler(response);
         set_interact_player_handler(response);
         set_interact_decoration_handler(response);
+        set_interact_community_center_handler(response);
         return;
     };
 }
@@ -197,6 +208,13 @@ void OutputHandler::set_server_impulse_handler() {
         }
         if (response.action == LOOT_UPDATE) {
             game_state.set_loot(response.loot);
+        }
+        if (response.action == INVENTORY_UPDATE) {
+            game_state.update_inventory(my_id, response.items);
+        }
+        if (response.action == CENTER_COMPLETED) {
+            game_state.set_center_completed();
+            game_state.add_chat_message(response.message);
         }
         if (response.action == CHAT_UPDATE) {
             game_state.add_chat_message(response.sender_name + ": " + response.message);

@@ -14,7 +14,8 @@
 using namespace Protocol_constants;
 
 NPC::NPC(uint16_t id, const std::string& name, uint16_t x, uint16_t y, const std::string& greeting,
-         std::vector<std::string> commands, const MerchantShop& shop, const PricesConfig& prices):
+         std::vector<std::string> commands, const MerchantShop& shop, const PricesConfig& prices,
+         const MarketModifiers& market):
         id(id),
         name(name),
         pos_x(x),
@@ -22,7 +23,8 @@ NPC::NPC(uint16_t id, const std::string& name, uint16_t x, uint16_t y, const std
         greeting(greeting),
         commands(std::move(commands)),
         shop(shop),
-        prices(prices) {}
+        prices(prices),
+        market(market) {}
 
 void NPC::restock(std::mt19937& rng) {
     today_offers = shop.sells;
@@ -102,7 +104,8 @@ std::string NPC::catalog_text() const {
     if (!today_offers.empty()) {
         text = "Hoy vendo:";
         for (const ShopOffer& offer: today_offers)
-            text += " " + item_name(offer.item) + " a " + std::to_string(offer.price) + ",";
+            text += " " + item_name(offer.item) + " a " +
+                    std::to_string(market.buy_price(offer.price)) + ",";
         text.pop_back();  // la ultima coma
     }
     if (!shop.buys.empty()) {
@@ -110,7 +113,8 @@ std::string NPC::catalog_text() const {
         for (uint16_t item: shop.buys) {
             std::optional<uint16_t> price = unit_sell_price(
                     Item{.type = item, .quality = QUALITY_BASE, .quantity = 1}, prices);
-            text += " " + item_name(item) + " a " + std::to_string(price.value_or(0)) + ",";
+            text += " " + item_name(item) + " a " +
+                    std::to_string(market.sell_price(price.value_or(0))) + ",";
         }
         text.pop_back();
     }
@@ -129,7 +133,8 @@ bool NPC::buy(Player& player, const std::string& item_word, int quantity, std::s
         message = "Cantidad invalida: usa /comprar <item> <cantidad>";
         return false;
     }
-    const uint32_t cost = static_cast<uint32_t>(offer->price) * quantity;
+    const uint32_t unit_price = market.buy_price(offer->price);
+    const uint32_t cost = unit_price * quantity;
     if (cost > player.get_gold()) {
         message = "No te alcanza el oro: cuesta " + std::to_string(cost);
         return false;
@@ -143,7 +148,7 @@ bool NPC::buy(Player& player, const std::string& item_word, int quantity, std::s
         message = "No tenes lugar en el inventario";
         return false;
     }
-    const uint16_t paid = static_cast<uint16_t>(offer->price * bought);
+    const uint16_t paid = static_cast<uint16_t>(unit_price * bought);
     player.spend_gold(paid);
     message = "Compraste " + std::to_string(bought) + " " + item_word + " por " +
               std::to_string(paid) + " de oro";
@@ -185,7 +190,7 @@ bool NPC::sell(Player& player, const std::string& item_word, int quantity, std::
         const Item sold = *item;  // copia: remove puede vaciar el slot
         const uint8_t take = static_cast<uint8_t>(std::min<int>(remaining, sold.quantity));
         if (inventory.remove(slot, take)) {
-            earned += static_cast<uint32_t>(unit_sell_price(sold, prices).value_or(0)) * take;
+            earned += market.sell_price(unit_sell_price(sold, prices).value_or(0)) * take;
             remaining -= take;
         }
     }

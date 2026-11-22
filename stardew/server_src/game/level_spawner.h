@@ -32,11 +32,14 @@ private:
 public:
     explicit LevelSpawner(const EnemiesConfig& cfg);
 
+    int roll_orc_pack_size(std::mt19937& rng) const;
+
     void populate(const Zone& level, uint8_t zone, int depth, uint16_t& next_id, std::mt19937& rng,
                   std::vector<std::unique_ptr<Enemy>>& enemies) const;
-    // `count` orcos en baldosas caminables a `radius` baldosas o menos de (tile_x, tile_y).
+    // `count` orcos en baldosas caminables a `orc_pack_radius` baldosas o menos de (tile_x,
+    // tile_y).
     void spawn_orc_pack(const Zone& level, uint8_t zone, int tile_x, int tile_y, int count,
-                        int radius, uint16_t& next_id, std::mt19937& rng,
+                        uint16_t& next_id, std::mt19937& rng,
                         std::vector<std::unique_ptr<Enemy>>& enemies) const;
 };
 

@@ -13,6 +13,7 @@
 #include "../../common_src/world_map.h"
 #include "../config/game_config.h"
 #include "model/enemy.h"
+#include "model/kill_info.h"
 #include "model/loot.h"
 #include "model/mineral.h"
 
@@ -35,12 +36,14 @@ private:
     uint16_t next_enemy_id = 0;
     std::set<uint8_t> populated_levels;
     std::unordered_set<uint16_t> hurt_players;
+    std::unordered_set<uint16_t> hurt_in_room;
     bool changed = false;
 
     void enemies_attack(int ticks, std::map<uint16_t, Player>& players);
     void reward_kill(Player& killer, const Enemy& enemy, std::mt19937& rng,
-                     std::vector<LootDrop>& drops) const;
+                     std::vector<PendingDrop>& drops) const;
     void remove_dead_enemies();
+    uint8_t depth_of(uint8_t zone) const;
     void revive_fallen(int ticks, const std::map<uint16_t, Player>& players);
     bool has_hurt_player_near(const Enemy& enemy,
                               const std::map<uint16_t, Player>& players) const;
@@ -52,12 +55,14 @@ public:
 
     void refresh_levels(const std::map<uint16_t, Player>& players, std::mt19937& rng);
     void update(int ticks, std::map<uint16_t, Player>& players, std::mt19937& rng);
-    std::vector<LootDrop> attack(Player& player, std::mt19937& rng, ServerResponseDTO& response);
-    std::vector<LootDrop> mine_rock(Player& player, std::mt19937& rng, ServerResponseDTO& response);
+    std::vector<PendingDrop> attack(Player& player, std::mt19937& rng, ServerResponseDTO& response,
+                                    std::vector<KillInfo>& kills);
+    std::vector<PendingDrop> mine_rock(Player& player, std::mt19937& rng, ServerResponseDTO& response);
 
     std::vector<EntityDTO> to_entity_dtos(uint8_t zone) const;
     ServerResponseDTO build_enemy_update(uint8_t zone);
     const std::unordered_set<uint16_t>& get_hurt_players() const;
+    bool survived_room(const Player& player);
 
     bool has_changed() const;
     void reset_changed();

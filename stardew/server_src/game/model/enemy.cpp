@@ -12,6 +12,7 @@ using namespace Protocol_constants;
 Enemy::Enemy(uint16_t id, uint8_t kind, uint8_t zone, uint16_t x, uint16_t y,
              const EnemyStats& stats):
         id(id),
+        group_id(id),
         kind(kind),
         zone(zone),
         x(x),
@@ -50,6 +51,14 @@ void Enemy::take_damage(uint16_t damage) {
 }
 
 void Enemy::on_death() {}
+
+uint16_t Enemy::get_id() const { return this->id; }
+
+uint16_t Enemy::get_group_id() const { return this->group_id; }
+
+uint8_t Enemy::get_kind() const { return this->kind; }
+
+void Enemy::join_group(uint16_t group) { this->group_id = group; }
 
 bool Enemy::is_dead() const { return this->hp == 0; }
 

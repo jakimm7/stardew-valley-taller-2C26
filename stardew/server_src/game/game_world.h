@@ -22,6 +22,7 @@
 #include "model/npc.h"
 
 #include "community_center.h"
+#include "model/market_modifiers.h"
 #include "farm.h"
 #include "game_clock.h"
 #include "gift_exchange.h"
@@ -38,6 +39,7 @@ private:
     std::map<uint16_t, Player> players;
     std::map<std::string, PlayerSave> offline_players;
     House house;
+    MarketModifiers market;
     Decorations decorations;                     // muebles colocados en la casa y la granja
     std::map<std::string, BedPosition> bed_spots;  // donde dejo su cama cada jugador
     std::vector<std::unique_ptr<NPC>> npcs;
@@ -51,6 +53,7 @@ private:
     Farm farm;
     CommunityCenter community_center;
     bool set_completed_pending = false;
+    bool center_completed_pending = false;
     AnimalFarm animals;                 // vacas y gallinas de la granja
     uint16_t cows_ready_today = 0;      // para avisar por el chat al empezar el dia
     uint16_t crops_withered_today = 0;  // idem: cultivos que se resecaron anoche
@@ -59,6 +62,7 @@ private:
     bool thirst_notice_pending = false;  // empezo una ventana de riego: hay que avisar
     bool farm_refresh_pending = false;   // hay que reenviar la granja (cambio quien pide agua)
     GiftExchange gifts;                       // regalos entre jugadores pendientes de respuesta
+    std::vector<ServerResponseDTO> combat_notices;
     std::vector<GiftDelivery> gift_notices;   // avisos de regalos que vencieron o se cancelaron
     bool zone_changed;
     bool loot_changed;
@@ -122,6 +126,7 @@ public:
     ServerResponseDTO build_time_change() const;
     std::vector<ServerResponseDTO> build_stats_updates() const;
     ServerResponseDTO build_stats_update(uint16_t player_id) const;
+    ServerResponseDTO build_inventory_update(uint16_t player_id) const;
     bool has_zone_changed() const;
     bool has_loot_changed() const;
     const std::unordered_set<uint16_t>& get_hurt_players() const;
@@ -133,6 +138,7 @@ public:
     std::vector<GiftDelivery> gift_action(uint16_t player_id, const OperationDTO& dto);
     // Avisos de regalos que vencieron o se cancelaron (porque alguien se fue), una sola vez.
     std::vector<GiftDelivery> take_gift_notices();
+    std::vector<ServerResponseDTO> take_combat_notices();
     // Aviso (una sola vez) de que hay cultivos que volvieron a pedir agua en el dia.
     std::vector<ServerResponseDTO> take_thirst_notices();
     // true (una vez) si empezo una ventana de riego: hay que reenviar el snapshot de la granja.
@@ -168,6 +174,9 @@ public:
     ServerResponseDTO chest_action(uint16_t player_id, const OperationDTO& dto);
     ServerResponseDTO community_center_action(uint16_t player_id, const OperationDTO& dto);
     bool take_set_completed();
+    bool take_center_completed();
+    bool is_center_complete() const;
+    ServerResponseDTO build_center_completed() const;
     void set_player_movement(uint16_t id, uint8_t action);
     std::vector<uint16_t> get_moving_players() const;
 };

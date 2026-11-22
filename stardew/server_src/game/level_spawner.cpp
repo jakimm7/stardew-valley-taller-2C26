@@ -15,16 +15,11 @@ constexpr int MAX_TILE_TRIES = 100;
 }
 
 LevelSpawner::LevelSpawner(const EnemiesConfig& cfg): config(cfg) {
-    rules.push_back({cfg.spawn.skeleton, [&cfg](uint16_t& next_id, uint8_t zone, uint16_t x,
-                                                uint16_t y, auto& enemies) {
-                         enemies.push_back(
-                                 std::make_unique<Skeleton>(next_id++, zone, x, y, cfg.skeleton));
-                     }});
-    rules.push_back({cfg.spawn.orc, [&cfg](uint16_t& next_id, uint8_t zone, uint16_t x, uint16_t y,
-                                           auto& enemies) {
-                         enemies.push_back(std::make_unique<Orc>(next_id++, zone, x, y, cfg.orc,
-                                                                 cfg.orc_silver_drop_chance));
-                     }});
+    rules.push_back(
+            {cfg.spawn.skeleton,
+             [&cfg](uint16_t& next_id, uint8_t zone, uint16_t x, uint16_t y, auto& enemies) {
+                 enemies.push_back(std::make_unique<Skeleton>(next_id++, zone, x, y, cfg.skeleton));
+             }});
     rules.push_back({cfg.spawn.vampires, [&cfg](uint16_t& next_id, uint8_t zone, uint16_t x,
                                                 uint16_t y, auto& enemies) {
                          auto female = std::make_unique<VampireFemale>(
@@ -62,11 +57,24 @@ void LevelSpawner::populate(const Zone& level, uint8_t zone, int depth, uint16_t
                 rule.create(next_id, zone, position->first, position->second, enemies);
         }
     }
+
+    const int packs = config.spawn.orc_packs.base + config.spawn.orc_packs.per_level * depth;
+    for (int i = 0; i < packs; i++) {
+        if (auto position = random_free_position(level, rng))
+            spawn_orc_pack(level, zone, position->first / TILE_SIZE, position->second / TILE_SIZE,
+                           roll_orc_pack_size(rng), next_id, rng, enemies);
+    }
+}
+
+int LevelSpawner::roll_orc_pack_size(std::mt19937& rng) const {
+    std::uniform_int_distribution<int> size(config.orc_pack_min, config.orc_pack_max);
+    return size(rng);
 }
 
 void LevelSpawner::spawn_orc_pack(const Zone& level, uint8_t zone, int tile_x, int tile_y,
-                                  int count, int radius, uint16_t& next_id, std::mt19937& rng,
+                                  int count, uint16_t& next_id, std::mt19937& rng,
                                   std::vector<std::unique_ptr<Enemy>>& enemies) const {
+    const int radius = config.orc_pack_radius;
     std::vector<std::pair<int, int>> tiles;
     for (int dy = -radius; dy <= radius; dy++) {
         for (int dx = -radius; dx <= radius; dx++) {
@@ -77,11 +85,14 @@ void LevelSpawner::spawn_orc_pack(const Zone& level, uint8_t zone, int tile_x, i
     if (tiles.empty())
         tiles.emplace_back(tile_x, tile_y);
     std::shuffle(tiles.begin(), tiles.end(), rng);
+    const uint16_t group = next_id;
     for (int i = 0; i < count; i++) {
         const auto [x, y] = tiles[i % tiles.size()];
-        enemies.push_back(std::make_unique<Orc>(
+        auto orc = std::make_unique<Orc>(
                 next_id++, zone, static_cast<uint16_t>(std::min<int>(x * TILE_SIZE, MAX_POS_X)),
                 static_cast<uint16_t>(std::min<int>(y * TILE_SIZE, MAX_POS_Y)), config.orc,
-                config.orc_silver_drop_chance));
+                config.orc_silver_drop_chance);
+        orc->join_group(group);
+        enemies.push_back(std::move(orc));
     }
 }

@@ -11,7 +11,7 @@ struct ItemRequirement {
     uint16_t type;
     uint8_t min_quality;
     uint8_t required;
-    uint8_t donated;
+    uint8_t donated = 0;
 };
 
 class ItemSet: public Set {
