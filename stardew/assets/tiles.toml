@@ -140,8 +140,17 @@ y = 0
 w = 80
 h = 112
 foot_w = 5
-foot_h = 6
+foot_h = 7
 door_x = 3
+collision = [
+    "..#..",
+    ".###.",
+    "#####",
+    "#####",
+    ".###.",
+    ".###.",
+    ".....",
+]
 solid = true
 unique = true
 zones = ["farm"]
@@ -165,15 +174,27 @@ color = [180, 120, 60]
 [[entities]]
 type = "market"
 name = "Market (Pierre's)"
-# Sale de PelicanTown_Buildings.png (80,176), con el techo completado a mano: en la hoja, la
-# clinica y la casa azul tapan esos bordes
 sheet = "Market/World/pierre_store.png"
 x = 0
 y = 0
 w = 160
 h = 162
 foot_w = 10
-foot_h = 4
+foot_h = 10
+door_x = 5
+door_w = 2
+collision = [
+    ".######...",
+    "########..",
+    "##########",
+    "##########",
+    "##########",
+    "##########",
+    "##########",
+    "##########",
+    "##########",
+    "#####..###",
+]
 solid = true
 unique = true
 zones = ["town"]
@@ -188,7 +209,21 @@ y = 640
 w = 192
 h = 160
 foot_w = 12
-foot_h = 5
+foot_h = 10
+door_x = 5
+door_w = 2
+collision = [
+    ".....##.....",
+    ".#..####....",
+    "############",
+    "############",
+    "############",
+    "############",
+    "############",
+    "############",
+    "############",
+    ".####..#####",
+]
 solid = true
 unique = true
 zones = ["town"]

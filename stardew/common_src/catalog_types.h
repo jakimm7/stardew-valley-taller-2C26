@@ -74,7 +74,16 @@ struct EntityDef {
     bool solid = true;
     bool unique = false;
     int door_x = -1;
+    int door_w = 1;
     int door_column() const { return door_x >= 0 ? door_x : foot_w / 2; }
+    std::vector<std::string> collision;
+
+    bool blocks(int dx, int dy) const {
+        if (collision.empty()) return solid;
+        if (dy < 0 || dy >= static_cast<int>(collision.size())) return solid;
+        if (dx < 0 || dx >= static_cast<int>(collision[dy].size())) return solid;
+        return collision[dy][dx] == '#';
+    }
     std::vector<ZoneKind> zones;
     Rgb color;
 
