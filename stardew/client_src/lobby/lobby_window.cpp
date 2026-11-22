@@ -36,28 +36,30 @@ namespace {
         QPushButton {
             border-image: url(assets/menu/ui/button.png) 9 15 9 15 stretch;
             border-width: 9px 15px;
-            color: #3B1D08;
+            color: #A8422D;
             font-size: 18px;
             font-weight: bold;
             min-height: 22px;
         }
-        QPushButton:hover   { border-image: url(assets/menu/ui/button_hover.png) 9 15 9 15 stretch; }
-        QPushButton:pressed { border-image: url(assets/menu/ui/button_pressed.png) 9 15 9 15 stretch; }
+        QPushButton:hover    { border-image: url(assets/menu/ui/button_hover.png) 9 15 9 15 stretch; }
+        QPushButton:pressed  { border-image: url(assets/menu/ui/button_pressed.png) 9 15 9 15 stretch; padding-top: 3px; }
+        QPushButton:disabled { border-image: url(assets/menu/ui/button_disabled.png) 9 15 9 15 stretch; }
 
-        QLabel { color: #5B2A0E; font-size: 15px; background: transparent; }
+        QLabel { color: #4A1D0D; font-size: 15px; font-weight: bold; background: transparent; }
         QLineEdit, QComboBox, QTableWidget {
-            background: #FFF6DE;
-            border: 3px solid #A0642D;
+            background: #FFF2CC;
+            border: 3px solid #C67232;
             border-radius: 3px;
             padding: 4px 6px;
-            color: #3E2410;
-            selection-background-color: #6DAA2C;
+            color: #4A1D0D;
+            selection-background-color: #E69445;
+            selection-color: #FFF2CC;
         }
-        QHeaderView::section { background: #A0642D; color: #FFF3D6; border: none; padding: 4px; }
+        QHeaderView::section { background: #C67232; color: #FFF2CC; border: none; padding: 4px; font-weight: bold; }
 
         QLineEdit, QComboBox { min-height: 20px; font-size: 16px; }
 
-        QGroupBox { border: 3px solid #A0642D; border-radius: 4px; padding: 8px; }
+        QGroupBox { border: 3px solid #C67232; border-radius: 4px; padding: 8px; background: #FDE09B; }
 
         QPushButton#arrowButton {
             border-image: url(assets/menu/ui/button.png) 6 6 6 6 stretch;
