@@ -309,6 +309,20 @@ bool CameraRenderer::is_walking(const EntityRender& entity) const {
                    std::chrono::milliseconds(WALK_STOP_MS);
 }
 
+int CameraRenderer::foot_y(const EntityRender& entity) const {
+    switch (entity.type) {
+        case ENTITY_TYPE_MONSTER:
+            return entity.y + sprite_for_enemy(entity.kind).height * ENEMY_DRAW_SCALE;
+        case ENTITY_TYPE_ANIMAL:
+            return entity.y + (entity.kind == ANIMAL_COW ? COW_FRAME_SIZE : CHICKEN_FRAME_SIZE) *
+                                      ANIMAL_DRAW_SCALE;
+        case ENTITY_TYPE_FLAME:
+            return entity.y + FLAME_DRAW_SIZE / 2;
+        default:
+            return entity.y + SPRITE_DRAW_OFFSET_Y + SPRITE_DRAW_HEIGHT;
+    }
+}
+
 int CameraRenderer::walk_frame_column(const EntityRender& entity) const {
     if (!is_walking(entity))
         return 0;
@@ -778,7 +792,21 @@ void CameraRenderer::render() {
 
     render_loot(camera);  // arriba del suelo y las camas, abajo de los personajes
 
-    for (const auto& [id, entity]: entities) {
+    struct DepthEntry {
+        int foot;
+        int id;
+        const EntityRender* entity;
+    };
+    std::vector<DepthEntry> by_depth;
+    for (const auto& [id, entity]: entities) by_depth.push_back({foot_y(entity), id, &entity});
+    std::stable_sort(by_depth.begin(), by_depth.end(),
+                     [](const DepthEntry& first, const DepthEntry& second) {
+                         return first.foot < second.foot;
+                     });
+
+    for (const DepthEntry& entry: by_depth) {
+        const int id = entry.id;
+        const EntityRender& entity = *entry.entity;
         if (entity.type == ENTITY_TYPE_PLAYER) {
             render_player(entity, id, camera);
             if (id == my_id)

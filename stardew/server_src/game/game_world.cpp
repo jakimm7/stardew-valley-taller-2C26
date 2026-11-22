@@ -551,9 +551,10 @@ ServerResponseDTO GameWorld::pick_up_loot(uint16_t player_id, uint16_t loot_id) 
     auto drop = std::find_if(loot.begin(), loot.end(),
                              [loot_id](const LootDrop& d) { return d.id == loot_id; });
     const uint16_t range = config.player.loot_pickup_range;
+    const auto [feet_x, feet_y] = player.feet_center();
     const bool reachable = drop != loot.end() && drop->zone == player.get_zone() &&
-                           std::abs(drop->pos_x - player.get_x()) <= range &&
-                           std::abs(drop->pos_y - player.get_y()) <= range;
+                           std::abs(drop->pos_x + TILE_SIZE / 2 - feet_x) <= range &&
+                           std::abs(drop->pos_y + TILE_SIZE / 2 - feet_y) <= range;
     if (reachable && drop->zone == zones.get_mine_levels().front() &&
         drop->item.type == ITEM_CHEST) {
         std::uniform_int_distribution<uint16_t> gold(config.chests.min_gold,

@@ -60,6 +60,7 @@ public:
     uint16_t get_energy() const { return energy; }
     uint16_t get_gold() const { return gold; }
     std::pair<int, int> facing_tile() const;
+    std::pair<int, int> feet_center() const;
     const Inventory& get_inventory() const;
     Inventory& get_inventory() { return inventory; }
     std::optional<Item> get_item(size_t slot) const;

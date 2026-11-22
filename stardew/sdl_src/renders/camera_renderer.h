@@ -43,6 +43,7 @@ private:
     bool is_damage_flash_active(const EntityRender& entity) const;
     bool is_walking(const EntityRender& entity) const;
     int walk_frame_column(const EntityRender& entity) const;
+    int foot_y(const EntityRender& entity) const;
     std::array<uint16_t, SKIN_LAYER_COUNT> skin_ids(const std::vector<SkinLayerDTO>& skin) const;
     void render_player(const EntityRender& player, int id, const SDL2pp::Rect& camera);
 
