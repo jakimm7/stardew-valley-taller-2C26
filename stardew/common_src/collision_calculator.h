@@ -21,6 +21,10 @@ public:
 
 private:
     const TileCatalog& catalog;
+
+    // Rectangulo (en celdas de la zona) que bloquea la entidad. Vacio (w = 0) si no bloquea.
+    SolidArea blocked_area(const EntityPlacement& e) const;
+    static void fill(std::vector<uint8_t>& grid, int cols, const SolidArea& area, uint8_t value);
 };
 
 #endif  // STARDEW_VALLEY_COLLISION_CALCULATOR_H

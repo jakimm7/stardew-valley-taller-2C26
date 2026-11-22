@@ -9,7 +9,7 @@
 #include "../../common_src/world_map.h"
 #include "../sdl_wrappers/game_state.h"
 #include "../sdl_wrappers/texture_manager.h"
-
+#include <unordered_map>
 #include "i_renderer.h"
 
 using namespace Protocol_constants;
@@ -28,9 +28,22 @@ private:
     void set_color_entity(SDL2pp::Texture& texture, EntityRender entity) const;
 
     void draw_tile(uint16_t tile_id, const SDL2pp::Rect& destination);
+    void draw_fence(const Zone& zone, int tile_x, int tile_y, const SDL2pp::Rect& destination);
+    // Suelo con bordes (autotile del catalogo): cada cuarto de la baldosa toma la pieza de orilla
+    // que le corresponde segun sus vecinos, igual que MapCanvas::drawGround en el editor.
     void draw_ground(const Zone& zone, int tile_x, int tile_y, const SDL2pp::Rect& destination);
     void render_map(const Zone& zone, const SDL2pp::Rect& camera);
     void render_map_entities(const Zone& zone, const SDL2pp::Rect& camera);
+
+    // Rectangulo a donde se dibuja una entidad del mapa: apoyada en la base de su huella y centrada en ancho.
+    SDL2pp::Rect map_entity_area(const EntityPlacement& entity) const;
+    void render_map_entity(const EntityPlacement& entity, const SDL2pp::Rect& camera);
+
+    // Vuelve a dibujar las entidades que tienen un personaje detras, para que lo tapen (copas de
+    // arboles, techos).
+    void render_entities_in_front(const Zone& zone,
+                                  const std::unordered_map<int, EntityRender>& entities,
+                                  const SDL2pp::Rect& camera);
 
     void render_bed(const EntityRender& bed, const SDL2pp::Rect& camera);
     void render_furniture(const EntityRender& furniture, const SDL2pp::Rect& camera);
