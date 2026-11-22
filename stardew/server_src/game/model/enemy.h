@@ -45,6 +45,7 @@ public:
                const EnemyMovementConfig& cfg);
     uint16_t get_id() const;
     uint16_t get_group_id() const;
+    uint8_t get_kind() const;
     void join_group(uint16_t group);
     uint8_t get_zone() const;
     uint16_t get_x() const;

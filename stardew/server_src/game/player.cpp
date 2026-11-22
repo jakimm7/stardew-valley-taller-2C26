@@ -237,6 +237,15 @@ bool Player::is_badly_hurt() const { return this->hp * 100 <= this->max_hp * BAD
 
 bool Player::is_unconscious() const { return this->hp == 0 or this->energy == 0; }
 
+void Player::boost_max_stats(uint8_t percent) {
+    const uint16_t extra_hp = static_cast<uint16_t>(this->max_hp * percent / 100);
+    const uint16_t extra_energy = static_cast<uint16_t>(this->max_energy * percent / 100);
+    this->max_hp += extra_hp;
+    this->max_energy += extra_energy;
+    this->hp += extra_hp;
+    this->energy += extra_energy;
+}
+
 void Player::restore_full() {
     this->hp = this->max_hp;
     this->energy = this->max_energy;

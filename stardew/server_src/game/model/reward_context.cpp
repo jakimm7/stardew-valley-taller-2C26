@@ -41,6 +41,13 @@ void RewardContext::give_animals_to_all(uint8_t kind, uint16_t quantity, uint16_
     }
 }
 
+void RewardContext::boost_stats_to_all(uint8_t percent) {
+    for (auto& entry: players) {
+        Player& player = entry.second;
+        player.boost_max_stats(percent);
+    }
+}
+
 void RewardContext::schedule_market_bonus() { market.schedule(); }
 
 const std::vector<PendingDrop>& RewardContext::get_drops() const { return this->drops; }

@@ -27,6 +27,7 @@ public:
     void give_items_to_all(uint16_t type, uint8_t quality, uint8_t quantity);
     void give_animals_to_all(uint8_t kind, uint16_t quantity, uint16_t price);
     void schedule_market_bonus();
+    void boost_stats_to_all(uint8_t percent);
     const std::vector<PendingDrop>& get_drops() const;
 };
 

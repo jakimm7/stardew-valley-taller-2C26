@@ -57,6 +57,7 @@ private:
     bool thirst_notice_pending = false;  // empezo una ventana de riego: hay que avisar
     bool farm_refresh_pending = false;   // hay que reenviar la granja (cambio quien pide agua)
     GiftExchange gifts;                       // regalos entre jugadores pendientes de respuesta
+    std::vector<ServerResponseDTO> combat_notices;
     std::vector<GiftDelivery> gift_notices;   // avisos de regalos que vencieron o se cancelaron
     bool zone_changed;
     bool loot_changed;
@@ -120,6 +121,7 @@ public:
     std::vector<GiftDelivery> gift_action(uint16_t player_id, const OperationDTO& dto);
     // Avisos de regalos que vencieron o se cancelaron (porque alguien se fue), una sola vez.
     std::vector<GiftDelivery> take_gift_notices();
+    std::vector<ServerResponseDTO> take_combat_notices();
     // Aviso (una sola vez) de que hay cultivos que volvieron a pedir agua en el dia.
     std::vector<ServerResponseDTO> take_thirst_notices();
     // true (una vez) si empezo una ventana de riego: hay que reenviar el snapshot de la granja.

@@ -50,6 +50,7 @@ public:
     ServerResponseDTO build_inventory_dto() const;
     EntityDTO to_entity_dto() const;
 
+    uint16_t get_id() const { return id; }
     const std::string& get_name() const { return name; }
     uint8_t get_zone() const { return current_zone; }
     uint8_t get_direction() const { return direction; }
@@ -74,6 +75,7 @@ public:
     bool is_exhausted() const;
     bool is_badly_hurt() const;
     bool is_unconscious() const;
+    void boost_max_stats(uint8_t percent);
     void restore_full();
     void restore_half();
     bool is_sleeping_right_now() const;

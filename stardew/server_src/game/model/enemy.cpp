@@ -54,6 +54,8 @@ uint16_t Enemy::get_id() const { return this->id; }
 
 uint16_t Enemy::get_group_id() const { return this->group_id; }
 
+uint8_t Enemy::get_kind() const { return this->kind; }
+
 void Enemy::join_group(uint16_t group) { this->group_id = group; }
 
 bool Enemy::is_dead() const { return this->hp == 0; }

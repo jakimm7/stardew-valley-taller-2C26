@@ -4,11 +4,13 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
 #include "../config/community_center_config.h"
 #include "../config/prices_config.h"
+#include "model/kill_info.h"
 #include "model/reward_context.h"
 #include "model/set.h"
 
@@ -28,6 +30,9 @@ public:
 
     DonationResult donate_item(Player& player, size_t slot, RewardContext& context);
     bool donate_gold(Player& player, RewardContext& context);
+    bool claim(RewardContext& context);
+    std::optional<std::string> record_kill(const KillInfo& kill);
+    std::optional<std::string> record_room_survived(uint16_t player_id);
     bool is_complete() const;
     std::string progress_text() const;
 };

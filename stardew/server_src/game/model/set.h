@@ -2,6 +2,7 @@
 #define __SET_H__
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -19,8 +20,11 @@ public:
 
     virtual uint8_t accept_item(const Item&) { return NOTHING_ACCEPTED; }
     virtual bool accept_gold(Player&) { return false; }
-    virtual void record_kill(const KillInfo&) {}
-    virtual void record_damage_taken(uint8_t) {}
+    virtual std::optional<std::string> record_kill(const KillInfo&) { return std::nullopt; }
+    virtual std::optional<std::string> record_room_survived(uint16_t /*player_id*/) {
+        return std::nullopt;
+    }
+    virtual bool claim() { return false; }
 
     virtual bool is_complete() const = 0;
     virtual void give_reward(RewardContext&) = 0;

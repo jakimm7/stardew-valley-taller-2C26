@@ -14,6 +14,19 @@
 using namespace Protocol_constants;
 using namespace MapConstants;
 
+namespace {
+ServerResponseDTO combat_notice(uint16_t player_id, const std::string& message) {
+    ServerResponseDTO notice{};
+    notice.domain = SERVER_IMPULSE;
+    notice.action = CHAT_UPDATE;
+    notice.sub_action = PUBLIC_CHAT;
+    notice.actor_id = player_id;
+    notice.sender_name = "Centro comunitario";
+    notice.message = message;
+    return notice;
+}
+}  // namespace
+
 GameWorld::GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayout& zones):
         config(cfg),
         map(map),
@@ -236,6 +249,10 @@ void GameWorld::change_zone(uint16_t player_id, uint8_t new_zone) {
 
 void GameWorld::change_zone(uint16_t player_id, uint8_t new_zone, uint16_t x, uint16_t y) {
     Player& player = players.at(player_id);
+    if (mine.survived_room(player)) {
+        if (std::optional<std::string> notice = community_center.record_room_survived(player_id))
+            combat_notices.push_back(combat_notice(player_id, *notice));
+    }
     player.change_zone(new_zone, x, y);
     const Zone& zone = map.get_zone(new_zone);
     player.clamp_position(zone.get_cols() * TILE_SIZE, zone.get_rows() * TILE_SIZE);
@@ -688,12 +705,18 @@ ServerResponseDTO GameWorld::use_item(uint16_t player_id, uint16_t slot) {
 
 void GameWorld::use_tool(Player& player, uint16_t tool_type, ServerResponseDTO& response) {
     switch (tool_type) {
-        case ITEM_SWORD:
-            for (const PendingDrop& drop: mine.attack(player, rng, response)) {
+        case ITEM_SWORD: {
+            std::vector<KillInfo> kills;
+            for (const PendingDrop& drop: mine.attack(player, rng, response, kills)) {
                 drop_item(drop.zone, drop.pos_x, drop.pos_y, drop.item);
                 loot_changed = true;
             }
+            for (const KillInfo& kill: kills) {
+                if (std::optional<std::string> notice = community_center.record_kill(kill))
+                    combat_notices.push_back(combat_notice(player.get_id(), *notice));
+            }
             break;
+        }
         case ITEM_PICKAXE:
             for (const PendingDrop& drop: mine.mine_rock(player, rng, response)) {
                 drop_item(drop.zone, drop.pos_x, drop.pos_y, drop.item);
@@ -757,6 +780,12 @@ ServerResponseDTO farm_notice(const std::string& message) {
 }
 }  // namespace
 
+std::vector<ServerResponseDTO> GameWorld::take_combat_notices() {
+    std::vector<ServerResponseDTO> notices = std::move(combat_notices);
+    combat_notices.clear();
+    return notices;
+}
+
 std::vector<GiftDelivery> GameWorld::gift_action(uint16_t player_id, const OperationDTO& dto) {
     return gifts.handle(player_id, dto, players);
 }
@@ -814,6 +843,15 @@ ServerResponseDTO GameWorld::community_center_action(uint16_t player_id, const O
                 loot_changed = true;
             }
 
+        }
+    } else if (dto.sub_action == CC_CLAIM) {
+        RewardContext context(players, animals, market, rng);
+        if (community_center.claim(context)) {
+            response.status = STATUS_OK;
+            response.message = "Reclamaste el set de pelea";
+            set_completed_pending = true;
+        } else {
+            response.message = "No hay ningun set listo para reclamar";
         }
     } else if (dto.sub_action == CC_DONATE_GOLD) {
         RewardContext context(players, animals, market, rng);

@@ -167,6 +167,7 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
                 player_id)) {  // le mando a todos q un jugador esta inconsciente
         handle_faint(player_id);
     }
+    send_combat_notices();
 }
 
 void GameLoop::step_player(uint16_t player_id) {
@@ -229,13 +230,11 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
                     clients_manager.send_to(stats.actor_id, stats);
                     clients_manager.send_to(stats.actor_id,
                                             world.build_inventory_update(stats.actor_id));
-                    if (world.has_loot_changed()) {
-                        const uint8_t zone = world.get_player_zone(stats.actor_id);
-                        clients_manager.send_to(stats.actor_id, world.build_loot_update(zone));
-                    }
+                    const uint8_t zone = world.get_player_zone(stats.actor_id);
+                    clients_manager.send_to(stats.actor_id, world.build_zone_snapshot(stats.actor_id));
+                    clients_manager.send_to(stats.actor_id, world.build_loot_update(zone));
                 }
-                if (world.take_animals_changed())
-                    send_zone_snapshots(world.get_farm_zone());
+                world.take_animals_changed();
             }
             break;
         case LOOT: {
@@ -279,6 +278,11 @@ void GameLoop::handle_leave(uint16_t player_id) {
     send_gift_notices();  // al otro jugador de un regalo pendiente: se cancelo
 }
 
+void GameLoop::send_combat_notices() {
+    for (const ServerResponseDTO& notice: world.take_combat_notices())
+        clients_manager.send_to(notice.actor_id, notice);
+}
+
 void GameLoop::send_gift_notices() {
     for (const GiftDelivery& notice: world.take_gift_notices())
         clients_manager.send_to(notice.player_id, notice.response);
@@ -310,6 +314,7 @@ void GameLoop::update_game_state(int ticks_to_advance) {
         send_to_zone(world.get_farm_zone(), animals);
 
     send_gift_notices();
+    send_combat_notices();
 
     // Empezo una ventana de riego: los cultivos vuelven a pedir agua
     for (const ServerResponseDTO& notice: world.take_thirst_notices())

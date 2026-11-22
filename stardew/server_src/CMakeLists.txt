@@ -50,6 +50,8 @@ target_sources(taller_server PRIVATE
         game/model/sets/crop_set.cpp
         game/model/sets/animal_product_set.cpp
         game/model/sets/money_set.cpp
+        game/model/sets/combat_conditions.cpp
+        game/model/sets/combat_set.cpp
         game_session/clients_manager.cpp
         game_session/game_session.cpp
         game_session/games_manager.cpp

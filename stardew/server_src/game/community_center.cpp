@@ -4,6 +4,7 @@
 
 #include "../../common_src/protocol_constants.h"
 #include "model/sets/animal_product_set.h"
+#include "model/sets/combat_set.h"
 #include "model/sets/crop_set.h"
 #include "model/sets/item_set.h"
 #include "model/sets/metal_set.h"
@@ -39,6 +40,7 @@ CommunityCenter::CommunityCenter(const CommunityCenterConfig& config, const Pric
             prices.chicken));
 
     sets.push_back(std::make_unique<MoneySet>(config.money.gold));
+    sets.push_back(std::make_unique<CombatSet>(config.combat));
 }
 
 DonationResult CommunityCenter::donate_item(Player& player, size_t slot, RewardContext& context) {
@@ -75,6 +77,32 @@ bool CommunityCenter::donate_gold(Player& player, RewardContext& context) {
         }
     }
     return false;
+}
+
+bool CommunityCenter::claim(RewardContext& context) {
+    for (auto& set: sets) {
+        if (set->claim()) {
+            set->give_reward(context);
+            return true;
+        }
+    }
+    return false;
+}
+
+std::optional<std::string> CommunityCenter::record_kill(const KillInfo& kill) {
+    for (auto& set: sets) {
+        if (std::optional<std::string> notice = set->record_kill(kill))
+            return notice;
+    }
+    return std::nullopt;
+}
+
+std::optional<std::string> CommunityCenter::record_room_survived(uint16_t player_id) {
+    for (auto& set: sets) {
+        if (std::optional<std::string> notice = set->record_room_survived(player_id))
+            return notice;
+    }
+    return std::nullopt;
 }
 
 bool CommunityCenter::is_complete() const {
