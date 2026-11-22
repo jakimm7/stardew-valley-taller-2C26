@@ -60,7 +60,9 @@ if(TALLER_CLIENT)
             client_src/lobby/SkinRender.h
             client_src/lobby/character_customizer_widget.cpp
             client_src/lobby/character_customizer_widget.h
-            client_src/lobby/skin_catalog.h)
+            client_src/lobby/skin_catalog.h
+            client_src/lobby/menu_background.cpp
+            client_src/lobby/menu_background.h)
     add_dependencies(taller_client taller_common SDL2pp::SDL2pp)
     add_subdirectory(client_src)
     set_project_warnings(taller_client ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
