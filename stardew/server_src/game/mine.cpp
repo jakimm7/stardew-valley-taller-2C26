@@ -173,7 +173,6 @@ std::vector<PendingDrop> Mine::attack(Player& player, std::mt19937& rng, ServerR
 
     if (!hit) {
         response.status = STATUS_ERROR;
-        response.message = "No hay ningun enemigo cerca";
         return drops;
     }
 
@@ -211,21 +210,15 @@ std::vector<PendingDrop> Mine::mine_rock(Player& player, std::mt19937& rng,
         if (rock != rocks.end())
             break;
     }
-    if (rock == rocks.end()) {
-        response.message = "No hay ninguna piedra adelante";
+    if (rock == rocks.end())
         return {};
-    }
 
     player.spend_energy(config.minerals.energy_per_hit);
     changed = true;
     response.status = STATUS_OK;
     response.sub_action = MINERAL_ROCK_HIT;
-    const std::string name = item_name((*rock)->item_type());
-    if (!(*rock)->hit()) {
-        response.message = "Golpeaste la piedra de " + name + " (faltan " +
-                           std::to_string((*rock)->get_hits_left()) + " golpes)";
+    if (!(*rock)->hit())
         return {};
-    }
 
     std::vector<PendingDrop> drops;
     if (const std::optional<Item> drop = (*rock)->roll_drop(rng)) {
@@ -233,16 +226,12 @@ std::vector<PendingDrop> Mine::mine_rock(Player& player, std::mt19937& rng,
                                     .pos_x = (*rock)->get_x(),
                                     .pos_y = (*rock)->get_y(),
                                     .item = *drop});
-        response.message = "Sacaste " + name;
         response.sub_action = MINERAL_DISCOVERED;
-    } else {
-        response.message = "El " + name + " se rompio y no dejo nada";
     }
     if ((*rock)->summons_orc_pack(rng)) {
         spawner.spawn_orc_pack(map.get_zone(player.get_zone()), player.get_zone(),
                                (*rock)->get_x() / TILE_SIZE, (*rock)->get_y() / TILE_SIZE,
                                spawner.roll_orc_pack_size(rng), next_enemy_id, rng, enemies);
-        response.message += ". Aparecio una manada de orcos!";
     }
     rocks.erase(rock);
     return drops;

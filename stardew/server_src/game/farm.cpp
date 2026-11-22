@@ -45,7 +45,6 @@ void Farm::till_soil(Player& player, ServerResponseDTO& response) {
     player.spend_energy(config.player.shovel_energy_cost);
     changed = true;
     response.status = STATUS_OK;
-    response.message = "Araste la tierra";
 }
 
 // Riega el cultivo de adelante en su ventana de riego actual.
@@ -74,7 +73,7 @@ void Farm::water_crop(Player& player, uint16_t minute, ServerResponseDTO& respon
     player.spend_energy(config.player.watering_energy_cost);
     changed = true;  // la parcela pasa a verse regada
     response.status = STATUS_OK;
-    response.message = "Regaste el cultivo";
+    response.sub_action = CROP_WATERED;
 }
 
 bool Farm::try_harvest(Player& player, uint16_t minute, std::mt19937& rng,
@@ -90,7 +89,6 @@ bool Farm::try_harvest(Player& player, uint16_t minute, std::mt19937& rng,
     if (farm_land.clear_withered(tx, ty)) {  // el cultivo seco no da nada: solo se saca
         changed = true;
         response.status = STATUS_OK;
-        response.message = "Sacaste el cultivo reseco";
         return true;
     }
 
@@ -108,9 +106,6 @@ bool Farm::try_harvest(Player& player, uint16_t minute, std::mt19937& rng,
     farm_land.clear_crop(tx, ty);
     changed = true;  // la parcela vuelve a verse vacia
     response.status = STATUS_OK;
-    response.message = "Cosechaste " + item_name(harvest->type);
-    if (harvest->quality != QUALITY_BASE)
-        response.message += " (" + quality_name(harvest->quality) + ")";
     return true;
 }
 
@@ -139,7 +134,6 @@ void Farm::plant_seed(Player& player, uint16_t slot, uint16_t seed_type,
     player.get_inventory().remove(slot, 1);
     changed = true;
     response.status = STATUS_OK;
-    response.message = "Plantaste " + item_name(seed_type);
 }
 
 StorageChest* Farm::chest_at_tile(uint16_t tile_x, uint16_t tile_y) {
@@ -174,7 +168,6 @@ void Farm::place_chest(Player& player, uint16_t slot, ServerResponseDTO& respons
     player.get_inventory().remove(slot, 1);
     changed = true;
     response.status = STATUS_OK;
-    response.message = "Colocaste un cofre";
 }
 
 bool Farm::is_area_free(int tile_x, int tile_y, int width, int height) const {

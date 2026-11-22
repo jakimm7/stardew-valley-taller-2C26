@@ -795,7 +795,6 @@ void GameWorld::place_furniture(Player& player, uint16_t slot, int tile_x, int t
     player.get_inventory().remove(slot, 1);
     zone_changed = true;
     response.status = STATUS_OK;
-    response.message = "Colocaste " + item_name(item_type);
 }
 
 ServerResponseDTO GameWorld::decoration_action(uint16_t player_id, const OperationDTO& dto) {
@@ -844,7 +843,6 @@ void GameWorld::pick_up_decoration(Player& player, uint16_t id, ServerResponseDT
     player.get_inventory().add(item_type, QUALITY_BASE, 1);
     zone_changed = true;
     response.status = STATUS_OK;
-    response.message = "Guardaste " + item_name(item_type);
 }
 
 void GameWorld::move_decoration(Player& player, uint16_t id, uint16_t x, uint16_t y,
@@ -866,7 +864,6 @@ void GameWorld::move_decoration(Player& player, uint16_t id, uint16_t x, uint16_
                         static_cast<uint16_t>(tile_y * TILE_SIZE));
     zone_changed = true;
     response.status = STATUS_OK;
-    response.message = "Moviste " + item_name(decoration->get_item_type());
 }
 
 void GameWorld::move_bed(uint16_t player_id, uint16_t x, uint16_t y,
@@ -895,7 +892,6 @@ void GameWorld::move_bed(uint16_t player_id, uint16_t x, uint16_t y,
     bed_spots[player.get_name()] = spot;
     zone_changed = true;
     response.status = STATUS_OK;
-    response.message = "Moviste la cama";
 }
 
 void GameWorld::use_tool(Player& player, uint16_t tool_type, ServerResponseDTO& response) {
@@ -961,7 +957,7 @@ bool GameWorld::try_milk(Player& player, ServerResponseDTO& response) {
     player.spend_energy(config.animals.milking_energy_cost);
     zone_changed = true;  // la vaca deja de verse lista
     response.status = STATUS_OK;
-    response.message = "Sacaste leche de la vaca";
+    response.sub_action = COW_MILKED;
     return true;
 }
 

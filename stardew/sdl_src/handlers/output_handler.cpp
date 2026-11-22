@@ -96,9 +96,9 @@ void OutputHandler::set_interact_inventory_handler(const ServerResponseDTO& resp
         if (response.status == STATUS_OK)
             game_state.start_tool_swing();
         game_state.update_inventory(my_id, response.items);
-        if (response.status == STATUS_OK && response.message == "Regaste el cultivo")
+        if (response.status == STATUS_OK && response.sub_action == CROP_WATERED)
             game_state.set_water_flag();
-        if (response.status == STATUS_OK && response.message == "Sacaste leche de la vaca")
+        if (response.status == STATUS_OK && response.sub_action == COW_MILKED)
             game_state.set_milk_flag();
         if (response.status == STATUS_OK && (response.sub_action == MINERAL_ROCK_HIT ||
                                              response.sub_action == MINERAL_DISCOVERED)) {

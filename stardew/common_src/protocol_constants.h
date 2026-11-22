@@ -213,6 +213,8 @@ constexpr uint8_t OBJECT = 0;
 constexpr uint8_t FURNITURE = 1;
 constexpr uint8_t MINERAL_ROCK_HIT = 2;    // le pego a una piedra
 constexpr uint8_t MINERAL_DISCOVERED = 3;  // la piedra se rompio y solto el mineral
+constexpr uint8_t CROP_WATERED = 4;
+constexpr uint8_t COW_MILKED = 5;
 
 // Sub-acciones de INTERACT/COMMUNITY_CENTER
 constexpr uint8_t CC_STATUS = 0;
