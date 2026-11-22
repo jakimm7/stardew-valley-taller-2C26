@@ -29,20 +29,33 @@ const EntityPlacement& WarpGenerator::entity(const Zone& zone, const std::string
     throw std::logic_error("WarpGenerator: falta '" + type + "' en '" + zone.get_id() + "'");
 }
 
+std::pair<int, int> WarpGenerator::arrival(const Zone& zone, const EntityPlacement& e) {
+    const std::pair<int, int> below{door_x(e), e.y + e.h};
+    const std::pair<int, int> candidates[] = {
+            below, {door_x(e), e.y - 1}, {e.x - 1, door_y(e)}, {e.x + e.w, door_y(e)}};
+    for (const auto& [x, y] : candidates) {
+        if (zone.is_walkable(x, y)) return {x, y};
+    }
+    return below;
+}
+
 void WarpGenerator::link_portals(Zone& a, const std::string& type_a,
                                  Zone& b, const std::string& type_b) {
     const EntityPlacement& pa = entity(a, type_a);
     const EntityPlacement& pb = entity(b, type_b);
-    a.add_warp(Warp{door_x(pa), door_y(pa), b.get_id(), door_x(pb), door_y(pb) + 1});
-    b.add_warp(Warp{door_x(pb), door_y(pb), a.get_id(), door_x(pa), door_y(pa) + 1});
+    const auto [ax, ay] = arrival(a, pa);
+    const auto [bx, by] = arrival(b, pb);
+    a.add_warp(Warp{door_x(pa), door_y(pa), b.get_id(), bx, by});
+    b.add_warp(Warp{door_x(pb), door_y(pb), a.get_id(), ax, ay});
 }
 
 void WarpGenerator::link_building(Zone& outside, const std::string& building_type, Zone& interior) {
     const EntityPlacement& b = entity(outside, building_type);
     const int in_x = interior.get_cols() / 2;
     const int in_y = interior.get_rows() - 1;
+    const auto [out_x, out_y] = arrival(outside, b);
     outside.add_warp(Warp{door_x(b), door_y(b), interior.get_id(), in_x, in_y - 1});
-    interior.add_warp(Warp{in_x, in_y, outside.get_id(), door_x(b), door_y(b) + 1});
+    interior.add_warp(Warp{in_x, in_y, outside.get_id(), out_x, out_y});
 }
 
 void WarpGenerator::generate() {
