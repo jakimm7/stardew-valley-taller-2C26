@@ -22,10 +22,11 @@ std::vector<uint8_t> CollisionCalculator::compute(const Zone& zone) const {
 
     for (const EntityPlacement& e : zone.get_entities()) {
         const EntityDef* def = catalog.find_entity(e.type);
-        if (def && !def->solid) continue;
-        for (int y = e.y; y < e.y + e.h; ++y) {
-            for (int x = e.x; x < e.x + e.w; ++x) {
-                collision[at(x, y)] = 1;
+        for (int dy = 0; dy < e.h; ++dy) {
+            for (int dx = 0; dx < e.w; ++dx) {
+                if (!def || def->blocks(dx, dy)) {
+                    collision[at(e.x + dx, e.y + dy)] = 1;
+                }
             }
         }
     }
