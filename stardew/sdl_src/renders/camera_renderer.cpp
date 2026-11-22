@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "../../common_src/fence_pieces.h"
 #include "../../common_src/map_constants.h"
 #include "../sdl_constants.h"
 #include "../sdl_structs.h"
@@ -158,10 +159,93 @@ void CameraRenderer::draw_tile(uint16_t tile_id, const SDL2pp::Rect& destination
         renderer.FillRect(destination);
         return;
     }
-    auto texture = texture_manager.get_texture("assets/img/" + tile->sprite.sheet);
+    auto texture =
+            texture_manager.get_recolored_texture("assets/img/" + tile->sprite.sheet, tile->recolor);
     texture->SetColorMod(255, 255, 255);
     renderer.Copy(*texture,
                   SDL2pp::Rect(tile->sprite.x, tile->sprite.y, tile->sprite.w, tile->sprite.h),
+                  destination);
+}
+
+void CameraRenderer::draw_ground(const Zone& zone, int tile_x, int tile_y,
+                                 const SDL2pp::Rect& destination) {
+    const uint16_t id = zone.ground_at(tile_x, tile_y);
+    const TileDef* tile = catalog.find_tile(id);
+    if (!tile || tile->autotiles.empty() || tile->sprite.sheet.empty()) {
+        draw_tile(id, destination);
+        return;
+    }
+
+    auto neighbor = [&](int dx, int dy) -> uint16_t {
+        const int x = tile_x + dx;
+        const int y = tile_y + dy;
+        return zone.in_bounds(x, y) ? zone.ground_at(x, y) : id;
+    };
+    auto pieces_against = [&](uint16_t other) -> const AutotileDef* {
+        for (const AutotileDef& pieces: tile->autotiles)
+            if (pieces.over == other)
+                return &pieces;
+        return nullptr;
+    };
+
+    const std::string sheet = "assets/img/" + tile->sprite.sheet;
+    const int w = tile->sprite.w;
+    const int h = tile->sprite.h;
+    const int half_w = destination.w / 2;
+    const int half_h = destination.h / 2;
+    for (int qy: {-1, 1}) {      // -1: mitad de arriba, 1: mitad de abajo
+        for (int qx: {-1, 1}) {  // -1: mitad izquierda, 1: mitad derecha
+            const uint16_t vertical = neighbor(0, qy);
+            const uint16_t horizontal = neighbor(qx, 0);
+            const uint16_t diagonal = neighbor(qx, qy);
+
+            const AutotileDef* pieces = nullptr;
+            for (uint16_t other: {vertical, horizontal, diagonal}) {
+                if (other != id && (pieces = pieces_against(other)))
+                    break;
+            }
+
+            // Pieza entera de la que sale este cuarto, y con que colores
+            int piece_x = tile->sprite.x;
+            int piece_y = tile->sprite.y;
+            const std::vector<ColorSwap>* swaps = &tile->recolor;
+            if (pieces) {
+                const bool v = vertical == pieces->over;
+                const bool hz = horizontal == pieces->over;
+                const int row = v ? (qy < 0 ? 0 : 2) : 1;
+                const int col = hz ? (qx < 0 ? 0 : 2) : 1;
+                if (row != 1 || col != 1 || diagonal != pieces->over) {
+                    piece_x = pieces->block_x + col * w;
+                    piece_y = pieces->block_y + row * h;
+                } else {
+                    piece_x = pieces->inner_x + (qx < 0 ? 0 : w);
+                    piece_y = pieces->inner_y + (qy < 0 ? 0 : h);
+                }
+                swaps = &pieces->recolor;
+            }
+
+            auto texture = texture_manager.get_recolored_texture(sheet, *swaps);
+            texture->SetColorMod(255, 255, 255);
+            const SDL2pp::Rect from(piece_x + (qx < 0 ? 0 : w / 2), piece_y + (qy < 0 ? 0 : h / 2),
+                                    w / 2, h / 2);
+            const SDL2pp::Rect target(destination.x + (qx < 0 ? 0 : half_w),
+                                      destination.y + (qy < 0 ? 0 : half_h), half_w, half_h);
+            renderer.Copy(*texture, from, target);
+        }
+    }
+}
+
+void CameraRenderer::draw_fence(const Zone& zone, int tile_x, int tile_y,
+                                const SDL2pp::Rect& destination) {
+    const TileDef* tile = catalog.find_tile(FENCE_TILE_ID);
+    if (!tile || tile->sprite.sheet.empty()) {
+        draw_tile(FENCE_TILE_ID, destination);
+        return;
+    }
+    const SheetPoint origin = fence_piece_origin(fence_piece(zone, tile_x, tile_y));
+    auto texture = texture_manager.get_texture("assets/img/" + tile->sprite.sheet);
+    texture->SetColorMod(255, 255, 255);
+    renderer.Copy(*texture, SDL2pp::Rect(origin.x, origin.y, tile->sprite.w, tile->sprite.h),
                   destination);
 }
 
@@ -174,9 +258,11 @@ void CameraRenderer::render_map(const Zone& zone, const SDL2pp::Rect& camera) {
         for (int tile_x = first_x; tile_x <= last_x; ++tile_x) {
             const SDL2pp::Rect destination(tile_x * TILE_SIZE - camera.x,
                                            tile_y * TILE_SIZE - camera.y, TILE_SIZE, TILE_SIZE);
-            draw_tile(zone.ground_at(tile_x, tile_y), destination);
+            draw_ground(zone, tile_x, tile_y, destination);
             const uint16_t object = zone.object_at(tile_x, tile_y);
-            if (object != EMPTY_TILE)
+            if (object == FENCE_TILE_ID)
+                draw_fence(zone, tile_x, tile_y, destination);
+            else if (object != EMPTY_TILE)
                 draw_tile(object, destination);
         }
     }

@@ -141,6 +141,7 @@ w = 80
 h = 112
 foot_w = 5
 foot_h = 6
+door_x = 3
 solid = true
 unique = true
 zones = ["farm"]
@@ -164,11 +165,13 @@ color = [180, 120, 60]
 [[entities]]
 type = "market"
 name = "Market (Pierre's)"
-sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
-x = 80
-y = 176
+# Sale de PelicanTown_Buildings.png (80,176), con el techo completado a mano: en la hoja, la
+# clinica y la casa azul tapan esos bordes
+sheet = "Market/World/pierre_store.png"
+x = 0
+y = 0
 w = 160
-h = 144
+h = 162
 foot_w = 10
 foot_h = 4
 solid = true
@@ -345,28 +348,56 @@ color = [140, 100, 180]
 [[tiles]]
 id = 5
 name = "Water"
-sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
-x = 288
-y = 624
+# Agua plana hecha con el centro de la arena recoloreado, y orillas reusando los bordes de
+# arena/tierra con los mismos azules (relleno y sombra de la orilla)
+sheet = "Farm/Environment/ground_01_16x16.png"
+x = 16
+y = 64
 w = 16
 h = 16
 layer = "ground"
 walkable = false
 zones = ["farm", "town"]
-color = [60, 130, 200]
+color = [74, 144, 214]
+recolor = [{ from = [238, 161, 96], to = [74, 144, 214] }]
+autotile = [
+    # Contra el pasto: borde de arena sobre pasto
+    { over = 1, block_x = 0, block_y = 48, inner_x = 0, inner_y = 16, recolor = [
+        { from = [238, 161, 96], to = [74, 144, 214] },
+        { from = [191, 121, 88], to = [44, 98, 168] },
+    ] },
+    # Contra el pasto oscuro: borde de tierra sobre pasto oscuro
+    { over = 3, block_x = 48, block_y = 48, inner_x = 48, inner_y = 16, recolor = [
+        { from = [181, 109, 86], to = [74, 144, 214] },
+        { from = [161, 90, 82], to = [44, 98, 168] },
+    ] },
+    # Contra la arena: borde de tierra dentro de arena (queda como playa)
+    { over = 4, block_x = 176, block_y = 112, inner_x = 176, inner_y = 80, recolor = [
+        { from = [181, 109, 86], to = [74, 144, 214] },
+        { from = [200, 129, 89], to = [44, 98, 168] },
+    ] },
+]
 
 [[tiles]]
 id = 6
 name = "Cobblestone"
-sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+# cobblestone.png: el empedrado de PelicanTown_Buildings.png (16,368) con bordes que siguen el
+# contorno de las piedras. Un juego por suelo vecino (pasto, pasto oscuro, arena): bloque 3x3 en
+# x 0-47 y esquinas interiores en x 48-79. El centro del primer bloque es la baldosa original.
+sheet = "Market/World/cobblestone.png"
 x = 16
-y = 368
+y = 16
 w = 16
 h = 16
 layer = "ground"
 walkable = true
 zones = ["farm", "town"]
 color = [150, 140, 120]
+autotile = [
+    { over = 1, block_x = 0, block_y = 0, inner_x = 48, inner_y = 0 },
+    { over = 3, block_x = 0, block_y = 48, inner_x = 48, inner_y = 48 },
+    { over = 4, block_x = 0, block_y = 96, inner_x = 48, inner_y = 96 },
+]
 
 [[tiles]]
 id = 10
@@ -972,9 +1003,9 @@ type = "car"
 name = "Car"
 sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
 x = 368
-y = 512
+y = 520
 w = 64
-h = 96
+h = 100
 foot_w = 4
 foot_h = 3
 solid = true
@@ -985,9 +1016,10 @@ color = [140, 180, 160]
 [[entities]]
 type = "playground"
 name = "Playground Slide"
-sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
-x = 192
-y = 560
+# Recorte de PelicanTown_Buildings.png (192,560) sin el borde de la fuente, que en la hoja se mete
+sheet = "Market/World/playground.png"
+x = 0
+y = 0
 w = 80
 h = 80
 foot_w = 5
@@ -998,12 +1030,14 @@ zones = ["town"]
 color = [230, 180, 60]
 
 [[entities]]
+# Los edificios de Market/World/buildings/ salen de PelicanTown_Buildings.png sin los objetos que en
+# la hoja estan encimados (faroles, carteles, macetas, lapidas) y con los bordes cortados cerrados.
 type = "house_orange"
 name = "House (orange)"
-sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+sheet = "Market/World/buildings/house_orange.png"
 x = 0
 y = 0
-w = 120
+w = 127
 h = 144
 foot_w = 7
 foot_h = 3
@@ -1015,11 +1049,11 @@ color = [200, 120, 80]
 [[entities]]
 type = "house_blue"
 name = "House (blue)"
-sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
-x = 128
-y = 8
+sheet = "Market/World/buildings/house_blue.png"
+x = 0
+y = 0
 w = 128
-h = 168
+h = 166
 foot_w = 8
 foot_h = 3
 solid = true
@@ -1030,11 +1064,11 @@ color = [80, 120, 190]
 [[entities]]
 type = "house_grey"
 name = "House (grey)"
-sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
-x = 256
-y = 16
-w = 136
-h = 160
+sheet = "Market/World/buildings/house_grey.png"
+x = 0
+y = 0
+w = 142
+h = 161
 foot_w = 8
 foot_h = 3
 solid = true
@@ -1060,10 +1094,10 @@ color = [180, 170, 170]
 [[entities]]
 type = "blacksmith"
 name = "Blacksmith"
-sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
-x = 400
+sheet = "Market/World/buildings/blacksmith.png"
+x = 0
 y = 0
-w = 88
+w = 80
 h = 128
 foot_w = 5
 foot_h = 3
@@ -1075,12 +1109,12 @@ color = [110, 100, 90]
 [[entities]]
 type = "clinic"
 name = "Clinic"
-sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+sheet = "Market/World/buildings/clinic.png"
 x = 0
-y = 176
-w = 80
-h = 128
-foot_w = 5
+y = 0
+w = 111
+h = 179
+foot_w = 7
 foot_h = 3
 solid = true
 unique = false
@@ -1122,9 +1156,9 @@ type = "trailer"
 name = "Trailer"
 sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
 x = 224
-y = 336
+y = 320
 w = 128
-h = 48
+h = 64
 foot_w = 8
 foot_h = 2
 solid = true
@@ -1136,10 +1170,10 @@ color = [180, 180, 180]
 type = "ranch_house"
 name = "Ranch House"
 sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
-x = 40
-y = 512
-w = 80
-h = 128
+x = 34
+y = 518
+w = 78
+h = 122
 foot_w = 5
 foot_h = 3
 solid = true
@@ -1150,10 +1184,10 @@ color = [200, 160, 80]
 [[entities]]
 type = "joja_mart"
 name = "Joja Mart"
-sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+sheet = "Market/World/buildings/joja_mart.png"
 x = 0
-y = 832
-w = 208
+y = 0
+w = 192
 h = 160
 foot_w = 13
 foot_h = 4

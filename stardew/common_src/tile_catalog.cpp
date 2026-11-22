@@ -98,6 +98,9 @@ TileDef parse_tile(const toml::table& tbl) {
         def.walkable = TomlRead::read_bool(tbl, "walkable", true);
         def.zones = parse_zones(tbl);
         def.color = parse_color(tbl);
+        TomlRead::for_each_table(tbl, "recolor", "recolor", [&def](const toml::table& swap) {
+            def.recolor.push_back(ColorSwap{parse_rgb(swap, "from"), parse_rgb(swap, "to")});
+        });
         TomlRead::for_each_table(tbl, "autotile", "autotile", [&def](const toml::table& t) {
             def.autotiles.push_back(parse_autotile(t));
         });
@@ -117,6 +120,10 @@ EntityDef parse_entity(const toml::table& tbl) {
         def.foot_h = TomlRead::read_required_int(tbl, "foot_h", 1, MAX_FOOTPRINT);
         def.solid = TomlRead::read_bool(tbl, "solid", true);
         def.unique = TomlRead::read_bool(tbl, "unique", false);
+        def.door_x = TomlRead::read_int(tbl, "door_x", -1, -1, MAX_FOOTPRINT - 1);
+        if (def.door_x >= def.foot_w) {
+            throw std::runtime_error("door_x tiene que ser menor que foot_w");
+        }
         def.zones = parse_zones(tbl);
         def.color = parse_color(tbl);
     } catch (const std::exception& e) {

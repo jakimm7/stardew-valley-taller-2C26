@@ -16,6 +16,7 @@ target_sources(taller_common
         world_map_io.cpp
         map_validator.cpp
         collision_calculator.cpp
+        fence_pieces.cpp
     PUBLIC
 
         liberror.h
@@ -40,6 +41,7 @@ target_sources(taller_common
         world_map_io.h
         map_validator.h
         collision_calculator.h
+        fence_pieces.h
 )
 
 set_source_files_properties(

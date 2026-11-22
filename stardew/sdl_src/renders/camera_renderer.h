@@ -28,6 +28,10 @@ private:
     void set_color_entity(int id, SDL2pp::Texture& texture, EntityRender entity) const;
 
     void draw_tile(uint16_t tile_id, const SDL2pp::Rect& destination);
+    void draw_fence(const Zone& zone, int tile_x, int tile_y, const SDL2pp::Rect& destination);
+    // Suelo con bordes (autotile del catalogo): cada cuarto de la baldosa toma la pieza de orilla
+    // que le corresponde segun sus vecinos, igual que MapCanvas::drawGround en el editor.
+    void draw_ground(const Zone& zone, int tile_x, int tile_y, const SDL2pp::Rect& destination);
     void render_map(const Zone& zone, const SDL2pp::Rect& camera);
     void render_map_entities(const Zone& zone, const SDL2pp::Rect& camera);
 
