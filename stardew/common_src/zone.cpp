@@ -35,7 +35,7 @@ void Zone::set_level(int new_level) {
 
 void Zone::set_darkness(int new_darkness) {
     if (new_darkness < 0 || new_darkness > MAX_DARKNESS) {
-        throw std::invalid_argument("La oscuridad debe estar entre 0 y 100");
+        throw std::invalid_argument("La oscuridad debe estar entre 0 y MAX_DARKNESS");
     }
     darkness = new_darkness;
 }
@@ -90,45 +90,41 @@ void Zone::set_ground(int x, int y, uint16_t tile_id) {
 
 void Zone::set_object(int x, int y, uint16_t tile_id) {
     if (!in_bounds(x, y)) {
-        throw std::out_of_range("Coordenadas de rango en set_object");
+        throw std::out_of_range("Coordenadas fuera de rango en set_object");
     }
     objects[index(x,y)] = tile_id;
 }
 
 void Zone::clear_cell(int x, int y) {
     if (!in_bounds(x, y)) {
-        throw std::out_of_range("Coordenadas de rango en set_cell");
+        throw std::out_of_range("Coordenadas fuera de rango en clear_cell");
     }
     objects[index(x, y)] = EMPTY_TILE;
 
     std::erase_if(entities, [x, y](const EntityPlacement& e) {
-        return covers(e, x, y);
+        return e.covers(x, y);
     });
+}
 
-    std::erase_if(warps, [x, y](const Warp& w) {
-        return w.x == x && w.y == y;
-    });
+void Zone::check_size(size_t size, const char* what) const {
+    if (size != static_cast<size_t>(cols) * static_cast<size_t>(rows)) {
+        throw std::invalid_argument(std::string("El tamaño de ") + what + " no coincide con cols * rows");
+    }
 }
 
 void Zone::set_cells(std::vector<uint16_t> new_ground,
                      std::vector<uint16_t> new_objects,
                      std::vector<uint8_t> new_collision) {
-    const size_t expected = static_cast<size_t>(cols) * static_cast<size_t>(rows);
-    if (new_ground.size() != expected ||
-        new_objects.size() != expected ||
-        new_collision.size() != expected) {
-        throw std::invalid_argument("El tamaño de los vectores de celdas no coincide con cols * rows");
-        }
+    check_size(new_ground.size(), "ground");
+    check_size(new_objects.size(), "objects");
+    check_size(new_collision.size(), "collision");
     ground = std::move(new_ground);
     objects = std::move(new_objects);
     collision = std::move(new_collision);
 }
 
 void Zone::set_collision(std::vector<uint8_t> new_collision) {
-    const size_t expected = static_cast<size_t>(cols) * static_cast<size_t>(rows);
-    if (new_collision.size() != expected) {
-        throw std::invalid_argument("El tamaño de collision no coincide con cols * rows");
-    }
+    check_size(new_collision.size(), "collision");
     collision = std::move(new_collision);
 }
 
