@@ -39,22 +39,17 @@ public:
     uint16_t count(uint8_t kind) const;
     uint16_t max(uint8_t kind) const;
 
-    // Agrega hasta `quantity` animales en lugares al azar de la granja, sin pasar el tope.
-    // Devuelve cuantos agrego.
     uint16_t buy(uint8_t kind, uint16_t quantity, std::mt19937& rng);
-    // Saca hasta `quantity` animales de ese tipo. Devuelve cuantos saco.
     uint16_t sell(uint8_t kind, uint16_t quantity);
 
     void update(int ticks, std::mt19937& rng);
     AnimalsDayResult advance_day();
+    bool care_all();
 
-    // La vaca lista para ordenar mas cercana a (px, py), o nullptr si no hay ninguna a `range`.
     Animal* ready_cow_near(int px, int py, int range);
 
     std::vector<EntityDTO> to_entity_dtos() const;
-    // Los animales que se movieron o cambiaron desde la ultima vez (para ENTITY_UPDATE).
     std::vector<EntityDTO> take_moved();
-    // true (una sola vez) si hubo compras, ventas u ordenes desde la ultima consulta.
     bool take_changed();
 
     std::vector<AnimalSave> to_save() const;

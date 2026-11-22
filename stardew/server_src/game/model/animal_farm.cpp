@@ -102,6 +102,18 @@ AnimalsDayResult AnimalFarm::advance_day() {
     return result;
 }
 
+bool AnimalFarm::care_all() {
+    bool cared = false;
+    for (auto& animal: animals) {
+        if (animal->needs_care() && !animal->is_product_ready()) {
+            animal->make_ready();
+            cared = true;
+        }
+    }
+    changed |= cared;
+    return cared;
+}
+
 Animal* AnimalFarm::ready_cow_near(int px, int py, int range) {
     for (auto& animal: animals) {
         if (animal->needs_care() && animal->is_product_ready() && animal->is_near(px, py, range))

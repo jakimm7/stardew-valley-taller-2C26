@@ -24,6 +24,7 @@ public:
     explicit ItemSet(std::vector<ItemRequirement> requirements);
 
     uint8_t accept_item(const Item& item) override;
+    void force_complete() override;
     bool is_complete() const override;
     std::string progress_text() const override;
     std::vector<uint32_t> progress() const override;

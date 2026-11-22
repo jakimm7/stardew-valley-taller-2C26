@@ -89,6 +89,10 @@ private:
     void move_bed(uint16_t player_id, uint16_t x, uint16_t y, ServerResponseDTO& response);
     // Si hay una vaca lista en la baldosa de adelante, la ordena y devuelve true.
     bool try_milk(Player& player, ServerResponseDTO& response);
+    // set_number arranca en 1, en el orden de progress_text
+    bool cheat_complete_set(uint8_t set_number);
+    bool cheat_complete_all_sets();
+    void deliver_set_rewards(const RewardContext& context);
 
 public:
     GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayout& zones);

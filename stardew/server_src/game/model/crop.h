@@ -51,6 +51,8 @@ public:
     // Riega en la ventana de `minute`; el retraso desde que empezo la ventana baja la calidad.
     // Devuelve false si no necesita agua ahora (ya regado en esta ventana, maduro o reseco).
     bool water(uint16_t minute);
+    // Cheat: cuenta como todos los riegos de hoy, sin retraso. False si no necesita agua hoy.
+    bool water_whole_day();
     bool is_withered() const;
     uint8_t get_waterings_per_day() const;
     uint8_t get_waterings_today() const;

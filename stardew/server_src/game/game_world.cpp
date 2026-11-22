@@ -201,9 +201,45 @@ bool GameWorld::apply_cheat(uint16_t player_id, const OperationDTO& dto) {
         case REMOVE_GOLD:
             player.remove_gold(dto.cheat_amount);
             return true;
+        case COMPLETE_BUNDLE:
+            return cheat_complete_set(dto.sub_action);
+        case COMPLETE_ALL_BUNDLES:
+            return cheat_complete_all_sets();
+        case CARE_ALL_CROPS:
+            return farm.water_all();
+        case CARE_ALL_ANIMALS:
+            return animals.care_all();
         default:
             return false;
     }
+}
+
+bool GameWorld::cheat_complete_set(uint8_t set_number) {
+    if (set_number == 0)
+        return false;
+    RewardContext context(players, animals, market, rng);
+    if (!community_center.force_complete(set_number - 1, context))
+        return false;
+    deliver_set_rewards(context);
+    return true;
+}
+
+bool GameWorld::cheat_complete_all_sets() {
+    RewardContext context(players, animals, market, rng);
+    if (!community_center.force_complete_all(context))
+        return false;
+    deliver_set_rewards(context);
+    return true;
+}
+
+void GameWorld::deliver_set_rewards(const RewardContext& context) {
+    for (const PendingDrop& drop: context.get_drops()) {
+        drop_item(drop.zone, drop.pos_x, drop.pos_y, drop.item);
+        loot_changed = true;
+    }
+    set_completed_pending = true;
+    if (community_center.is_complete())
+        center_completed_pending = true;
 }
 
 void GameWorld::change_zone(uint16_t player_id, uint8_t new_zone) {

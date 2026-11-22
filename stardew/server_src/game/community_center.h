@@ -34,6 +34,8 @@ public:
     bool claim(RewardContext& context);
     std::optional<std::string> record_kill(const KillInfo& kill);
     std::optional<std::string> record_room_survived(uint16_t player_id);
+    bool force_complete(size_t index, RewardContext& context);
+    bool force_complete_all(RewardContext& context);
     bool is_complete() const;
     std::string progress_text() const;
     std::vector<std::vector<uint32_t>> progress() const;

@@ -12,7 +12,6 @@ private:
 
 public:
     MetalSet(std::vector<ItemRequirement> req, uint16_t gold);
-
     void give_reward(RewardContext&) override;
 };
 

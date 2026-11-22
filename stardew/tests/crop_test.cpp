@@ -96,6 +96,25 @@ TEST(CropWatering, CrecenSoloConTodosLosRiegosDelDia) {
     EXPECT_EQ(onion.get_days_dry(), 0);
 }
 
+TEST(CropWatering, ElCheatCuentaComoTodosLosRiegosDelDia) {
+    Crop strawberry = *Crop::from_seed(ITEM_STRAWBERRY_SEED, crops_config());
+    EXPECT_TRUE(strawberry.water_whole_day());
+    EXPECT_FALSE(strawberry.water_whole_day());
+    EXPECT_FALSE(strawberry.needs_water(0));
+    EXPECT_FALSE(strawberry.needs_water(DAY - 1));
+    strawberry.grow_one_day();
+    EXPECT_EQ(strawberry.get_days_grown(), 1);
+    EXPECT_EQ(strawberry.get_days_dry(), 0);
+}
+
+TEST(CropWatering, ElCheatSirveDespuesDeUnRiegoAMano) {
+    Crop strawberry = *Crop::from_seed(ITEM_STRAWBERRY_SEED, crops_config());
+    strawberry.water(0);
+    EXPECT_TRUE(strawberry.water_whole_day());
+    strawberry.grow_one_day();
+    EXPECT_EQ(strawberry.get_days_grown(), 1);
+}
+
 TEST(CropWatering, LaPapaToleraSaltearUnRiego) {
     Crop potato = *Crop::from_seed(ITEM_POTATO_SEED, crops_config());
     potato.water(0);  // 1 de 2 riegos

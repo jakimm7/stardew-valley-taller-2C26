@@ -29,7 +29,7 @@ public:
     std::optional<std::string> record_room_survived(uint16_t player_id) override;
     bool start() override;
     bool claim() override;
-
+    void force_complete() override;
     bool is_complete() const override;
     void give_reward(RewardContext& context) override;
     std::string progress_text() const override;

@@ -76,6 +76,13 @@ void Farm::water_crop(Player& player, uint16_t minute, ServerResponseDTO& respon
     response.sub_action = CROP_WATERED;
 }
 
+bool Farm::water_all() {
+    if (farm_land.water_all() == 0)
+        return false;
+    changed = true;
+    return true;
+}
+
 bool Farm::try_harvest(Player& player, uint16_t minute, std::mt19937& rng,
                        ServerResponseDTO& response) {
     if (player.get_zone() != zone)

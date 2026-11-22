@@ -66,6 +66,11 @@ bool CombatSet::claim() {
     return true;
 }
 
+void CombatSet::force_complete() {
+    started = true;
+    claimed = true;
+}
+
 bool CombatSet::is_complete() const { return claimed; }
 
 void CombatSet::give_reward(RewardContext& context) {

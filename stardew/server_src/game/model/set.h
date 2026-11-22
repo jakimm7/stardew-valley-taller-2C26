@@ -28,6 +28,7 @@ public:
     }
     virtual bool start() { return false; }
     virtual bool claim() { return false; }
+    virtual void force_complete() = 0;
 
     virtual bool is_complete() const = 0;
     virtual void give_reward(RewardContext&) = 0;

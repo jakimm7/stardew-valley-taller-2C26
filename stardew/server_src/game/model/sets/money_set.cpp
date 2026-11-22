@@ -13,6 +13,10 @@ bool MoneySet::accept_gold(Player& player) {
     return completed;
 }
 
+void MoneySet::force_complete() {
+    completed = true;
+}
+
 bool MoneySet::is_complete() const { return completed; }
 
 void MoneySet::give_reward(RewardContext& context) { context.schedule_market_bonus(); }

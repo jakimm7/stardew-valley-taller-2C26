@@ -114,6 +114,20 @@ std::optional<std::string> CommunityCenter::record_room_survived(uint16_t player
     return std::nullopt;
 }
 
+bool CommunityCenter::force_complete(size_t index, RewardContext& context) {
+    if (index >= sets.size() || sets[index]->is_complete())
+        return false;
+    sets[index]->force_complete();
+    sets[index]->give_reward(context);
+    return true;
+}
+
+bool CommunityCenter::force_complete_all(RewardContext& context) {
+    bool any = false;
+    for (size_t i = 0; i < sets.size(); i++) any |= force_complete(i, context);
+    return any;
+}
+
 bool CommunityCenter::is_complete() const {
     for (const auto& set: sets) {
         if (!set->is_complete()) {

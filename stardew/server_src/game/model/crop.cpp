@@ -86,7 +86,16 @@ uint8_t Crop::window_at(uint16_t minute) const {
 }
 
 bool Crop::needs_water(uint16_t minute) const {
-    return !withered && !is_mature() && last_watered_window != window_at(minute);
+    return !withered && !is_mature() && waterings_today < waterings_per_day &&
+           last_watered_window != window_at(minute);
+}
+
+bool Crop::water_whole_day() {
+    if (withered || is_mature() || waterings_today >= waterings_per_day)
+        return false;
+    waterings_today = waterings_per_day;
+    last_watered_window = static_cast<int8_t>(waterings_per_day - 1);
+    return true;
 }
 
 bool Crop::water(uint16_t minute) {

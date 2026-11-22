@@ -40,6 +40,12 @@ bool Animal::advance_day(const AnimalsConfig& cfg) {
     return true;
 }
 
+void Animal::make_ready() {
+    product_ready = true;
+    days_since_product = 0;
+    moved = true;
+}
+
 void Animal::collect() {
     product_ready = false;
     days_since_product = 0;

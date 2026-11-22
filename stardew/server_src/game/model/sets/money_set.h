@@ -16,6 +16,7 @@ public:
     explicit MoneySet(uint16_t gold);
 
     bool accept_gold(Player& player) override;
+    void force_complete() override;
     bool is_complete() const override;
     void give_reward(RewardContext&) override;
     std::string progress_text() const override;

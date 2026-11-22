@@ -20,6 +20,10 @@ bool ItemSet::is_quantity_finished(const ItemRequirement& req) const {
     return req.donated >= req.required;
 }
 
+void ItemSet::force_complete() {
+    for (ItemRequirement& req: requirements) req.donated = req.required;
+}
+
 bool ItemSet::is_complete() const {
     for (const ItemRequirement& req: requirements) {
         if (!is_quantity_finished(req)) {
