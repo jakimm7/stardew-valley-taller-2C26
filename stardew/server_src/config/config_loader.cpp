@@ -518,8 +518,7 @@ CommunityCenterConfig ConfigLoader::load_community_center() const {
 
 TrapStats load_trap_stats(const toml::node_view<const toml::node>& section, const char* key) {
     auto trap = section[key];
-    TrapStats stats{.count = load_spawn_count(trap),
-                    .damage = require<uint16_t>(trap, "damage"),
+    TrapStats stats{.damage = require<uint16_t>(trap, "damage"),
                     .period_ticks = require<int>(trap, "period_ticks"),
                     .active_ticks = require<int>(trap, "active_ticks")};
     if (stats.active_ticks <= 0 || stats.active_ticks > stats.period_ticks)

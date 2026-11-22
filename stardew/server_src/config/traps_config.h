@@ -3,10 +3,7 @@
 
 #include <cstdint>
 
-#include "enemies_config.h"
-
 struct TrapStats {
-    SpawnCount count;
     uint16_t damage;
     int period_ticks;
     int active_ticks;
