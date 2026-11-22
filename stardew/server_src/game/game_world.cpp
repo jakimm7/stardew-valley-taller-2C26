@@ -581,6 +581,8 @@ ServerResponseDTO GameWorld::build_enemy_update(uint8_t zone) {
     return mine.build_enemy_update(zone);
 }
 
+std::set<uint8_t> GameWorld::take_flame_zones_changed() { return mine.take_flame_zones_changed(); }
+
 std::vector<ServerResponseDTO> GameWorld::build_night_faint_notices() const {
     std::vector<ServerResponseDTO> notices;
     for (const std::string& name: fainted_at_night) {

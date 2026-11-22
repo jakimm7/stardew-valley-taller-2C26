@@ -32,6 +32,7 @@ void Mine::refresh_levels(const std::map<uint16_t, Player>& players, std::mt1993
             std::erase_if(enemies, [zone](const auto& enemy) { return enemy->get_zone() == zone; });
             std::erase_if(fallen, [zone](const auto& enemy) { return enemy->get_zone() == zone; });
             std::erase_if(rocks, [zone](const auto& rock) { return rock->get_zone() == zone; });
+            std::erase_if(flames, [zone](const Flame& flame) { return flame.get_zone() == zone; });
         }
     }
 }
@@ -49,7 +50,57 @@ void Mine::update(int ticks, std::map<uint16_t, Player>& players, std::mt19937& 
             enemy->wander(ticks, rng, movement);
     }
     enemies_attack(ticks, players);
+    shoot_flames(players, rng);
+    move_flames(ticks, players);
     revive_fallen(ticks, players);
+}
+
+void Mine::shoot_flames(const std::map<uint16_t, Player>& players, std::mt19937& rng) {
+    for (auto& enemy: enemies) {
+        const Player* target = closest_player(*enemy, players, config.enemies.skull.shoot_range);
+        if (!target)
+            continue;
+        std::optional<Flame> flame =
+                enemy->try_shoot(target->get_x() + PLAYER_WIDTH / 2,
+                                 target->get_y() + PLAYER_HEIGHT / 2, next_flame_id, rng);
+        if (flame) {
+            flame_zones_changed.insert(flame->get_zone());
+            flames.push_back(*flame);
+        }
+    }
+}
+
+void Mine::move_flames(int ticks, std::map<uint16_t, Player>& players) {
+    std::erase_if(flames, [&](Flame& flame) {
+        flame.advance(ticks);
+        bool gone = flame.is_spent() || hits_wall(flame);
+        for (auto& [id, player]: players) {
+            if (gone)
+                break;
+            if (player.get_zone() != flame.get_zone() || player.is_unconscious() ||
+                !flame.hits(player.get_x() + PLAYER_WIDTH / 2, player.get_y() + PLAYER_HEIGHT / 2,
+                            config.enemies.skull.flame_hit_range))
+                continue;
+            player.decrease_hp(flame.get_damage());
+            hurt_players.insert(id);
+            hurt_in_room.insert(id);
+            gone = true;
+        }
+        if (gone)
+            flame_zones_changed.insert(flame.get_zone());
+        return gone;
+    });
+}
+
+bool Mine::hits_wall(const Flame& flame) const {
+    return !map.get_zone(flame.get_zone())
+                    .is_walkable(flame.get_x() / TILE_SIZE, flame.get_y() / TILE_SIZE);
+}
+
+std::set<uint8_t> Mine::take_flame_zones_changed() {
+    std::set<uint8_t> changed_zones = std::move(flame_zones_changed);
+    flame_zones_changed.clear();
+    return changed_zones;
 }
 
 void Mine::enemies_attack(int ticks, std::map<uint16_t, Player>& players) {
@@ -213,8 +264,13 @@ bool Mine::has_hurt_player_near(const Enemy& enemy,
 
 const Player* Mine::chase_target(const Enemy& enemy,
                                  const std::map<uint16_t, Player>& players) const {
+    return closest_player(enemy, players, config.enemies.movement.chase_radius);
+}
+
+const Player* Mine::closest_player(const Enemy& enemy, const std::map<uint16_t, Player>& players,
+                                   float range) const {
     const Player* target = nullptr;
-    float best_distance = config.enemies.movement.chase_radius;
+    float best_distance = range;
     for (const auto& [id, player]: players) {
         if (player.get_zone() != enemy.get_zone() || player.is_unconscious() ||
             player.is_sleeping_right_now())
@@ -243,6 +299,10 @@ std::vector<EntityDTO> Mine::to_entity_dtos(uint8_t zone) const {
         if (rock->get_zone() == zone)
             entities.push_back(rock->to_entity_dto());
     }
+    for (const Flame& flame: flames) {
+        if (flame.get_zone() == zone)
+            entities.push_back(flame.to_entity_dto());
+    }
     return entities;
 }
 
@@ -259,6 +319,10 @@ ServerResponseDTO Mine::build_enemy_update(uint8_t zone) {
     for (const auto& enemy: fallen) {
         if (enemy->get_zone() == zone)
             dto.entities.push_back(enemy->to_entity_dto());
+    }
+    for (const Flame& flame: flames) {
+        if (flame.get_zone() == zone)
+            dto.entities.push_back(flame.to_entity_dto());
     }
     return dto;
 }

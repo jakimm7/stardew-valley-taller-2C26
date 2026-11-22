@@ -1,6 +1,8 @@
 #ifndef SDL_CONSTANTS_H
 #define SDL_CONSTANTS_H
 
+#include <array>
+
 #include <SDL2/SDL.h>  // Si no lo pongo no me corre las flags
 
 #include "sdl_structs.h"
@@ -19,6 +21,7 @@ constexpr int CHEST_RENDER_ID_OFFSET = 5000;
 constexpr int ANIMAL_RENDER_ID_OFFSET = 6000;
 constexpr int ROCK_RENDER_ID_OFFSET = 7000;
 constexpr int FURNITURE_RENDER_ID_OFFSET = 8000;
+constexpr int FLAME_RENDER_ID_OFFSET = 9000;
 
 constexpr uint8_t SOIL_COLOR_R = 110;
 constexpr uint8_t SOIL_COLOR_G = 70;
@@ -51,6 +54,10 @@ constexpr int SPRITE_FRAME_HEIGHT = 32;
 constexpr int SPRITE_DRAW_WIDTH = 31;
 constexpr int SPRITE_DRAW_HEIGHT = 62;
 constexpr int SPRITE_DRAW_OFFSET_Y = 0;
+constexpr int WALK_FRAME_MS = 150;
+constexpr int WALK_STOP_MS = 150;
+constexpr std::array<int, 4> WALK_CYCLE_COLUMNS = {0, 1, 0, 2};
+constexpr int TOOL_SWING_MS = 480;
 
 // Jugadores: hoja del granjero (cuerpo base, sin la skin elegida en el lobby).
 // Cuadros de 16x32; fila 0 mirando abajo, 1 a la derecha, 2 arriba (izquierda = derecha espejada).
@@ -272,6 +279,10 @@ constexpr SDL_Color ENEMY_HEALTH_BAR_RED = {220, 45, 40, 255};
 
 // Mobs: se dibuja el primer cuadro de su hoja al doble de tamano, como el jugador.
 constexpr int ENEMY_DRAW_SCALE = 3;
+constexpr char FLAME_SPRITE_PATH[] = "assets/img/Caverns/Enemies/Skull/fire/fire_skull.png";
+constexpr int FLAME_DRAW_SIZE = 24;
+constexpr Uint8 GREEN_FLAME_TINT_RED = 90;
+constexpr Uint8 GREEN_FLAME_TINT_BLUE = 90;
 constexpr int VAMPIRE_DEATH_FRAME_SIZE = 32;
 constexpr int VAMPIRE_DEATH_FRAME_LAST_X = 416;
 constexpr int VAMPIRE_DEATH_DRAW_SCALE = 2;

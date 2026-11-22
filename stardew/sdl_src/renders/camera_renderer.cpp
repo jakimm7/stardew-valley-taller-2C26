@@ -235,6 +235,16 @@ bool CameraRenderer::is_damage_flash_active(const EntityRender& entity) const {
            std::chrono::steady_clock::now() - entity.damaged_at < std::chrono::milliseconds(250);
 }
 
+int CameraRenderer::walk_frame_column(const EntityRender& entity) const {
+    const auto now = std::chrono::steady_clock::now();
+    if (entity.moving_since == std::chrono::steady_clock::time_point{} ||
+        now - entity.moving_since > std::chrono::milliseconds(WALK_STOP_MS))
+        return 0;
+    const auto elapsed_ms =
+            std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
+    return WALK_CYCLE_COLUMNS[(elapsed_ms / WALK_FRAME_MS) % WALK_CYCLE_COLUMNS.size()];
+}
+
 std::array<uint16_t, SKIN_LAYER_COUNT> CameraRenderer::skin_ids(
         const std::vector<SkinLayerDTO>& skin) const {
     std::array<uint16_t, SKIN_LAYER_COUNT> ids{};
@@ -292,16 +302,18 @@ void CameraRenderer::render_player(const EntityRender& player, int id, const SDL
                       mirror ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
     };
 
+    const int frame_x = walk_frame_column(player) * SPRITE_SOURCE_WIDTH;
+
     // 1. Cuerpo (tono de piel)
     const int body = ids[LAYER_BODY] % 8;
-    const int body_x = (body % SKIN_BODY_COLS) * SKIN_BODY_BLOCK_W;
+    const int body_x = (body % SKIN_BODY_COLS) * SKIN_BODY_BLOCK_W + frame_x;
     const int body_y = (body / SKIN_BODY_COLS) * SKIN_BODY_BLOCK_H + row3 * SPRITE_FRAME_HEIGHT;
     draw_layer(FARMER_BASE_PATH, SDL2pp::Rect(body_x, body_y, 16, 32), 0, 0, left);
 
     // 2. Pantalon
     const int pants = ids[LAYER_PANTS];
     draw_layer(SKIN_PANTS_PATH,
-               SDL2pp::Rect((pants % SKIN_PANTS_COLS) * SKIN_PANTS_BLOCK_W,
+               SDL2pp::Rect((pants % SKIN_PANTS_COLS) * SKIN_PANTS_BLOCK_W + frame_x,
                             (pants / SKIN_PANTS_COLS) * SKIN_PANTS_BLOCK_H + row3 * 32, 16, 32),
                0, 0, left);
 
@@ -365,7 +377,7 @@ EnemySprite CameraRenderer::sprite_for_enemy(uint8_t kind) const {
         case MONSTER_VAMPIRE_MALE:
             return {"assets/img/Caverns/Enemies/Vampire/enemies-vampire_idle.png", 7, 13, 12, 16};
         case MONSTER_SKULL:
-            return {"assets/img/Caverns/Enemies/Skull/Idle/v1/skull_v1_1.png", 0, 0, 16, 16};
+            return {"assets/img/Caverns/Enemies/Skull/Idle/v2/skull_v2_1.png", 0, 0, 16, 16};
         case MONSTER_SKELETON:
         default:
             return {"assets/img/Caverns/Enemies/Skeleton/V1/enemies-skeleton1_idle.png", 7, 14, 15,
@@ -419,6 +431,9 @@ void CameraRenderer::render_enemy(const EntityRender& enemy, const SDL2pp::Rect&
     SDL2pp::Rect dst(enemy.x - camera.x, enemy.y - camera.y, sprite.width * ENEMY_DRAW_SCALE,
                      sprite.height * ENEMY_DRAW_SCALE);
     renderer.Copy(*textura, src, dst);
+
+    if (enemy.kind == MONSTER_SKULL)
+        return;
 
     SDL_Color health_color = calc_enemy_health_bar(health_ratio);
 
@@ -537,16 +552,16 @@ void CameraRenderer::render_selected_item(const EntityRender& player, const SDL2
     SDL2pp::Rect dst(static_cast<int>(hand_x - pivot_x), static_cast<int>(hand_y - pivot_y),
                      draw_size, draw_size);
 
-    double angle = 0.0;
     const auto swing_start = game_state.get_tool_swing_start();
-    if (swing_start != std::chrono::steady_clock::time_point{}) {
-        const auto elapsed = std::chrono::steady_clock::now() - swing_start;
-        if (elapsed < std::chrono::milliseconds(480)) {
-            const double progress =
-                    std::chrono::duration_cast<std::chrono::milliseconds>(elapsed).count() / 480.0;
-            angle = base_angle - 70.0 * std::sin(progress * 3.141592653589793);
-        }
-    }
+    if (swing_start == std::chrono::steady_clock::time_point{})
+        return;
+    const auto elapsed = std::chrono::steady_clock::now() - swing_start;
+    if (elapsed >= std::chrono::milliseconds(TOOL_SWING_MS))
+        return;
+    const double progress =
+            std::chrono::duration_cast<std::chrono::milliseconds>(elapsed).count() /
+            static_cast<double>(TOOL_SWING_MS);
+    const double angle = base_angle - 70.0 * std::sin(progress * 3.141592653589793);
 
     renderer.Copy(*item_texture.texture,
                   item_texture.has_source_rect ?
@@ -554,6 +569,18 @@ void CameraRenderer::render_selected_item(const EntityRender& player, const SDL2
                           SDL2pp::NullOpt,
                   dst, angle, SDL2pp::Point(static_cast<int>(pivot_x), static_cast<int>(pivot_y)),
                   SDL_FLIP_NONE);
+}
+
+void CameraRenderer::render_flame(const EntityRender& flame, const SDL2pp::Rect& camera) {
+    auto texture = texture_manager.get_texture(FLAME_SPRITE_PATH);
+    if (flame.kind == FLAME_GREEN)
+        texture->SetColorMod(GREEN_FLAME_TINT_RED, 255, GREEN_FLAME_TINT_BLUE);
+    else
+        texture->SetColorMod(255, 255, 255);
+    renderer.Copy(*texture, SDL2pp::NullOpt,
+                  SDL2pp::Rect(flame.x - camera.x - FLAME_DRAW_SIZE / 2,
+                               flame.y - camera.y - FLAME_DRAW_SIZE / 2, FLAME_DRAW_SIZE,
+                               FLAME_DRAW_SIZE));
 }
 
 void CameraRenderer::render_rock(const EntityRender& rock, const SDL2pp::Rect& camera) {
@@ -654,6 +681,8 @@ void CameraRenderer::render() {
             render_enemy(entity, camera);
         } else if (entity.type == ENTITY_TYPE_ANIMAL) {
             render_animal(entity, camera);
+        } else if (entity.type == ENTITY_TYPE_FLAME) {
+            render_flame(entity, camera);
         } else if (entity.type == ENTITY_TYPE_NPC) {
             // texture_path_for_entity elige por id: solo vale para los NPC (ids 0 a 3)
             auto textura = texture_manager.get_texture(texture_path_for_entity(entity));

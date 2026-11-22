@@ -40,6 +40,7 @@ private:
     void render_pj(EntityRender entity, int id, SDL2pp::Texture& texture,
                    const SDL2pp::Rect& camera);
     bool is_damage_flash_active(const EntityRender& entity) const;
+    int walk_frame_column(const EntityRender& entity) const;
     std::array<uint16_t, SKIN_LAYER_COUNT> skin_ids(const std::vector<SkinLayerDTO>& skin) const;
     void render_player(const EntityRender& player, int id, const SDL2pp::Rect& camera);
 
@@ -54,6 +55,7 @@ private:
     void render_selected_item(const EntityRender& player, const SDL2pp::Rect& camera);
 
     void render_rock(const EntityRender& rock, const SDL2pp::Rect& camera);
+    void render_flame(const EntityRender& flame, const SDL2pp::Rect& camera);
 
 public:
     CameraRenderer(SDL2pp::Renderer& renderer, TextureManager& texture_manager,

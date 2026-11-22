@@ -24,6 +24,17 @@ struct SpawnCount {
     uint16_t per_level;
 };
 
+struct SkullConfig {
+    double spawn_chance;
+    uint16_t shoot_range;
+    int cooldown_ticks;
+    uint16_t flame_damage;
+    float flame_speed;
+    float flame_max_distance;
+    uint16_t flame_hit_range;
+    double green_flame_chance;
+};
+
 struct EnemySpawnConfig {
     SpawnCount skeleton;
     SpawnCount orc_packs;
@@ -49,7 +60,7 @@ struct EnemiesConfig {
     float vampire_frenzy_multiplier;
     int vampire_revive_ticks;
     uint16_t vampire_revive_range;
-    uint16_t skull_flame_damage;
+    SkullConfig skull;
     EnemySpawnConfig spawn;
 };
 

@@ -13,6 +13,7 @@
 #include "../../common_src/world_map.h"
 #include "../config/game_config.h"
 #include "model/enemy.h"
+#include "model/flame.h"
 #include "model/kill_info.h"
 #include "model/loot.h"
 #include "model/mineral.h"
@@ -35,6 +36,9 @@ private:
     std::vector<std::unique_ptr<Enemy>> fallen;
     uint16_t next_enemy_id = 0;
     std::set<uint8_t> populated_levels;
+    std::vector<Flame> flames;
+    uint16_t next_flame_id = 0;
+    std::set<uint8_t> flame_zones_changed;
     std::unordered_set<uint16_t> hurt_players;
     std::unordered_set<uint16_t> hurt_in_room;
     bool changed = false;
@@ -47,6 +51,11 @@ private:
     void revive_fallen(int ticks, const std::map<uint16_t, Player>& players);
     bool has_hurt_player_near(const Enemy& enemy,
                               const std::map<uint16_t, Player>& players) const;
+    void shoot_flames(const std::map<uint16_t, Player>& players, std::mt19937& rng);
+    void move_flames(int ticks, std::map<uint16_t, Player>& players);
+    bool hits_wall(const Flame& flame) const;
+    const Player* closest_player(const Enemy& enemy, const std::map<uint16_t, Player>& players,
+                                 float range) const;
     const Player* chase_target(const Enemy& enemy,
                                const std::map<uint16_t, Player>& players) const;
 
@@ -65,6 +74,7 @@ public:
     bool survived_room(const Player& player);
 
     bool has_changed() const;
+    std::set<uint8_t> take_flame_zones_changed();
     void reset_changed();
 };
 

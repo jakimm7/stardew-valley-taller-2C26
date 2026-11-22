@@ -164,3 +164,8 @@ EntityDTO Enemy::to_entity_dto() const {
     ent.state = is_dead() ? ENTITY_STATE_REVIVING : ENTITY_STATE_IDLE;
     return ent;
 }
+
+std::optional<Flame> Enemy::try_shoot(uint16_t /*target_x*/, uint16_t /*target_y*/,
+                                      uint16_t& /*next_flame_id*/, std::mt19937& /*rng*/) {
+    return std::nullopt;
+}

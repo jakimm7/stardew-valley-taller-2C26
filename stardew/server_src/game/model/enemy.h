@@ -7,6 +7,7 @@
 #include <random>
 
 #include "../../config/enemies_config.h"
+#include "flame.h"
 #include "item.h"
 
 class Enemy {
@@ -63,6 +64,8 @@ public:
     void start_attack_cooldown(int ticks);
     virtual std::optional<Item> roll_drop(std::mt19937& rng) const;
     virtual bool can_revive() const;
+    virtual std::optional<Flame> try_shoot(uint16_t target_x, uint16_t target_y,
+                                           uint16_t& next_flame_id, std::mt19937& rng);
     void start_revival(int ticks);
     bool is_reviving() const;
     bool advance_revival(int ticks);
