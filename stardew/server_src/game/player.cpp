@@ -170,6 +170,11 @@ void Player::move(uint8_t new_direction, uint16_t step) {
     }
 }
 
+void Player::place_at(uint16_t x, uint16_t y) {
+    pos_x = x;
+    pos_y = y;
+}
+
 void Player::clamp_position(int zone_width, int zone_height) {
     const int max_x = std::clamp(zone_width - PLAYER_WIDTH, 0, static_cast<int>(UINT16_MAX));
     const int max_y = std::clamp(zone_height - PLAYER_HEIGHT, 0, static_cast<int>(UINT16_MAX));

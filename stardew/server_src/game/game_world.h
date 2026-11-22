@@ -68,6 +68,7 @@ private:
     bool loot_changed;
     void refresh_mine_levels();
     void take_warp(uint16_t player_id, int previous_tile_x, int previous_tile_y);
+    bool feet_blocked(const Player& player) const;
 
     void use_tool(Player& player, uint16_t tool_type, ServerResponseDTO& response);
     void place_furniture(Player& player, uint16_t slot, int tile_x, int tile_y,

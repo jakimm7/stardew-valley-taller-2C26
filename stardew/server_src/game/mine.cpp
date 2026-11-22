@@ -44,10 +44,16 @@ void Mine::update(int ticks, std::map<uint16_t, Player>& players, std::mt19937& 
     for (auto& enemy: enemies) {
         // Solo persiguen los que pegan cuerpo a cuerpo (la calavera no)
         const Player* target = enemy->melee_damage() > 0 ? chase_target(*enemy, players) : nullptr;
+        const uint8_t zone = enemy->get_zone();
+        auto can_stand = [this, zone](int tile_x, int tile_y) {
+            return map.get_zone(zone).is_walkable(tile_x, tile_y) &&
+                   !has_rock_at(zone, tile_x, tile_y);
+        };
         if (target)
-            enemy->chase(target->get_x(), target->get_y(), ticks, stop_distance, movement);
+            enemy->chase(target->get_x(), target->get_y(), ticks, stop_distance, movement,
+                         can_stand);
         else
-            enemy->wander(ticks, rng, movement);
+            enemy->wander(ticks, rng, movement, can_stand);
     }
     enemies_attack(ticks, players);
     shoot_flames(players, rng);
@@ -333,6 +339,13 @@ ServerResponseDTO Mine::build_enemy_update(uint8_t zone) {
 }
 
 const std::unordered_set<uint16_t>& Mine::get_hurt_players() const { return hurt_players; }
+
+bool Mine::has_rock_at(uint8_t zone, int tile_x, int tile_y) const {
+    return std::any_of(rocks.begin(), rocks.end(), [&](const auto& rock) {
+        return rock->get_zone() == zone && rock->get_x() / TILE_SIZE == tile_x &&
+               rock->get_y() / TILE_SIZE == tile_y;
+    });
+}
 
 bool Mine::survived_room(const Player& player) {
     const bool was_hurt = hurt_in_room.erase(player.get_id()) > 0;

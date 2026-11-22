@@ -3,6 +3,7 @@
 
 #include "../../../common_src/dtos.h"
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <random>
 
@@ -29,6 +30,8 @@ private:
     int revive_ticks_left;
     bool reviving;
 
+    bool stands_on_free_tile(const std::function<bool(int, int)>& can_stand) const;
+
 protected:
     virtual void on_death();
 
@@ -40,10 +43,11 @@ public:
     EntityDTO to_entity_dto() const;
     bool move_towards(float tx, float ty, float step);
     void set_position(float x, float y);
-    void wander(int ticks, std::mt19937& rng, const EnemyMovementConfig& cfg);
+    void wander(int ticks, std::mt19937& rng, const EnemyMovementConfig& cfg,
+                const std::function<bool(int, int)>& can_stand);
     // Camina hacia el jugador (px, py) y frena a `stop_distance` de el.
     void chase(uint16_t px, uint16_t py, int ticks, float stop_distance,
-               const EnemyMovementConfig& cfg);
+               const EnemyMovementConfig& cfg, const std::function<bool(int, int)>& can_stand);
     uint16_t get_id() const;
     uint16_t get_group_id() const;
     uint8_t get_kind() const;
