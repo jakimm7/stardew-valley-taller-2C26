@@ -577,6 +577,18 @@ void CameraRenderer::render_selected_item(const EntityRender& player, const SDL2
                   SDL_FLIP_NONE);
 }
 
+void CameraRenderer::render_flame(const EntityRender& flame, const SDL2pp::Rect& camera) {
+    auto texture = texture_manager.get_texture(FLAME_SPRITE_PATH);
+    if (flame.kind == FLAME_GREEN)
+        texture->SetColorMod(GREEN_FLAME_TINT_RED, 255, GREEN_FLAME_TINT_BLUE);
+    else
+        texture->SetColorMod(255, 255, 255);
+    renderer.Copy(*texture, SDL2pp::NullOpt,
+                  SDL2pp::Rect(flame.x - camera.x - FLAME_DRAW_SIZE / 2,
+                               flame.y - camera.y - FLAME_DRAW_SIZE / 2, FLAME_DRAW_SIZE,
+                               FLAME_DRAW_SIZE));
+}
+
 void CameraRenderer::render_rock(const EntityRender& rock, const SDL2pp::Rect& camera) {
     int row = 0;
     switch (rock.kind) {
@@ -689,6 +701,8 @@ void CameraRenderer::render() {
             render_enemy(entity, camera);
         } else if (entity.type == ENTITY_TYPE_ANIMAL) {
             render_animal(entity, camera);
+        } else if (entity.type == ENTITY_TYPE_FLAME) {
+            render_flame(entity, camera);
         } else if (entity.type == ENTITY_TYPE_NPC) {
             // texture_path_for_entity elige por id: solo vale para los NPC (ids 0 a 3)
             auto textura = texture_manager.get_texture(texture_path_for_entity(entity));

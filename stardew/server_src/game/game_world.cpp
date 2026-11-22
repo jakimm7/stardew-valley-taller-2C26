@@ -133,85 +133,13 @@ void GameWorld::take_warp(uint16_t player_id, int previous_tile_x, int previous_
     auto warp = std::find_if(warps.begin(), warps.end(), [tile_x, tile_y](const Warp& w) {
         return w.x == tile_x && w.y == tile_y;
     });
-    if (warp != warps.end()) {
-        const int destination = map.zone_index(warp->to_zone);
-        if (destination != -1) {
-            change_zone(player_id, static_cast<uint8_t>(destination),
-                        static_cast<uint16_t>(warp->to_x * TILE_SIZE),
-                        static_cast<uint16_t>(warp->to_y * TILE_SIZE));
-            return;
-        }
-    }
-
-    const std::vector<uint8_t>& levels = zones.get_mine_levels();
-    const auto current_level = std::find(levels.begin(), levels.end(), player.get_zone());
-    if (current_level == levels.end())
+    if (warp == warps.end())
         return;
-    const size_t depth = static_cast<size_t>(current_level - levels.begin());
-
-    auto has_ladder = [&zone](const std::string& type) {
-        return std::any_of(zone.get_entities().begin(), zone.get_entities().end(),
-                           [&type](const EntityPlacement& entity) { return entity.type == type; });
-    };
-    auto fallback_ladder_tile = [](const Zone& level, const std::string& type) {
-        const int x = level.get_cols() / 2;
-        const int y = type == "ladder_up" ? std::max(0, level.get_rows() / 2 - 1) :
-                                            std::min(level.get_rows() - 1, level.get_rows() / 2);
-        return std::pair{x, y};
-    };
-
-    std::string stair_type;
-    for (const EntityPlacement& entity: zone.get_entities()) {
-        if ((entity.type == "ladder_up" || entity.type == "ladder_down") &&
-            entity.covers(tile_x, tile_y)) {
-            stair_type = entity.type;
-            break;
-        }
-    }
-    if (stair_type.empty()) {
-        for (const std::string type: {"ladder_up", "ladder_down"}) {
-            if (has_ladder(type))
-                continue;
-            const auto [fallback_x, fallback_y] = fallback_ladder_tile(zone, type);
-            if (tile_x == fallback_x && tile_y == fallback_y) {
-                stair_type = type;
-                break;
-            }
-        }
-    }
-    if (stair_type.empty())
-        return;
-
-    uint8_t destination_zone = 0;
-    std::string destination_ladder;
-    if (stair_type == "ladder_up") {
-        if (depth == 0) {
-            destination_zone = zones.get_farm();
-            change_zone(player_id, destination_zone, config.player.spawn_x, config.player.spawn_y);
-            return;
-        }
-        destination_zone = levels[depth - 1];
-        destination_ladder = "ladder_down";
-    } else {
-        if (depth + 1 >= levels.size())
-            return;
-        destination_zone = levels[depth + 1];
-        destination_ladder = "ladder_up";
-    }
-
-    const Zone& target = map.get_zone(destination_zone);
-    const auto target_stair =
-            std::find_if(target.get_entities().begin(), target.get_entities().end(),
-                         [&destination_ladder](const EntityPlacement& entity) {
-                             return entity.type == destination_ladder;
-                         });
-    const auto [target_x, target_y] = target_stair != target.get_entities().end() ?
-                                              std::pair{target_stair->x, target_stair->y} :
-                                              fallback_ladder_tile(target, destination_ladder);
-    const int spawn_x = target_x * TILE_SIZE + (TILE_SIZE - PLAYER_WIDTH) / 2;
-    const int spawn_y = std::max(0, target_y * TILE_SIZE + TILE_SIZE - PLAYER_HEIGHT);
-    change_zone(player_id, destination_zone, static_cast<uint16_t>(spawn_x),
-                static_cast<uint16_t>(spawn_y));
+    const int destination = map.zone_index(warp->to_zone);
+    if (destination != -1)
+        change_zone(player_id, static_cast<uint8_t>(destination),
+                    static_cast<uint16_t>(warp->to_x * TILE_SIZE),
+                    static_cast<uint16_t>(warp->to_y * TILE_SIZE));
 }
 
 bool GameWorld::apply_cheat(uint16_t player_id, const OperationDTO& dto) {
@@ -496,6 +424,7 @@ ServerResponseDTO GameWorld::build_rest_notice(uint16_t player_id) const {
     ServerResponseDTO notice{};
     notice.domain = SERVER_IMPULSE;
     notice.action = CHAT_UPDATE;
+    notice.sub_action = PUBLIC_CHAT;
     notice.sender_name = player.get_name();
     notice.message = notice.sender_name + action + std::to_string(ready) + "/" +
                      std::to_string(players.size()) + ")";
@@ -550,9 +479,10 @@ ServerResponseDTO GameWorld::pick_up_loot(uint16_t player_id, uint16_t loot_id) 
     auto drop = std::find_if(loot.begin(), loot.end(),
                              [loot_id](const LootDrop& d) { return d.id == loot_id; });
     const uint16_t range = config.player.loot_pickup_range;
+    const auto [feet_x, feet_y] = player.feet_center();
     const bool reachable = drop != loot.end() && drop->zone == player.get_zone() &&
-                           std::abs(drop->pos_x - player.get_x()) <= range &&
-                           std::abs(drop->pos_y - player.get_y()) <= range;
+                           std::abs(drop->pos_x + TILE_SIZE / 2 - feet_x) <= range &&
+                           std::abs(drop->pos_y + TILE_SIZE / 2 - feet_y) <= range;
     if (reachable && drop->zone == zones.get_mine_levels().front() &&
         drop->item.type == ITEM_CHEST) {
         std::uniform_int_distribution<uint16_t> gold(config.chests.min_gold,
@@ -581,12 +511,15 @@ ServerResponseDTO GameWorld::build_enemy_update(uint8_t zone) {
     return mine.build_enemy_update(zone);
 }
 
+std::set<uint8_t> GameWorld::take_flame_zones_changed() { return mine.take_flame_zones_changed(); }
+
 std::vector<ServerResponseDTO> GameWorld::build_night_faint_notices() const {
     std::vector<ServerResponseDTO> notices;
     for (const std::string& name: fainted_at_night) {
         ServerResponseDTO notice{};
         notice.domain = SERVER_IMPULSE;
         notice.action = CHAT_UPDATE;
+        notice.sub_action = PUBLIC_CHAT;
         notice.sender_name = name;
         notice.message = name + " se desmayo por no llegar a su cama a las 2:00";
         notices.push_back(notice);

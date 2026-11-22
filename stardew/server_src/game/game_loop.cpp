@@ -312,6 +312,7 @@ void GameLoop::update_game_state(int ticks_to_advance) {
         if (!enemies.entities.empty())
             send_to_zone(mine, enemies);
     }
+    for (uint8_t zone: world.take_flame_zones_changed()) send_zone_snapshots(zone);
 
     ServerResponseDTO animals = world.build_animal_update();
     if (!animals.entities.empty())

@@ -19,6 +19,7 @@ constexpr int CHEST_RENDER_ID_OFFSET = 5000;
 constexpr int ANIMAL_RENDER_ID_OFFSET = 6000;
 constexpr int ROCK_RENDER_ID_OFFSET = 7000;
 constexpr int FURNITURE_RENDER_ID_OFFSET = 8000;
+constexpr int FLAME_RENDER_ID_OFFSET = 9000;
 
 constexpr uint8_t SOIL_COLOR_R = 110;
 constexpr uint8_t SOIL_COLOR_G = 70;
@@ -280,6 +281,10 @@ constexpr SDL_Color ENEMY_HEALTH_BAR_RED = {220, 45, 40, 255};
 
 // Mobs: se dibuja el primer cuadro de su hoja al doble de tamano, como el jugador.
 constexpr int ENEMY_DRAW_SCALE = 3;
+constexpr char FLAME_SPRITE_PATH[] = "assets/img/Caverns/Enemies/Skull/fire/fire_skull.png";
+constexpr int FLAME_DRAW_SIZE = 24;
+constexpr Uint8 GREEN_FLAME_TINT_RED = 90;
+constexpr Uint8 GREEN_FLAME_TINT_BLUE = 90;
 constexpr int VAMPIRE_DEATH_FRAME_SIZE = 32;
 constexpr int VAMPIRE_DEATH_FRAME_LAST_X = 416;
 constexpr int VAMPIRE_DEATH_DRAW_SCALE = 2;

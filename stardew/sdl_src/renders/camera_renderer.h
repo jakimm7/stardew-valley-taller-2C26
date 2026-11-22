@@ -56,6 +56,7 @@ private:
     void render_selected_item(const EntityRender& player, const SDL2pp::Rect& camera);
 
     void render_rock(const EntityRender& rock, const SDL2pp::Rect& camera);
+    void render_flame(const EntityRender& flame, const SDL2pp::Rect& camera);
 
 public:
     CameraRenderer(SDL2pp::Renderer& renderer, TextureManager& texture_manager,
