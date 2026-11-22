@@ -307,6 +307,12 @@ void GameLoop::update_game_state(int ticks_to_advance) {
         }
     }
 
+    for (uint16_t player_id: world.collect_nearby_loot()) {
+        clients_manager.send_to(player_id, world.build_inventory_update(player_id));
+        const uint8_t zone = world.get_player_zone(player_id);
+        send_to_zone(zone, world.build_loot_update(zone));
+    }
+
     for (uint8_t mine: zones.get_mine_levels()) {
         ServerResponseDTO enemies = world.build_enemy_update(mine);
         if (!enemies.entities.empty())
