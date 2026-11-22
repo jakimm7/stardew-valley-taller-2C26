@@ -26,6 +26,7 @@ public:
     virtual std::optional<std::string> record_room_survived(uint16_t /*player_id*/) {
         return std::nullopt;
     }
+    virtual bool start() { return false; }
     virtual bool claim() { return false; }
 
     virtual bool is_complete() const = 0;

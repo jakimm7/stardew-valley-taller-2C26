@@ -16,6 +16,7 @@ class CombatSet: public Set {
 private:
     std::vector<std::unique_ptr<CombatCondition>> conditions;
     uint8_t stats_bonus_percent;
+    bool started = false;
     bool claimed = false;
 
     bool conditions_met() const;
@@ -26,6 +27,7 @@ public:
 
     std::optional<std::string> record_kill(const KillInfo& kill) override;
     std::optional<std::string> record_room_survived(uint16_t player_id) override;
+    bool start() override;
     bool claim() override;
 
     bool is_complete() const override;
