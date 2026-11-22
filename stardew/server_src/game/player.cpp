@@ -101,6 +101,13 @@ bool Player::add_item(size_t slot, uint8_t quality, uint8_t quantity) {
 
 std::vector<InventorySlotDTO> Player::inventory_to_dto() const { return inventory.to_dto(); }
 
+std::vector<std::pair<int, int>> Player::reach_tiles() const {
+    const auto [tile_x, tile_y] = facing_tile();
+    if (this->direction == DOWN)
+        return {{tile_x, tile_y}};
+    return {{tile_x, tile_y}, {tile_x, tile_y - 1}};
+}
+
 std::pair<int, int> Player::feet_center() const {
     return {this->pos_x + PLAYER_WIDTH / 2, this->pos_y + PLAYER_HEIGHT - TILE_SIZE / 2};
 }

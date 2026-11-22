@@ -169,11 +169,15 @@ std::vector<PendingDrop> Mine::mine_rock(Player& player, std::mt19937& rng,
         response.message = "Solo se puede picar en la mina";
         return {};
     }
-    const auto [tile_x, tile_y] = player.facing_tile();
-    auto rock = std::find_if(rocks.begin(), rocks.end(), [&](const auto& r) {
-        return r->get_zone() == player.get_zone() && r->get_x() / TILE_SIZE == tile_x &&
-               r->get_y() / TILE_SIZE == tile_y;
-    });
+    auto rock = rocks.end();
+    for (const auto& [reach_x, reach_y]: player.reach_tiles()) {
+        rock = std::find_if(rocks.begin(), rocks.end(), [&](const auto& r) {
+            return r->get_zone() == player.get_zone() && r->get_x() / TILE_SIZE == reach_x &&
+                   r->get_y() / TILE_SIZE == reach_y;
+        });
+        if (rock != rocks.end())
+            break;
+    }
     if (rock == rocks.end()) {
         response.message = "No hay ninguna piedra adelante";
         return {};
@@ -202,7 +206,8 @@ std::vector<PendingDrop> Mine::mine_rock(Player& player, std::mt19937& rng,
         response.message = "El " + name + " se rompio y no dejo nada";
     }
     if ((*rock)->summons_orc_pack(rng)) {
-        spawner.spawn_orc_pack(map.get_zone(player.get_zone()), player.get_zone(), tile_x, tile_y,
+        spawner.spawn_orc_pack(map.get_zone(player.get_zone()), player.get_zone(),
+                               (*rock)->get_x() / TILE_SIZE, (*rock)->get_y() / TILE_SIZE,
                                spawner.roll_orc_pack_size(rng), next_enemy_id, rng, enemies);
         response.message += ". Aparecio una manada de orcos!";
     }
