@@ -17,7 +17,7 @@ UIRenderer::UIRenderer(int id, SDL2pp::Renderer& renderer, TextureManager& textu
         my_id(id),
         renderer(renderer),
         clock_font(CLOCK_FONT_PATH, CLOCK_FONT_SIZE),
-        chat_font(CHAT_FONT_PATH, CLOCK_FONT_SIZE),
+        chat_font(CHAT_FONT_PATH, CHAT_FONT_SIZE),
         texture_manager(texture_manager),
         game_state(game_state) {};
 

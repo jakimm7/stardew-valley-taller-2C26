@@ -17,7 +17,7 @@ private:
     TextureManager& texture_manager;
     SoundManager& sound_manager;
     VideoSettings& video_settings;
-    mutable SDL2pp::Font clock_font;
+    mutable SDL2pp::Font font;
     bool& menu_open;
     bool& sound_settings_open;
 
