@@ -30,6 +30,9 @@ target_sources(taller_server PRIVATE
         game/model/enemies/skeleton.cpp
         game/model/enemies/skull.cpp
         game/model/flame.cpp
+        game/model/trap.cpp
+        game/model/traps/spike_trap.cpp
+        game/model/traps/flamethrower_trap.cpp
         game/model/enemies/vampire.cpp
         game/model/enemies/vampire_female.cpp
         game/model/enemies/vampire_male.cpp
