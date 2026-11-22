@@ -154,6 +154,11 @@ void OutputHandler::set_interact_community_center_handler(const ServerResponseDT
     while (std::getline(lines, line)) game_state.add_chat_message(line);
 }
 
+void OutputHandler::set_interact_loot_handler(const ServerResponseDTO& response) {
+    if (response.action == LOOT && response.status == STATUS_OK)
+        game_state.update_inventory(my_id, response.items);
+}
+
 void OutputHandler::set_interact_handler() {
     domain_handlers[INTERACT] = [this](const ServerResponseDTO& response) {
         set_interact_chest_handler(response);
@@ -163,6 +168,7 @@ void OutputHandler::set_interact_handler() {
         set_interact_player_handler(response);
         set_interact_decoration_handler(response);
         set_interact_community_center_handler(response);
+        set_interact_loot_handler(response);
         return;
     };
 }

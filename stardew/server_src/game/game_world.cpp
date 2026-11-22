@@ -525,13 +525,8 @@ ServerResponseDTO GameWorld::pick_up_loot(uint16_t player_id, uint16_t loot_id) 
 
     auto drop = std::find_if(loot.begin(), loot.end(),
                              [loot_id](const LootDrop& d) { return d.id == loot_id; });
-    const uint16_t range = config.player.loot_pickup_range;
-    const auto [feet_x, feet_y] = player.feet_center();
-    const bool reachable = drop != loot.end() && drop->zone == player.get_zone() &&
-                           std::abs(drop->pos_x + TILE_SIZE / 2 - feet_x) <= range &&
-                           std::abs(drop->pos_y + TILE_SIZE / 2 - feet_y) <= range;
-    if (reachable && drop->zone == zones.get_mine_levels().front() &&
-        drop->item.type == ITEM_CHEST) {
+    const bool reachable = drop != loot.end() && in_reach(player, *drop);
+    if (reachable && is_gold_chest(*drop)) {
         std::uniform_int_distribution<uint16_t> gold(config.chests.min_gold,
                                                      config.chests.max_gold);
         const uint16_t amount = gold(rng);
@@ -539,19 +534,51 @@ ServerResponseDTO GameWorld::pick_up_loot(uint16_t player_id, uint16_t loot_id) 
         loot.erase(drop);
         response.status = STATUS_OK;
         response.message = "Abriste un cofre: +" + std::to_string(amount) + " de oro";
-    } else if (reachable) {
-        const uint8_t left = player.get_inventory().add(drop->item.type, drop->item.quality,
-                                                        drop->item.quantity);
-        if (left < drop->item.quantity) {
-            response.status = STATUS_OK;
-            if (left == 0)
-                loot.erase(drop);
-            else
-                drop->item.quantity = left;
-        }
+    } else if (reachable && give_loot(player, *drop)) {
+        response.status = STATUS_OK;
+        if (drop->item.quantity == 0)
+            loot.erase(drop);
     }
     response.items = player.get_inventory().to_dto();
     return response;
+}
+
+std::set<uint16_t> GameWorld::collect_nearby_loot() {
+    std::set<uint16_t> collectors;
+    for (auto& [id, player]: players) {
+        if (player.is_unconscious() || player.is_sleeping_right_now())
+            continue;
+        for (LootDrop& drop: loot) {
+            if (drop.item.quantity > 0 && !is_gold_chest(drop) && in_reach(player, drop) &&
+                give_loot(player, drop))
+                collectors.insert(id);
+        }
+    }
+    std::erase_if(loot, [](const LootDrop& drop) { return drop.item.quantity == 0; });
+    return collectors;
+}
+
+bool GameWorld::in_reach(const Player& player, const LootDrop& drop) const {
+    if (drop.zone != player.get_zone())
+        return false;
+    const uint16_t range = config.player.loot_pickup_range;
+    const int item_x = drop.pos_x + TILE_SIZE / 2;
+    const int item_y = drop.pos_y + TILE_SIZE / 2;
+    const auto [body_x, body_y] = player.closest_body_point(item_y);
+    return std::abs(item_x - body_x) <= range && std::abs(item_y - body_y) <= range;
+}
+
+bool GameWorld::is_gold_chest(const LootDrop& drop) const {
+    return drop.zone == zones.get_mine_levels().front() && drop.item.type == ITEM_CHEST;
+}
+
+bool GameWorld::give_loot(Player& player, LootDrop& drop) {
+    const uint8_t left =
+            player.get_inventory().add(drop.item.type, drop.item.quality, drop.item.quantity);
+    if (left == drop.item.quantity)
+        return false;
+    drop.item.quantity = left;
+    return true;
 }
 
 ServerResponseDTO GameWorld::build_enemy_update(uint8_t zone) {

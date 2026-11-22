@@ -32,6 +32,9 @@
 
 class GameWorld {
 private:
+    bool in_reach(const Player& player, const LootDrop& drop) const;
+    bool is_gold_chest(const LootDrop& drop) const;
+    bool give_loot(Player& player, LootDrop& drop);
     const GameConfig& config;
     const WorldMap& map;
     const ZoneLayout& zones;
@@ -123,6 +126,7 @@ public:
     // Levanta un item del piso. Si es un cofre de oro de la cueva, lo abre: da oro y
     // response.message dice cuanto (el GameLoop se lo avisa al jugador por el chat).
     ServerResponseDTO pick_up_loot(uint16_t player_id, uint16_t loot_id);
+    std::set<uint16_t> collect_nearby_loot();
     // ENTITY_UPDATE con un jugador, para los demas de su zona (sin skin).
     ServerResponseDTO build_player_update(uint16_t player_id) const;
     ServerResponseDTO build_time_change() const;
