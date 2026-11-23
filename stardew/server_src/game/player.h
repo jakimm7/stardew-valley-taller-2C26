@@ -54,6 +54,7 @@ public:
 
     uint16_t get_id() const { return id; }
     const std::string& get_name() const { return name; }
+    const std::vector<SkinLayerDTO>& get_skin() const { return skin; }
     uint8_t get_zone() const { return current_zone; }
     uint8_t get_direction() const { return direction; }
     uint16_t get_x() const { return pos_x; }

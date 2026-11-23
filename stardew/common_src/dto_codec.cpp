@@ -209,3 +209,32 @@ std::vector<GameInfoDTO> DtoCodec::receive_games() {
     }
     return games;
 }
+
+void DtoCodec::send_locations(const std::vector<PlayerLocationDTO> &locations) {
+    protocol.send_uint16(static_cast<uint16_t>(locations.size()));
+    for (const auto& location: locations) {
+        protocol.send_uint16(location.player_id);
+        protocol.send_uint8(location.zone);
+        protocol.send_uint16(location.pos_x);
+        protocol.send_uint16(location.pos_y);
+        protocol.send_string(location.name);
+        send_skin(location.skin);
+    }
+}
+
+std::vector<PlayerLocationDTO> DtoCodec::receive_locations() {
+    const uint16_t count = protocol.receive_uint16();
+    std::vector<PlayerLocationDTO> locations;
+    locations.reserve(count);
+    for (uint16_t i = 0; i < count; i++) {
+        PlayerLocationDTO location;
+        location.player_id = protocol.receive_uint16();
+        location.zone = protocol.receive_uint8();
+        location.pos_x = protocol.receive_uint16();
+        location.pos_y = protocol.receive_uint16();
+        location.name = protocol.receive_string();
+        location.skin = receive_skin();
+        locations.push_back(location);
+    }
+    return locations;
+}

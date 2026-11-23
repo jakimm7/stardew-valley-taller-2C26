@@ -188,6 +188,10 @@ ServerImpulse_SS::ServerImpulse_SS(Protocol& protocol): ServerSerializer(protoco
         this->dto_codec.send_loot(dto.loot);  // todo el loot de la zona
     };
 
+    actionDispatcher[PLAYERS_LOCATION] = [this](const ServerResponseDTO& dto) {
+        this->dto_codec.send_locations(dto.locations);
+    };
+
     actionDispatcher[INVENTORY_UPDATE] = [this](const ServerResponseDTO& dto) {
         this->dto_codec.send_items(dto.items);
     };

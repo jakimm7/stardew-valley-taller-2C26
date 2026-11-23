@@ -273,6 +273,14 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol): ClientDeserializer(proto
         return responseDTO;
     };
 
+    this->actionDispatcher[PLAYERS_LOCATION] = [this]() {
+        ServerResponseDTO responseDTO;
+        responseDTO.domain = SERVER_IMPULSE;
+        responseDTO.action = PLAYERS_LOCATION;
+        responseDTO.locations = this->dto_codec.receive_locations();
+        return responseDTO;
+    };
+    
     this->actionDispatcher[INVENTORY_UPDATE] = [this]() {
         ServerResponseDTO responseDTO;
         responseDTO.domain = SERVER_IMPULSE;

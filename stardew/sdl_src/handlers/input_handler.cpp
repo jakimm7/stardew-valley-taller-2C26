@@ -534,6 +534,27 @@ void InputHandler::handle_right_click(const SDL_Event& event) {
                                .target_id = static_cast<uint16_t>(entities.at(*furniture).id)});
 }
 
+bool InputHandler::handle_world_map_key(const SDL_Event &event) {
+    if (writing_chat  || event.type != SDL_KEYDOWN)
+        return false;
+    const SDL_Keycode key = event.key.keysym.sym;
+    if (game_state.is_world_map_open()) {
+        if (key == SDLK_m || key == SDLK_ESCAPE) {
+            game_state.close_world_map();
+            outgoing.push(OperationDTO{.domain = MAP, .action = CLOSE_WORLD_MAP});
+        }
+        return true;
+    }
+    if (key == SDLK_m && event.key.repeat == 0) {
+        held_movement_keys.clear();
+        game_state.toggle_world_map();
+        outgoing.push(OperationDTO{.domain = MAP, .action = OPEN_WORLD_MAP});
+        return true;
+    }
+    return false;
+}
+
+
 std::pair<int, int> InputHandler::to_world(const EntityRender& player, int screen_x,
                                            int screen_y) const {
     const int logical_width = static_cast<int>(WINDOW_WIDTH / CAMERA_ZOOM);
@@ -599,7 +620,8 @@ void InputHandler::poll_events() {
     while (SDL_PollEvent(&event)) {
         if (event.type == SDL_QUIT) {
             is_running = false;
-        } else if (event.type == SDL_KEYDOWN || event.type == SDL_TEXTINPUT) {
+        } else if (handle_world_map_key(event)) {
+        }else if (event.type == SDL_KEYDOWN || event.type == SDL_TEXTINPUT) {
             handle_keydown(event);
         } else if (event.type == SDL_KEYUP) {
             release_movement_key(event.key.keysym.sym);
