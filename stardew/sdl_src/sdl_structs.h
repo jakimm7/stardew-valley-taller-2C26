@@ -30,12 +30,19 @@ struct GameTime {
     uint8_t minute = 0;
 };
 
+struct CatalogHitbox {
+    SDL2pp::Rect area;
+    CatalogEntryDTO entry;
+};
+
 struct MerchantDialog {
     uint16_t id = 0;
     std::string name;
     std::string greeting;
     std::vector<std::string> commands;
     std::optional<std::string> catalog = std::nullopt;
+    std::vector<CatalogEntryDTO> catalog_entries = {};
+    std::vector<CatalogHitbox> catalog_hitboxes = {};
     int catalog_scroll = 0;
     int catalog_scroll_max = 0;
 };

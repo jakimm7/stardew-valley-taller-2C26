@@ -240,7 +240,19 @@ constexpr int MERCHANT_DIALOG_HEIGHT = 360;
 constexpr int MERCHANT_DIALOG_PADDING = 24;
 constexpr int MERCHANT_DIALOG_LINE_HEIGHT = 28;
 constexpr int MERCHANT_CATALOG_Y = MERCHANT_DIALOG_Y + MERCHANT_DIALOG_HEIGHT + 8;
-constexpr int MERCHANT_SUBCATALOG_HEIGHT = 100;
+constexpr int MERCHANT_SUBCATALOG_HEIGHT = 124;
+constexpr int MERCHANT_CATALOG_PADDING = 12;
+constexpr int MERCHANT_CATALOG_TITLE_WIDTH = 96;
+constexpr int MERCHANT_CATALOG_ROW_HEIGHT = 32;
+constexpr int MERCHANT_CATALOG_ENTRY_GAP = 28;
+constexpr int MERCHANT_CATALOG_ICON_SIZE = 28;
+constexpr int MERCHANT_CATALOG_COIN_SIZE = 18;
+constexpr int MERCHANT_CATALOG_GAP = 6;
+constexpr char MERCHANT_CATALOG_SELLS_TITLE[] = "Vendo:";
+constexpr char MERCHANT_CATALOG_BUYS_TITLE[] = "Compro:";
+constexpr char CATALOG_BUY_COMMAND[] = "/comprar";
+constexpr char CATALOG_SELL_COMMAND[] = "/vender";
+constexpr char PATH_COIN[] = "assets/img/Caverns/items and trap_animation/coin/coin_1.png";
 constexpr int MERCHANT_DIALOG_COMMAND_X = MERCHANT_DIALOG_X + MERCHANT_DIALOG_PADDING;
 constexpr int MERCHANT_DIALOG_COMMAND_Y = MERCHANT_DIALOG_Y + 150;
 constexpr int MERCHANT_DIALOG_COMMAND_WIDTH = 470;
@@ -251,6 +263,11 @@ constexpr SDL_Color TEXT_COLOR = {255, 255, 255, 255};
 
 // Ruta del cursor
 constexpr char NORMAL_CURSOR_PATH[] = "assets/img/Cursor/normal.png";
+constexpr int NORMAL_CURSOR_HOT_X = 0;
+constexpr int NORMAL_CURSOR_HOT_Y = 0;
+constexpr char HAND_CURSOR_PATH[] = "assets/img/Cursor/hand.png";
+constexpr int HAND_CURSOR_HOT_X = 5;
+constexpr int HAND_CURSOR_HOT_Y = 0;
 
 // Recorte para la barra de inventario
 constexpr char INVENTORY_BAR[] = "assets/img/Inventory/inventory_bar.png";
@@ -359,6 +376,8 @@ constexpr char PATH_COW[] = "assets/img/Farm/Animals/Female Cow Brown.png";
 constexpr char PATH_CHICKEN[] = "assets/img/Farm/Animals/Chicken Blonde Green.png";
 constexpr int COW_FRAME_SIZE = 32;
 constexpr int CHICKEN_FRAME_SIZE = 16;
+constexpr int COW_ICON_SRC[] = {3, 10, 22, 22};
+constexpr int CHICKEN_ICON_SRC[] = {0, 0, 16, 16};
 constexpr int ANIMAL_DRAW_SCALE = 2;  // gallinas
 constexpr int COW_DRAW_SCALE = 3;     // mas o menos del alto del jugador
 constexpr int ANIMAL_FRAMES = 4;
