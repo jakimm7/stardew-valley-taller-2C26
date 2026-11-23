@@ -154,6 +154,12 @@ constexpr uint8_t TRAP_ACTIVE = 1;
 constexpr uint8_t ANIMAL_COW = 0;
 constexpr uint8_t ANIMAL_CHICKEN = 1;
 
+constexpr uint8_t CATALOG_ITEM = 0;
+constexpr uint8_t CATALOG_ANIMAL = 1;
+
+constexpr uint8_t CATALOG_SELLS = 0;
+constexpr uint8_t CATALOG_BUYS = 1;
+
 // Tipos de mineral
 constexpr uint8_t MINERAL_COAL = 0;
 constexpr uint8_t MINERAL_LAPISLAZULI = 1;
