@@ -7,9 +7,8 @@ using namespace MapConstants;
 using namespace Protocol_constants;
 
 FlamethrowerTrap::FlamethrowerTrap(uint16_t id, uint8_t zone, uint16_t x, uint16_t y,
-                                   const TrapStats& stats, int phase, uint8_t direction,
-                                   uint16_t range_tiles):
-        Trap(id, zone, x, y, stats, phase), direction(direction), range_tiles(range_tiles) {}
+                                   const TrapStats& stats, uint8_t direction, uint16_t range_tiles):
+        Trap(id, zone, x, y, stats), direction(direction), range_tiles(range_tiles) {}
 
 bool FlamethrowerTrap::covers(uint16_t px, uint16_t py) const {
     const int dx = px / TILE_SIZE - tile_x();
@@ -27,5 +26,6 @@ uint8_t FlamethrowerTrap::kind() const { return TRAP_FLAMETHROWER; }
 EntityDTO FlamethrowerTrap::to_entity_dto() const {
     EntityDTO ent = Trap::to_entity_dto();
     ent.direction = direction;
+    ent.width = static_cast<uint16_t>(range_tiles * TILE_SIZE);
     return ent;
 }

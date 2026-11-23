@@ -6,13 +6,13 @@
 using namespace MapConstants;
 using namespace Protocol_constants;
 
-Trap::Trap(uint16_t id, uint8_t zone, uint16_t x, uint16_t y, const TrapStats& stats, int phase):
+Trap::Trap(uint16_t id, uint8_t zone, uint16_t x, uint16_t y, const TrapStats& stats):
         id(id),
         zone(zone),
         damage(stats.damage),
         period_ticks(stats.period_ticks),
         active_ticks(stats.active_ticks),
-        elapsed(phase % stats.period_ticks),
+        elapsed(0),
         x(x),
         y(y) {}
 

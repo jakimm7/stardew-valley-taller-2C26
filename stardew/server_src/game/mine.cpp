@@ -28,7 +28,7 @@ void Mine::refresh_levels(const std::map<uint16_t, Player>& players, std::mt1993
                              enemies);
             rock_spawner.populate(map.get_zone(zone), zone, static_cast<int>(depth), next_rock_id,
                                   rng, rocks);
-            trap_spawner.populate(map.get_zone(zone), zone, next_trap_id, rng, traps);
+            trap_spawner.populate(map.get_zone(zone), zone, next_trap_id, traps);
             populated_levels.insert(zone);
         } else if (!occupied && populated_levels.erase(zone) > 0) {
             std::erase_if(enemies, [zone](const auto& enemy) { return enemy->get_zone() == zone; });
@@ -124,7 +124,7 @@ void Mine::update_traps(int ticks, std::map<uint16_t, Player>& players) {
         for (auto& [id, player]: players) {
             if (player.get_zone() != trap->get_zone() || player.is_unconscious() ||
                 !trap->try_hit(id, player.get_x() + PLAYER_WIDTH / 2,
-                               player.get_y() + PLAYER_HEIGHT / 2))
+                               player.get_y() + PLAYER_HEIGHT - 1))
                 continue;
             player.decrease_hp(trap->get_damage());
             hurt_players.insert(id);

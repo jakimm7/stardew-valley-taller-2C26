@@ -10,7 +10,7 @@ private:
 
 public:
     FlamethrowerTrap(uint16_t id, uint8_t zone, uint16_t x, uint16_t y, const TrapStats& stats,
-                     int phase, uint8_t direction, uint16_t range_tiles);
+                     uint8_t direction, uint16_t range_tiles);
 
     bool covers(uint16_t px, uint16_t py) const override;
     uint8_t kind() const override;

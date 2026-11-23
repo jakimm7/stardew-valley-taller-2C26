@@ -71,6 +71,8 @@ private:
 
     void render_rock(const EntityRender& rock, const SDL2pp::Rect& camera);
     void render_flame(const EntityRender& flame, const SDL2pp::Rect& camera);
+    void render_spikes(const EntityRender& trap, const SDL2pp::Rect& camera);
+    void render_flamethrower(const EntityRender& trap, const SDL2pp::Rect& camera);
 
 public:
     CameraRenderer(SDL2pp::Renderer& renderer, TextureManager& texture_manager,

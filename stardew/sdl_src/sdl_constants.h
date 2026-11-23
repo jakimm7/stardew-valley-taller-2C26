@@ -20,6 +20,7 @@ constexpr int ANIMAL_RENDER_ID_OFFSET = 6000;
 constexpr int ROCK_RENDER_ID_OFFSET = 7000;
 constexpr int FURNITURE_RENDER_ID_OFFSET = 8000;
 constexpr int FLAME_RENDER_ID_OFFSET = 9000;
+constexpr int TRAP_RENDER_ID_OFFSET = 10000;
 
 constexpr uint8_t SOIL_COLOR_R = 110;
 constexpr uint8_t SOIL_COLOR_G = 70;
@@ -287,6 +288,18 @@ constexpr char FLAME_SPRITE_PATH[] = "assets/img/Caverns/Enemies/Skull/fire/fire
 constexpr int FLAME_DRAW_SIZE = 24;
 constexpr Uint8 GREEN_FLAME_TINT_RED = 90;
 constexpr Uint8 GREEN_FLAME_TINT_BLUE = 90;
+constexpr char MAP_TRAP_PREFIX[] = "trap_";
+constexpr char PATH_SPIKES_IDLE[] = "assets/img/Caverns/items and trap_animation/peaks/peaks_3.png";
+constexpr char PATH_SPIKES_ACTIVE[] =
+        "assets/img/Caverns/items and trap_animation/peaks/peaks_1.png";
+constexpr char PATH_FLAMETHROWER_VERTICAL[] =
+        "assets/img/Caverns/items and trap_animation/flamethrower/flamethrower_1_";
+constexpr char PATH_FLAMETHROWER_HORIZONTAL[] =
+        "assets/img/Caverns/items and trap_animation/flamethrower/flamethrower_2_";
+constexpr int FLAMETHROWER_IDLE_FRAME = 4;
+constexpr int FLAMETHROWER_FIRST_FIRE_FRAME = 1;
+constexpr int FLAMETHROWER_FIRE_FRAMES = 2;
+constexpr int FLAMETHROWER_FRAME_MS = 120;
 constexpr int VAMPIRE_DEATH_FRAME_SIZE = 32;
 constexpr int VAMPIRE_DEATH_FRAME_LAST_X = 416;
 constexpr int VAMPIRE_DEATH_DRAW_SCALE = 2;

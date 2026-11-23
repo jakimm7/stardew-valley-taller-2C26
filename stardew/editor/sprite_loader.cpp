@@ -10,6 +10,7 @@
 #include <QColor>
 #include <QDebug>
 #include <QImage>
+#include <QTransform>
 
 SpriteLoader::SpriteLoader(QString assets_dir) : assets_dir(std::move(assets_dir)) {}
 
@@ -30,7 +31,12 @@ QPixmap SpriteLoader::crop(const SpriteRef& sprite, const Rgb& fallback) {
     if (!sprite.sheet.empty() && sprite.w > 0 && sprite.h > 0) {
         const QPixmap& source = sheet(sprite.sheet);
         if (!source.isNull()) {
-            return source.copy(sprite.x, sprite.y, sprite.w, sprite.h);
+            const QPixmap piece = source.copy(sprite.x, sprite.y, sprite.w, sprite.h);
+            if (!sprite.flip_x && !sprite.flip_y) {
+                return piece;
+            }
+            return piece.transformed(
+                    QTransform::fromScale(sprite.flip_x ? -1 : 1, sprite.flip_y ? -1 : 1));
         }
     }
     QPixmap square(std::max(16, sprite.w), std::max(16, sprite.h));

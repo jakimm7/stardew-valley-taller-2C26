@@ -24,7 +24,7 @@ protected:
     int tile_y() const;
 
 public:
-    Trap(uint16_t id, uint8_t zone, uint16_t x, uint16_t y, const TrapStats& stats, int phase);
+    Trap(uint16_t id, uint8_t zone, uint16_t x, uint16_t y, const TrapStats& stats);
     virtual ~Trap() = default;
 
     bool advance(int ticks);
