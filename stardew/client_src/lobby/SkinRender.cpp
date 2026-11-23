@@ -14,14 +14,13 @@ using namespace Protocol_constants;
 using namespace SkinCatalog;
 
 namespace {
-    template <typename Arr>
-    const auto& pick(const Arr& options, uint16_t id) {
-        return options[id < options.size() ? id : 0];
-    }
-
     QPixmap recolorSleeves(const QPixmap& arms, const QImage& shirts, int sx, int sy) {
-        const QRgb from[3] = {qRgb(142,31,12), qRgb(112, 23, 24), qRgb(74, 12, 6)};
-        const QRgb to[3] = {shirts.pixel(sx, sy + 2), shirts.pixel(sx, sy + 3), shirts.pixel(sx, sy + 4)};
+        QRgb from[3];
+        QRgb to[3];
+        for (int k = 0; k < 3; ++k) {
+            from[k] = qRgb(SLEEVE_COLORS[k][0], SLEEVE_COLORS[k][1], SLEEVE_COLORS[k][2]);
+            to[k] = shirts.pixel(sx, sy + SLEEVE_FIRST_ROW + k);
+        }
 
         QImage img = arms.toImage().convertToFormat(QImage::Format_ARGB32);
         for (int y = 0; y < img.height(); ++y) {
@@ -102,10 +101,9 @@ QPixmap SkinRender::render(const LayerArray& ids) {
     const auto& body = pick(SkinCatalog::BODIES, ids[LAYER_BODY]);
     const int dy = body.female ? FEMALE_DY : 0;
 
-    constexpr int SHIRT_COLS = 16;
     const auto shirt_idx = pick(SHIRTS, ids[LAYER_SHIRT]);
     const int sx = (shirt_idx % SHIRT_COLS) * 8;
-    const int sy = (shirt_idx / SHIRT_COLS) * 32;
+    const int sy = (shirt_idx / SHIRT_COLS) * SHIRT_BLOCK_H;
 
     // 1. Cuerpo (con la cara)
     if (!base_sheet.isNull() && body.x + 16 <= base_sheet.width() && body.y + 32 <= base_sheet.height()) {
@@ -115,8 +113,8 @@ QPixmap SkinRender::render(const LayerArray& ids) {
     // 2. Pantalon
     if (!pants_sheet.isNull()) {
         const auto& p = pick(PANTS, ids[LAYER_PANTS]);
-        const int px = (p.index % 10) * 192;
-        const int py = (p.index / 10) * 688;
+        const int px = (p.index % PANTS_COLS) * PANTS_BLOCK_W;
+        const int py = (p.index / PANTS_COLS) * PANTS_BLOCK_H;
 
         if (px + 16 <= pants_sheet.width() && py + 32 <= pants_sheet.height()) {
             QPixmap pants_pix = pants_sheet.copy(px, py, 16, 32);
@@ -143,10 +141,9 @@ QPixmap SkinRender::render(const LayerArray& ids) {
     }
 
     if (!acc_sheet.isNull() && ids[LAYER_ACCESSORY] > 0) {
-        constexpr int ACC_COLS = 8;
         const auto index = pick(ACCESSORIES, ids[LAYER_ACCESSORY] - 1);
-        const int ax = (index % ACC_COLS) * 16;
-        const int ay = (index / ACC_COLS) * 32;
+        const int ax = (index % ACCESSORY_COLS) * 16;
+        const int ay = (index / ACCESSORY_COLS) * ACCESSORY_BLOCK_H;
 
         if (ax + 16 <= acc_sheet.width() && ay + 16 <= acc_sheet.height()) {
             QPixmap acc_pix = acc_sheet.copy(ax, ay, 16, 16);
@@ -158,10 +155,9 @@ QPixmap SkinRender::render(const LayerArray& ids) {
     }
 
     if (!hair_sheet.isNull()) {
-        constexpr int HAIR_COLS = 16;
         const auto hair_idx = pick(HAIRS, ids[LAYER_HAIR]);
         const int hx = (hair_idx % HAIR_COLS) * 16;
-        const int hy = (hair_idx / HAIR_COLS) * 96;
+        const int hy = (hair_idx / HAIR_COLS) * HAIR_BLOCK_H;
 
         if (hx + 16 <= hair_sheet.width() && hy + 32 <= hair_sheet.height()) {
             QPixmap hair_pix = tinted(hair_sheet.copy(hx, hy, 16, 32), HAIR_COLOR);
@@ -170,10 +166,9 @@ QPixmap SkinRender::render(const LayerArray& ids) {
     }
 
     if (!hat_sheet.isNull() && ids[LAYER_HAT] > 0) {
-        constexpr int HAT_COLS = 12;
         const auto hat_idx = pick(HATS, ids[LAYER_HAT] - 1);
         const int tx = (hat_idx % HAT_COLS) * 20;
-        const int ty = (hat_idx / HAT_COLS) * 80;
+        const int ty = (hat_idx / HAT_COLS) * HAT_BLOCK_H;
 
         if (tx + 20 <= hat_sheet.width() && ty + 20 <= hat_sheet.height()) {
             painter.drawPixmap(OX + HAT_X, OY + HAT_Y + dy,

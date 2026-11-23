@@ -7,8 +7,11 @@
 
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 
+// Catalogo de la skin del jugador: que opciones hay de cada capa (cuerpo, pantalon, remera,
+// accesorio, pelo y sombrero), como se ubican en las hojas y con que colores se tiñen.
 namespace SkinCatalog {
 
     struct BodyOption { int x; int y; bool female; };
@@ -34,6 +37,12 @@ namespace SkinCatalog {
         0, 1, 2, 4, 5, 19, 20, 6, 8, 10, 13, 15, 17, 24
     };
 
+    // Opcion `id` de una lista del catalogo; si se pasa de rango, la primera.
+    template <typename T, size_t N>
+    constexpr const T& pick(const std::array<T, N>& options, uint16_t id) {
+        return options[id < N ? id : 0];
+    }
+
     constexpr bool accessory_uses_hair_color(uint16_t index) {
         return index <= 5 || index == 11 || (index >= 19 && index <= 21);
     }
@@ -43,6 +52,18 @@ namespace SkinCatalog {
     constexpr int HAT_X = -2, HAT_Y = -4;
     constexpr int ARMS_DX = 96;
     constexpr int FEMALE_DY = 1;
+
+    // Geometria de las hojas (en pixeles de la hoja)
+    constexpr int PANTS_COLS = 10, PANTS_BLOCK_W = 192, PANTS_BLOCK_H = 688;
+    constexpr int SHIRT_COLS = 16, SHIRT_BLOCK_H = 32;  // cada remera: 8x8 por direccion
+    constexpr int ACCESSORY_COLS = 8, ACCESSORY_BLOCK_H = 32;
+    constexpr int HAIR_COLS = 16, HAIR_BLOCK_H = 96;
+    constexpr int HAT_COLS = 12, HAT_BLOCK_H = 80;
+
+    // Las mangas vienen pintadas en los brazos de "Farmer Base" con estos 3 rojos comodin; se
+    // reemplazan por los colores de la remera (filas 2 a 4 de su primera columna).
+    constexpr uint8_t SLEEVE_COLORS[3][3] = {{142, 31, 12}, {112, 23, 24}, {74, 12, 6}};
+    constexpr int SLEEVE_FIRST_ROW = 2;
 
     constexpr uint8_t HAIR_COLOR[3] = {120, 70, 30};
     constexpr uint8_t PANTS_COLOR[3] = {60, 90, 160};

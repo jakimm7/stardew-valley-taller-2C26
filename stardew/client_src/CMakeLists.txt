@@ -40,7 +40,6 @@ target_sources(taller_client PRIVATE
         lobby/character_customizer_widget.h
         lobby/menu_background.h
         lobby/lobby_theme.h
-        lobby/skin_catalog.h
         client.h
         ../sdl_src/renders/ui_renderer.h
         ../sdl_src/sdl_wrappers/game.h
