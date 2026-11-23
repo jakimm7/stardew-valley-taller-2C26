@@ -59,6 +59,8 @@ void GameLoop::run() {
         }
     } catch (const ClosedQueue&) {
         // La partida se cerró
+    } catch (const std::exception& e) {
+        std::cerr << "Game loop: " << e.what() << "\n";
     }
 
     WorldSave final_save = world.build_save();
