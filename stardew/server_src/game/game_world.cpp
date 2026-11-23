@@ -205,6 +205,9 @@ bool GameWorld::apply_cheat(uint16_t player_id, const OperationDTO& dto) {
         case ADD_GOLD:
             player.add_gold(dto.cheat_amount);
             return true;
+        case REMOVE_GOLD:
+            player.remove_gold(dto.cheat_amount);
+            return true;
         case COMPLETE_BUNDLE:
             return cheat_complete_bundle(dto.sub_action);
         case COMPLETE_ALL_BUNDLES:

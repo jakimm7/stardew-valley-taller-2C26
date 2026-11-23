@@ -207,7 +207,7 @@ Settings_SD::Settings_SD(Protocol& protocol): ServerDeserializer(protocol) {
 }
 
 Cheats_SD::Cheats_SD(Protocol& protocol): ServerDeserializer(protocol) {
-    for (uint8_t action: {SET_HP, SET_ENERGY, ADD_GOLD}) {
+    for (uint8_t action: {SET_HP, SET_ENERGY, ADD_GOLD, REMOVE_GOLD}) {
         this->actionDispatcher[action] = [this, action]() {
             return OperationDTO{.domain = CHEAT, .action = action, .cheat_amount = this->protocol.receive_uint16()};
         };
