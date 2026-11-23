@@ -82,6 +82,8 @@ private:
     void render_spikes(const EntityRender& trap, const SDL2pp::Rect& camera);
     void render_flamethrower(const EntityRender& trap, const SDL2pp::Rect& camera);
 
+    void render_camera_filter();
+
 public:
     CameraRenderer(SDL2pp::Renderer& renderer, TextureManager& texture_manager,
                    GameState& game_state, int id, const WorldMap& world_map);

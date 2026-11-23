@@ -49,7 +49,7 @@ void EndgameRenderer::render() {
     const int x = panel.x + PANEL_PADDING_ENDGAME;
     const int width = panel.w - 2 * PANEL_PADDING_ENDGAME;
     int y = panel.y + 35;
-    y += draw_text(title_font, "Haz completado el juego!", x, y, width, DONE_COLOR, true) + 14;
+    y += draw_text(title_font, "Has completado el juego!", x, y, width, DONE_COLOR, true) + 14;
 
     const int content_top = y;
     const int content_bottom =
