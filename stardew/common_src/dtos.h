@@ -17,8 +17,9 @@ struct OperationDTO {
     uint8_t action = 0;
     uint8_t sub_action = 0;
     uint16_t target_id = 0;
-    uint16_t sub_target_id = 0;  // CHEST: id del cofre. PARCEL/cultivar: slot de la semilla
-    uint8_t moved_quantity = 0;  // CHEST: unidades a mover
+    uint16_t sub_target_id = 0;
+    uint8_t moved_quantity = 0;
+    uint16_t cheat_amount = 0;
     uint16_t pos_x = 0;          // INVENTORY/mueble
     uint16_t pos_y = 0;          // INVENTORY/mueble
     std::string game_name = "";
@@ -78,6 +79,15 @@ struct LootDTO {
     uint16_t pos_y = 0;
 };
 
+struct PlayerLocationDTO {
+    uint16_t player_id = 0;
+    uint8_t zone = 0;
+    uint16_t pos_x = 0;
+    uint16_t pos_y = 0;
+    std::string name;
+    std::vector<SkinLayerDTO> skin;
+};
+
 struct ServerResponseDTO {
     uint8_t domain = 0;
     uint8_t action = 0;
@@ -107,6 +117,7 @@ struct ServerResponseDTO {
     std::vector<InventorySlotDTO> chest_items = {};  // INTERACT/CHEST: contenido del cofre
     std::vector<LootDTO> loot = {};       // SERVER_IMPULSE/LOOT_UPDATE: todo el loot de la zona
     std::vector<SkinLayerDTO> skin = {};  // muchas capas (layer) de skin hacen a la skin
+    std::vector<PlayerLocationDTO> locations = {};
     std::string map_data = "";            // SESSION_ADMIN: TOML del mapa de la partida
 };
 

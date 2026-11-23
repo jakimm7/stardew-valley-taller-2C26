@@ -17,13 +17,13 @@
 class ServerReceiver: public Thread {
 private:
     ServerProtocol& protocol;
-    Queue<ServerResponseDTO>& responses_queue;
+    Queue<ServerResponseDTO>& outgoing;
     ReceiverHandler handler;
     const uint16_t client_id;
 
 public:
     ServerReceiver(ServerProtocol& protocol, GamesManager& games,
-                   Queue<ServerResponseDTO>& responses_queue, uint16_t client_id);
+                   Queue<ServerResponseDTO>& outgoing, uint16_t client_id);
 
     ServerReceiver(const ServerReceiver&) = delete;
     ServerReceiver& operator=(const ServerReceiver&) = delete;

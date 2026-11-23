@@ -176,6 +176,14 @@ TEST_F(GiftExchangeTest, HayQueEstarCercaYEnLaMismaZona) {
     EXPECT_EQ(act(GIVER, GIFT_OFFER, RECEIVER, POTATO_SLOT)[0].response.status, STATUS_ERROR);
 }
 
+TEST_F(GiftExchangeTest, LlegaARegalarSoloCercaYEnLaMismaZona) {
+    EXPECT_TRUE(gifts.can_reach(players.at(GIVER), players.at(RECEIVER)));
+    players.at(RECEIVER).change_zone(0, 400, 100);
+    EXPECT_FALSE(gifts.can_reach(players.at(GIVER), players.at(RECEIVER)));
+    players.at(RECEIVER).change_zone(1, 140, 100);
+    EXPECT_FALSE(gifts.can_reach(players.at(GIVER), players.at(RECEIVER)));
+}
+
 TEST_F(GiftExchangeTest, NoSePuedeRegalarAUnoMismoNiAAlguienDesconectado) {
     EXPECT_EQ(act(GIVER, GIFT_OFFER, GIVER, POTATO_SLOT)[0].response.status, STATUS_ERROR);
     EXPECT_EQ(act(GIVER, GIFT_OFFER, 99, POTATO_SLOT)[0].response.status, STATUS_ERROR);

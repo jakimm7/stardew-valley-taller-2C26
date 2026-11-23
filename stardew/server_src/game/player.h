@@ -6,6 +6,7 @@
 #include <optional>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "../../common_src/dtos.h"
 #include "model/furniture/bed.h"
@@ -41,15 +42,19 @@ public:
     Player(uint16_t id, const PlayerSave& save, uint8_t initial_zone, uint16_t x, uint16_t y,
            uint16_t max_hp, uint16_t max_energy);
 
-    void move(uint8_t new_direction, uint16_t step);
+    void move(uint8_t new_direction, uint16_t step, uint8_t exhausted_percent);
     void clamp_position(int zone_width, int zone_height);
+    void place_at(uint16_t x, uint16_t y);
     void change_zone(uint8_t new_zone, uint16_t spawn_x, uint16_t spawn_y);
 
     ServerResponseDTO build_movement_dto() const;
     ServerResponseDTO build_stats_dto() const;
+    ServerResponseDTO build_inventory_dto() const;
     EntityDTO to_entity_dto() const;
 
+    uint16_t get_id() const { return id; }
     const std::string& get_name() const { return name; }
+    const std::vector<SkinLayerDTO>& get_skin() const { return skin; }
     uint8_t get_zone() const { return current_zone; }
     uint8_t get_direction() const { return direction; }
     uint16_t get_x() const { return pos_x; }
@@ -58,23 +63,31 @@ public:
     uint16_t get_energy() const { return energy; }
     uint16_t get_gold() const { return gold; }
     std::pair<int, int> facing_tile() const;
+    std::vector<std::pair<int, int>> reach_tiles() const;
+    std::pair<int, int> closest_body_point(int y) const;
     const Inventory& get_inventory() const;
     Inventory& get_inventory() { return inventory; }
     std::optional<Item> get_item(size_t slot) const;
     bool remove_item(size_t slot, uint8_t quantity);
+    bool add_item(size_t slot, uint8_t quality, uint8_t quantity);
     std::vector<InventorySlotDTO> inventory_to_dto() const;
 
     void add_gold(uint16_t amount);
     bool spend_gold(uint16_t amount);
+    void remove_gold(uint16_t amount);
+    void set_hp(uint16_t value);
+    void set_energy(uint16_t value);
 
     void spend_energy(uint16_t amount);
     void decrease_hp(uint16_t damage);
-    bool is_exhausted() const;
-    bool is_badly_hurt() const;
+    bool is_exhausted(uint8_t percent) const;
+    bool is_badly_hurt(uint8_t percent) const;
     bool is_unconscious() const;
+    void boost_max_stats(uint8_t percent);
     void restore_full();
     void restore_half();
     bool is_sleeping_right_now() const;
+    bool is_on(const Bed& bed) const;
     bool sleep(const Bed& bed);
     void wake_up();
     void start_moving(uint8_t dir);

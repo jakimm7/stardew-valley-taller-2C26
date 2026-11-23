@@ -37,12 +37,15 @@ void DtoCodec::send_entities(const std::vector<EntityDTO>& entities, bool with_s
         protocol.send_uint8(entity.type);
         protocol.send_uint16(entity.pos_x);
         protocol.send_uint16(entity.pos_y);
-        if (entity.type == ENTITY_TYPE_BED) {
+        if (entity.type == ENTITY_TYPE_BED || entity.type == ENTITY_TYPE_FURNITURE ||
+            entity.type == ENTITY_TYPE_TRAP) {
             protocol.send_uint16(entity.width);
             protocol.send_uint16(entity.height);
         }
         if (entity.type == ENTITY_TYPE_MONSTER || entity.type == ENTITY_TYPE_SOIL ||
-            entity.type == ENTITY_TYPE_ANIMAL || entity.type == ENTITY_TYPE_ROCK)
+            entity.type == ENTITY_TYPE_ANIMAL || entity.type == ENTITY_TYPE_ROCK ||
+            entity.type == ENTITY_TYPE_FURNITURE || entity.type == ENTITY_TYPE_FLAME ||
+            entity.type == ENTITY_TYPE_TRAP)
             protocol.send_uint8(entity.kind);
         if (entity.type == ENTITY_TYPE_SOIL)
             protocol.send_uint8(entity.watered ? 1 : 0);
@@ -72,12 +75,15 @@ std::vector<EntityDTO> DtoCodec::receive_entities(bool with_skin) {
         entity.type = protocol.receive_uint8();
         entity.pos_x = protocol.receive_uint16();
         entity.pos_y = protocol.receive_uint16();
-        if (entity.type == ENTITY_TYPE_BED) {
+        if (entity.type == ENTITY_TYPE_BED || entity.type == ENTITY_TYPE_FURNITURE ||
+            entity.type == ENTITY_TYPE_TRAP) {
             entity.width = protocol.receive_uint16();
             entity.height = protocol.receive_uint16();
         }
         if (entity.type == ENTITY_TYPE_MONSTER || entity.type == ENTITY_TYPE_SOIL ||
-            entity.type == ENTITY_TYPE_ANIMAL || entity.type == ENTITY_TYPE_ROCK)
+            entity.type == ENTITY_TYPE_ANIMAL || entity.type == ENTITY_TYPE_ROCK ||
+            entity.type == ENTITY_TYPE_FURNITURE || entity.type == ENTITY_TYPE_FLAME ||
+            entity.type == ENTITY_TYPE_TRAP)
             entity.kind = protocol.receive_uint8();
         if (entity.type == ENTITY_TYPE_SOIL)
             entity.watered = protocol.receive_uint8() != 0;
@@ -202,4 +208,33 @@ std::vector<GameInfoDTO> DtoCodec::receive_games() {
                                     .is_multiplayer = is_multiplayer});
     }
     return games;
+}
+
+void DtoCodec::send_locations(const std::vector<PlayerLocationDTO> &locations) {
+    protocol.send_uint16(static_cast<uint16_t>(locations.size()));
+    for (const auto& location: locations) {
+        protocol.send_uint16(location.player_id);
+        protocol.send_uint8(location.zone);
+        protocol.send_uint16(location.pos_x);
+        protocol.send_uint16(location.pos_y);
+        protocol.send_string(location.name);
+        send_skin(location.skin);
+    }
+}
+
+std::vector<PlayerLocationDTO> DtoCodec::receive_locations() {
+    const uint16_t count = protocol.receive_uint16();
+    std::vector<PlayerLocationDTO> locations;
+    locations.reserve(count);
+    for (uint16_t i = 0; i < count; i++) {
+        PlayerLocationDTO location;
+        location.player_id = protocol.receive_uint16();
+        location.zone = protocol.receive_uint8();
+        location.pos_x = protocol.receive_uint16();
+        location.pos_y = protocol.receive_uint16();
+        location.name = protocol.receive_string();
+        location.skin = receive_skin();
+        locations.push_back(location);
+    }
+    return locations;
 }

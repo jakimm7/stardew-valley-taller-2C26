@@ -34,21 +34,17 @@ public:
 
     void till_soil(Player& player, ServerResponseDTO& response);
     void water_crop(Player& player, uint16_t minute, ServerResponseDTO& response);
+    bool water_all();
     void plant_seed(Player& player, uint16_t slot, uint16_t seed_type, ServerResponseDTO& response);
-    // Si el jugador tiene un cultivo maduro adelante, lo cosecha y devuelve true.
-    // Devuelve false si no hay nada para cosechar, para que el item haga su accion normal.
     bool try_harvest(Player& player, uint16_t minute, std::mt19937& rng,
                      ServerResponseDTO& response);
-    // Coloca el cofre del slot en la baldosa de adelante (solo en la granja).
     void place_chest(Player& player, uint16_t slot, ServerResponseDTO& response);
-    // INTERACT/CHEST: ver, guardar o sacar items de un cofre que el jugador tiene cerca.
+    bool is_area_free(int tile_x, int tile_y, int width, int height) const;
     ServerResponseDTO chest_action(Player& player, const OperationDTO& dto);
+    bool has_chest_near(const Player& player) const;
 
     uint16_t advance_day();
-    // Avanza el reloj de la granja a `minute` (minutos de hoy). Devuelve true si empezo una
-    // ventana de riego de algun cultivo, o sea que hay cultivos que vuelven a pedir agua.
     bool update_time(uint16_t minute);
-    // Cultivos que piden agua ahora.
     uint16_t thirsty_crops() const;
     std::vector<EntityDTO> to_entity_dtos() const;
     void save_to(WorldSave& save) const;

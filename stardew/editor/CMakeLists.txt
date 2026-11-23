@@ -8,12 +8,16 @@ set_target_properties(taller_editor PROPERTIES
 target_sources(taller_editor PRIVATE
         main.cpp
         editor_window.cpp
-        map_canvas.cpp
-        world_template.cpp
-
-        PUBLIC
         editor_window.h
+        footprint_sync.cpp
+        footprint_sync.h
+        map_canvas.cpp
         map_canvas.h
+        sprite_loader.cpp
+        sprite_loader.h
+        warp_generator.cpp
+        warp_generator.h
+        world_template.cpp
         world_template.h
 )
 

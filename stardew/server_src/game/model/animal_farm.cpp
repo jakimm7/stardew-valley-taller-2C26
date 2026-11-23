@@ -4,7 +4,6 @@
 
 #include "../../../common_src/map_constants.h"
 #include "../../../common_src/protocol_constants.h"
-
 #include "animals/chicken.h"
 #include "animals/cow.h"
 
@@ -19,8 +18,9 @@ AnimalFarm::AnimalFarm(const AnimalsConfig& config, const Zone& farm_zone):
         config(config), farm_zone(farm_zone) {}
 
 uint16_t AnimalFarm::count(uint8_t kind) const {
-    return static_cast<uint16_t>(std::count_if(animals.begin(), animals.end(),
-                                               [kind](const auto& a) { return a->get_kind() == kind; }));
+    return static_cast<uint16_t>(
+            std::count_if(animals.begin(), animals.end(),
+                          [kind](const auto& a) { return a->get_kind() == kind; }));
 }
 
 uint16_t AnimalFarm::max(uint8_t kind) const {
@@ -37,8 +37,9 @@ std::optional<std::pair<uint16_t, uint16_t>> AnimalFarm::random_free_position(
         const int tile_x = col(rng);
         const int tile_y = row(rng);
         if (farm_zone.is_walkable(tile_x, tile_y))
-            return std::make_pair(static_cast<uint16_t>(std::min<int>(tile_x * TILE_SIZE, MAX_POS_X)),
-                                  static_cast<uint16_t>(std::min<int>(tile_y * TILE_SIZE, MAX_POS_Y)));
+            return std::make_pair(
+                    static_cast<uint16_t>(std::min<int>(tile_x * TILE_SIZE, MAX_POS_X)),
+                    static_cast<uint16_t>(std::min<int>(tile_y * TILE_SIZE, MAX_POS_Y)));
     }
     return std::nullopt;
 }
@@ -80,7 +81,10 @@ uint16_t AnimalFarm::sell(uint8_t kind, uint16_t quantity) {
 }
 
 void AnimalFarm::update(int ticks, std::mt19937& rng) {
-    for (auto& animal: animals) animal->wander(ticks, rng, config);
+    auto can_stand = [this](int tile_x, int tile_y) {
+        return farm_zone.is_walkable(tile_x, tile_y);
+    };
+    for (auto& animal: animals) animal->wander(ticks, rng, config, can_stand);
 }
 
 AnimalsDayResult AnimalFarm::advance_day() {
@@ -98,12 +102,36 @@ AnimalsDayResult AnimalFarm::advance_day() {
     return result;
 }
 
+bool AnimalFarm::care_all() {
+    bool cared = false;
+    for (auto& animal: animals) {
+        if (animal->needs_care() && !animal->is_product_ready()) {
+            animal->make_ready();
+            cared = true;
+        }
+    }
+    changed |= cared;
+    return cared;
+}
+
+namespace {
+bool is_ready_cow_near(const Animal& animal, int px, int py, int range) {
+    return animal.needs_care() && animal.is_product_ready() && animal.is_near(px, py, range);
+}
+}  // namespace
+
 Animal* AnimalFarm::ready_cow_near(int px, int py, int range) {
     for (auto& animal: animals) {
-        if (animal->needs_care() && animal->is_product_ready() && animal->is_near(px, py, range))
+        if (is_ready_cow_near(*animal, px, py, range))
             return animal.get();
     }
     return nullptr;
+}
+
+bool AnimalFarm::has_ready_cow_near(int px, int py, int range) const {
+    return std::any_of(animals.begin(), animals.end(), [px, py, range](const auto& animal) {
+        return is_ready_cow_near(*animal, px, py, range);
+    });
 }
 
 std::vector<EntityDTO> AnimalFarm::to_entity_dtos() const {

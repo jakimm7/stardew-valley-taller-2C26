@@ -18,7 +18,7 @@ DialogueRenderer::DialogueRenderer(SDL2pp::Renderer& renderer, GameState& game_s
         texture_manager(texture_manager),
         sound_manager(sound_manager),
         video_settings(video_settings),
-        clock_font(CHAT_FONT_PATH, CLOCK_FONT_SIZE),
+        font(CHAT_FONT_PATH, CHAT_FONT_SIZE),
         menu_open(menu_open),
         sound_settings_open(sound_settings_open) {}
 
@@ -33,21 +33,19 @@ void DialogueRenderer::render_background_chat() const {
 }
 
 void DialogueRenderer::render_npc_name_and_greeting(auto merchant) const {
-    SDL2pp::Texture title(renderer, clock_font.RenderText_Blended(merchant->name, TITLE_COLOR));
+    SDL2pp::Texture title(renderer, font.RenderText_Blended(merchant->name, TITLE_COLOR));
     renderer.Copy(title, SDL2pp::NullOpt,
                   SDL2pp::Rect(MERCHANT_DIALOG_X + MERCHANT_DIALOG_PADDING,
                                MERCHANT_DIALOG_Y + MERCHANT_DIALOG_PADDING, title.GetWidth(),
                                title.GetHeight()));
 
-    SDL2pp::Texture greeting(renderer,
-                             clock_font.RenderText_Blended(merchant->greeting, TEXT_COLOR));
+    SDL2pp::Texture greeting(renderer, font.RenderText_Blended(merchant->greeting, TEXT_COLOR));
     renderer.Copy(greeting, SDL2pp::NullOpt,
                   SDL2pp::Rect(MERCHANT_DIALOG_X + MERCHANT_DIALOG_PADDING, MERCHANT_DIALOG_Y + 70,
                                greeting.GetWidth(), greeting.GetHeight()));
 }
 void DialogueRenderer::render_escape_text() const {
-    SDL2pp::Texture close_text(renderer,
-                               clock_font.RenderText_Blended("ESC para cerrar", TEXT_COLOR));
+    SDL2pp::Texture close_text(renderer, font.RenderText_Blended("ESC para cerrar", TEXT_COLOR));
     renderer.Copy(close_text, SDL2pp::NullOpt,
                   SDL2pp::Rect(MERCHANT_DIALOG_X + MERCHANT_DIALOG_PADDING,
                                MERCHANT_DIALOG_Y + MERCHANT_DIALOG_HEIGHT - 45,
@@ -63,8 +61,8 @@ void DialogueRenderer::render_merchant_commands(std::optional<MerchantDialog> me
         renderer.FillRect(SDL2pp::Rect(MERCHANT_DIALOG_COMMAND_X, command_y,
                                        MERCHANT_DIALOG_COMMAND_WIDTH,
                                        MERCHANT_DIALOG_COMMAND_HEIGHT));
-        SDL2pp::Texture command(
-                renderer, clock_font.RenderText_Blended(merchant->commands[index], TEXT_COLOR));
+        SDL2pp::Texture command(renderer,
+                                font.RenderText_Blended(merchant->commands[index], TEXT_COLOR));
         renderer.Copy(command, SDL2pp::NullOpt,
                       SDL2pp::Rect(MERCHANT_DIALOG_COMMAND_X + MERCHANT_DIALOG_PADDING,
                                    command_y + 5, command.GetWidth(), command.GetHeight()));
@@ -114,7 +112,7 @@ void DialogueRenderer::render_gift_offer(const GiftOffer& offer) const {
 
     auto draw_text = [this](const std::string& text, int x, int y, SDL_Color color) {
         SDL2pp::Surface surface(TTF_RenderUTF8_Blended_Wrapped(
-                clock_font.Get(), text.c_str(), color,
+                font.Get(), text.c_str(), color,
                 MERCHANT_DIALOG_WIDTH - 2 * MERCHANT_DIALOG_PADDING));
         SDL2pp::Texture texture(renderer, surface);
         renderer.Copy(texture, SDL2pp::NullOpt,
@@ -149,7 +147,6 @@ void DialogueRenderer::render_menu_options() const {
         renderer.SetDrawColor(74, 56, 61, 255);
         renderer.FillRect(
                 SDL2pp::Rect(MENU_OPTION_X, option_y, MENU_OPTION_WIDTH, MENU_OPTION_HEIGHT));
-        SDL2pp::Font font(CHAT_FONT_PATH, CLOCK_FONT_SIZE);
         SDL2pp::Texture option(renderer, font.RenderText_Blended(options[index], TEXT_COLOR));
         const int option_x = MENU_OPTION_X + (MENU_OPTION_WIDTH - option.GetWidth()) / 2;
         renderer.Copy(option, SDL2pp::NullOpt,
@@ -158,7 +155,7 @@ void DialogueRenderer::render_menu_options() const {
 }
 
 void DialogueRenderer::render_config_title() const {
-    SDL2pp::Texture title(renderer, clock_font.RenderText_Blended("Configuracion", TITLE_COLOR));
+    SDL2pp::Texture title(renderer, font.RenderText_Blended("Configuracion", TITLE_COLOR));
     renderer.Copy(title, SDL2pp::NullOpt,
                   SDL2pp::Rect(MENU_DIALOG_X + (MENU_DIALOG_WIDTH - title.GetWidth()) / 2,
                                MENU_DIALOG_Y + PAUSE_PADDING, title.GetWidth(), title.GetHeight()));
@@ -167,7 +164,7 @@ void DialogueRenderer::render_config_title() const {
 void DialogueRenderer::render_config_plus_minus(int x, int y, const std::string& label) const {
     renderer.SetDrawColor(74, 56, 61, 255);
     renderer.FillRect(SDL2pp::Rect(x, y, SOUND_BUTTON_WIDTH, SOUND_BUTTON_HEIGHT));
-    SDL2pp::Texture button(renderer, clock_font.RenderText_Blended(label, TEXT_COLOR));
+    SDL2pp::Texture button(renderer, font.RenderText_Blended(label, TEXT_COLOR));
     renderer.Copy(button, SDL2pp::NullOpt,
                   SDL2pp::Rect(x + (SOUND_BUTTON_WIDTH - button.GetWidth()) / 2,
                                y + (SOUND_BUTTON_HEIGHT - button.GetHeight()) / 2,
@@ -197,7 +194,7 @@ void DialogueRenderer::render_config_escape() const {
     renderer.SetDrawColor(74, 56, 61, 255);
     renderer.FillRect(
             SDL2pp::Rect(MENU_OPTION_X, SOUND_BACK_Y, MENU_OPTION_WIDTH, MENU_OPTION_HEIGHT));
-    SDL2pp::Texture back(renderer, clock_font.RenderText_Blended("Volver", TEXT_COLOR));
+    SDL2pp::Texture back(renderer, font.RenderText_Blended("Volver", TEXT_COLOR));
     renderer.Copy(back, SDL2pp::NullOpt,
                   SDL2pp::Rect(MENU_OPTION_X + (MENU_OPTION_WIDTH - back.GetWidth()) / 2,
                                SOUND_BACK_Y + 5, back.GetWidth(), back.GetHeight()));
@@ -205,7 +202,7 @@ void DialogueRenderer::render_config_escape() const {
 
 void DialogueRenderer::render_config_settings() const {
     auto draw_text = [this](const std::string& text, int x, int y, SDL_Color color) {
-        SDL2pp::Texture texture(renderer, clock_font.RenderText_Blended(text, color));
+        SDL2pp::Texture texture(renderer, font.RenderText_Blended(text, color));
         renderer.Copy(texture, SDL2pp::NullOpt,
                       SDL2pp::Rect(x, y, texture.GetWidth(), texture.GetHeight()));
     };
@@ -218,8 +215,7 @@ void DialogueRenderer::render_config_settings() const {
 void DialogueRenderer::render_menu() const {
     render_menu_background();
 
-    auto draw_centered_text = [this](const std::string& text, int y, int size, SDL_Color color) {
-        SDL2pp::Font font(CHAT_FONT_PATH, size);
+    auto draw_centered_text = [this](const std::string& text, int y, SDL_Color color) {
         SDL2pp::Texture texture(renderer, font.RenderText_Blended(text, color));
         const int x = MENU_DIALOG_X + (MENU_DIALOG_WIDTH - texture.GetWidth()) / 2;
         renderer.Copy(texture, SDL2pp::NullOpt,
@@ -233,13 +229,13 @@ void DialogueRenderer::render_menu() const {
 
     render_menu_options();
 
-    draw_centered_text(CONFIGURATION, PAUSE_POS_Y, PAUSE_SIZE, TITLE_COLOR);
+    draw_centered_text(CONFIGURATION, PAUSE_POS_Y, TITLE_COLOR);
 
     const std::string code = game_state.get_multiplayer_code();
     if (!code.empty())
-        draw_centered_text(MULTIPLAYER_CODE + code, MENU_DIALOG_Y + CODE_PADDING, CLOCK_FONT_SIZE,
-                           TITLE_COLOR);
+        draw_centered_text(MULTIPLAYER_CODE + code, MENU_DIALOG_Y + CODE_PADDING, TITLE_COLOR);
 }
+
 void DialogueRenderer::render() {
     const auto offer = game_state.get_gift_offer();
     if (offer)

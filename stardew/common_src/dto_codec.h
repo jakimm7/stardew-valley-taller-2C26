@@ -33,6 +33,9 @@ public:
 
     void send_games(const std::vector<GameInfoDTO>& games);
     std::vector<GameInfoDTO> receive_games();
+
+    void send_locations(const std::vector<PlayerLocationDTO>& locations);
+    std::vector<PlayerLocationDTO> receive_locations();
 };
 
 #endif

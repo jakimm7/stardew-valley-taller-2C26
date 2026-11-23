@@ -12,6 +12,8 @@
 #include "../../config/shop_config.h"
 #include "../player.h"
 
+#include "market_modifiers.h"
+
 class NPC {
 private:
     uint16_t id;
@@ -22,6 +24,7 @@ private:
     std::vector<std::string> commands;
     const MerchantShop& shop;
     const PricesConfig& prices;
+    const MarketModifiers& market;
     std::vector<ShopOffer> today_offers;  // lo que vende hoy: se sortea cada dia
 
     std::string catalog_text() const;
@@ -41,7 +44,8 @@ protected:
 
 public:
     NPC(uint16_t id, const std::string& name, uint16_t x, uint16_t y, const std::string& greeting,
-        std::vector<std::string> commands, const MerchantShop& shop, const PricesConfig& prices);
+        std::vector<std::string> commands, const MerchantShop& shop, const PricesConfig& prices,
+        const MarketModifiers& market);
     virtual ~NPC() = default;
 
     uint16_t get_id() const { return id; }

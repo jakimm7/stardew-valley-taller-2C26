@@ -1,5 +1,10 @@
 #include "chatParser.h"
 
+#include <algorithm>
+#include <cstdint>
+#include <map>
+#include <sstream>
+
 #include "../../common_src/protocol_constants.h"
 
 using namespace Protocol_constants;
@@ -23,13 +28,7 @@ std::optional<OperationDTO> chatParser::parse(const std::string& raw_line, std::
             };
         }
 
-        return OperationDTO{
-            .domain = CHAT,
-            .action = PLAYER_CHAT,
-            .sub_action = CHEAT,
-            .target_id = NONE_ID,
-            .message = std::move(content)
-        };
+        return parse_cheat(content);
     }
     if (raw_line[0] == '@') {
         size_t space_pos = raw_line.find(' ');
@@ -60,4 +59,47 @@ std::optional<OperationDTO> chatParser::parse(const std::string& raw_line, std::
         .target_id = NONE_ID,
         .message = raw_line
     };
+}
+
+// /vida N, /energia N, /oro N (negativo quita), /bundle N, /bundles, /nivel, /cultivos, /animales
+std::optional<OperationDTO> chatParser::parse_cheat(const std::string& command) {
+    static const std::map<std::string, uint8_t> without_amount = {
+            {"bundles", COMPLETE_ALL_BUNDLES},
+            {"nivel", COMPLETE_DUNGEON_LVL},
+            {"cultivos", CARE_ALL_CROPS},
+            {"animales", CARE_ALL_ANIMALS},
+    };
+    static const std::map<std::string, uint8_t> with_amount = {
+            {"vida", SET_HP},
+            {"energia", SET_ENERGY},
+            {"oro", ADD_GOLD},
+            {"bundle", COMPLETE_BUNDLE},
+    };
+
+    std::istringstream words(command);
+    std::string name;
+    words >> name;
+
+    auto simple = without_amount.find(name);
+    if (simple != without_amount.end())
+        return OperationDTO{.domain = CHEAT, .action = simple->second};
+
+    auto with = with_amount.find(name);
+    long amount = 0;
+    if (with == with_amount.end() || !(words >> amount))
+        return std::nullopt;
+
+    OperationDTO operation{.domain = CHEAT, .action = with->second};
+    if (with->second == ADD_GOLD && amount < 0) {
+        operation.action = REMOVE_GOLD;
+        amount = -amount;
+    }
+    if (amount < 0)
+        return std::nullopt;
+    if (with->second == COMPLETE_BUNDLE) {
+        operation.sub_action = static_cast<uint8_t>(std::min<long>(amount, UINT8_MAX));
+    } else {
+        operation.cheat_amount = static_cast<uint16_t>(std::min<long>(amount, UINT16_MAX));
+    }
+    return operation;
 }

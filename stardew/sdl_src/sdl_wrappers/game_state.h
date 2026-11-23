@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "../../common_src/dtos.h"
+#include "../../common_src/protocol_constants.h"
 #include "../../sdl_src/sdl_constants.h"
 #include "../sdl_structs.h"
 
@@ -20,16 +21,22 @@ private:
     GameTime time;
     uint8_t current_zone = 0;
     bool waiting_for_day = false;
+    bool center_completed = false;
+    uint8_t interaction_hint = Protocol_constants::HINT_NONE;
 
     std::vector<ChatMessage> chat_messages;
     std::optional<std::string> chat_draft;
     std::optional<MerchantDialog> merchant_dialog;
 
     size_t selected_inventory_slot = 0;
+    std::optional<int> selected_furniture;  // clave en `entities` del mueble o cama a mover
     std::chrono::steady_clock::time_point tool_swing_start{};
 
     std::unordered_map<int, std::vector<InventorySlotDTO>> players_inventories;
     std::vector<LootDTO> loot;
+
+    std::vector<PlayerLocationDTO> player_locations;
+    bool world_map_open = false;
 
     bool chest_open = false;
     uint16_t open_chest_id = 0;
@@ -60,6 +67,10 @@ public:
     bool is_chest_active();
 
     void set_water_flag();
+    void set_center_completed();
+    bool is_center_completed();
+    void set_interaction_hint(uint8_t hint);
+    uint8_t get_interaction_hint();
     void set_menu_open_flag();
     void set_click_flag();
     void set_pickup_item_flag();
@@ -88,6 +99,7 @@ public:
 
     void set_waiting_for_day(bool waiting);
     bool is_waiting_for_day();
+    bool is_unconscious(int id);
     GameTime get_time();
 
     void set_current_zone(uint8_t zone);
@@ -98,7 +110,8 @@ public:
     void update_entity_stats(int id, uint16_t hp, uint16_t energy, uint16_t gold, bool unconscious);
 
     void add_chat_message(const std::string& message);
-    std::vector<std::string> get_chat_messages();
+    void add_chat_message(const std::string& sender, const std::string& message, bool is_private);
+    std::vector<ChatMessage> get_chat_messages();
 
     // Texto que el jugador esta escribiendo, para dibujarlo mientras tipea
     void set_chat_draft(std::optional<std::string> draft);
@@ -122,6 +135,8 @@ public:
 
     void set_selected_inventory_slot(size_t slot);
     size_t get_selected_inventory_slot();
+    void set_selected_furniture(std::optional<int> render_id);
+    std::optional<int> get_selected_furniture() const;
     void start_tool_swing();
     std::chrono::steady_clock::time_point get_tool_swing_start() const;
 
@@ -139,6 +154,12 @@ public:
     void close_gift_offer();
     void set_gift_offer_error(const std::string& message);
     std::optional<GiftOffer> get_gift_offer();
+
+    void set_player_locations(const std::vector<PlayerLocationDTO>& locations);
+    std::vector<PlayerLocationDTO> get_player_locations();
+    void toggle_world_map();
+    void close_world_map();
+    bool is_world_map_open();
 };
 
 #endif

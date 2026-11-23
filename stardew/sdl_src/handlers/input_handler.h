@@ -1,6 +1,8 @@
 #include <atomic>
+#include <unordered_map>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <SDL2/SDL.h>
@@ -16,7 +18,7 @@
 class InputHandler {
 private:
     int my_id;
-    Queue<OperationDTO>& outgoing_queue;
+    Queue<OperationDTO>& outgoing;
     std::atomic<bool>& is_running;
     GameState& game_state;
     const WorldMap& world_map;
@@ -37,6 +39,7 @@ private:
     void press_movement_key(SDL_Keycode key);
     void release_movement_key(SDL_Keycode key);
     bool is_movement_blocked() const;
+    bool is_unconscious() const;
     void sync_movement();
 
     void handle_clicking_npc(const SDL_Event& event);
@@ -51,6 +54,17 @@ private:
     void handle_clicking_inventory_chest(const SDL_Event& event);
 
     void handle_mouse_click(const SDL_Event& event);
+    void handle_right_click(const SDL_Event& event);
+
+    bool handle_world_map_key(const SDL_Event& event);
+
+    // Punto del mundo (px) bajo el click, con la misma camara que dibuja CameraRenderer.
+    std::pair<int, int> to_world(const EntityRender& player, int screen_x, int screen_y) const;
+    // Clave en `entities` del mueble (o de la cama propia, si include_bed) bajo el punto.
+    std::optional<int> furniture_at(const std::unordered_map<int, EntityRender>& entities, int world_x,
+                                    int world_y, bool include_bed) const;
+    void move_selected_furniture(const EntityRender& selected, int world_x, int world_y);
+    void place_selected_furniture_item(int world_x, int world_y);
 
     void handle_chat_typing(const SDL_Event& event);
     void send_chat_message();
@@ -60,7 +74,7 @@ private:
     void pick_up_nearest_loot();
 
 public:
-    InputHandler(int id, Queue<OperationDTO>& queue, std::atomic<bool>& running_flag,
+    InputHandler(int id, Queue<OperationDTO>& outgoing, std::atomic<bool>& running_flag,
                  GameState& game_state, const WorldMap& world_map, SoundManager& sound_manager,
                  VideoSettings& video_settings, bool& menu_open, bool& sound_settings_open,
                  bool& chest_open, bool& return_to_lobby);

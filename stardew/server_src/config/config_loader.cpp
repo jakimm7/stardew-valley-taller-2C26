@@ -4,7 +4,6 @@
 #include <stdexcept>
 #include <string>
 
-#include "../../common_src/map_constants.h"
 #include "../game/model/item.h"
 
 // helper usado para evitar hardcodear valores si el .toml está mal, ya que toml++
@@ -35,8 +34,13 @@ GameConfig ConfigLoader::load() const {
                    .storage_chests = load_storage_chests(),
                    .animals = load_animals(),
                    .gifts = load_gifts(),
-                   .minerals = load_minerals()};
+                   .minerals = load_minerals(),
+                   .community_center = load_community_center(),
+                   .traps = load_traps()};
 
+    if (cfg.community_center.combat.orcs > cfg.enemies.orc_pack_max)
+        throw std::runtime_error(
+                "config: community_center.combat.orcs no puede superar a enemies.orc.pack_max");
     if (cfg.house.beds.size() < cfg.server.max_players)
         throw std::runtime_error("config: house.beds debe tener al menos max_players camas");
     return cfg;
@@ -69,10 +73,13 @@ PlayerConfig ConfigLoader::load_player() const {
     cfg.player_step = require<uint16_t>(section, "player_step");
     cfg.sword_damage = require<uint16_t>(section, "sword_damage");
     cfg.sword_range = require<uint16_t>(section, "sword_range");
-    cfg.sword_hp_cost = require<uint16_t>(section, "sword_hp_cost");
+    cfg.sword_energy_cost = require<uint16_t>(section, "sword_energy_cost");
     cfg.shovel_energy_cost = require<uint16_t>(section, "shovel_energy_cost");
     cfg.watering_energy_cost = require<uint16_t>(section, "watering_energy_cost");
+    cfg.talking_npc_energy_cost = require<uint16_t>(section, "talking_npc_energy_cost");
     cfg.loot_pickup_range = require<uint16_t>(section, "loot_pickup_range");
+    cfg.exhausted_percent = require<uint8_t>(section, "exhausted_percent");
+    cfg.badly_hurt_percent = require<uint8_t>(section, "badly_hurt_percent");
 
     if (cfg.initial_hp == 0 || cfg.initial_energy == 0)
         throw std::runtime_error(
@@ -80,6 +87,9 @@ PlayerConfig ConfigLoader::load_player() const {
     if (cfg.min_initial_gold > cfg.max_initial_gold)
         throw std::runtime_error(
                 "config: player.min_initial_gold no puede superar a max_initial_gold");
+    if (cfg.exhausted_percent > 100 || cfg.badly_hurt_percent > 100)
+        throw std::runtime_error(
+                "config: player.exhausted_percent y badly_hurt_percent deben ser <= 100");
     return cfg;
 }
 
@@ -111,12 +121,29 @@ HouseConfig ConfigLoader::load_house() const {
     if (const toml::array* beds = section["beds"].as_array()) {
         for (size_t i = 0; i < beds->size(); ++i) {
             auto bed = section["beds"][i];
-            cfg.beds.push_back({.x = require<uint16_t>(bed, "x"), .y = require<uint16_t>(bed, "y")});
+            cfg.beds.push_back(
+                    {.x = require<uint16_t>(bed, "x"), .y = require<uint16_t>(bed, "y")});
         }
     }
 
     if (cfg.bed_width == 0 || cfg.bed_height == 0)
         throw std::runtime_error("config: house.bed_width y bed_height deben ser mayores a 0");
+
+    if (const toml::table* furniture = section["furniture"].as_table()) {
+        for (const auto& [name, size]: *furniture) {
+            const std::optional<uint16_t> item = item_from_name(std::string(name.str()));
+            if (!item)
+                throw std::runtime_error("config: mueble desconocido en house.furniture: " +
+                                         std::string(name.str()));
+            auto entry = section["furniture"][name.str()];
+            const FurnitureSize parsed{.width = require<uint16_t>(entry, "w"),
+                                       .height = require<uint16_t>(entry, "h")};
+            if (parsed.width == 0 || parsed.height == 0)
+                throw std::runtime_error("config: house.furniture." + std::string(name.str()) +
+                                         " debe medir al menos 1x1");
+            cfg.furniture[*item] = parsed;
+        }
+    }
     return cfg;
 }
 
@@ -262,6 +289,11 @@ EnemiesConfig ConfigLoader::load_enemies() const {
     cfg.skeleton = load_enemy(section["skeleton"]);
     cfg.orc = load_enemy(section["orc"]);
     cfg.orc_silver_drop_chance = load_chance(section["orc"], "silver_drop_chance");
+    cfg.orc_pack_min = require<uint16_t>(section["orc"], "pack_min");
+    cfg.orc_pack_max = require<uint16_t>(section["orc"], "pack_max");
+    cfg.orc_pack_radius = require<uint16_t>(section["orc"], "pack_radius");
+    if (cfg.orc_pack_min == 0 || cfg.orc_pack_min > cfg.orc_pack_max)
+        throw std::runtime_error("config: enemies.orc: debe ser 0 < pack_min <= pack_max");
     cfg.vampire_female = load_enemy(section["vampire_female"]);
     cfg.vampire_male = load_enemy(section["vampire_male"]);
     cfg.vampire_female_speed_factor = load_positive(section["vampire_female"], "speed_factor");
@@ -270,9 +302,23 @@ EnemiesConfig ConfigLoader::load_enemies() const {
     if (cfg.vampire_revive_ticks < 0)
         throw std::runtime_error("config: vampire_revive_ticks debe ser >= 0");
     cfg.vampire_revive_range = require<uint16_t>(section, "vampire_revive_range");
-    cfg.skull_flame_damage = require<uint16_t>(section["skull"], "flame_damage");
+    cfg.knockback_px = load_positive(section, "knockback_px");
+    cfg.knockback_stun_ticks = require<int>(section, "knockback_stun_ticks");
+    if (cfg.knockback_stun_ticks < 0)
+        throw std::runtime_error("config: knockback_stun_ticks debe ser >= 0");
+    auto skull = section["skull"];
+    cfg.skull.spawn_chance = load_chance(skull, "spawn_chance");
+    cfg.skull.shoot_range = require<uint16_t>(skull, "shoot_range");
+    cfg.skull.cooldown_ticks = require<int>(skull, "cooldown_ticks");
+    cfg.skull.flame_damage = require<uint16_t>(skull, "flame_damage");
+    cfg.skull.flame_speed = load_positive(skull, "flame_speed");
+    cfg.skull.flame_max_distance = load_positive(skull, "flame_max_distance");
+    cfg.skull.flame_hit_range = require<uint16_t>(skull, "flame_hit_range");
+    cfg.skull.green_flame_chance = load_chance(skull, "green_flame_chance");
+    if (cfg.skull.cooldown_ticks <= 0)
+        throw std::runtime_error("config: enemies.skull.cooldown_ticks debe ser mayor a 0");
     cfg.spawn.skeleton = load_spawn_count(section["spawn"]["skeleton"]);
-    cfg.spawn.orc = load_spawn_count(section["spawn"]["orc"]);
+    cfg.spawn.orc_packs = load_spawn_count(section["spawn"]["orc_packs"]);
     cfg.spawn.vampires = load_spawn_count(section["spawn"]["vampires"]);
     return cfg;
 }
@@ -342,13 +388,6 @@ ChestsConfig ConfigLoader::load_chests() const {
     cfg.max_gold = require<uint16_t>(section, "max_gold");
     if (cfg.min_gold > cfg.max_gold)
         throw std::runtime_error("config: chests.min_gold no puede ser mayor a chests.max_gold");
-    cfg.min_x = require<uint16_t>(section, "min_x");
-    cfg.max_x = require<uint16_t>(section, "max_x");
-    cfg.min_y = require<uint16_t>(section, "min_y");
-    cfg.max_y = require<uint16_t>(section, "max_y");
-    if (cfg.min_x > cfg.max_x || cfg.max_x > MapConstants::MAX_POS_X || cfg.min_y > cfg.max_y ||
-        cfg.max_y > MapConstants::MAX_POS_Y)
-        throw std::runtime_error("config: el area de chests esta fuera del mapa o invertida");
     return cfg;
 }
 
@@ -391,13 +430,13 @@ GiftsConfig ConfigLoader::load_gifts() const {
     return cfg;
 }
 
-MineralStats load_mineral_stats(const toml::node_view<const toml::node>& section,
-                                const char* key) {
+MineralStats load_mineral_stats(const toml::node_view<const toml::node>& section, const char* key) {
     MineralStats stats{};
     stats.weight = require<uint16_t>(section[key], "weight");
     stats.hits = require<uint16_t>(section[key], "hits");
     if (stats.hits == 0)
-        throw std::runtime_error(std::string("config: minerals.") + key + ".hits debe ser mayor a 0");
+        throw std::runtime_error(std::string("config: minerals.") + key +
+                                 ".hits debe ser mayor a 0");
     return stats;
 }
 
@@ -412,12 +451,86 @@ MineralsConfig ConfigLoader::load_minerals() const {
     cfg.gold = load_mineral_stats(section, "gold");
     cfg.lapislazuli_break_chance = load_chance(section["lapislazuli"], "break_chance");
     cfg.silver_orc_pack_chance = load_chance(section["silver"], "orc_pack_chance");
-    cfg.orc_pack_min = require<uint16_t>(section["silver"], "orc_pack_min");
-    cfg.orc_pack_max = require<uint16_t>(section["silver"], "orc_pack_max");
-    if (cfg.orc_pack_min == 0 || cfg.orc_pack_min > cfg.orc_pack_max)
-        throw std::runtime_error("config: minerals.silver: debe ser 0 < orc_pack_min <= orc_pack_max");
     cfg.gold_min_level = require<uint16_t>(section["gold"], "min_level");
     if (cfg.coal.weight + cfg.lapislazuli.weight + cfg.silver.weight == 0)
-        throw std::runtime_error("config: minerals: carbon, lapislazuli y plata no pueden pesar 0 a la vez");
+        throw std::runtime_error(
+                "config: minerals: carbon, lapislazuli y plata no pueden pesar 0 a la vez");
+    return cfg;
+}
+
+uint8_t require_quantity(const toml::node_view<const toml::node>& section, const char* set,
+                         const char* key) {
+    uint8_t quantity = require<uint8_t>(section, key);
+    if (quantity == 0)
+        throw std::runtime_error(std::string("config: community_center.") + set + "." + key +
+                                 " debe ser mayor a 0");
+    return quantity;
+}
+
+CommunityCenterConfig ConfigLoader::load_community_center() const {
+    auto section = data["community_center"];
+    CommunityCenterConfig cfg{};
+
+    auto metals = section["metals"];
+    cfg.metals.coal = require_quantity(metals, "metals", "coal");
+    cfg.metals.lapislazuli = require_quantity(metals, "metals", "lapislazuli");
+    cfg.metals.silver = require_quantity(metals, "metals", "silver");
+    cfg.metals.gold = require_quantity(metals, "metals", "gold");
+    cfg.metals.reward_gold = require<uint16_t>(metals, "reward_gold");
+
+    auto crops = section["crops"];
+    cfg.crops.strawberry = require_quantity(crops, "crops", "strawberry");
+    cfg.crops.spring_onion = require_quantity(crops, "crops", "spring_onion");
+    cfg.crops.potato = require_quantity(crops, "crops", "potato");
+    cfg.crops.pumpkin = require_quantity(crops, "crops", "pumpkin");
+    cfg.crops.reward_seeds = require<uint8_t>(crops, "reward_seeds");
+
+    auto animal_products = section["animal_products"];
+    cfg.animal_products.milk = require_quantity(animal_products, "animal_products", "milk");
+    cfg.animal_products.eggs = require_quantity(animal_products, "animal_products", "eggs");
+    cfg.animal_products.reward_cows = require<uint8_t>(animal_products, "reward_cows");
+    cfg.animal_products.reward_chickens = require<uint8_t>(animal_products, "reward_chickens");
+
+    auto combat = section["combat"];
+    cfg.combat.skeletons = require_quantity(combat, "combat", "skeletons");
+    cfg.combat.orcs = require_quantity(combat, "combat", "orcs");
+    cfg.combat.stats_bonus_percent = require<uint8_t>(combat, "stats_bonus_percent");
+    cfg.combat.skull_room_ticks = require<int>(combat, "skull_room_ticks");
+    if (cfg.combat.skull_room_ticks <= 0)
+        throw std::runtime_error("config: community_center.combat.skull_room_ticks debe ser positivo");
+
+    auto money = section["money"];
+    cfg.money.gold = require<uint16_t>(money, "gold");
+    cfg.money.market_discount_percent = require<uint8_t>(money, "market_discount_percent");
+    cfg.money.sell_multiplier = require<uint8_t>(money, "sell_multiplier");
+    if (cfg.money.gold == 0)
+        throw std::runtime_error("config: community_center.money.gold debe ser mayor a 0");
+    if (cfg.money.sell_multiplier == 0)
+        throw std::runtime_error("config: community_center.money.sell_multiplier debe ser mayor a 0");
+    if (cfg.money.market_discount_percent > 100)
+        throw std::runtime_error(
+                "config: community_center.money.market_discount_percent debe ser <= 100");
+    return cfg;
+}
+
+TrapStats load_trap_stats(const toml::node_view<const toml::node>& section, const char* key) {
+    auto trap = section[key];
+    TrapStats stats{.damage = require<uint16_t>(trap, "damage"),
+                    .period_ticks = require<int>(trap, "period_ticks"),
+                    .active_ticks = require<int>(trap, "active_ticks")};
+    if (stats.active_ticks <= 0 || stats.active_ticks > stats.period_ticks)
+        throw std::runtime_error(std::string("config: traps.") + key +
+                                 ": active_ticks debe ser mayor a 0 y <= period_ticks");
+    return stats;
+}
+
+TrapsConfig ConfigLoader::load_traps() const {
+    auto section = data["traps"];
+    TrapsConfig cfg{.spikes = load_trap_stats(section, "spikes"),
+                    .flamethrower = load_trap_stats(section, "flamethrower"),
+                    .flamethrower_range_tiles =
+                            require<uint16_t>(section["flamethrower"], "range_tiles")};
+    if (cfg.flamethrower_range_tiles == 0)
+        throw std::runtime_error("config: traps.flamethrower.range_tiles debe ser mayor a 0");
     return cfg;
 }

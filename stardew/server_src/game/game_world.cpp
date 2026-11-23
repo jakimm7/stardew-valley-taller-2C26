@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <set>
+#include <utility>
 
 #include "../../common_src/map_constants.h"
 #include "../../common_src/protocol_constants.h"
@@ -11,32 +13,72 @@
 #include "model/npcs/marnie.h"
 #include "model/npcs/pierre.h"
 #include "model/npcs/robin.h"
+#include "rock_spawner.h"
 using namespace Protocol_constants;
 using namespace MapConstants;
+
+namespace {
+constexpr int MAX_CHEST_TILE_TRIES = 50;
+
+ServerResponseDTO combat_notice(uint16_t player_id, const std::string& message) {
+    ServerResponseDTO notice{};
+    notice.domain = SERVER_IMPULSE;
+    notice.action = CHAT_UPDATE;
+    notice.sub_action = PUBLIC_CHAT;
+    notice.actor_id = player_id;
+    notice.sender_name = "Centro comunitario";
+    notice.message = message;
+    return notice;
+}
+
+std::pair<uint16_t, uint16_t> npc_position(const Zone& market, const std::string& type, uint16_t fallback_x, uint16_t fallback_y) {
+    for (const EntityPlacement& e : market.get_entities()) {
+        if (e.type == type) {
+            const int x = e.x * TILE_SIZE + (TILE_SIZE - PLAYER_WIDTH) / 2;
+            const int y = std::max(0, e.y * TILE_SIZE + TILE_SIZE - PLAYER_HEIGHT);
+            return {static_cast<uint16_t>(x), static_cast<uint16_t>(y)};
+        }
+    }
+    return {fallback_x, fallback_y};
+}
+}  // namespace
 
 GameWorld::GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayout& zones):
         config(cfg),
         map(map),
         zones(zones),
         rng(std::random_device{}()),
-        house(zones.get_home(), cfg.house.beds, cfg.house.bed_width, cfg.house.bed_height),
+        house(zones.get_home(), cfg.house),
+        market(cfg.community_center.money),
+        decorations(cfg.house.furniture),
         mine(cfg, map, zones),
         clock(cfg.server.ticks_per_second, cfg.day.real_minutes_per_day),
         minute_is_10_multiple(false),
         new_day_started(false),
         farm(cfg, zones.get_farm()),
+        community_center(cfg.community_center, cfg.prices),
         animals(cfg.animals, map.get_zone(zones.get_farm())),
         gifts(cfg.gifts, cfg.server.ticks_per_second),
         zone_changed(false),
         loot_changed(false) {
-    npcs.push_back(std::make_unique<Marnie>(NPC_MARNIE, cfg.npcs.marnie.x, cfg.npcs.marnie.y,
-                                            cfg.shop.marnie, cfg.prices, animals, rng));
-    npcs.push_back(std::make_unique<Clint>(NPC_CLINT, cfg.npcs.clint.x, cfg.npcs.clint.y,
-                                           cfg.shop.clint, cfg.prices));
-    npcs.push_back(std::make_unique<Pierre>(NPC_PIERRE, cfg.npcs.pierre.x, cfg.npcs.pierre.y,
-                                            cfg.shop.pierre, cfg.prices));
-    npcs.push_back(std::make_unique<Robin>(NPC_ROBIN, cfg.npcs.robin.x, cfg.npcs.robin.y,
-                                           cfg.shop.robin, cfg.prices));
+    const Zone& market_zone = map.get_zone(zones.get_market());
+    const auto [marnie_x, marnie_y] =
+        npc_position(market_zone, "npc_marnie", cfg.npcs.marnie.x, cfg.npcs.marnie.y);
+    const auto [clint_x, clint_y] =
+            npc_position(market_zone, "npc_clint", cfg.npcs.clint.x, cfg.npcs.clint.y);
+    const auto [pierre_x, pierre_y] =
+            npc_position(market_zone, "npc_pierre", cfg.npcs.pierre.x, cfg.npcs.pierre.y);
+    const auto [robin_x, robin_y] =
+            npc_position(market_zone, "npc_robin", cfg.npcs.robin.x, cfg.npcs.robin.y);
+
+    npcs.push_back(std::make_unique<Marnie>(NPC_MARNIE, marnie_x, marnie_y,
+                                            cfg.shop.marnie, cfg.prices, market, animals, rng));
+    npcs.push_back(std::make_unique<Clint>(NPC_CLINT, clint_x, clint_y,
+                                           cfg.shop.clint, cfg.prices, market));
+    npcs.push_back(std::make_unique<Pierre>(NPC_PIERRE, pierre_x, pierre_y,
+                                            cfg.shop.pierre, cfg.prices, market));
+    npcs.push_back(std::make_unique<Robin>(NPC_ROBIN, robin_x, robin_y,
+                                           cfg.shop.robin, cfg.prices, market));
     restock_merchants();
     restock_chests();
 }
@@ -59,7 +101,10 @@ void GameWorld::add_player(uint16_t player_id, const std::string& name,
     }
     const Zone& farm = map.get_zone(zones.get_farm());
     players.at(player_id).clamp_position(farm.get_cols() * TILE_SIZE, farm.get_rows() * TILE_SIZE);
-    house.assign_bed(player_id);
+    auto spot = bed_spots.find(name);
+    house.assign_bed(player_id, spot != bed_spots.end() ?
+                                        std::optional<BedPosition>(spot->second) :
+                                        std::nullopt);
 }
 
 void GameWorld::remove_player(uint16_t player_id) {
@@ -68,6 +113,7 @@ void GameWorld::remove_player(uint16_t player_id) {
     const Player& player = players.at(player_id);
     offline_players[player.get_name()] = player.to_save();
     players.erase(player_id);
+    sent_hints.erase(player_id);
     house.free_bed(player_id);
     refresh_mine_levels();
 }
@@ -95,11 +141,32 @@ ServerResponseDTO GameWorld::move_player(uint16_t player_id, uint8_t direction) 
     Player& player = players.at(player_id);
     const int previous_tile_x = (player.get_x() + PLAYER_WIDTH / 2) / TILE_SIZE;
     const int previous_tile_y = (player.get_y() + PLAYER_HEIGHT - 1) / TILE_SIZE;
-    player.move(direction, config.player.player_step);
+    const uint16_t previous_x = player.get_x();
+    const uint16_t previous_y = player.get_y();
+    const bool was_blocked = feet_blocked(player);
+    player.move(direction, config.player.player_step, config.player.exhausted_percent);
     const Zone& zone = map.get_zone(player.get_zone());
     player.clamp_position(zone.get_cols() * TILE_SIZE, zone.get_rows() * TILE_SIZE);
+    if (!was_blocked && feet_blocked(player))
+        player.place_at(previous_x, previous_y);
     take_warp(player_id, previous_tile_x, previous_tile_y);
     return player.build_movement_dto();
+}
+
+bool GameWorld::feet_blocked(const Player& player) const {
+    const Zone& zone = map.get_zone(player.get_zone());
+    const int left = (player.get_x() + FEET_INSET_X) / TILE_SIZE;
+    const int right = (player.get_x() + PLAYER_WIDTH - 1 - FEET_INSET_X) / TILE_SIZE;
+    const int top = (player.get_y() + PLAYER_HEIGHT - FEET_HEIGHT) / TILE_SIZE;
+    const int bottom = (player.get_y() + PLAYER_HEIGHT - 1) / TILE_SIZE;
+    for (int tile_y = top; tile_y <= bottom; tile_y++) {
+        for (int tile_x = left; tile_x <= right; tile_x++) {
+            if (!zone.is_walkable(tile_x, tile_y) ||
+                mine.has_rock_at(player.get_zone(), tile_x, tile_y))
+                return true;
+        }
+    }
+    return false;
 }
 
 void GameWorld::take_warp(uint16_t player_id, int previous_tile_x, int previous_tile_y) {
@@ -114,118 +181,71 @@ void GameWorld::take_warp(uint16_t player_id, int previous_tile_x, int previous_
     auto warp = std::find_if(warps.begin(), warps.end(), [tile_x, tile_y](const Warp& w) {
         return w.x == tile_x && w.y == tile_y;
     });
-    if (warp != warps.end()) {
-        const int destination = map.zone_index(warp->to_zone);
-        if (destination != -1) {
-            change_zone(player_id, static_cast<uint8_t>(destination),
-                        static_cast<uint16_t>(warp->to_x * TILE_SIZE),
-                        static_cast<uint16_t>(warp->to_y * TILE_SIZE));
-            return;
-        }
-    }
-
-    const std::vector<uint8_t>& levels = zones.get_mine_levels();
-    const auto current_level = std::find(levels.begin(), levels.end(), player.get_zone());
-    if (current_level == levels.end())
+    if (warp == warps.end())
         return;
-    const size_t depth = static_cast<size_t>(current_level - levels.begin());
-
-    auto has_ladder = [&zone](const std::string& type) {
-        return std::any_of(zone.get_entities().begin(), zone.get_entities().end(),
-                           [&type](const EntityPlacement& entity) { return entity.type == type; });
-    };
-    auto fallback_ladder_tile = [](const Zone& level, const std::string& type) {
-        const int x = level.get_cols() / 2;
-        const int y = type == "ladder_up" ? std::max(0, level.get_rows() / 2 - 1) :
-                                            std::min(level.get_rows() - 1, level.get_rows() / 2);
-        return std::pair{x, y};
-    };
-
-    std::string stair_type;
-    for (const EntityPlacement& entity: zone.get_entities()) {
-        if ((entity.type == "ladder_up" || entity.type == "ladder_down") &&
-            covers(entity, tile_x, tile_y)) {
-            stair_type = entity.type;
-            break;
-        }
-    }
-    if (stair_type.empty()) {
-        for (const std::string type: {"ladder_up", "ladder_down"}) {
-            if (has_ladder(type))
-                continue;
-            const auto [fallback_x, fallback_y] = fallback_ladder_tile(zone, type);
-            if (tile_x == fallback_x && tile_y == fallback_y) {
-                stair_type = type;
-                break;
-            }
-        }
-    }
-    if (stair_type.empty())
+    const int destination = map.zone_index(warp->to_zone);
+    if (destination == -1)
         return;
+    const int arrival_x = warp->to_x * TILE_SIZE + (TILE_SIZE - PLAYER_WIDTH) / 2;
+    const int arrival_y = std::max(0, warp->to_y * TILE_SIZE + TILE_SIZE - PLAYER_HEIGHT);
+    change_zone(player_id, static_cast<uint8_t>(destination), static_cast<uint16_t>(arrival_x),
+                static_cast<uint16_t>(arrival_y));
+}
 
-    uint8_t destination_zone = 0;
-    std::string destination_ladder;
-    if (stair_type == "ladder_up") {
-        if (depth == 0) {
-            destination_zone = zones.get_farm();
-            change_zone(player_id, destination_zone, config.player.spawn_x, config.player.spawn_y);
-            return;
-        }
-        destination_zone = levels[depth - 1];
-        destination_ladder = "ladder_down";
-    } else {
-        if (depth + 1 >= levels.size())
-            return;
-        destination_zone = levels[depth + 1];
-        destination_ladder = "ladder_up";
+bool GameWorld::apply_cheat(uint16_t player_id, const OperationDTO& dto) {
+    Player& player = players.at(player_id);
+    switch (dto.action) {
+        case SET_HP:
+            player.set_hp(dto.cheat_amount);
+            return true;
+        case SET_ENERGY:
+            player.set_energy(dto.cheat_amount);
+            return true;
+        case ADD_GOLD:
+            player.add_gold(dto.cheat_amount);
+            return true;
+        case REMOVE_GOLD:
+            player.remove_gold(dto.cheat_amount);
+            return true;
+        case COMPLETE_BUNDLE:
+            return cheat_complete_set(dto.sub_action);
+        case COMPLETE_ALL_BUNDLES:
+            return cheat_complete_all_sets();
+        case CARE_ALL_CROPS:
+            return farm.water_all();
+        case CARE_ALL_ANIMALS:
+            return animals.care_all();
+        default:
+            return false;
     }
-
-    const Zone& target = map.get_zone(destination_zone);
-    const auto target_stair =
-            std::find_if(target.get_entities().begin(), target.get_entities().end(),
-                         [&destination_ladder](const EntityPlacement& entity) {
-                             return entity.type == destination_ladder;
-                         });
-    const auto [target_x, target_y] = target_stair != target.get_entities().end() ?
-                                              std::pair{target_stair->x, target_stair->y} :
-                                              fallback_ladder_tile(target, destination_ladder);
-    const int spawn_x = target_x * TILE_SIZE + (TILE_SIZE - PLAYER_WIDTH) / 2;
-    const int spawn_y = std::max(0, target_y * TILE_SIZE + TILE_SIZE - PLAYER_HEIGHT);
-    change_zone(player_id, destination_zone, static_cast<uint16_t>(spawn_x),
-                static_cast<uint16_t>(spawn_y));
 }
 
-ServerResponseDTO GameWorld::decrease_player_hp(uint16_t player_id, uint16_t damage) {
-    Player& player = players.at(player_id);
-    player.decrease_hp(damage);
-    ServerResponseDTO response{};
-    response.domain = DECREASE_HP;
-    response.action = DECREASE_HP_ACT;
-    response.status = STATUS_OK;
-    response.hp = player.get_hp();
-    return response;
+bool GameWorld::cheat_complete_set(uint8_t set_number) {
+    if (set_number == 0)
+        return false;
+    RewardContext context(players, animals, market, rng);
+    if (!community_center.force_complete(set_number - 1, context))
+        return false;
+    deliver_set_rewards(context);
+    return true;
 }
 
-ServerResponseDTO GameWorld::decrease_player_energy(uint16_t player_id, uint16_t reason) {
-    Player& player = players.at(player_id);
-    player.spend_energy(reason);
-    ServerResponseDTO response{};
-    response.domain = DECREASE_ENERGY;
-    response.action = DECREASE_ENERGY_ACT;
-    response.status = STATUS_OK;
-    response.energy = player.get_energy();
-    return response;
+bool GameWorld::cheat_complete_all_sets() {
+    RewardContext context(players, animals, market, rng);
+    if (!community_center.force_complete_all(context))
+        return false;
+    deliver_set_rewards(context);
+    return true;
 }
 
-ServerResponseDTO GameWorld::increase_player_gold(uint16_t player_id, uint16_t amount) {
-    Player& player = players.at(player_id);
-    player.add_gold(amount);
-    ServerResponseDTO response{};
-    response.domain = INCREASE_GOLD;
-    response.action = INCREASE_GOLD_ACT;
-    response.status = STATUS_OK;
-    response.gold = player.get_gold();
-    return response;
+void GameWorld::deliver_set_rewards(const RewardContext& context) {
+    for (const PendingDrop& drop: context.get_drops()) {
+        drop_item(drop.zone, drop.pos_x, drop.pos_y, drop.item);
+        loot_changed = true;
+    }
+    set_completed_pending = true;
+    if (community_center.is_complete())
+        center_completed_pending = true;
 }
 
 void GameWorld::change_zone(uint16_t player_id, uint8_t new_zone) {
@@ -234,13 +254,17 @@ void GameWorld::change_zone(uint16_t player_id, uint8_t new_zone) {
 
 void GameWorld::change_zone(uint16_t player_id, uint8_t new_zone, uint16_t x, uint16_t y) {
     Player& player = players.at(player_id);
+    if (mine.survived_room(player)) {
+        if (std::optional<std::string> notice = community_center.record_room_survived(player_id))
+            combat_notices.push_back(combat_notice(player_id, *notice));
+    }
     player.change_zone(new_zone, x, y);
     const Zone& zone = map.get_zone(new_zone);
     player.clamp_position(zone.get_cols() * TILE_SIZE, zone.get_rows() * TILE_SIZE);
     refresh_mine_levels();
 }
 
-void GameWorld::refresh_mine_levels() { mine.refresh_levels(players, rng); }
+void GameWorld::refresh_mine_levels() { mine.refresh_levels(players, rng, loot); }
 
 ServerResponseDTO GameWorld::player_sleep(uint16_t player_id) {
     Player& player = players.at(player_id);
@@ -260,8 +284,7 @@ void GameWorld::restock_merchants() {
 
 ServerResponseDTO GameWorld::talk_to_npc(uint16_t player_id, uint16_t npc_id) const {
     const Player& player = players.at(player_id);
-    if (npc_id < npcs.size() && player.get_zone() == zones.get_market() &&
-        npcs[npc_id]->is_near(player.get_x(), player.get_y(), config.npcs.interact_range))
+    if (npc_id < npcs.size() && can_talk_to(player, *npcs[npc_id]))
         return npcs[npc_id]->build_greeting_dto();
 
     ServerResponseDTO response{};
@@ -274,8 +297,7 @@ ServerResponseDTO GameWorld::talk_to_npc(uint16_t player_id, uint16_t npc_id) co
 
 ServerResponseDTO GameWorld::send_npc_command(uint16_t player_id, const OperationDTO& dto) {
     Player& player = players.at(player_id);
-    if (dto.target_id < npcs.size() && player.get_zone() == zones.get_market() &&
-        npcs[dto.target_id]->is_near(player.get_x(), player.get_y(), config.npcs.interact_range))
+    if (dto.target_id < npcs.size() && can_talk_to(player, *npcs[dto.target_id]))
         return npcs[dto.target_id]->handle_command(player, dto.message);
 
     ServerResponseDTO response{};
@@ -313,6 +335,8 @@ ServerResponseDTO GameWorld::build_zone_snapshot(uint16_t player_id) const {
         for (const auto& [owner_id, bed]: house.get_beds())
             dto.entities.push_back(bed.to_entity_dto());
     }
+    for (const EntityDTO& decoration: decorations.to_entity_dtos(player.get_zone()))
+        dto.entities.push_back(decoration);
     if (player.get_zone() == zones.get_farm()) {
         for (const EntityDTO& entity: farm.to_entity_dtos()) dto.entities.push_back(entity);
         for (const EntityDTO& animal: animals.to_entity_dtos()) dto.entities.push_back(animal);
@@ -355,6 +379,7 @@ void GameWorld::update(int ticks_to_advance) {
         clock.start_new_day();
         wake_up_players();
         restock_merchants();
+        market.start_new_day();
         restock_chests();
         crops_withered_today = farm.advance_day();
         crops_thirsty_today = farm.thirsty_crops();
@@ -421,6 +446,10 @@ ServerResponseDTO GameWorld::build_stats_update(uint16_t player_id) const {
     return players.at(player_id).build_stats_dto();
 }
 
+ServerResponseDTO GameWorld::build_inventory_update(uint16_t player_id) const {
+    return players.at(player_id).build_inventory_dto();
+}
+
 bool GameWorld::is_player_unconscious(uint16_t player_id) const {
     return players.at(player_id).is_unconscious();
 }
@@ -479,6 +508,7 @@ ServerResponseDTO GameWorld::build_rest_notice(uint16_t player_id) const {
     ServerResponseDTO notice{};
     notice.domain = SERVER_IMPULSE;
     notice.action = CHAT_UPDATE;
+    notice.sub_action = PUBLIC_CHAT;
     notice.sender_name = player.get_name();
     notice.message = notice.sender_name + action + std::to_string(ready) + "/" +
                      std::to_string(players.size()) + ")";
@@ -510,14 +540,29 @@ ServerResponseDTO GameWorld::build_loot_update(uint8_t zone) const {
 }
 
 void GameWorld::restock_chests() {
-    std::erase_if(loot, [this](const LootDrop& d) {
-        return d.zone == zones.get_mine_levels().front() && d.item.type == ITEM_CHEST;
+    const uint8_t first_level = zones.get_mine_levels().front();
+    std::erase_if(loot, [first_level](const LootDrop& d) {
+        return d.zone == first_level && d.item.type == ITEM_CHEST;
     });
-    std::uniform_int_distribution<uint16_t> x(config.chests.min_x, config.chests.max_x);
-    std::uniform_int_distribution<uint16_t> y(config.chests.min_y, config.chests.max_y);
-    for (uint16_t i = 0; i < config.chests.per_day; i++)
-        drop_item(zones.get_mine_levels().front(), x(rng), y(rng),
-                  Item{.type = ITEM_CHEST, .quality = QUALITY_BASE, .quantity = 1});
+    const Zone& level = map.get_zone(first_level);
+    std::uniform_int_distribution<int> col(0, level.get_cols() - 1);
+    std::uniform_int_distribution<int> row(0, level.get_rows() - 1);
+    std::set<std::pair<int, int>> used;
+    for (uint16_t i = 0; i < config.chests.per_day; i++) {
+        for (int tries = 0; tries < MAX_CHEST_TILE_TRIES; tries++) {
+            const int tile_x = col(rng);
+            const int tile_y = row(rng);
+            if (!level.is_walkable(tile_x, tile_y) ||
+                RockSpawner::is_reserved(level, tile_x, tile_y) ||
+                mine.has_rock_at(first_level, tile_x, tile_y) ||
+                !used.insert({tile_x, tile_y}).second)
+                continue;
+            drop_item(first_level, static_cast<uint16_t>(tile_x * TILE_SIZE),
+                      static_cast<uint16_t>(tile_y * TILE_SIZE),
+                      Item{.type = ITEM_CHEST, .quality = QUALITY_BASE, .quantity = 1});
+            break;
+        }
+    }
     loot_changed = true;
 }
 
@@ -532,12 +577,8 @@ ServerResponseDTO GameWorld::pick_up_loot(uint16_t player_id, uint16_t loot_id) 
 
     auto drop = std::find_if(loot.begin(), loot.end(),
                              [loot_id](const LootDrop& d) { return d.id == loot_id; });
-    const uint16_t range = config.player.loot_pickup_range;
-    const bool reachable = drop != loot.end() && drop->zone == player.get_zone() &&
-                           std::abs(drop->pos_x - player.get_x()) <= range &&
-                           std::abs(drop->pos_y - player.get_y()) <= range;
-    if (reachable && drop->zone == zones.get_mine_levels().front() &&
-        drop->item.type == ITEM_CHEST) {
+    const bool reachable = drop != loot.end() && in_reach(player, *drop);
+    if (reachable && is_gold_chest(*drop)) {
         std::uniform_int_distribution<uint16_t> gold(config.chests.min_gold,
                                                      config.chests.max_gold);
         const uint16_t amount = gold(rng);
@@ -545,24 +586,73 @@ ServerResponseDTO GameWorld::pick_up_loot(uint16_t player_id, uint16_t loot_id) 
         loot.erase(drop);
         response.status = STATUS_OK;
         response.message = "Abriste un cofre: +" + std::to_string(amount) + " de oro";
-    } else if (reachable) {
-        const uint8_t left = player.get_inventory().add(drop->item.type, drop->item.quality,
-                                                        drop->item.quantity);
-        if (left < drop->item.quantity) {
-            response.status = STATUS_OK;
-            if (left == 0)
-                loot.erase(drop);
-            else
-                drop->item.quantity = left;
-        }
+    } else if (reachable && give_loot(player, *drop)) {
+        response.status = STATUS_OK;
+        if (drop->item.quantity == 0)
+            loot.erase(drop);
     }
     response.items = player.get_inventory().to_dto();
     return response;
 }
 
+std::set<uint16_t> GameWorld::collect_nearby_loot() {
+    std::set<uint16_t> collectors;
+    for (auto& [id, player]: players) {
+        if (player.is_unconscious() || player.is_sleeping_right_now())
+            continue;
+        for (LootDrop& drop: loot) {
+            if (drop.item.quantity > 0 && !is_gold_chest(drop) && in_reach(player, drop) &&
+                give_loot(player, drop))
+                collectors.insert(id);
+        }
+    }
+    std::erase_if(loot, [](const LootDrop& drop) { return drop.item.quantity == 0; });
+    return collectors;
+}
+
+bool GameWorld::in_reach(const Player& player, const LootDrop& drop) const {
+    if (drop.zone != player.get_zone())
+        return false;
+    const uint16_t range = config.player.loot_pickup_range;
+    const int item_x = drop.pos_x + TILE_SIZE / 2;
+    const int item_y = drop.pos_y + TILE_SIZE / 2;
+    const auto [body_x, body_y] = player.closest_body_point(item_y);
+    return std::abs(item_x - body_x) <= range && std::abs(item_y - body_y) <= range;
+}
+
+bool GameWorld::is_gold_chest(const LootDrop& drop) const {
+    return drop.zone == zones.get_mine_levels().front() && drop.item.type == ITEM_CHEST;
+}
+
+bool GameWorld::give_loot(Player& player, LootDrop& drop) {
+    const uint8_t left =
+            player.get_inventory().add(drop.item.type, drop.item.quality, drop.item.quantity);
+    if (left == drop.item.quantity)
+        return false;
+    drop.item.quantity = left;
+    return true;
+}
+
 ServerResponseDTO GameWorld::build_enemy_update(uint8_t zone) {
     return mine.build_enemy_update(zone);
 }
+
+ServerResponseDTO GameWorld::build_players_location() const {
+    ServerResponseDTO dto{};
+    dto.domain = SERVER_IMPULSE;
+    dto.action = PLAYERS_LOCATION;
+    for (const auto& [id, player]: players) {
+        dto.locations.push_back(PlayerLocationDTO{.player_id = id,
+                                                  .zone = player.get_zone(),
+                                                  .pos_x = player.get_x(),
+                                                  .pos_y = player.get_y(),
+                                                  .name = player.get_name(),
+                                                  .skin = player.get_skin()});
+    }
+    return dto;
+}
+
+std::set<uint8_t> GameWorld::take_hazard_zones_changed() { return mine.take_hazard_zones_changed(); }
 
 std::vector<ServerResponseDTO> GameWorld::build_night_faint_notices() const {
     std::vector<ServerResponseDTO> notices;
@@ -570,6 +660,7 @@ std::vector<ServerResponseDTO> GameWorld::build_night_faint_notices() const {
         ServerResponseDTO notice{};
         notice.domain = SERVER_IMPULSE;
         notice.action = CHAT_UPDATE;
+        notice.sub_action = PUBLIC_CHAT;
         notice.sender_name = name;
         notice.message = name + " se desmayo por no llegar a su cama a las 2:00";
         notices.push_back(notice);
@@ -596,6 +687,11 @@ WorldSave GameWorld::build_save() const {
                                      .quantity = drop.item.quantity});
     }
     save.animals = animals.to_save();
+    save.community_center = community_center.progress();
+    save.market = market.to_save();
+    save.furniture = decorations.to_save();
+    for (const auto& [name, spot]: bed_spots)
+        save.beds.push_back(BedSave{.player_name = name, .x = spot.x, .y = spot.y});
     return save;
 }
 
@@ -612,6 +708,11 @@ void GameWorld::load_save(const WorldSave& save) {
         }))
         restock_chests();
     animals.load(save.animals);
+    community_center.restore(save.community_center);
+    market.load(save.market);
+    decorations.load(save.furniture);
+    bed_spots.clear();
+    for (const BedSave& bed: save.beds) bed_spots[bed.player_name] = {.x = bed.x, .y = bed.y};
     offline_players.clear();
     for (const PlayerSave& player: save.players) {
         offline_players[player.name] = player;
@@ -656,7 +757,20 @@ ServerResponseDTO GameWorld::use_item(uint16_t player_id, uint16_t slot) {
     }
 
     const Item item = *inventory.get(slot);
+    if (decorations.is_furniture(item.type)) {
+        const auto [tile_x, tile_y] = player.facing_tile();
+        place_furniture(player, slot, tile_x, tile_y, response);
+        response.items = inventory.to_dto();
+        return response;
+    }
     if (item.type == ITEM_CHEST) {
+        const auto [tile_x, tile_y] = player.facing_tile();
+        if (decoration_at_tile(player.get_zone(), tile_x, tile_y)) {
+            response.status = STATUS_ERROR;
+            response.message = "Ahi hay un mueble";
+            response.items = inventory.to_dto();
+            return response;
+        }
         farm.place_chest(player, slot, response);
         response.items = inventory.to_dto();
         return response;
@@ -679,23 +793,204 @@ ServerResponseDTO GameWorld::use_item(uint16_t player_id, uint16_t slot) {
     return response;
 }
 
+ServerResponseDTO GameWorld::place_furniture_at(uint16_t player_id, uint16_t slot, uint16_t x,
+                                                uint16_t y) {
+    ServerResponseDTO response{};
+    response.domain = INTERACT;
+    response.action = INVENTORY;
+    response.sub_action = FURNITURE;
+    response.target_id = slot;
+    response.pos_x = x;
+    response.pos_y = y;
+    zone_changed = false;
+    farm.reset_changed();
+    mine.reset_changed();
+    loot_changed = false;
+
+    Player& player = players.at(player_id);
+    Inventory& inventory = player.get_inventory();
+    if (slot >= inventory.capacity() || !inventory.get(slot)) {
+        response.status = STATUS_ERROR;
+        response.message = "Elegi un mueble del inventario";
+    } else {
+        place_furniture(player, slot, x / TILE_SIZE, y / TILE_SIZE, response);
+    }
+    response.items = inventory.to_dto();
+    return response;
+}
+
+std::optional<std::string> GameWorld::check_furniture_spot(
+        uint8_t zone, int tile_x, int tile_y, int w, int h,
+        std::optional<uint16_t> ignore_decoration, std::optional<uint16_t> ignore_bed) const {
+    if (zone != house.get_zone() && zone != zones.get_farm())
+        return "Los muebles solo se pueden colocar en la casa o en la granja";
+    const Zone& area = map.get_zone(zone);
+    if (tile_x < 0 || tile_y < 0 || tile_x + w > area.get_cols() || tile_y + h > area.get_rows())
+        return "No entra ahi";
+    const int x = tile_x * TILE_SIZE;
+    const int y = tile_y * TILE_SIZE;
+    if (decorations.overlaps(zone, x, y, w * TILE_SIZE, h * TILE_SIZE, ignore_decoration))
+        return "Ese lugar ya esta ocupado";
+    if (zone == house.get_zone() &&
+        house.overlaps_bed(x, y, w * TILE_SIZE, h * TILE_SIZE, ignore_bed))
+        return "Ese lugar ya esta ocupado";
+    if (zone == zones.get_farm() && !farm.is_area_free(tile_x, tile_y, w, h))
+        return "No se puede poner sobre tierra arada ni sobre un cofre";
+    return std::nullopt;
+}
+
+bool GameWorld::decoration_at_tile(uint8_t zone, int tile_x, int tile_y) const {
+    return decorations.overlaps(zone, tile_x * TILE_SIZE, tile_y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+}
+
+void GameWorld::place_furniture(Player& player, uint16_t slot, int tile_x, int tile_y,
+                                ServerResponseDTO& response) {
+    response.status = STATUS_ERROR;
+    const uint16_t item_type = player.get_inventory().get(slot)->type;
+    if (!decorations.is_furniture(item_type)) {
+        response.message = "Ese item no es un mueble";
+        return;
+    }
+    const FurnitureSize size = decorations.size_of(item_type);
+    if (auto error = check_furniture_spot(player.get_zone(), tile_x, tile_y, size.width,
+                                          size.height, std::nullopt, std::nullopt)) {
+        response.message = *error;
+        return;
+    }
+    decorations.add(player.get_zone(), item_type, static_cast<uint16_t>(tile_x * TILE_SIZE),
+                    static_cast<uint16_t>(tile_y * TILE_SIZE));
+    player.get_inventory().remove(slot, 1);
+    zone_changed = true;
+    response.status = STATUS_OK;
+}
+
+ServerResponseDTO GameWorld::decoration_action(uint16_t player_id, const OperationDTO& dto) {
+    ServerResponseDTO response{};
+    response.domain = INTERACT;
+    response.action = DECORATION;
+    response.status = STATUS_ERROR;
+    response.sub_action = dto.sub_action;
+    response.target_id = dto.target_id;
+    zone_changed = false;
+    farm.reset_changed();
+    mine.reset_changed();
+    loot_changed = false;
+
+    Player& player = players.at(player_id);
+    switch (dto.sub_action) {
+        case DECORATION_PICK_UP:
+            pick_up_decoration(player, dto.target_id, response);
+            break;
+        case DECORATION_MOVE:
+            move_decoration(player, dto.target_id, dto.pos_x, dto.pos_y, response);
+            break;
+        case BED_MOVE:
+            move_bed(player_id, dto.pos_x, dto.pos_y, response);
+            break;
+        default:
+            response.message = "Accion de mueble invalida";
+            break;
+    }
+    response.items = player.get_inventory().to_dto();
+    return response;
+}
+
+void GameWorld::pick_up_decoration(Player& player, uint16_t id, ServerResponseDTO& response) {
+    const Decoration* decoration = decorations.find(id);
+    if (!decoration || decoration->get_zone() != player.get_zone()) {
+        response.message = "No hay ningun mueble asi aca";
+        return;
+    }
+    const uint16_t item_type = decoration->get_item_type();
+    if (!player.get_inventory().can_add(item_type, QUALITY_BASE, 1)) {
+        response.message = "No tenes lugar en el inventario";
+        return;
+    }
+    decorations.remove(id);
+    player.get_inventory().add(item_type, QUALITY_BASE, 1);
+    zone_changed = true;
+    response.status = STATUS_OK;
+}
+
+void GameWorld::move_decoration(Player& player, uint16_t id, uint16_t x, uint16_t y,
+                                ServerResponseDTO& response) {
+    Decoration* decoration = decorations.find(id);
+    if (!decoration || decoration->get_zone() != player.get_zone()) {
+        response.message = "No hay ningun mueble asi aca";
+        return;
+    }
+    const FurnitureSize size = decorations.size_of(decoration->get_item_type());
+    const int tile_x = x / TILE_SIZE;
+    const int tile_y = y / TILE_SIZE;
+    if (auto error = check_furniture_spot(player.get_zone(), tile_x, tile_y, size.width,
+                                          size.height, id, std::nullopt)) {
+        response.message = *error;
+        return;
+    }
+    decoration->move_to(static_cast<uint16_t>(tile_x * TILE_SIZE),
+                        static_cast<uint16_t>(tile_y * TILE_SIZE));
+    zone_changed = true;
+    response.status = STATUS_OK;
+}
+
+void GameWorld::move_bed(uint16_t player_id, uint16_t x, uint16_t y,
+                         ServerResponseDTO& response) {
+    Player& player = players.at(player_id);
+    if (player.get_zone() != house.get_zone()) {
+        response.message = "Tenes que estar en la casa para mover la cama";
+        return;
+    }
+    if (player.is_sleeping_right_now()) {
+        response.message = "No podes mover la cama mientras dormis";
+        return;
+    }
+    const int w = (house.get_bed_width() + TILE_SIZE - 1) / TILE_SIZE;
+    const int h = (house.get_bed_height() + TILE_SIZE - 1) / TILE_SIZE;
+    const int tile_x = x / TILE_SIZE;
+    const int tile_y = y / TILE_SIZE;
+    if (auto error = check_furniture_spot(house.get_zone(), tile_x, tile_y, w, h, std::nullopt,
+                                          player_id)) {
+        response.message = *error;
+        return;
+    }
+    const BedPosition spot{.x = static_cast<uint16_t>(tile_x * TILE_SIZE),
+                           .y = static_cast<uint16_t>(tile_y * TILE_SIZE)};
+    house.move_bed(player_id, spot.x, spot.y);
+    bed_spots[player.get_name()] = spot;
+    zone_changed = true;
+    response.status = STATUS_OK;
+}
+
 void GameWorld::use_tool(Player& player, uint16_t tool_type, ServerResponseDTO& response) {
     switch (tool_type) {
-        case ITEM_SWORD:
-            for (const LootDrop& drop: mine.attack(player, rng, response)) {
+        case ITEM_SWORD: {
+            std::vector<KillInfo> kills;
+            for (const PendingDrop& drop: mine.attack(player, rng, response, kills)) {
                 drop_item(drop.zone, drop.pos_x, drop.pos_y, drop.item);
                 loot_changed = true;
             }
+            for (const KillInfo& kill: kills) {
+                if (std::optional<std::string> notice = community_center.record_kill(kill))
+                    combat_notices.push_back(combat_notice(player.get_id(), *notice));
+            }
             break;
+        }
         case ITEM_PICKAXE:
-            for (const LootDrop& drop: mine.mine_rock(player, rng, response)) {
+            for (const PendingDrop& drop: mine.mine_rock(player, rng, response)) {
                 drop_item(drop.zone, drop.pos_x, drop.pos_y, drop.item);
                 loot_changed = true;
             }
             break;
-        case ITEM_SHOVEL:
+        case ITEM_SHOVEL: {
+            const auto [tile_x, tile_y] = player.facing_tile();
+            if (decoration_at_tile(player.get_zone(), tile_x, tile_y)) {
+                response.status = STATUS_ERROR;
+                response.message = "Ahi hay un mueble";
+                break;
+            }
             farm.till_soil(player, response);
             break;
+        }
         case ITEM_WATERING_CAN:
             farm.water_crop(player, clock.minutes_today(), response);
             break;
@@ -713,9 +1008,7 @@ ServerResponseDTO GameWorld::chest_action(uint16_t player_id, const OperationDTO
 bool GameWorld::try_milk(Player& player, ServerResponseDTO& response) {
     if (player.get_zone() != zones.get_farm())
         return false;
-    const auto [tile_x, tile_y] = player.facing_tile();
-    const int center_x = tile_x * TILE_SIZE + TILE_SIZE / 2;
-    const int center_y = tile_y * TILE_SIZE + TILE_SIZE / 2;
+    const auto [center_x, center_y] = facing_center(player);
     Animal* cow = animals.ready_cow_near(center_x, center_y, config.animals.milk_range);
     if (!cow)
         return false;  // no hay vaca lista adelante: el item hace lo de siempre
@@ -729,7 +1022,7 @@ bool GameWorld::try_milk(Player& player, ServerResponseDTO& response) {
     player.spend_energy(config.animals.milking_energy_cost);
     zone_changed = true;  // la vaca deja de verse lista
     response.status = STATUS_OK;
-    response.message = "Sacaste leche de la vaca";
+    response.sub_action = COW_MILKED;
     return true;
 }
 
@@ -749,6 +1042,12 @@ ServerResponseDTO farm_notice(const std::string& message) {
     return notice;
 }
 }  // namespace
+
+std::vector<ServerResponseDTO> GameWorld::take_combat_notices() {
+    std::vector<ServerResponseDTO> notices = std::move(combat_notices);
+    combat_notices.clear();
+    return notices;
+}
 
 std::vector<GiftDelivery> GameWorld::gift_action(uint16_t player_id, const OperationDTO& dto) {
     return gifts.handle(player_id, dto, players);
@@ -776,6 +1075,7 @@ bool GameWorld::take_farm_refresh() {
 
 ServerResponseDTO GameWorld::community_center_action(uint16_t player_id, const OperationDTO& dto) {
     Player& player = players.at(player_id);
+    loot_changed = false; //por si quedó de una función anterior
 
     ServerResponseDTO response{};
     response.domain = INTERACT;
@@ -790,18 +1090,52 @@ ServerResponseDTO GameWorld::community_center_action(uint16_t player_id, const O
         response.message = community_center.progress_text();
     } else if (dto.sub_action == CC_DONATE_ITEM) {
         std::optional<Item> item = player.get_item(dto.target_id);
-        RewardContext context(players);
+        RewardContext context(players, animals, market, rng);
         DonationResult result = community_center.donate_item(player, dto.target_id, context);
-        if (!item || result.accepted == 0) {
+        if (!item || result.accepted == NOTHING_ACCEPTED) {
             response.message = "El centro comunitario no necesita ese item";
         } else {
             response.status = STATUS_OK;
-            response.message = "Donaste " + std::to_string(result.accepted) + " " +
-                               item_name(item->type);
+            response.message =
+                    "Donaste " + std::to_string(result.accepted) + " " + item_name(item->type);
             if (result.set_completed)
                 set_completed_pending = true;
+
+            for (const PendingDrop& drop: context.get_drops()) {
+                drop_item(drop.zone, drop.pos_x, drop.pos_y, drop.item);
+                loot_changed = true;
+            }
+
+        }
+    } else if (dto.sub_action == CC_CLAIM) {
+        RewardContext context(players, animals, market, rng);
+        if (community_center.claim(context)) {
+            response.status = STATUS_OK;
+            response.message = "Reclamaste el set de pelea";
+            set_completed_pending = true;
+        } else {
+            response.message = "No hay ningun set listo para reclamar";
+        }
+    } else if (dto.sub_action == CC_START_COMBAT) {
+        if (community_center.start_combat()) {
+            response.status = STATUS_OK;
+            response.message = "Empezo la busqueda del set de pelea";
+        } else {
+            response.message = "El set de pelea ya estaba empezado";
+        }
+    } else if (dto.sub_action == CC_DONATE_GOLD) {
+        RewardContext context(players, animals, market, rng);
+        if (community_center.donate_gold(player, context)) {
+            response.status = STATUS_OK;
+            response.message = "Completaste el set de dinero";
+            set_completed_pending = true;
+        } else {
+            response.message = "No te alcanza el oro para el set de dinero";
         }
     }
+
+    if (set_completed_pending && community_center.is_complete())
+        center_completed_pending = true;
 
     response.items = player.inventory_to_dto();
     response.gold = player.get_gold();
@@ -812,6 +1146,22 @@ bool GameWorld::take_set_completed() {
     const bool completed = set_completed_pending;
     set_completed_pending = false;
     return completed;
+}
+
+bool GameWorld::take_center_completed() {
+    const bool completed = center_completed_pending;
+    center_completed_pending = false;
+    return completed;
+}
+
+bool GameWorld::is_center_complete() const { return community_center.is_complete(); }
+
+ServerResponseDTO GameWorld::build_center_completed() const {
+    ServerResponseDTO dto{};
+    dto.domain = SERVER_IMPULSE;
+    dto.action = CENTER_COMPLETED;
+    dto.message = "El centro comunitario fue completado!";
+    return dto;
 }
 
 std::vector<ServerResponseDTO> GameWorld::build_farm_notices() const {
@@ -860,4 +1210,89 @@ std::vector<uint16_t> GameWorld::get_moving_players() const {
             moving_players.push_back(id);
     }
     return moving_players;
+}
+
+std::pair<int, int> GameWorld::facing_center(const Player& player) const {
+    const auto [tile_x, tile_y] = player.facing_tile();
+    return {tile_x * TILE_SIZE + TILE_SIZE / 2, tile_y * TILE_SIZE + TILE_SIZE / 2};
+}
+
+bool GameWorld::can_talk_to(const Player& player, const NPC& npc) const {
+    return player.get_zone() == zones.get_market() &&
+           npc.is_near(player.get_x(), player.get_y(), config.npcs.interact_range);
+}
+
+uint8_t GameWorld::interaction_hint(uint16_t player_id) const {
+    const Player& player = players.at(player_id);
+    if (player.is_unconscious() || player.is_sleeping_right_now())
+        return HINT_NONE;
+    if (can_sleep(player))
+        return HINT_SLEEP;
+    if (can_talk(player))
+        return HINT_TALK;
+    if (can_open_gold_chest(player))
+        return HINT_OPEN_GOLD_CHEST;
+    if (can_open_chest(player))
+        return HINT_OPEN_CHEST;
+    if (can_milk(player))
+        return HINT_MILK;
+    if (can_gift(player))
+        return HINT_GIFT;
+    if (is_in_community_center(player))
+        return HINT_COMMUNITY_CENTER;
+    return HINT_NONE;
+}
+
+std::vector<ServerResponseDTO> GameWorld::take_hint_updates() {
+    std::vector<ServerResponseDTO> updates;
+    for (const auto& [id, player]: players) {
+        const uint8_t hint = interaction_hint(id);
+        auto sent = sent_hints.try_emplace(id, HINT_NONE).first;
+        if (sent->second == hint)
+            continue;
+        sent->second = hint;
+        ServerResponseDTO update{};
+        update.domain = SERVER_IMPULSE;
+        update.action = HINT_UPDATE;
+        update.sub_action = hint;
+        update.actor_id = id;
+        updates.push_back(update);
+    }
+    return updates;
+}
+
+bool GameWorld::can_sleep(const Player& player) const {
+    const auto& beds = house.get_beds();
+    auto bed = beds.find(player.get_id());
+    return player.get_zone() == house.get_zone() && bed != beds.end() && player.is_on(bed->second);
+}
+
+bool GameWorld::can_talk(const Player& player) const {
+    return std::any_of(npcs.begin(), npcs.end(),
+                       [this, &player](const auto& npc) { return can_talk_to(player, *npc); });
+}
+
+bool GameWorld::can_open_gold_chest(const Player& player) const {
+    return std::any_of(loot.begin(), loot.end(), [this, &player](const LootDrop& drop) {
+        return is_gold_chest(drop) && in_reach(player, drop);
+    });
+}
+
+bool GameWorld::can_open_chest(const Player& player) const { return farm.has_chest_near(player); }
+
+bool GameWorld::can_milk(const Player& player) const {
+    const auto [center_x, center_y] = facing_center(player);
+    return player.get_zone() == zones.get_farm() &&
+           animals.has_ready_cow_near(center_x, center_y, config.animals.milk_range);
+}
+
+bool GameWorld::can_gift(const Player& player) const {
+    return std::any_of(players.begin(), players.end(), [this, &player](const auto& entry) {
+        const Player& other = entry.second;
+        return other.get_id() != player.get_id() && gifts.can_reach(player, other);
+    });
+}
+
+bool GameWorld::is_in_community_center(const Player& player) const {
+    return player.get_zone() == zones.get_community_center();
 }

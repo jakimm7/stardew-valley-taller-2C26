@@ -1,10 +1,20 @@
 #ifndef __CROP_SET_H__
 #define __CROP_SET_H__
 
-#include "set.h"
+#include <cstdint>
+#include <vector>
 
-class CropSet: public Set {
-    //...
+#include "item_set.h"
+
+class CropSet: public ItemSet {
+private:
+    std::vector<uint16_t> reward_seed_types;
+    uint8_t reward_seeds;
+
+public:
+    CropSet(std::vector<ItemRequirement> req, std::vector<uint16_t> seed_types, uint8_t seeds);
+
+    void give_reward(RewardContext&) override;
 };
 
 #endif

@@ -4,10 +4,25 @@
 
 #ifndef STARDEW_VALLEY_WORLD_TEMPLATE_H
 #define STARDEW_VALLEY_WORLD_TEMPLATE_H
-#include "../common_src/world_map.h"
+
+#include <string>
+
 #include "../common_src/tile_catalog.h"
+#include "../common_src/world_map.h"
 
-WorldMap make_default_world(const TileCatalog& catalog);
+// Arma el mundo con el que arranca "New World": granja, pueblo, interiores y las 10 minas.
+class WorldTemplate {
+public:
+    explicit WorldTemplate(const TileCatalog& catalog);
 
+    WorldMap build() const;
 
-#endif //STARDEW_VALLEY_WORLD_TEMPLATE_H
+    Zone make_interior(const std::string& id) const;
+
+private:
+    const TileCatalog& catalog;
+
+    Zone make_mine(int level) const;
+};
+
+#endif  // STARDEW_VALLEY_WORLD_TEMPLATE_H

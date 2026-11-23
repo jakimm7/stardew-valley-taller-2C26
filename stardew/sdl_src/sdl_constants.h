@@ -1,6 +1,8 @@
 #ifndef SDL_CONSTANTS_H
 #define SDL_CONSTANTS_H
 
+#include <array>
+
 #include <SDL2/SDL.h>  // Si no lo pongo no me corre las flags
 
 #include "sdl_structs.h"
@@ -18,15 +20,12 @@ constexpr int SOIL_RENDER_ID_OFFSET = 4000;
 constexpr int CHEST_RENDER_ID_OFFSET = 5000;
 constexpr int ANIMAL_RENDER_ID_OFFSET = 6000;
 constexpr int ROCK_RENDER_ID_OFFSET = 7000;
+constexpr int FURNITURE_RENDER_ID_OFFSET = 8000;
+constexpr int FLAME_RENDER_ID_OFFSET = 9000;
+constexpr int TRAP_RENDER_ID_OFFSET = 10000;
 
-constexpr uint8_t SOIL_COLOR_R = 110;
-constexpr uint8_t SOIL_COLOR_G = 70;
-constexpr uint8_t SOIL_COLOR_B = 40;
-
-// Tierra regada: mas oscura que la seca
-constexpr uint8_t SOIL_WET_COLOR_R = 70;
-constexpr uint8_t SOIL_WET_COLOR_G = 44;
-constexpr uint8_t SOIL_WET_COLOR_B = 28;
+constexpr char SOIL_DRY_PATH[] = "assets/img/Farm/Crops/dry_till_parcel_16x16.png";
+constexpr char SOIL_WET_PATH[] = "assets/img/Farm/Crops/wet_till_parcel_16x16.png";
 
 // Aviso sobre el cultivo que hay que regar (la hoja mide 4x9)
 constexpr char PATH_ALERT_ICON[] = "assets/img/Misc/expression_alerted.png";
@@ -50,6 +49,11 @@ constexpr int SPRITE_FRAME_HEIGHT = 32;
 constexpr int SPRITE_DRAW_WIDTH = 31;
 constexpr int SPRITE_DRAW_HEIGHT = 62;
 constexpr int SPRITE_DRAW_OFFSET_Y = 0;
+constexpr int WALK_FRAME_MS = 150;
+constexpr int WALK_STOP_MS = 150;
+constexpr std::array<int, 4> WALK_CYCLE_COLUMNS = {0, 1, 0, 2};
+constexpr std::array<int, 3> WALK_HEAD_OFFSET_Y = {0, 1, 1};
+constexpr int TOOL_SWING_MS = 480;
 
 // Jugadores: hoja del granjero (cuerpo base, sin la skin elegida en el lobby).
 // Cuadros de 16x32; fila 0 mirando abajo, 1 a la derecha, 2 arriba (izquierda = derecha espejada).
@@ -92,7 +96,8 @@ constexpr int SKIN_HAT_COLS = 12;
 constexpr int LOOT_DRAW_SIZE = 16;
 
 // Ruta de la fuente
-constexpr char CHAT_FONT_PATH[] = "assets/fonts/chat_font.ttf";
+constexpr char CHAT_FONT_PATH[] = "assets/fonts/PixelifySans.ttf";
+constexpr char CLOCK_FONT_PATH[] = "assets/fonts/chat_font.ttf";
 
 // Ruta del fondo
 constexpr char BACKGROUND_PATH[] = "assets/img/map/map.jpg";
@@ -134,19 +139,19 @@ constexpr int BAR_PADDING = 20;
 constexpr int FRAME_X = WINDOW_WIDTH - BAR_WIDTH - BAR_PADDING;
 constexpr int FRAME_Y = WINDOW_HEIGHT - BAR_HEIGHT - BAR_PADDING;
 
-// Recorte para la barra de energia
-constexpr int SOURCE_X_ENERGY = 6;
-constexpr int SOURCE_Y_ENERGY = 49;
-constexpr int SOURCE_WIDTH_ENERGY = 12;
-constexpr int SOURCE_HEIGHT_ENERGY = 67;
+// Recorte para la barra de energia (la de la derecha, con la "E")
+constexpr int SOURCE_X_ENERGY = 29;
+constexpr int SOURCE_Y_ENERGY = 22;
+constexpr int SOURCE_WIDTH_ENERGY = 11;
+constexpr int SOURCE_HEIGHT_ENERGY = 94;
 constexpr int FRAME_SOURCE_WIDTH_ENERGY = 43;
 constexpr int FRAME_SOURCE_HEIGHT_ENERGY = 119;
 
-// Recorte para la barra de vida
-constexpr int SOURCE_X_HP = 29;
-constexpr int SOURCE_Y_HP = 22;
-constexpr int SOURCE_WIDTH_HP = 11;
-constexpr int SOURCE_HEIGHT_HP = 94;
+// Recorte para la barra de vida (la de la izquierda, con la "H")
+constexpr int SOURCE_X_HP = 6;
+constexpr int SOURCE_Y_HP = 49;
+constexpr int SOURCE_WIDTH_HP = 12;
+constexpr int SOURCE_HEIGHT_HP = 67;
 constexpr int FRAME_SOURCE_WIDTH_HP = 43;
 constexpr int FRAME_SOURCE_HEIGHT_HP = 119;
 
@@ -156,6 +161,14 @@ constexpr int BED_SRC_X = 0;
 constexpr int BED_SRC_Y = 1024;
 constexpr int BED_SRC_W = 32;
 constexpr int BED_SRC_H = 64;
+
+// Recortes de los muebles de decoracion en Tilesets_Furniture.png (x, y, ancho, alto)
+constexpr int TABLE_SRC[] = {0, 569, 32, 39};
+constexpr int CHAIR_SRC[] = {0, 0, 16, 32};
+constexpr int LAMP_SRC[] = {50, 733, 13, 34};
+constexpr int PLANT_SRC[] = {0, 688, 15, 32};
+constexpr int RUG_SRC[] = {176, 720, 48, 32};
+constexpr int FURNITURE_SELECTED_COLOR[] = {255, 220, 80};
 
 // Ruta del reloj
 constexpr char CLOCK_HAND[] = "assets/img/Clock/hand.png";
@@ -191,15 +204,30 @@ constexpr int POS_X_HAND_CLOCK = 998;
 constexpr int POS_Y_HAND_CLOCK = 40;
 
 // Recorte para el chat
+constexpr int CHAT_FONT_SIZE = 20;
 constexpr int POS_X_CHAT = 20;
-constexpr int CHAT_PADDING = 110;
-constexpr int POS_Y_CHAT = WINDOW_HEIGHT - CHAT_PADDING;
-constexpr SDL_Color CHAT_COLOUR = {255, 255, 255, 255};
-constexpr int CHAT_BACKGROUND_PADDING = 6;
-constexpr int CHAT_BOTTOM_Y =
-        POS_Y_CHAT + 30;          // base del ultimo mensaje: el chat crece hacia arriba
+constexpr int POS_Y_CHAT = 20;
 constexpr int CHAT_LINE_GAP = 4;  // separacion entre el mensaje y el borrador
-constexpr int CHAT_MAX_WIDTH = WINDOW_WIDTH - 2 * POS_X_CHAT;  // ancho maximo antes de cortar
+constexpr int CHAT_PANEL_WIDTH = 480;
+constexpr int CHAT_PANEL_PADDING = 10;
+constexpr int CHAT_PANEL_BORDER = 3;
+constexpr int CHAT_TEXT_WIDTH = CHAT_PANEL_WIDTH - 2 * CHAT_PANEL_PADDING;
+constexpr size_t CHAT_HISTORY_SIZE = 12;
+constexpr size_t CHAT_VISIBLE_LINES = 5;
+constexpr int CHAT_VISIBLE_MS = 8000;
+constexpr int CHAT_FADE_MS = 1500;
+constexpr SDL_Color CHAT_PANEL_COLOUR = {20, 15, 10, 120};
+constexpr SDL_Color CHAT_BORDER_COLOUR = {0, 0, 0, 90};
+constexpr SDL_Color CHAT_TEXT_COLOUR = {255, 250, 235, 255};
+constexpr SDL_Color CHAT_SENDER_COLOUR = {140, 205, 255, 255};
+constexpr SDL_Color CHAT_PRIVATE_COLOUR = {245, 160, 230, 255};
+constexpr SDL_Color CHAT_SYSTEM_COLOUR = {255, 220, 120, 255};
+constexpr SDL_Color CHAT_DRAFT_COLOUR = {255, 255, 255, 255};
+
+constexpr int HINT_MARGIN_Y = 10;
+constexpr int HINT_BACKGROUND_PADDING = 6;
+constexpr SDL_Color HINT_TEXT_COLOR = {255, 255, 255, 255};
+constexpr SDL_Color HINT_BACKGROUND_COLOR = {0, 0, 0, 170};
 
 // Ventana de interacción con comerciantes
 constexpr int MERCHANT_DIALOG_X = 170;
@@ -235,7 +263,7 @@ constexpr int INVENTORY_PADDING_Y = 13;
 constexpr int SLOT_Y = POS_Y_INVENTORY_BAR + INVENTORY_PADDING_Y - 7;
 constexpr int SLOT_SIZE = INVENTORY_SLOT_SIZE + 3;
 constexpr int BORDER_WIDTH = 3;
-
+constexpr int INVENTORY_QUANTITY_SIZE = 20;
 // Recorte para la ventana de cofre
 constexpr int CHEST_PANEL_WIDTH = 1010;
 constexpr int CHEST_PANEL_HEIGHT = 402;
@@ -271,6 +299,25 @@ constexpr SDL_Color ENEMY_HEALTH_BAR_RED = {220, 45, 40, 255};
 
 // Mobs: se dibuja el primer cuadro de su hoja al doble de tamano, como el jugador.
 constexpr int ENEMY_DRAW_SCALE = 3;
+constexpr int ENEMY_FRAME_MS = 120;
+constexpr char FLAME_SPRITE_PATH[] = "assets/img/Caverns/Enemies/Skull/fire/fire_skull.png";
+constexpr int FLAME_DRAW_SIZE = 24;
+constexpr int FLAME_FLICKER_MS = 90;
+constexpr int FLAME_PULSE_PX = 4;
+constexpr Uint8 GREEN_FLAME_TINT_RED = 90;
+constexpr Uint8 GREEN_FLAME_TINT_BLUE = 90;
+constexpr char MAP_TRAP_PREFIX[] = "trap_";
+constexpr char PATH_SPIKES_IDLE[] = "assets/img/Caverns/items and trap_animation/peaks/peaks_3.png";
+constexpr char PATH_SPIKES_ACTIVE[] =
+        "assets/img/Caverns/items and trap_animation/peaks/peaks_1.png";
+constexpr char PATH_FLAMETHROWER_VERTICAL[] =
+        "assets/img/Caverns/items and trap_animation/flamethrower/flamethrower_1_";
+constexpr char PATH_FLAMETHROWER_HORIZONTAL[] =
+        "assets/img/Caverns/items and trap_animation/flamethrower/flamethrower_2_";
+constexpr int FLAMETHROWER_IDLE_FRAME = 4;
+constexpr int FLAMETHROWER_FIRST_FIRE_FRAME = 1;
+constexpr int FLAMETHROWER_FIRE_FRAMES = 2;
+constexpr int FLAMETHROWER_FRAME_MS = 120;
 constexpr int VAMPIRE_DEATH_FRAME_SIZE = 32;
 constexpr int VAMPIRE_DEATH_FRAME_LAST_X = 416;
 constexpr int VAMPIRE_DEATH_DRAW_SCALE = 2;
@@ -306,6 +353,8 @@ constexpr char PATH_CHICKEN[] = "assets/img/Farm/Animals/Chicken Blonde Green.pn
 constexpr int COW_FRAME_SIZE = 32;
 constexpr int CHICKEN_FRAME_SIZE = 16;
 constexpr int ANIMAL_DRAW_SCALE = 2;
+constexpr int ANIMAL_FRAMES = 4;
+constexpr int ANIMAL_FRAME_MS = 160;
 constexpr int ANIMAL_READY_MARKER_SIZE = 16;
 
 // Ventana de pausa

@@ -125,6 +125,11 @@ constexpr ItemName ITEM_NAMES[] = {
         {ITEM_GOLD_ORE, "oro"},
         {ITEM_MILK, "leche"},
         {ITEM_EGG, "huevo"},
+        {ITEM_TABLE, "mesa"},
+        {ITEM_CHAIR, "silla"},
+        {ITEM_LAMP, "lampara"},
+        {ITEM_PLANT, "planta"},
+        {ITEM_RUG, "alfombra"},
 };
 }  // namespace
 

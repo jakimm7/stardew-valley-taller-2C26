@@ -49,7 +49,10 @@ if(TALLER_CLIENT)
     set(SDL2PP_WITH_MIXER ON CACHE BOOL "Enable SDL2_mixer support" FORCE)
     set(SDL2PP_WITH_TTF ON CACHE BOOL "" FORCE)
     FetchContent_MakeAvailable(SDL2 SDL2_image SDL2_mixer SDL2_ttf libSDL2pp)
+endif()
 
+# Qt lo usan el lobby del cliente y el editor
+if(TALLER_CLIENT OR TALLER_EDITOR)
     find_package(QT NAMES Qt6 Qt5 COMPONENTS Widgets REQUIRED)
     find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Widgets REQUIRED)
 endif()

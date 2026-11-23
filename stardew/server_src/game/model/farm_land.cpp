@@ -82,6 +82,15 @@ bool FarmLand::water(uint16_t tile_x, uint16_t tile_y, uint16_t minute) {
     return tile != tilled_tiles.end() && tile->second && tile->second->water(minute);
 }
 
+uint16_t FarmLand::water_all() {
+    uint16_t watered = 0;
+    for (auto& [tile, crop]: tilled_tiles) {
+        if (crop && crop->water_whole_day())
+            watered++;
+    }
+    return watered;
+}
+
 std::optional<Item> FarmLand::mature_harvest(uint16_t tile_x, uint16_t tile_y, uint16_t minute,
                                              const CropQualityConfig& cfg,
                                              std::mt19937& rng) const {

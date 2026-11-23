@@ -7,9 +7,6 @@
 
 #include "../../common_src/world_map.h"
 
-constexpr char HOME_ZONE_ID[] = "home";
-constexpr char MARKET_ZONE_ID[] = "market";
-constexpr char COMMUNITY_CENTER_ZONE_ID[] = "community_center";
 
 class ZoneLayout {
 private:

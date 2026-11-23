@@ -2,22 +2,33 @@
 #define __SET_H__
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
 #include "item.h"
 
 struct KillInfo;
+class Player;
 class RewardContext;
+
+constexpr uint8_t NOTHING_ACCEPTED = 0;
+constexpr uint32_t SET_PENDING = 0;
+constexpr uint32_t SET_COMPLETED = 1;
 
 class Set {
 public:
     virtual ~Set() = default;
 
-    virtual uint8_t accept_item(const Item&) { return 0; }
-    virtual uint32_t accept_gold(uint32_t) { return 0; }
-    virtual void record_kill(const KillInfo&) {}
-    virtual void record_damage_taken(uint8_t) {}
+    virtual uint8_t accept_item(const Item&) { return NOTHING_ACCEPTED; }
+    virtual bool accept_gold(Player&) { return false; }
+    virtual std::optional<std::string> record_kill(const KillInfo&) { return std::nullopt; }
+    virtual std::optional<std::string> record_room_survived(uint16_t /*player_id*/) {
+        return std::nullopt;
+    }
+    virtual bool start() { return false; }
+    virtual bool claim() { return false; }
+    virtual void force_complete() = 0;
 
     virtual bool is_complete() const = 0;
     virtual void give_reward(RewardContext&) = 0;

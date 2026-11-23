@@ -15,7 +15,7 @@ GameSession::GameSession(uint16_t game_id, const std::string& name, uint8_t map_
         multiplayer(multiplayer),
         next_player_id(0),
         saver(SaveHeader{join_code, name, map.file, multiplayer}),
-        loop(commands, clients, cfg, saver, map.world, map.zones) {
+        loop(incoming, clients, cfg, saver, map.world, map.zones) {
     if (std::optional<WorldSave> save = saver.load()) {
         for (const PlayerSave& player: save->players)
             members[player.name] = Member{player.skin, std::nullopt};
@@ -34,7 +34,7 @@ size_t GameSession::connected_count() const {
 }
 
 JoinResult GameSession::add_player(const std::string& player_name, std::vector<SkinLayerDTO> skin, uint8_t action,
-                                   Queue<ServerResponseDTO>& client_queue) {
+                                   Queue<ServerResponseDTO>& outgoing) {
     std::lock_guard<std::mutex> lock(mutex);
     if (connected_count() >= max_players)
         return JoinResult{false, 0, "La partida esta llena"};
@@ -67,10 +67,10 @@ JoinResult GameSession::add_player(const std::string& player_name, std::vector<S
     response.map_id = map_id;
     response.skin = skin;
     response.map_data = map.data;
-    client_queue.push(response);
+    outgoing.push(response);
 
-    clients.add_client_queue(player_id, client_queue);
-    commands.push(PlayerOperation{player_id, OperationDTO{.domain = SESSION_ADMIN,
+    clients.add_client_queue(player_id, outgoing);
+    incoming.push(PlayerOperation{player_id, OperationDTO{.domain = SESSION_ADMIN,
                                                           .action = action,
                                                           .player_name = player_name,
                                                           .skin = skin}});
@@ -85,20 +85,20 @@ void GameSession::remove_player(uint16_t player_id) {
     }
     clients.remove_client_queue(player_id);
     try {
-        commands.push(PlayerOperation{player_id, OperationDTO{
+        incoming.push(PlayerOperation{player_id, OperationDTO{
                                                          .domain = SETTINGS,
                                                          .action = EXIT_GAME,
                                                  }});
     } catch (const ClosedQueue&) {}
 }
 
-void GameSession::push_command(const PlayerOperation& operation) { commands.push(operation); }
+void GameSession::push_command(const PlayerOperation& operation) { incoming.push(operation); }
 
 std::string GameSession::enable_multiplayer() {
     std::lock_guard<std::mutex> lock(mutex);
     if (!multiplayer) {
         multiplayer = true;
-        commands.push(PlayerOperation{0, OperationDTO{.domain = SETTINGS, .action = MULTIPLAYER}});
+        incoming.push(PlayerOperation{0, OperationDTO{.domain = SETTINGS, .action = MULTIPLAYER}});
     }
     return join_code;
 }
@@ -151,6 +151,6 @@ std::map<std::string, std::vector<SkinLayerDTO>> GameSession::get_member_skins()
 
 GameSession::~GameSession() {
     loop.stop();
-    commands.close();
+    incoming.close();
     loop.join();
 }

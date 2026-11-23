@@ -7,9 +7,14 @@
 #include "../../common_src/protocol_constants.h"
 using namespace Protocol_constants;
 
-GameLoop::GameLoop(Queue<PlayerOperation>& queue, ClientsManager& monitor, const GameConfig& cfg,
+namespace {
+    constexpr int LOCATION_EVERY_TIKS = 6;
+}
+
+
+GameLoop::GameLoop(Queue<PlayerOperation>& incoming, ClientsManager& monitor, const GameConfig& cfg,
                    GameSaver& saver, const WorldMap& map, const ZoneLayout& zones):
-        command_queue(queue),
+        incoming(incoming),
         clients_manager(monitor),
         zones(zones),
         zone_shortcuts({{GO_FARM, zones.get_farm()},
@@ -63,7 +68,7 @@ void GameLoop::run() {
 
 void GameLoop::process_pending_commands() {
     PlayerOperation cmd;
-    while (command_queue.try_pop(cmd)) {
+    while (incoming.try_pop(cmd)) {
         handle_operation(cmd);
     }
 }
@@ -107,6 +112,10 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
             world.set_player_movement(player_id, dto.action);
             break;
         case MAP: {
+            if (dto.action == OPEN_WORLD_MAP || dto.action == CLOSE_WORLD_MAP) {
+                handle_world_map(player_id, dto.action);
+                break;
+            }
             auto shortcut = zone_shortcuts.find(dto.action);
             if (shortcut == zone_shortcuts.end())
                 break;
@@ -119,22 +128,10 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
         case INTERACT:
             handle_interact(player_id, dto);
             break;
-        case DECREASE_HP: {
-            ServerResponseDTO response = world.decrease_player_hp(player_id, HP_QUANTUM);
-            clients_manager.send_to(player_id, response);
+        case CHEAT:
+            if (world.apply_cheat(player_id, dto))
+                clients_manager.send_to(player_id, world.build_stats_update(player_id));
             break;
-        }
-        case DECREASE_ENERGY: {
-            ServerResponseDTO response = world.decrease_player_energy(player_id, ENERGY_QUANTUM);
-            clients_manager.send_to(player_id, response);
-            break;
-        }
-        case INCREASE_GOLD: {
-            ServerResponseDTO response = world.increase_player_gold(player_id, GOLD_QUANTUM);
-            clients_manager.send_to(player_id, response);
-            break;
-        }
-
         case CHAT:
             if (dto.action == PLAYER_CHAT) {
                 std::string sender_name = world.get_player_name(player_id);
@@ -167,6 +164,7 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
                 player_id)) {  // le mando a todos q un jugador esta inconsciente
         handle_faint(player_id);
     }
+    send_combat_notices();
 }
 
 void GameLoop::step_player(uint16_t player_id) {
@@ -194,11 +192,14 @@ void GameLoop::handle_faint(uint16_t player_id) {
 void GameLoop::handle_join(uint16_t player_id, const OperationDTO& dto) {
     if (world.has_player(player_id))
         return;
+    paused = false;
     world.add_player(player_id, dto.player_name, dto.skin);
     world.set_player_movement(player_id, STOP);
     saver.save(world.build_save());
     clients_manager.send_to(player_id, world.build_time_change());
     send_zone_snapshots(world.get_player_zone(player_id));
+    if (world.is_center_complete())
+        clients_manager.send_to(player_id, world.build_center_completed());
 }
 
 void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
@@ -219,15 +220,30 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
             for (const GiftDelivery& delivery: world.gift_action(player_id, dto))
                 clients_manager.send_to(delivery.player_id, delivery.response);
             break;
+        case DECORATION:
+            clients_manager.send_to(player_id, world.decoration_action(player_id, dto));
+            if (world.has_zone_changed())
+                send_zone_snapshots(world.get_player_zone(player_id));
+            break;
         case CHEST:
             clients_manager.send_to(player_id, world.chest_action(player_id, dto));
             break;
         case COMMUNITY_CENTER:
             clients_manager.send_to(player_id, world.community_center_action(player_id, dto));
             if (world.take_set_completed()) {
-                for (const ServerResponseDTO& stats: world.build_stats_updates())
+                for (const ServerResponseDTO& stats: world.build_stats_updates()) {
                     clients_manager.send_to(stats.actor_id, stats);
+                    clients_manager.send_to(stats.actor_id,
+                                            world.build_inventory_update(stats.actor_id));
+                    const uint8_t zone = world.get_player_zone(stats.actor_id);
+                    clients_manager.send_to(stats.actor_id,
+                                            world.build_zone_snapshot(stats.actor_id));
+                    clients_manager.send_to(stats.actor_id, world.build_loot_update(zone));
+                }
+                world.take_animals_changed();
             }
+            if (world.take_center_completed())
+                clients_manager.broadcast(world.build_center_completed());
             break;
         case LOOT: {
             ServerResponseDTO response = world.pick_up_loot(player_id, dto.target_id);
@@ -247,7 +263,11 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
             break;
         }
         case INVENTORY: {
-            clients_manager.send_to(player_id, world.use_item(player_id, dto.target_id));
+            clients_manager.send_to(
+                    player_id, dto.sub_action == FURNITURE ?
+                                       world.place_furniture_at(player_id, dto.target_id,
+                                                                dto.pos_x, dto.pos_y) :
+                                       world.use_item(player_id, dto.target_id));
             clients_manager.send_to(player_id, world.build_stats_update(player_id));
             const uint8_t zone = world.get_player_zone(player_id);
             send_to_zone_except(zone, player_id, world.build_player_update(player_id));
@@ -263,11 +283,35 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
 }
 
 void GameLoop::handle_leave(uint16_t player_id) {
+    world_map_viewers.erase(player_id);
+    paused = false;
     uint8_t zone = world.get_player_zone(player_id);
     world.remove_player(player_id);
     saver.save(world.build_save());
     send_zone_snapshots(zone);
     send_gift_notices();  // al otro jugador de un regalo pendiente: se cancelo
+}
+
+void GameLoop::handle_world_map(uint16_t player_id, uint8_t action) {
+    if (action == CLOSE_WORLD_MAP) {
+        world_map_viewers.erase(player_id);
+        return;
+    }
+    world_map_viewers.insert(player_id);
+    clients_manager.send_to(player_id, world.build_players_location());
+}
+
+void GameLoop::send_players_location() {
+    if (world_map_viewers.empty()) return;
+    const ServerResponseDTO locations = world.build_players_location();
+    for (uint16_t viewer : world_map_viewers) {
+        clients_manager.send_to(viewer, locations);
+    }
+}
+
+void GameLoop::send_combat_notices() {
+    for (const ServerResponseDTO& notice: world.take_combat_notices())
+        clients_manager.send_to(notice.actor_id, notice);
 }
 
 void GameLoop::send_gift_notices() {
@@ -290,17 +334,28 @@ void GameLoop::update_game_state(int ticks_to_advance) {
         }
     }
 
+    for (uint16_t player_id: world.collect_nearby_loot()) {
+        clients_manager.send_to(player_id, world.build_inventory_update(player_id));
+        const uint8_t zone = world.get_player_zone(player_id);
+        send_to_zone(zone, world.build_loot_update(zone));
+    }
+
     for (uint8_t mine: zones.get_mine_levels()) {
         ServerResponseDTO enemies = world.build_enemy_update(mine);
         if (!enemies.entities.empty())
             send_to_zone(mine, enemies);
     }
+    for (uint8_t zone: world.take_hazard_zones_changed()) send_zone_snapshots(zone);
+
+    for (const ServerResponseDTO& hint: world.take_hint_updates())
+        clients_manager.send_to(hint.actor_id, hint);
 
     ServerResponseDTO animals = world.build_animal_update();
     if (!animals.entities.empty())
         send_to_zone(world.get_farm_zone(), animals);
 
     send_gift_notices();
+    send_combat_notices();
 
     // Empezo una ventana de riego: los cultivos vuelven a pedir agua
     for (const ServerResponseDTO& notice: world.take_thirst_notices())
@@ -310,6 +365,12 @@ void GameLoop::update_game_state(int ticks_to_advance) {
 
     if (world.is_minute_10_multiple() || world.is_new_day())
         clients_manager.broadcast(world.build_time_change());
+
+    tick_since_locations += ticks_to_advance;
+    if (tick_since_locations >= LOCATION_EVERY_TIKS) {
+        tick_since_locations = 0;
+        send_players_location();
+    }
 
     if (world.is_new_day())
         handle_new_day();

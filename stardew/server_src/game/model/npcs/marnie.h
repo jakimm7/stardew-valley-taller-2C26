@@ -14,6 +14,7 @@
 class Marnie: public NPC {
 private:
     const PricesConfig& prices;
+    const MarketModifiers& market;
     AnimalFarm& farm;
     std::mt19937& rng;
 
@@ -29,7 +30,8 @@ protected:
 
 public:
     Marnie(uint16_t id, uint16_t x, uint16_t y, const MerchantShop& shop,
-           const PricesConfig& prices, AnimalFarm& farm, std::mt19937& rng);
+           const PricesConfig& prices, const MarketModifiers& market, AnimalFarm& farm,
+           std::mt19937& rng);
 };
 
 #endif

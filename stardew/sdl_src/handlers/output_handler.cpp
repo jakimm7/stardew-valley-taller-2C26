@@ -17,9 +17,6 @@ OutputHandler::OutputHandler(int id_jugador, SDL2pp::Window& window, std::atomic
     set_movement_handler();
     set_map_handler();
     set_settings_handler();
-    set_decrease_hp_handler();
-    set_decrease_energy_handler();
-    set_increase_gold_handler();
     set_interact_handler();
     set_server_impulse_handler();
     set_chat_handler();
@@ -44,24 +41,6 @@ void OutputHandler::set_settings_handler() {
         if (response.action == MULTIPLAYER) {
             set_title(response);
         }
-    };
-}
-
-void OutputHandler::set_decrease_hp_handler() {
-    domain_handlers[DECREASE_HP] = [this](const ServerResponseDTO& response) {
-        game_state.update_entity_health(my_id, static_cast<uint8_t>(response.hp));
-    };
-}
-
-void OutputHandler::set_decrease_energy_handler() {
-    domain_handlers[DECREASE_ENERGY] = [this](const ServerResponseDTO& response) {
-        game_state.update_entity_energy(my_id, static_cast<uint8_t>(response.energy));
-    };
-}
-
-void OutputHandler::set_increase_gold_handler() {
-    domain_handlers[INCREASE_GOLD] = [this](const ServerResponseDTO& response) {
-        game_state.update_entity_gold(my_id, static_cast<uint16_t>(response.gold));
     };
 }
 
@@ -117,9 +96,9 @@ void OutputHandler::set_interact_inventory_handler(const ServerResponseDTO& resp
         if (response.status == STATUS_OK)
             game_state.start_tool_swing();
         game_state.update_inventory(my_id, response.items);
-        if (response.status == STATUS_OK && response.message == "Regaste el cultivo")
+        if (response.status == STATUS_OK && response.sub_action == CROP_WATERED)
             game_state.set_water_flag();
-        if (response.status == STATUS_OK && response.message == "Sacaste leche de la vaca")
+        if (response.status == STATUS_OK && response.sub_action == COW_MILKED)
             game_state.set_milk_flag();
         if (response.status == STATUS_OK && (response.sub_action == MINERAL_ROCK_HIT ||
                                              response.sub_action == MINERAL_DISCOVERED)) {
@@ -143,6 +122,14 @@ void OutputHandler::set_interact_bed_handler(const ServerResponseDTO& response) 
     }
 }
 
+void OutputHandler::set_interact_decoration_handler(const ServerResponseDTO& response) {
+    if (response.action == DECORATION) {
+        game_state.update_inventory(my_id, response.items);
+        if (!response.message.empty())
+            game_state.add_chat_message(response.message);
+    }
+}
+
 void OutputHandler::set_interact_player_handler(const ServerResponseDTO& response) {
     if (response.action == PLAYER) {
         game_state.update_inventory(my_id, response.items);
@@ -157,6 +144,21 @@ void OutputHandler::set_interact_player_handler(const ServerResponseDTO& respons
     }
 }
 
+void OutputHandler::set_interact_community_center_handler(const ServerResponseDTO& response) {
+    if (response.action != COMMUNITY_CENTER)
+        return;
+    game_state.update_entity_gold(my_id, response.gold);
+    game_state.update_inventory(my_id, response.items);
+    std::istringstream lines(response.message);
+    std::string line;
+    while (std::getline(lines, line)) game_state.add_chat_message(line);
+}
+
+void OutputHandler::set_interact_loot_handler(const ServerResponseDTO& response) {
+    if (response.action == LOOT && response.status == STATUS_OK)
+        game_state.update_inventory(my_id, response.items);
+}
+
 void OutputHandler::set_interact_handler() {
     domain_handlers[INTERACT] = [this](const ServerResponseDTO& response) {
         set_interact_chest_handler(response);
@@ -164,6 +166,9 @@ void OutputHandler::set_interact_handler() {
         set_interact_inventory_handler(response);
         set_interact_bed_handler(response);
         set_interact_player_handler(response);
+        set_interact_decoration_handler(response);
+        set_interact_community_center_handler(response);
+        set_interact_loot_handler(response);
         return;
     };
 }
@@ -210,8 +215,22 @@ void OutputHandler::set_server_impulse_handler() {
         if (response.action == LOOT_UPDATE) {
             game_state.set_loot(response.loot);
         }
+        if (response.action == PLAYERS_LOCATION) {
+            game_state.set_player_locations(response.locations);
+        }
+        if (response.action == INVENTORY_UPDATE) {
+            game_state.update_inventory(my_id, response.items);
+        }
+        if (response.action == CENTER_COMPLETED) {
+            game_state.set_center_completed();
+            game_state.add_chat_message(response.message);
+        }
         if (response.action == CHAT_UPDATE) {
-            game_state.add_chat_message(response.sender_name + ": " + response.message);
+            game_state.add_chat_message(response.sender_name, response.message,
+                                        response.sub_action == PRIVATE_CHAT);
+        }
+        if (response.action == HINT_UPDATE) {
+            game_state.set_interaction_hint(response.sub_action);
         }
 
         set_server_impulse_gift_handler(response);
@@ -233,10 +252,10 @@ void OutputHandler::set_chat_handler() {
         if (response.status != STATUS_OK) {
             game_state.add_chat_message(response.message);
         } else if (response.sub_action == PRIVATE_CHAT) {
-            game_state.add_chat_message("[privado] Vos -> " + response.receiver_name + ": " +
-                                        response.message);
+            game_state.add_chat_message("Vos -> " + response.receiver_name, response.message,
+                                        true);
         } else {
-            game_state.add_chat_message("Vos: " + response.message);
+            game_state.add_chat_message("Vos", response.message, false);
         }
     };
 }

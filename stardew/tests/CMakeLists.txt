@@ -7,6 +7,13 @@ target_sources(taller_tests
         crop_test.cpp
         gift_test.cpp
         mineral_test.cpp
+        combat_conditions_test.cpp
+        knockback_test.cpp
+        game_saver_test.cpp
+        cheat_test.cpp
+        messages_test.cpp
+        house_test.cpp
+        trap_test.cpp
         # chest_test.cpp
         # vampire_test.cpp
         ../server_src/game/model/enemy.cpp
@@ -15,10 +22,14 @@ target_sources(taller_tests
         ../server_src/game/model/farm_land.cpp
         ../server_src/game/model/inventory.cpp
         ../server_src/game/model/furniture/bed.cpp
+        ../server_src/game/model/furniture/decoration.cpp
+        ../server_src/game/model/house.cpp
+        ../server_src/game/model/decorations.cpp
         ../server_src/game/player.cpp
         ../server_src/game/gift_exchange.cpp
         ../server_src/game/model/mineral.cpp
         ../server_src/game/rock_spawner.cpp
+        ../server_src/game/trap_spawner.cpp
         ../server_src/game/level_spawner.cpp
         ../server_src/game/model/enemies/orc.cpp
         ../server_src/game/model/enemies/skeleton.cpp
@@ -29,6 +40,13 @@ target_sources(taller_tests
         ../server_src/game/model/enemies/vampire.cpp
         ../server_src/game/model/enemies/vampire_female.cpp
         ../server_src/game/model/enemies/vampire_male.cpp
+        ../server_src/game/model/enemies/skull.cpp
+        ../server_src/game/model/flame.cpp
+        ../server_src/game/model/trap.cpp
+        ../server_src/game/model/traps/spike_trap.cpp
+        ../server_src/game/model/traps/flamethrower_trap.cpp
+        ../server_src/game/model/sets/combat_conditions.cpp
+        ../server_src/game/game_saver.cpp
         # Protocolo del servidor
         ../server_src/network/server_deserializer.cpp
         ../server_src/network/server_protocol.cpp
@@ -37,6 +55,7 @@ target_sources(taller_tests
         ../client_src/network/client_deserializer.cpp
         ../client_src/network/client_protocol.cpp
         ../client_src/network/client_serializer.cpp
+        ../client_src/chat/chatParser.cpp
         PUBLIC
         test_connection.h
         ../server_src/network/server_deserializer.h

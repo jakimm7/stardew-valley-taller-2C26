@@ -13,8 +13,10 @@ target_sources(taller_server PRIVATE
         game/zone_layout.cpp
         game/level_spawner.cpp
         game/rock_spawner.cpp
+        game/trap_spawner.cpp
         game/player.cpp
         game/model/house.cpp
+        game/model/decorations.cpp
         game/model/inventory.cpp
         game/model/item.cpp
         game/model/npc.cpp
@@ -23,10 +25,15 @@ target_sources(taller_server PRIVATE
         game/model/npcs/pierre.cpp
         game/model/npcs/robin.cpp
         game/model/furniture/bed.cpp
+        game/model/furniture/decoration.cpp
         game/model/enemy.cpp
         game/model/enemies/orc.cpp
         game/model/enemies/skeleton.cpp
         game/model/enemies/skull.cpp
+        game/model/flame.cpp
+        game/model/trap.cpp
+        game/model/traps/spike_trap.cpp
+        game/model/traps/flamethrower_trap.cpp
         game/model/enemies/vampire.cpp
         game/model/enemies/vampire_female.cpp
         game/model/enemies/vampire_male.cpp
@@ -44,8 +51,14 @@ target_sources(taller_server PRIVATE
         game/model/minerals/gold.cpp
         game/community_center.cpp
         game/model/reward_context.cpp
+        game/model/market_modifiers.cpp
         game/model/sets/item_set.cpp
         game/model/sets/metal_set.cpp
+        game/model/sets/crop_set.cpp
+        game/model/sets/animal_product_set.cpp
+        game/model/sets/money_set.cpp
+        game/model/sets/combat_conditions.cpp
+        game/model/sets/combat_set.cpp
         game_session/clients_manager.cpp
         game_session/game_session.cpp
         game_session/games_manager.cpp

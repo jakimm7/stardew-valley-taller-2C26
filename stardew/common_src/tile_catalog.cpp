@@ -4,22 +4,15 @@
 
 #include "tile_catalog.h"
 
-#include <algorithm>
 #include <stdexcept>
 #include <string>
+#include <utility>
 
 #include <toml++/toml.hpp>
 
 #include "toml_read.h"
 
 namespace {
-
-using TomlRead::for_each_table;
-using TomlRead::read_bool;
-using TomlRead::read_int;
-using TomlRead::read_required_int;
-using TomlRead::read_required_string;
-using TomlRead::read_string;
 
 constexpr int MAX_PIXELS = 100000;
 constexpr int MAX_FOOTPRINT = 1000;
@@ -42,7 +35,7 @@ std::vector<ZoneKind> parse_zones(const toml::table& tbl) {
         if (!elem.is_string() || !str) {
             throw std::runtime_error("'zones' solo puede contener textos");
         }
-        result.push_back(zone_kind_from_string(*str));
+        result.push_back(ZoneKindNames::from_string(*str));
     }
     return result;
 }
@@ -65,64 +58,97 @@ Rgb parse_rgb(const toml::table& tbl, const std::string& key) {
 }
 
 Rgb parse_color(const toml::table& tbl) {
-    if (!tbl.contains("color")) {
-        return Rgb{};
-    }
-    return parse_rgb(tbl, "color");
+    return tbl.contains("color") ? parse_rgb(tbl, "color") : Rgb{};
 }
 
 SpriteRef parse_sprite(const toml::table& tbl) {
     SpriteRef sp;
-    sp.sheet = read_string(tbl, "sheet", "");
-    sp.x = read_int(tbl, "x", 0, 0, MAX_PIXELS);
-    sp.y = read_int(tbl, "y", 0, 0, MAX_PIXELS);
-    if (sp.sheet.empty()) {
-        sp.w = read_int(tbl, "w", 0, 0, MAX_PIXELS);
-        sp.h = read_int(tbl, "h", 0, 0, MAX_PIXELS);
-    } else {
-        sp.w = read_required_int(tbl, "w", 1, MAX_PIXELS);
-        sp.h = read_required_int(tbl, "h", 1, MAX_PIXELS);
+    sp.sheet = TomlRead::read_string(tbl, "sheet", "");
+    sp.x = TomlRead::read_int(tbl, "x", 0, 0, MAX_PIXELS);
+    sp.y = TomlRead::read_int(tbl, "y", 0, 0, MAX_PIXELS);
+    const int min_size = sp.sheet.empty() ? 0 : 1;
+    sp.w = TomlRead::read_int(tbl, "w", 0, min_size, MAX_PIXELS);
+    sp.h = TomlRead::read_int(tbl, "h", 0, min_size, MAX_PIXELS);
+    sp.flip_x = TomlRead::read_bool(tbl, "flip_x", false);
+    sp.flip_y = TomlRead::read_bool(tbl, "flip_y", false);
+    if (!sp.sheet.empty() && (sp.w == 0 || sp.h == 0)) {
+        throw std::runtime_error("con 'sheet' hacen falta 'w' y 'h'");
     }
     return sp;
 }
 
-std::vector<AutotileDef> parse_autotiles(const toml::table& tbl) {
-    std::vector<AutotileDef> autotiles;
-    const toml::array* arr = tbl["autotile"].as_array();
-    if (!arr)
-        return autotiles;
-    for (const toml::node& node: *arr) {
-        const toml::table* fields = node.as_table();
-        if (!fields)
-            throw std::runtime_error("'autotile' debe ser una lista de tablas");
-        AutotileDef def;
-        def.over = static_cast<uint16_t>(read_required_int(*fields, "over", 1, 65535));
-        def.block_x = read_required_int(*fields, "block_x", 0, MAX_PIXELS);
-        def.block_y = read_required_int(*fields, "block_y", 0, MAX_PIXELS);
-        def.inner_x = read_required_int(*fields, "inner_x", 0, MAX_PIXELS);
-        def.inner_y = read_required_int(*fields, "inner_y", 0, MAX_PIXELS);
-        if (const toml::array* swaps = (*fields)["recolor"].as_array()) {
-            for (const toml::node& swap_node: *swaps) {
-                const toml::table* swap = swap_node.as_table();
-                if (!swap)
-                    throw std::runtime_error("'recolor' debe ser una lista de {from, to}");
-                def.recolor.push_back(ColorSwap{parse_rgb(*swap, "from"), parse_rgb(*swap, "to")});
-            }
-        }
-        autotiles.push_back(def);
+AutotileDef parse_autotile(const toml::table& tbl) {
+    AutotileDef def;
+    def.over = static_cast<uint16_t>(TomlRead::read_required_int(tbl, "over", 1, MAX_TILE_ID));
+    def.block_x = TomlRead::read_required_int(tbl, "block_x", 0, MAX_PIXELS);
+    def.block_y = TomlRead::read_required_int(tbl, "block_y", 0, MAX_PIXELS);
+    def.inner_x = TomlRead::read_required_int(tbl, "inner_x", 0, MAX_PIXELS);
+    def.inner_y = TomlRead::read_required_int(tbl, "inner_y", 0, MAX_PIXELS);
+    TomlRead::for_each_table(tbl, "recolor", "recolor", [&def](const toml::table& swap) {
+        def.recolor.push_back(ColorSwap{parse_rgb(swap, "from"), parse_rgb(swap, "to")});
+    });
+    return def;
+}
+
+TileDef parse_tile(const toml::table& tbl) {
+    TileDef def;
+    def.id = static_cast<uint16_t>(TomlRead::read_required_int(tbl, "id", 1, MAX_TILE_ID));
+    try {
+        def.name = TomlRead::read_required_string(tbl, "name");
+        def.sprite = parse_sprite(tbl);
+        def.layer = parse_layer(TomlRead::read_string(tbl, "layer", "ground"));
+        def.walkable = TomlRead::read_bool(tbl, "walkable", true);
+        def.zones = parse_zones(tbl);
+        def.color = parse_color(tbl);
+        TomlRead::for_each_table(tbl, "recolor", "recolor", [&def](const toml::table& swap) {
+            def.recolor.push_back(ColorSwap{parse_rgb(swap, "from"), parse_rgb(swap, "to")});
+        });
+        TomlRead::for_each_table(tbl, "autotile", "autotile", [&def](const toml::table& t) {
+            def.autotiles.push_back(parse_autotile(t));
+        });
+    } catch (const std::exception& e) {
+        throw std::runtime_error("id " + std::to_string(def.id) + ": " + e.what());
     }
-    return autotiles;
+    return def;
+}
+
+std::optional<SolidArea> parse_solid_area(const toml::table& tbl, int foot_w, int foot_h) {
+    const toml::table* area = tbl["solid_area"].as_table();
+    if (!area) return std::nullopt;
+    SolidArea a;
+    a.x = TomlRead::read_required_int(*area, "x", 0, foot_w - 1);
+    a.y = TomlRead::read_required_int(*area, "y", 0, foot_h - 1);
+    a.w = TomlRead::read_required_int(*area, "w", 1, foot_w - a.x);
+    a.h = TomlRead::read_required_int(*area, "h", 1, foot_h - a.y);
+    return a;
+}
+
+
+EntityDef parse_entity(const toml::table& tbl) {
+    EntityDef def;
+    def.type = TomlRead::read_required_string(tbl, "type");
+    try {
+        def.name = TomlRead::read_required_string(tbl, "name");
+        def.sprite = parse_sprite(tbl);
+        def.foot_w = TomlRead::read_required_int(tbl, "foot_w", 1, MAX_FOOTPRINT);
+        def.foot_h = TomlRead::read_required_int(tbl, "foot_h", 1, MAX_FOOTPRINT);
+        def.solid = TomlRead::read_bool(tbl, "solid", true);
+        def.unique = TomlRead::read_bool(tbl, "unique", false);
+        def.door_x = TomlRead::read_int(tbl, "door_x", -1, -1, MAX_FOOTPRINT - 1);
+        def.solid_area = parse_solid_area(tbl, def.foot_w, def.foot_h);
+        def.door_w = TomlRead::read_int(tbl, "door_w", 1, 1, MAX_FOOTPRINT);
+        if (def.door_column() + def.door_w > def.foot_w) {
+            throw std::runtime_error("la puerta (door_x + door_w) se sale de la huella");
+        }
+        def.zones = parse_zones(tbl);
+        def.color = parse_color(tbl);
+    } catch (const std::exception& e) {
+        throw std::runtime_error("'" + def.type + "': " + e.what());
+    }
+    return def;
 }
 
 }  // namespace
-
-bool TileDef::allowed_in(ZoneKind k) const {
-    return std::find(zones.begin(), zones.end(), k) != zones.end();
-}
-
-bool EntityDef::allowed_in(ZoneKind k) const {
-    return std::find(zones.begin(), zones.end(), k) != zones.end();
-}
 
 TileCatalog TileCatalog::load(const std::string& path) {
     toml::table data;
@@ -133,99 +159,73 @@ TileCatalog TileCatalog::load(const std::string& path) {
     }
 
     TileCatalog catalog;
-
     try {
         if (!data["tiles"].as_array() || data["tiles"].as_array()->empty()) {
             throw std::runtime_error("no contiene [[tiles]]");
         }
-        for_each_table(data, "tiles", "tile", [&catalog](const toml::table& tbl) {
-            TileDef def;
-            def.id = static_cast<uint16_t>(read_required_int(tbl, "id", 1, 65535));
-            if (catalog.tile_index_.contains(def.id)) {
-                throw std::runtime_error("id " + std::to_string(def.id) + " duplicado");
-            }
-            try {
-                def.name = read_required_string(tbl, "name");
-                def.sprite = parse_sprite(tbl);
-                def.layer = parse_layer(read_string(tbl, "layer", "ground"));
-                def.walkable = read_bool(tbl, "walkable", true);
-                def.zones = parse_zones(tbl);
-                def.color = parse_color(tbl);
-                def.autotiles = parse_autotiles(tbl);
-            } catch (const std::exception& e) {
-                throw std::runtime_error("id " + std::to_string(def.id) + ": " + e.what());
-            }
-            catalog.tile_index_[def.id] = catalog.tiles_.size();
-            catalog.tiles_.push_back(std::move(def));
-        });
+        TomlRead::for_each_table(data, "tiles", "tile",
+                                 [&catalog](const toml::table& t) { catalog.add_tile(parse_tile(t)); });
+        TomlRead::for_each_table(data, "entities", "entidad",
+                                 [&catalog](const toml::table& t) { catalog.add_entity(parse_entity(t)); });
 
-        for_each_table(data, "entities", "entidad", [&catalog](const toml::table& tbl) {
-            EntityDef def;
-            def.type = read_required_string(tbl, "type");
-            if (catalog.entity_index_.contains(def.type)) {
-                throw std::runtime_error("type '" + def.type + "' duplicado");
-            }
-            try {
-                def.name = read_required_string(tbl, "name");
-                def.sprite = parse_sprite(tbl);
-                def.foot_w = read_required_int(tbl, "foot_w", 1, MAX_FOOTPRINT);
-                def.foot_h = read_required_int(tbl, "foot_h", 1, MAX_FOOTPRINT);
-                def.solid = read_bool(tbl, "solid", true);
-                def.unique = read_bool(tbl, "unique", false);
-                def.needs_id = read_bool(tbl, "needs_id", false);
-                def.zones = parse_zones(tbl);
-                def.color = parse_color(tbl);
-            } catch (const std::exception& e) {
-                throw std::runtime_error("'" + def.type + "': " + e.what());
-            }
-            catalog.entity_index_[def.type] = catalog.entities_.size();
-            catalog.entities_.push_back(std::move(def));
-        });
-
-        const toml::table* def_ground = data["default_ground"].as_table();
-        if (!def_ground) {
+        const toml::table* ground = data["default_ground"].as_table();
+        if (!ground) {
             throw std::runtime_error("falta la seccion [default_ground]");
         }
-        constexpr std::array<ZoneKind, 4> all_kinds = {ZoneKind::Farm, ZoneKind::Town, ZoneKind::Mine,
-                                                       ZoneKind::Interior};
-        for (ZoneKind kind : all_kinds) {
-            const std::string key = zone_kind_to_string(kind);
-            const std::string ctx = "[default_ground]." + key;
-            uint16_t tile_id = 0;
+        for (ZoneKind kind : {ZoneKind::Farm, ZoneKind::Town, ZoneKind::Mine, ZoneKind::Interior}) {
+            const std::string key = ZoneKindNames::to_string(kind);
             try {
-                tile_id = static_cast<uint16_t>(read_required_int(*def_ground, key, 1, 65535));
+                catalog.set_default_ground(
+                        kind, static_cast<uint16_t>(TomlRead::read_required_int(*ground, key, 1, MAX_TILE_ID)));
             } catch (const std::exception& e) {
-                throw std::runtime_error(ctx + ": " + e.what());
+                throw std::runtime_error("[default_ground]." + key + ": " + e.what());
             }
-            const TileDef* tile = catalog.find_tile(tile_id);
-            if (!tile) {
-                throw std::runtime_error(ctx + ": el tile id " + std::to_string(tile_id) + " no existe");
-            }
-            if (tile->layer != TileLayer::Ground) {
-                throw std::runtime_error(ctx + ": el tile id " + std::to_string(tile_id) +
-                                         " no es de capa 'ground'");
-            }
-            if (!tile->allowed_in(kind)) {
-                throw std::runtime_error(ctx + ": el tile id " + std::to_string(tile_id) +
-                                         " no esta permitido en zonas '" + key + "'");
-            }
-            catalog.default_ground_[static_cast<size_t>(kind)] = tile_id;
         }
     } catch (const std::exception& e) {
         throw std::runtime_error("tiles.toml: " + std::string(e.what()));
     }
-
     return catalog;
 }
 
+void TileCatalog::add_tile(TileDef def) {
+    if (tile_index.contains(def.id)) {
+        throw std::runtime_error("id " + std::to_string(def.id) + " duplicado");
+    }
+    tile_index[def.id] = tile_defs.size();
+    tile_defs.push_back(std::move(def));
+}
+
+void TileCatalog::add_entity(EntityDef def) {
+    if (entity_index.contains(def.type)) {
+        throw std::runtime_error("type '" + def.type + "' duplicado");
+    }
+    entity_index[def.type] = entity_defs.size();
+    entity_defs.push_back(std::move(def));
+}
+
+void TileCatalog::set_default_ground(ZoneKind kind, uint16_t tile_id) {
+    const TileDef* tile = find_tile(tile_id);
+    const std::string which = "el tile id " + std::to_string(tile_id);
+    if (!tile) {
+        throw std::runtime_error(which + " no existe");
+    }
+    if (tile->layer != TileLayer::Ground) {
+        throw std::runtime_error(which + " no es de capa 'ground'");
+    }
+    if (!tile->allowed_in(kind)) {
+        throw std::runtime_error(which + " no esta permitido en zonas '" + ZoneKindNames::to_string(kind) + "'");
+    }
+    default_ground[static_cast<size_t>(kind)] = tile_id;
+}
+
 const TileDef* TileCatalog::find_tile(uint16_t id) const {
-    auto it = tile_index_.find(id);
-    return (it != tile_index_.end()) ? &tiles_[it->second] : nullptr;
+    auto it = tile_index.find(id);
+    return (it != tile_index.end()) ? &tile_defs[it->second] : nullptr;
 }
 
 const EntityDef* TileCatalog::find_entity(const std::string& type) const {
-    auto it = entity_index_.find(type);
-    return (it != entity_index_.end()) ? &entities_[it->second] : nullptr;
+    auto it = entity_index.find(type);
+    return (it != entity_index.end()) ? &entity_defs[it->second] : nullptr;
 }
 
 bool TileCatalog::is_walkable(uint16_t id) const {
@@ -235,5 +235,5 @@ bool TileCatalog::is_walkable(uint16_t id) const {
 }
 
 uint16_t TileCatalog::default_ground_for(ZoneKind kind) const {
-    return default_ground_[static_cast<size_t>(kind)];
+    return default_ground[static_cast<size_t>(kind)];
 }

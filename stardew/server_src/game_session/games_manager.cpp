@@ -9,6 +9,7 @@
 #include <stdexcept>
 #include <utility>
 
+#include "../../common_src/map_validator.h"
 #include "../../common_src/protocol_constants.h"
 #include "../../common_src/responses_msg.h"
 #include "../../common_src/world_map_io.h"
@@ -47,6 +48,15 @@ void GamesManager::load_maps() {
         content << file.rdbuf();
         try {
             WorldMap world = WorldMapIO::load_from_string(content.str());
+            const auto errors = MapValidator(world).validate_rules();
+            if (!errors.empty()) {
+                std::cerr << "Se ignora el mapa " << path << " por errores de validacion.\n";
+                for (const std::string& err : errors) {
+                    std::cerr << "  - " << err << "\n";
+                }
+                continue;
+            }
+
             std::string map_name = world.get_name();
             ZoneLayout zones(world);
             maps.push_back(ServerMap{path.filename().string(), std::move(map_name), content.str(),
@@ -198,8 +208,8 @@ std::vector<GameInfoDTO> GamesManager::list_games(const std::string& player_name
 EnterResult GamesManager::enter_locked(GameSession* game, uint8_t action,
                                        const std::string& player_name,
                                        const std::vector<SkinLayerDTO>& skin,
-                                       Queue<ServerResponseDTO>& queue) {
-    JoinResult result = game->add_player(player_name, skin, action, queue);
+                                       Queue<ServerResponseDTO>& outgoing) {
+    JoinResult result = game->add_player(player_name, skin, action, outgoing);
     if (!result.accepted)
         return EnterResult{.error = result.error};
     return EnterResult{.session = game, .player_id = result.player_id, .error = ""};
@@ -208,31 +218,31 @@ EnterResult GamesManager::enter_locked(GameSession* game, uint8_t action,
 EnterResult GamesManager::create_and_enter(const std::string& game_name, uint8_t map_id,
                                            const std::string& player_name,
                                            const std::vector<SkinLayerDTO>& skin,
-                                           Queue<ServerResponseDTO>& queue) {
+                                           Queue<ServerResponseDTO>& outgoing) {
     std::lock_guard<std::mutex> lock(mutex);
     GameSession& game =
             create_game_locked(next_game_id++, game_name, map_id, generate_join_code(), false);
-    return enter_locked(&game, CREATE_GAME, player_name, skin, queue);
+    return enter_locked(&game, CREATE_GAME, player_name, skin, outgoing);
 }
 
 EnterResult GamesManager::join_and_enter(const std::string& join_code,
                                          const std::string& player_name,
                                          const std::vector<SkinLayerDTO>& skin,
-                                         Queue<ServerResponseDTO>& queue) {
+                                         Queue<ServerResponseDTO>& outgoing) {
     std::lock_guard<std::mutex> lock(mutex);
     GameSession* game = find_by_join_code_locked(join_code);
     if (game == nullptr || !game->is_multiplayer())
         return EnterResult{.error = INVALID_JOIN_CODE};
-    return enter_locked(game, JOIN_GAME, player_name, skin, queue);
+    return enter_locked(game, JOIN_GAME, player_name, skin, outgoing);
 }
 
 EnterResult GamesManager::load_and_enter(uint16_t game_id, const std::string& player_name,
-                                         Queue<ServerResponseDTO>& queue) {
+                                         Queue<ServerResponseDTO>& outgoing) {
     std::lock_guard<std::mutex> lock(mutex);
     GameSession* game = find_by_id_locked(game_id);
     if (game == nullptr)
         return EnterResult{.error = GAME_NOT_EXISTS};
-    return enter_locked(game, LOAD_GAME, player_name, {}, queue);
+    return enter_locked(game, LOAD_GAME, player_name, {}, outgoing);
 }
 
 void GamesManager::release_if_empty(uint16_t game_id) {

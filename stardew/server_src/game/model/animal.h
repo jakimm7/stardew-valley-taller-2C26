@@ -2,6 +2,7 @@
 #define __ANIMAL_H__
 
 #include <cstdint>
+#include <functional>
 #include <random>
 
 #include "../../../common_src/dtos.h"
@@ -35,21 +36,17 @@ public:
     uint16_t get_days_since_product() const { return days_since_product; }
     bool is_product_ready() const { return product_ready; }
 
-    // Item que produce (ITEM_MILK / ITEM_EGG) y cada cuantos dias.
     virtual uint16_t product_item() const = 0;
     virtual uint16_t days_per_product(const AnimalsConfig& cfg) const = 0;
-    // true si el producto lo junta el jugador (ordenar); false si sale solo (huevo al piso).
     virtual bool needs_care() const = 0;
 
-    // Empieza un dia. Devuelve true si hoy le toco tener el producto listo.
     bool advance_day(const AnimalsConfig& cfg);
-    // El producto se junto (se ordeno la vaca o el huevo ya se tiro al piso).
+    void make_ready();
     void collect();
-    // Restaura el estado guardado.
     void restore(uint16_t days_since, bool ready);
 
-    void wander(int ticks, std::mt19937& rng, const AnimalsConfig& cfg);
-    // Si el centro del animal esta a `range` px o menos de (px, py) en cada eje.
+    void wander(int ticks, std::mt19937& rng, const AnimalsConfig& cfg,
+                const std::function<bool(int, int)>& can_stand);
     bool is_near(int px, int py, int range) const;
 
     bool has_moved() const { return moved; }

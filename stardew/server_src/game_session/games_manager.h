@@ -56,7 +56,7 @@ private:
     // Mete al jugador en la partida. Se llama con el mutex tomado.
     EnterResult enter_locked(GameSession* game, uint8_t action, const std::string& player_name,
                              const std::vector<SkinLayerDTO>& skin,
-                             Queue<ServerResponseDTO>& queue);
+                             Queue<ServerResponseDTO>& outgoing);
 
 public:
     explicit GamesManager(const GameConfig& cfg);
@@ -74,12 +74,12 @@ public:
     EnterResult create_and_enter(const std::string& game_name, uint8_t map_id,
                                  const std::string& player_name,
                                  const std::vector<SkinLayerDTO>& skin,
-                                 Queue<ServerResponseDTO>& queue);
+                                 Queue<ServerResponseDTO>& outgoing);
     EnterResult join_and_enter(const std::string& join_code, const std::string& player_name,
                                const std::vector<SkinLayerDTO>& skin,
-                               Queue<ServerResponseDTO>& queue);
+                               Queue<ServerResponseDTO>& outgoing);
     EnterResult load_and_enter(uint16_t game_id, const std::string& player_name,
-                               Queue<ServerResponseDTO>& queue);
+                               Queue<ServerResponseDTO>& outgoing);
 
     // Si la partida quedo sin conectados, la frena (guardado final) y la pasa a stored_games.
     void release_if_empty(uint16_t game_id);

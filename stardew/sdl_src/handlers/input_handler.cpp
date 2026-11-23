@@ -16,13 +16,13 @@
 using namespace Protocol_constants;
 using namespace SDL_Constants;
 
-InputHandler::InputHandler(int id, Queue<OperationDTO>& queue, std::atomic<bool>& running_flag,
+InputHandler::InputHandler(int id, Queue<OperationDTO>& outgoing, std::atomic<bool>& running_flag,
                            GameState& state, const WorldMap& map, SoundManager& audio,
                            VideoSettings& video, bool& menu_open_flag,
                            bool& sound_settings_open_flag, bool& chest_open_flag,
                            bool& return_to_lobby_flag):
         my_id(id),
-        outgoing_queue(queue),
+        outgoing(outgoing),
         is_running(running_flag),
         game_state(state),
         world_map(map),
@@ -61,7 +61,7 @@ void InputHandler::send_chat_message() {
     const auto operation = chatParser::parse(
             chat_text, merchant ? std::optional<uint16_t>(merchant->id) : std::nullopt);
     if (operation)
-        outgoing_queue.push(*operation);
+        outgoing.push(*operation);
     close_chat();
 }
 
@@ -95,8 +95,13 @@ void InputHandler::pick_up_nearest_loot() {
     long best_distance = 0;
     const std::vector<LootDTO> loot = game_state.get_loot();
     for (const LootDTO& drop: loot) {
-        const long dx = drop.pos_x - me->second.x;
-        const long dy = drop.pos_y - me->second.y;
+        const int item_y = drop.pos_y + MapConstants::TILE_SIZE / 2;
+        const int body_y = std::clamp(
+                item_y, me->second.y + MapConstants::TILE_SIZE / 2,
+                me->second.y + MapConstants::PLAYER_HEIGHT - MapConstants::TILE_SIZE / 2);
+        const long dx = (drop.pos_x + MapConstants::TILE_SIZE / 2) -
+                        (me->second.x + MapConstants::PLAYER_WIDTH / 2);
+        const long dy = item_y - body_y;
         const long distance = dx * dx + dy * dy;  // al cuadrado: alcanza para comparar
         if (nearest == nullptr || distance < best_distance) {
             nearest = &drop;
@@ -105,7 +110,7 @@ void InputHandler::pick_up_nearest_loot() {
     }
     if (nearest == nullptr)
         return;  // no hay nada en el piso de esta zona
-    outgoing_queue.push(
+    outgoing.push(
             OperationDTO{.domain = INTERACT, .action = LOOT, .target_id = nearest->loot_id});
 }
 
@@ -116,22 +121,12 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
             {SDLK_F3, OperationDTO{.domain = MAP, .action = GO_HOME}},
             {SDLK_F4, OperationDTO{.domain = MAP, .action = GO_MINE}},
             {SDLK_q, OperationDTO{.domain = INTERACT, .action = BED}},
-            {SDLK_j, OperationDTO{.domain = DECREASE_HP,
-                                  .action = DECREASE_HP_ACT,
-                                  .target_id = static_cast<uint16_t>(my_id)}},
-            {SDLK_k, OperationDTO{.domain = DECREASE_ENERGY,
-                                  .action = DECREASE_ENERGY_ACT,
-                                  .target_id = static_cast<uint16_t>(my_id)}},
-            {SDLK_l, OperationDTO{.domain = INCREASE_GOLD,
-                                  .action = INCREASE_GOLD_ACT,
-                                  .target_id = static_cast<uint16_t>(my_id)}},
-
     };
 
     const auto offer = game_state.get_gift_offer();
-    if (event.type == SDL_KEYDOWN && event.key.repeat == 0 && offer &&
+    if (event.type == SDL_KEYDOWN && event.key.repeat == 0 && offer && !is_unconscious() &&
         (event.key.keysym.sym == SDLK_s || event.key.keysym.sym == SDLK_n)) {
-        outgoing_queue.push(OperationDTO{
+        outgoing.push(OperationDTO{
                 .domain = INTERACT,
                 .action = PLAYER,
                 .sub_action = event.key.keysym.sym == SDLK_s ? GIFT_ACCEPT : GIFT_REJECT,
@@ -157,7 +152,7 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
             menu_open = false;
             game_state.close_menu();
             game_state.clear_menu_open_flag();
-            outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
+            outgoing.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
         }
         return;
     }
@@ -176,11 +171,17 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
         return;
     }
 
+    if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE &&
+        game_state.get_selected_furniture()) {
+        game_state.set_selected_furniture(std::nullopt);
+        return;
+    }
+
     if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE) {
         menu_open = true;
         sound_settings_open = false;
         game_state.set_menu_open_flag();
-        outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = PAUSE_GAME});
+        outgoing.push(OperationDTO{.domain = SETTINGS, .action = PAUSE_GAME});
         return;
     }
 
@@ -188,6 +189,9 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
         open_chat("");
         return;
     }
+
+    if (is_unconscious())
+        return;
 
     // Logica para seleccionar un slot del inventario con las teclas 1-9
     if (event.key.keysym.sym >= SDLK_1 && event.key.keysym.sym <= SDLK_9) {
@@ -201,11 +205,42 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
         return;
     }
 
+    if (event.key.keysym.sym == SDLK_c) {
+        outgoing.push(OperationDTO{
+                .domain = INTERACT, .action = COMMUNITY_CENTER, .sub_action = CC_STATUS});
+        return;
+    }
+    if (event.key.keysym.sym == SDLK_f) {
+        const size_t selected_slot = game_state.get_selected_inventory_slot();
+        if (selected_slot < INVENTORY_SLOT_COUNT) {
+            outgoing.push(OperationDTO{.domain = INTERACT,
+                                             .action = COMMUNITY_CENTER,
+                                             .sub_action = CC_DONATE_ITEM,
+                                             .target_id = static_cast<uint16_t>(selected_slot)});
+        }
+        return;
+    }
+    if (event.key.keysym.sym == SDLK_r) {
+        outgoing.push(OperationDTO{
+                .domain = INTERACT, .action = COMMUNITY_CENTER, .sub_action = CC_CLAIM});
+        return;
+    }
+    if (event.key.keysym.sym == SDLK_i) {
+        outgoing.push(OperationDTO{
+                .domain = INTERACT, .action = COMMUNITY_CENTER, .sub_action = CC_START_COMBAT});
+        return;
+    }
+    if (event.key.keysym.sym == SDLK_g) {
+        outgoing.push(OperationDTO{
+                .domain = INTERACT, .action = COMMUNITY_CENTER, .sub_action = CC_DONATE_GOLD});
+        return;
+    }
+
     // Logica para usar el item seleccionado del inventario con la tecla espacio
     if (event.key.keysym.sym == SDLK_SPACE) {
         const size_t selected_slot = game_state.get_selected_inventory_slot();
         if (selected_slot < INVENTORY_SLOT_COUNT) {
-            outgoing_queue.push(OperationDTO{.domain = INTERACT,
+            outgoing.push(OperationDTO{.domain = INTERACT,
                                              .action = INVENTORY,
                                              .sub_action = OBJECT,
                                              .target_id = static_cast<uint16_t>(selected_slot)});
@@ -217,7 +252,7 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
     if (it == key_bindings.end())
         return;
 
-    outgoing_queue.push(it->second);
+    outgoing.push(it->second);
 }
 
 std::optional<uint8_t> InputHandler::movement_direction(SDL_Keycode key) {
@@ -246,8 +281,10 @@ void InputHandler::release_movement_key(SDL_Keycode key) {
 
 bool InputHandler::is_movement_blocked() const {
     return writing_chat || menu_open || chest_open || game_state.is_waiting_for_day() ||
-           game_state.get_merchant_dialog().has_value();
+           game_state.get_merchant_dialog().has_value() || is_unconscious();
 }
+
+bool InputHandler::is_unconscious() const { return game_state.is_unconscious(my_id); }
 
 void InputHandler::sync_movement() {
     uint8_t wanted = STOP;
@@ -256,7 +293,7 @@ void InputHandler::sync_movement() {
     if (wanted == sent_movement)
         return;
     sent_movement = wanted;
-    outgoing_queue.push(OperationDTO{.domain = MOVEMENT, .action = wanted});
+    outgoing.push(OperationDTO{.domain = MOVEMENT, .action = wanted});
 }
 
 void InputHandler::handle_clicking_npc(const SDL_Event& event) {
@@ -280,7 +317,7 @@ void InputHandler::handle_clicking_npc(const SDL_Event& event) {
                 }
                 const auto operation = chatParser::parse(command, merchant->id);
                 if (operation)
-                    outgoing_queue.push(*operation);
+                    outgoing.push(*operation);
                 return;
             }
         }
@@ -292,18 +329,18 @@ void InputHandler::click_option_menu(int option) {
     if (option == 0) {
         menu_open = false;
         game_state.close_menu();
-        outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
+        outgoing.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
     } else if (option == 2) {
-        outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = MULTIPLAYER});
+        outgoing.push(OperationDTO{.domain = SETTINGS, .action = MULTIPLAYER});
     } else if (option == 3) {
         game_state.close_menu();
-        outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
+        outgoing.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
         return_to_lobby = true;
         is_running = false;
     } else if (option == 4) {
         sound_settings_open = false;
         game_state.close_menu();
-        outgoing_queue.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
+        outgoing.push(OperationDTO{.domain = SETTINGS, .action = RESUME_GAME});
         is_running = false;
     } else {
         sound_settings_open = true;
@@ -367,7 +404,7 @@ void InputHandler::handle_clicking_chest(int world_x, int world_y, const EntityR
     if (clicked && distance <= 48.0) {
         chest_open = true;
         game_state.open_chest(static_cast<uint16_t>(entity.id), {});
-        outgoing_queue.push(OperationDTO{.domain = INTERACT,
+        outgoing.push(OperationDTO{.domain = INTERACT,
                                          .action = CHEST,
                                          .sub_action = CHEST_OPEN,
                                          .sub_target_id = static_cast<uint16_t>(entity.id)});
@@ -380,7 +417,7 @@ void InputHandler::click_inventory_from_chest(const SDL_Event& event, int invent
         event.button.x < inventory_x + static_cast<int>(INVENTORY_SLOT_COUNT) * SLOT_SIZE &&
         event.button.y >= SLOT_Y && event.button.y < SLOT_Y + SLOT_SIZE) {
         const size_t slot = static_cast<size_t>((event.button.x - inventory_x) / SLOT_SIZE);
-        outgoing_queue.push(OperationDTO{.domain = INTERACT,
+        outgoing.push(OperationDTO{.domain = INTERACT,
                                          .action = CHEST,
                                          .sub_action = CHEST_STORE,
                                          .target_id = static_cast<uint16_t>(slot),
@@ -393,7 +430,7 @@ void InputHandler::click_chest_slot(const SDL_Event& event) {
     const size_t column = static_cast<size_t>((event.button.x - CHEST_SLOT_X) / CHEST_SLOT_STEP_X);
     const size_t row = static_cast<size_t>((event.button.y - CHEST_SLOT_Y) / CHEST_SLOT_STEP_Y);
     const size_t slot = row * CHEST_COLUMNS + column;
-    outgoing_queue.push(OperationDTO{.domain = INTERACT,
+    outgoing.push(OperationDTO{.domain = INTERACT,
                                      .action = CHEST,
                                      .sub_action = CHEST_TAKE,
                                      .target_id = static_cast<uint16_t>(slot),
@@ -428,6 +465,9 @@ void InputHandler::handle_mouse_click(const SDL_Event& event) {
         return;
     }
 
+    if (is_unconscious())
+        return;
+
     handle_clicking_npc(event);
 
     auto entities = game_state.get_copy();
@@ -435,24 +475,16 @@ void InputHandler::handle_mouse_click(const SDL_Event& event) {
     if (player == entities.end())
         return;
 
-    // Logica para calcular la posicion de la camara y convertir las coordenadas del click a
-    // coordenadas del mundo.
-    const int logical_width = static_cast<int>(WINDOW_WIDTH / CAMERA_ZOOM);
-    const int logical_height = static_cast<int>(WINDOW_HEIGHT / CAMERA_ZOOM);
-    int camera_x = player->second.x + SPRITE_DRAW_WIDTH / 2 - logical_width / 2;
-    int camera_y = player->second.y + SPRITE_DRAW_HEIGHT / 2 - logical_height / 2;
-    const size_t zone_index = game_state.get_current_zone();
-    const Zone* zone =
-            zone_index < world_map.zone_count() ? &world_map.get_zone(zone_index) : nullptr;
-    const int zone_width =
-            zone ? zone->get_cols() * MapConstants::TILE_SIZE : MapConstants::MAP_WIDTH;
-    const int zone_height =
-            zone ? zone->get_rows() * MapConstants::TILE_SIZE : MapConstants::MAP_HEIGHT;
-    camera_x = std::clamp(camera_x, 0, std::max(0, zone_width - logical_width));
-    camera_y = std::clamp(camera_y, 0, std::max(0, zone_height - logical_height));
+    const auto [world_x, world_y] = to_world(player->second, event.button.x, event.button.y);
 
-    const int world_x = static_cast<int>(event.button.x / CAMERA_ZOOM) + camera_x;
-    const int world_y = static_cast<int>(event.button.y / CAMERA_ZOOM) + camera_y;
+    if (const std::optional<int> selected = game_state.get_selected_furniture()) {
+        auto furniture = entities.find(*selected);
+        if (furniture != entities.end())
+            move_selected_furniture(furniture->second, world_x, world_y);
+        game_state.set_selected_furniture(std::nullopt);
+        return;
+    }
+
     for (const auto& [render_id, entity]: entities) {
         if (entity.type == ENTITY_TYPE_CHEST) {
             handle_clicking_chest(world_x, world_y, entity, player->second);
@@ -461,7 +493,7 @@ void InputHandler::handle_mouse_click(const SDL_Event& event) {
         if (entity.type == ENTITY_TYPE_PLAYER && entity.id != my_id && world_x >= entity.x &&
             world_x <= entity.x + SPRITE_DRAW_WIDTH && world_y >= entity.y &&
             world_y <= entity.y + SPRITE_DRAW_HEIGHT) {
-            outgoing_queue.push(OperationDTO{.domain = INTERACT,
+            outgoing.push(OperationDTO{.domain = INTERACT,
                                              .action = PLAYER,
                                              .sub_action = GIFT_OFFER,
                                              .target_id = static_cast<uint16_t>(entity.id),
@@ -472,12 +504,122 @@ void InputHandler::handle_mouse_click(const SDL_Event& event) {
         if (entity.type == ENTITY_TYPE_NPC && world_x >= entity.x &&
             world_x <= entity.x + SPRITE_DRAW_WIDTH && world_y >= entity.y &&
             world_y <= entity.y + SPRITE_DRAW_HEIGHT) {
-            outgoing_queue.push(OperationDTO{.domain = INTERACT,
+            outgoing.push(OperationDTO{.domain = INTERACT,
                                              .action = MERCHANT,
                                              .target_id = static_cast<uint16_t>(entity.id)});
             return;
         }
     }
+    if (chest_open)
+        return;
+
+    if (const std::optional<int> furniture = furniture_at(entities, world_x, world_y, true)) {
+        game_state.set_selected_furniture(furniture);
+        game_state.add_chat_message("Hace click donde lo queres mover (Esc cancela)");
+        return;
+    }
+    place_selected_furniture_item(world_x, world_y);
+}
+
+void InputHandler::handle_right_click(const SDL_Event& event) {
+    if (menu_open || chest_open || is_unconscious())
+        return;
+    if (game_state.get_selected_furniture()) {
+        game_state.set_selected_furniture(std::nullopt);
+        return;
+    }
+    auto entities = game_state.get_copy();
+    const auto player = entities.find(my_id);
+    if (player == entities.end())
+        return;
+    const auto [world_x, world_y] = to_world(player->second, event.button.x, event.button.y);
+    const std::optional<int> furniture = furniture_at(entities, world_x, world_y, false);
+    if (!furniture)
+        return;
+    outgoing.push(OperationDTO{.domain = INTERACT,
+                               .action = DECORATION,
+                               .sub_action = DECORATION_PICK_UP,
+                               .target_id = static_cast<uint16_t>(entities.at(*furniture).id)});
+}
+
+bool InputHandler::handle_world_map_key(const SDL_Event &event) {
+    if (writing_chat  || event.type != SDL_KEYDOWN)
+        return false;
+    const SDL_Keycode key = event.key.keysym.sym;
+    if (game_state.is_world_map_open()) {
+        if (key == SDLK_m || key == SDLK_ESCAPE) {
+            game_state.close_world_map();
+            outgoing.push(OperationDTO{.domain = MAP, .action = CLOSE_WORLD_MAP});
+        }
+        return true;
+    }
+    if (key == SDLK_m && event.key.repeat == 0) {
+        held_movement_keys.clear();
+        game_state.toggle_world_map();
+        outgoing.push(OperationDTO{.domain = MAP, .action = OPEN_WORLD_MAP});
+        return true;
+    }
+    return false;
+}
+
+
+std::pair<int, int> InputHandler::to_world(const EntityRender& player, int screen_x,
+                                           int screen_y) const {
+    const int logical_width = static_cast<int>(WINDOW_WIDTH / CAMERA_ZOOM);
+    const int logical_height = static_cast<int>(WINDOW_HEIGHT / CAMERA_ZOOM);
+    int camera_x = player.x + SPRITE_DRAW_WIDTH / 2 - logical_width / 2;
+    int camera_y = player.y + SPRITE_DRAW_HEIGHT / 2 - logical_height / 2;
+    const size_t zone_index = game_state.get_current_zone();
+    const Zone* zone =
+            zone_index < world_map.zone_count() ? &world_map.get_zone(zone_index) : nullptr;
+    const int zone_width =
+            zone ? zone->get_cols() * MapConstants::TILE_SIZE : MapConstants::MAP_WIDTH;
+    const int zone_height =
+            zone ? zone->get_rows() * MapConstants::TILE_SIZE : MapConstants::MAP_HEIGHT;
+    camera_x = std::clamp(camera_x, 0, std::max(0, zone_width - logical_width));
+    camera_y = std::clamp(camera_y, 0, std::max(0, zone_height - logical_height));
+    return {static_cast<int>(screen_x / CAMERA_ZOOM) + camera_x,
+            static_cast<int>(screen_y / CAMERA_ZOOM) + camera_y};
+}
+
+std::optional<int> InputHandler::furniture_at(const std::unordered_map<int, EntityRender>& entities,
+                                              int world_x, int world_y, bool include_bed) const {
+    for (const auto& [render_id, entity]: entities) {
+        const bool own_bed = include_bed && entity.type == ENTITY_TYPE_BED && entity.id == my_id;
+        if (entity.type != ENTITY_TYPE_FURNITURE && !own_bed)
+            continue;
+        if (world_x >= entity.x && world_x < entity.x + entity.width && world_y >= entity.y &&
+            world_y < entity.y + entity.height)
+            return render_id;
+    }
+    return std::nullopt;
+}
+
+void InputHandler::move_selected_furniture(const EntityRender& selected, int world_x,
+                                           int world_y) {
+    const bool is_bed = selected.type == ENTITY_TYPE_BED;
+    outgoing.push(OperationDTO{.domain = INTERACT,
+                               .action = DECORATION,
+                               .sub_action = is_bed ? BED_MOVE : DECORATION_MOVE,
+                               .target_id = static_cast<uint16_t>(is_bed ? 0 : selected.id),
+                               .pos_x = static_cast<uint16_t>(std::max(0, world_x)),
+                               .pos_y = static_cast<uint16_t>(std::max(0, world_y))});
+}
+
+void InputHandler::place_selected_furniture_item(int world_x, int world_y) {
+    const size_t slot = game_state.get_selected_inventory_slot();
+    const std::vector<InventorySlotDTO> inventory = game_state.get_player_inventory(my_id);
+    if (slot >= inventory.size() || inventory[slot].quantity == 0)
+        return;
+    const uint16_t item = inventory[slot].item_id;
+    if (item < ITEM_TABLE || item > ITEM_RUG)
+        return;
+    outgoing.push(OperationDTO{.domain = INTERACT,
+                               .action = INVENTORY,
+                               .sub_action = FURNITURE,
+                               .target_id = static_cast<uint16_t>(slot),
+                               .pos_x = static_cast<uint16_t>(std::max(0, world_x)),
+                               .pos_y = static_cast<uint16_t>(std::max(0, world_y))});
 }
 
 
@@ -486,12 +628,15 @@ void InputHandler::poll_events() {
     while (SDL_PollEvent(&event)) {
         if (event.type == SDL_QUIT) {
             is_running = false;
-        } else if (event.type == SDL_KEYDOWN || event.type == SDL_TEXTINPUT) {
+        } else if (handle_world_map_key(event)) {
+        }else if (event.type == SDL_KEYDOWN || event.type == SDL_TEXTINPUT) {
             handle_keydown(event);
         } else if (event.type == SDL_KEYUP) {
             release_movement_key(event.key.keysym.sym);
         } else if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
             handle_mouse_click(event);
+        } else if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_RIGHT) {
+            handle_right_click(event);
         }
     }
     sync_movement();

@@ -14,10 +14,13 @@ zone_spawn_y = 60
 player_step = 9
 sword_damage = 15
 sword_range = 48
-sword_hp_cost = 2            # vida que pierde el jugador con cada espadazo
+sword_energy_cost = 2
 shovel_energy_cost = 2
 watering_energy_cost = 1
+talking_npc_energy_cost = 1
 loot_pickup_range = 48
+exhausted_percent = 10
+badly_hurt_percent = 20
 
 [house]
 bed_width = 32
@@ -28,6 +31,8 @@ beds = [
     { x = 320, y = 100 },
     { x = 480, y = 100 },
 ]
+# Muebles de decoracion: tamaño en baldosas. Se compran a Robin y se colocan en la casa
+furniture = { mesa = { w = 2, h = 2 }, silla = { w = 1, h = 1 }, lampara = { w = 1, h = 1 }, planta = { w = 1, h = 1 }, alfombra = { w = 3, h = 2 } }
 
 [npcs]
 interact_range = 48
@@ -77,7 +82,15 @@ buys = ["frutilla", "cebolla", "papa", "calabaza"]
 
 [shop.robin]
 offers_per_day = 1
-sells = [{ item = "cama", price = 200 }, { item = "cofre", price = 100 }]
+sells = [
+    { item = "cama", price = 200 },
+    { item = "cofre", price = 100 },
+    { item = "mesa", price = 150 },
+    { item = "silla", price = 60 },
+    { item = "lampara", price = 80 },
+    { item = "planta", price = 50 },
+    { item = "alfombra", price = 120 },
+]
 buys = []
 
 [shop.clint]
@@ -100,17 +113,21 @@ gold_drop_chance = 0.5
 min_gold_drop = 5
 max_gold_drop = 20
 skeleton = { hp = 40, damage = 5 }
-orc = { hp = 60, damage = 10, silver_drop_chance = 0.2 }
+orc = { hp = 60, damage = 10, silver_drop_chance = 0.2, pack_min = 3, pack_max = 6, pack_radius = 2 }
 vampire_female = { hp = 80, damage = 8, speed_factor = 1.5 }
 vampire_male = { hp = 100, damage = 15 }
 vampire_frenzy_multiplier = 2.0
 vampire_revive_ticks = 150
 vampire_revive_range = 96
-skull = { flame_damage = 10 }
+knockback_px = 12            # retroceso de un enemigo al recibir un espadazo
+knockback_stun_ticks = 6     # despues del golpe se queda quieto (6 ticks = 0.2 s)
+# Calavera: una por nivel como maximo. Tira llamas hacia donde estaba el jugador al disparar.
+# La llama verde pega el doble y va a la mitad de velocidad.
+skull = { spawn_chance = 1, shoot_range = 160, cooldown_ticks = 60, flame_damage = 10, flame_speed = 3.0, flame_max_distance = 240.0, flame_hit_range = 12, green_flame_chance = 0.3 }
 
 [enemies.spawn]
 skeleton = { base = 2, per_level = 1 }
-orc = { base = 0, per_level = 1 }
+orc_packs = { base = 1, per_level = 0 }
 vampires = { base = 0, per_level = 1 }
 
 [crops]
@@ -144,15 +161,12 @@ incredible = 0.85
 perfect = 0.95
 
 # Cofres con oro en la mazmorra (cueva). Se abren con la tecla E, como levantar un item.
-# Cada dia nuevo desaparecen los que no se abrieron y aparecen per_day nuevos al azar en el area.
+# Cada dia nuevo desaparecen los que no se abrieron y aparecen per_day nuevos en baldosas libres
+# al azar del nivel 1.
 [chests]
 per_day = 3
 min_gold = 20
 max_gold = 60
-min_x = 100     # area de la cueva donde pueden aparecer (px)
-max_x = 600
-min_y = 100
-max_y = 500
 
 # Cofres para guardar items: se compran a Robin y se colocan en la granja usandolos (Espacio).
 # Los items del mismo tipo y calidad se apilan hasta 50 unidades por lugar.
@@ -187,5 +201,41 @@ rocks_per_level = 8
 energy_per_hit = 2
 coal = { weight = 50, hits = 2 }
 lapislazuli = { weight = 30, hits = 4, break_chance = 0.15 }
-silver = { weight = 15, hits = 6, orc_pack_chance = 0.1, orc_pack_min = 3, orc_pack_max = 6 }
+silver = { weight = 15, hits = 6, orc_pack_chance = 0.1 }
 gold = { weight = 5, hits = 10, min_level = 5 }
+
+# Centro comunitario: cantidades a donar o enemigos a vencer en cada set, y su recompensa.
+[community_center.metals]
+coal = 10
+lapislazuli = 7
+silver = 5
+gold = 3
+reward_gold = 500
+
+[community_center.crops]
+strawberry = 3
+spring_onion = 3
+potato = 3
+pumpkin = 3
+reward_seeds = 5
+
+[community_center.animal_products]
+milk = 5
+eggs = 10
+reward_cows = 1
+reward_chickens = 2
+
+[community_center.combat]
+skeletons = 3
+orcs = 4
+stats_bonus_percent = 25
+skull_room_ticks = 900
+
+[community_center.money]
+gold = 10000
+market_discount_percent = 50
+sell_multiplier = 2
+
+[traps]
+spikes = { damage = 8, period_ticks = 90, active_ticks = 30 }
+flamethrower = { damage = 12, period_ticks = 120, active_ticks = 45, range_tiles = 1 }

@@ -111,6 +111,14 @@ Interact_SS::Interact_SS(Protocol& protocol): ServerSerializer(protocol) {
         this->dto_codec.send_items(dto.items);      // inventario actualizado
     };
 
+    actionDispatcher[DECORATION] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_uint8(dto.status);
+        this->protocol.send_uint8(dto.sub_action);
+        this->protocol.send_uint16(dto.target_id);
+        this->dto_codec.send_items(dto.items);
+        this->protocol.send_string(dto.message);
+    };
+
     actionDispatcher[COMMUNITY_CENTER] = [this](const ServerResponseDTO& dto) {
         this->protocol.send_uint8(dto.status);
         this->protocol.send_uint8(dto.sub_action);
@@ -140,13 +148,6 @@ Chat_SS::Chat_SS(Protocol& protocol): ServerSerializer(protocol) {
 }
 
 Settings_SS::Settings_SS(Protocol& protocol): ServerSerializer(protocol) {
-    for (uint8_t action: {SOUND_CONTROL, MUSIC_CONTROL}) {
-        actionDispatcher[action] = [this](const ServerResponseDTO& dto) {
-            this->protocol.send_uint8(dto.status);
-            this->protocol.send_uint8(dto.sub_action);
-        };
-    }
-
     actionDispatcher[MULTIPLAYER] = [this](const ServerResponseDTO& dto) {
         this->protocol.send_uint8(dto.status);
         this->protocol.send_string(dto.join_code);
@@ -187,6 +188,22 @@ ServerImpulse_SS::ServerImpulse_SS(Protocol& protocol): ServerSerializer(protoco
         this->dto_codec.send_loot(dto.loot);  // todo el loot de la zona
     };
 
+    actionDispatcher[PLAYERS_LOCATION] = [this](const ServerResponseDTO& dto) {
+        this->dto_codec.send_locations(dto.locations);
+    };
+
+    actionDispatcher[INVENTORY_UPDATE] = [this](const ServerResponseDTO& dto) {
+        this->dto_codec.send_items(dto.items);
+    };
+
+    actionDispatcher[CENTER_COMPLETED] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_string(dto.message);
+    };
+
+    actionDispatcher[HINT_UPDATE] = [this](const ServerResponseDTO& dto) {
+        this->protocol.send_uint8(dto.sub_action);
+    };
+
     // A quien recibe: alguien le ofrece un regalo (para mostrar aceptar/rechazar)
     actionDispatcher[GIFT_OFFERED] = [this](const ServerResponseDTO& dto) {
         this->protocol.send_uint16(dto.actor_id);     // quien regala: target_id al responder
@@ -202,28 +219,5 @@ ServerImpulse_SS::ServerImpulse_SS(Protocol& protocol): ServerSerializer(protoco
         this->protocol.send_string(dto.sender_name);  // el otro jugador
         this->dto_codec.send_items(dto.items);        // inventario actualizado
         this->protocol.send_string(dto.message);
-    };
-}
-
-// PROVISORIO
-
-DecreaseLife_SS::DecreaseLife_SS(Protocol& protocol): ServerSerializer(protocol) {
-    actionDispatcher[DECREASE_HP_ACT] = [this](const ServerResponseDTO& dto) {
-        this->protocol.send_uint16(dto.hp);
-        this->protocol.send_uint8(dto.status);
-    };
-}
-
-DecreaseEnergy_SS::DecreaseEnergy_SS(Protocol& protocol): ServerSerializer(protocol) {
-    actionDispatcher[DECREASE_ENERGY_ACT] = [this](const ServerResponseDTO& dto) {
-        this->protocol.send_uint16(dto.energy);
-        this->protocol.send_uint8(dto.status);
-    };
-}
-
-IncreaseGold_SS::IncreaseGold_SS(Protocol& protocol): ServerSerializer(protocol) {
-    actionDispatcher[INCREASE_GOLD_ACT] = [this](const ServerResponseDTO& dto) {
-        this->protocol.send_uint16(dto.gold);
-        this->protocol.send_uint8(dto.status);
     };
 }

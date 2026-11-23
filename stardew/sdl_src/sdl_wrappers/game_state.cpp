@@ -80,6 +80,26 @@ bool GameState::did_player_discover_mineral() {
     return sound_chart.player_discover_mineral;
 }
 
+void GameState::set_center_completed() {
+    std::lock_guard<std::mutex> lock(m);
+    center_completed = true;
+}
+
+bool GameState::is_center_completed() {
+    std::lock_guard<std::mutex> lock(m);
+    return center_completed;
+}
+
+void GameState::set_interaction_hint(uint8_t hint) {
+    std::lock_guard<std::mutex> lock(m);
+    interaction_hint = hint;
+}
+
+uint8_t GameState::get_interaction_hint() {
+    std::lock_guard<std::mutex> lock(m);
+    return interaction_hint;
+}
+
 void GameState::set_water_flag() {
     std::lock_guard<std::mutex> lock(m);
     sound_chart.player_water_flag = true;
@@ -226,6 +246,12 @@ bool GameState::is_waiting_for_day() {
     return waiting_for_day;
 }
 
+bool GameState::is_unconscious(int id) {
+    std::lock_guard<std::mutex> lock(m);
+    auto entity = entities.find(id);
+    return entity != entities.end() && entity->second.state == ENTITY_STATE_UNCONSCIOUS;
+}
+
 GameTime GameState::get_time() {
     std::lock_guard<std::mutex> lock(m);
     return time;
@@ -272,26 +298,21 @@ void GameState::update_entity_stats(int id, uint16_t hp, uint16_t energy, uint16
 }
 
 void GameState::add_chat_message(const std::string& message) {
+    add_chat_message("", message, false);
+}
+
+void GameState::add_chat_message(const std::string& sender, const std::string& message,
+                                 bool is_private) {
     std::lock_guard<std::mutex> lock(m);
-    chat_messages.push_back(ChatMessage{message, std::chrono::steady_clock::now()});
-    if (chat_messages.size() > 3)
+    chat_messages.push_back(
+            ChatMessage{sender, message, is_private, std::chrono::steady_clock::now()});
+    if (chat_messages.size() > CHAT_HISTORY_SIZE)
         chat_messages.erase(chat_messages.begin());
 }
 
-std::vector<std::string> GameState::get_chat_messages() {
+std::vector<ChatMessage> GameState::get_chat_messages() {
     std::lock_guard<std::mutex> lock(m);
-    const auto now = std::chrono::steady_clock::now();
-    chat_messages.erase(std::remove_if(chat_messages.begin(), chat_messages.end(),
-                                       [now](const ChatMessage& message) {
-                                           return now - message.created_at >=
-                                                  std::chrono::seconds(5);
-                                       }),
-                        chat_messages.end());
-
-    std::vector<std::string> messages;
-    messages.reserve(chat_messages.size());
-    for (const ChatMessage& message: chat_messages) messages.push_back(message.text);
-    return messages;
+    return chat_messages;
 }
 
 void GameState::set_chat_draft(std::optional<std::string> draft) {
@@ -345,6 +366,12 @@ static int render_id_for(const EntityDTO& entity) {
             return ANIMAL_RENDER_ID_OFFSET + entity.entity_id;
         case ENTITY_TYPE_ROCK:
             return ROCK_RENDER_ID_OFFSET + entity.entity_id;
+        case ENTITY_TYPE_FURNITURE:
+            return FURNITURE_RENDER_ID_OFFSET + entity.entity_id;
+        case ENTITY_TYPE_FLAME:
+            return FLAME_RENDER_ID_OFFSET + entity.entity_id;
+        case ENTITY_TYPE_TRAP:
+            return TRAP_RENDER_ID_OFFSET + entity.entity_id;
         default:
             return static_cast<int>(entity.entity_id);
     }
@@ -397,6 +424,16 @@ uint16_t GameState::get_open_chest_id() {
 std::vector<InventorySlotDTO> GameState::get_chest_inventory() {
     std::lock_guard<std::mutex> lock(m);
     return chest_inventory;
+}
+
+void GameState::set_selected_furniture(std::optional<int> render_id) {
+    std::lock_guard<std::mutex> lock(m);
+    selected_furniture = render_id;
+}
+
+std::optional<int> GameState::get_selected_furniture() const {
+    std::lock_guard<std::mutex> lock(m);
+    return selected_furniture;
 }
 
 void GameState::set_selected_inventory_slot(size_t slot) {
@@ -527,4 +564,29 @@ void GameState::start_tool_swing() {
 std::chrono::steady_clock::time_point GameState::get_tool_swing_start() const {
     std::lock_guard<std::mutex> lock(m);
     return tool_swing_start;
+}
+
+void GameState::set_player_locations(const std::vector<PlayerLocationDTO>& locations) {
+    std::lock_guard<std::mutex> lock(m);
+    player_locations = locations;
+}
+
+std::vector<PlayerLocationDTO> GameState::get_player_locations() {
+    std::lock_guard<std::mutex> lock(m);
+    return player_locations;
+}
+
+void GameState::toggle_world_map() {
+    std::lock_guard<std::mutex> lock(m);
+    world_map_open = !world_map_open;
+}
+
+void GameState::close_world_map() {
+    std::lock_guard<std::mutex> lock(m);
+    world_map_open = false;
+}
+
+bool GameState::is_world_map_open() {
+    std::lock_guard<std::mutex> lock(m);
+    return world_map_open;
 }
