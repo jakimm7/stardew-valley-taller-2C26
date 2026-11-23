@@ -14,6 +14,7 @@
 #include "../audio/sound_player.h"
 #include "../handlers/input_handler.h"
 #include "../handlers/output_handler.h"
+#include "../renders/bundles_renderer.h"
 #include "../renders/camera_renderer.h"
 #include "../renders/dialogue_renderer.h"
 #include "../renders/inventory_renderer.h"
@@ -50,6 +51,7 @@ private:
 
     UIRenderer ui_renderer;
     MapRender map_render;
+    BundlesRenderer bundles_renderer;
     ClientProtocol& protocol;
     Queue<OperationDTO> outgoing;
     Queue<ServerResponseDTO> incoming;
