@@ -2,10 +2,7 @@
 
 #include "../../../common_src/protocol_constants.h"
 
-#include "game_constants.h"
-
 using namespace Protocol_constants;
-using namespace GameConstants;
 
 ItemCategory item_category(uint16_t type) {
     using enum ItemCategory;
