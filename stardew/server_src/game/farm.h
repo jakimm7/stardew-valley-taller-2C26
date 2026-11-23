@@ -14,6 +14,7 @@
 
 #include "game_saver.h"
 #include "player.h"
+#include "../../common_src/zone.h"
 
 class Farm {
 private:
@@ -24,13 +25,14 @@ private:
     uint16_t next_chest_id = 0;
     bool changed = false;
     uint16_t minute = 0;  // minutos de hoy: define en que ventana de riego esta cada cultivo
-
+    const Zone& land;
+    bool can_till(int tile_x, int tile_y) const;
     std::optional<std::pair<uint16_t, uint16_t>> tile_in_front(const Player& player,
                                                                ServerResponseDTO& response) const;
     StorageChest* chest_at_tile(uint16_t tile_x, uint16_t tile_y);
 
 public:
-    Farm(const GameConfig& config, uint8_t zone);
+    Farm(const GameConfig& config, uint8_t zone, const Zone& land);
 
     void till_soil(Player& player, ServerResponseDTO& response);
     void water_crop(Player& player, uint16_t minute, ServerResponseDTO& response);

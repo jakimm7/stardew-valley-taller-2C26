@@ -57,7 +57,7 @@ GameWorld::GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayou
         clock(cfg.server.ticks_per_second, cfg.day.real_minutes_per_day),
         minute_is_10_multiple(false),
         new_day_started(false),
-        farm(cfg, zones.get_farm()),
+        farm(cfg, zones.get_farm(), map.get_zone(zones.get_farm())),
         community_center(cfg.community_center, cfg.prices),
         animals(cfg.animals, map.get_zone(zones.get_farm())),
         gifts(cfg.gifts, cfg.server.ticks_per_second),

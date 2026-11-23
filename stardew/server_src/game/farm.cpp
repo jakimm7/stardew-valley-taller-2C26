@@ -8,8 +8,11 @@
 #include "model/item.h"
 using namespace Protocol_constants;
 using namespace MapConstants;
+namespace {
+    constexpr std::array<uint16_t, 3> TILLABLE_GROUND = {1, 2, 3};
+}
 
-Farm::Farm(const GameConfig& config, uint8_t zone): config(config), zone(zone) {}
+Farm::Farm(const GameConfig& config, uint8_t zone, const Zone& land): config(config), zone(zone), land(land) {}
 
 std::optional<std::pair<uint16_t, uint16_t>> Farm::tile_in_front(
         const Player& player, ServerResponseDTO& response) const {
@@ -20,12 +23,21 @@ std::optional<std::pair<uint16_t, uint16_t>> Farm::tile_in_front(
     }
 
     const auto [tile_x, tile_y] = player.facing_tile();
-    if (tile_x < 0 || tile_y < 0 || tile_x >= MAP_WIDTH / TILE_SIZE ||
-        tile_y >= MAP_HEIGHT / TILE_SIZE) {
-        response.message = "No se puede tratar la tierra ahi";
+    if (!land.in_bounds(tile_x, tile_y)) {
+        response.message = "No se puede tratar la tierra ahí";
         return std::nullopt;
     }
     return std::pair{static_cast<uint16_t>(tile_x), static_cast<uint16_t>(tile_y)};
+}
+
+bool Farm::can_till(int tile_x, int tile_y) const {
+    if (!land.is_walkable(tile_x, tile_y) || land.object_at(tile_x, tile_y) != 0) return false;
+    const uint16_t ground = land.ground_at(tile_x, tile_y);
+    if (std::find(TILLABLE_GROUND.begin(), TILLABLE_GROUND.end(), ground) == TILLABLE_GROUND.end()) return false;
+    const auto& entities = land.get_entities();
+    return std::none_of(entities.begin(), entities.end(), [&](const EntityPlacement& e) {
+        return tile_x >= e.x && tile_x < e.x + e.w && tile_y >= e.y && tile_y < e.y + e.h;
+    });
 }
 
 void Farm::till_soil(Player& player, ServerResponseDTO& response) {
@@ -35,6 +47,10 @@ void Farm::till_soil(Player& player, ServerResponseDTO& response) {
 
     if (chest_at_tile(tile->first, tile->second)) {
         response.message = "Ahi hay un cofre";
+        return;
+    }
+    if (!can_till(tile->first, tile->second)) {
+        response.message = "Ahi no se puede arar";
         return;
     }
     if (!farm_land.till(tile->first, tile->second)) {
