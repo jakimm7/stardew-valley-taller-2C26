@@ -159,15 +159,12 @@ incredible = 0.85
 perfect = 0.95
 
 # Cofres con oro en la mazmorra (cueva). Se abren con la tecla E, como levantar un item.
-# Cada dia nuevo desaparecen los que no se abrieron y aparecen per_day nuevos al azar en el area.
+# Cada dia nuevo desaparecen los que no se abrieron y aparecen per_day nuevos en baldosas libres
+# al azar del nivel 1.
 [chests]
 per_day = 3
 min_gold = 20
 max_gold = 60
-min_x = 100     # area de la cueva donde pueden aparecer (px)
-max_x = 600
-min_y = 100
-max_y = 500
 
 # Cofres para guardar items: se compran a Robin y se colocan en la granja usandolos (Espacio).
 # Los items del mismo tipo y calidad se apilan hasta 50 unidades por lugar.

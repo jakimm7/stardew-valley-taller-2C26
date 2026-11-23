@@ -4,7 +4,6 @@
 #include <stdexcept>
 #include <string>
 
-#include "../../common_src/map_constants.h"
 #include "../game/model/item.h"
 
 // helper usado para evitar hardcodear valores si el .toml está mal, ya que toml++
@@ -384,13 +383,6 @@ ChestsConfig ConfigLoader::load_chests() const {
     cfg.max_gold = require<uint16_t>(section, "max_gold");
     if (cfg.min_gold > cfg.max_gold)
         throw std::runtime_error("config: chests.min_gold no puede ser mayor a chests.max_gold");
-    cfg.min_x = require<uint16_t>(section, "min_x");
-    cfg.max_x = require<uint16_t>(section, "max_x");
-    cfg.min_y = require<uint16_t>(section, "min_y");
-    cfg.max_y = require<uint16_t>(section, "max_y");
-    if (cfg.min_x > cfg.max_x || cfg.max_x > MapConstants::MAX_POS_X || cfg.min_y > cfg.max_y ||
-        cfg.max_y > MapConstants::MAX_POS_Y)
-        throw std::runtime_error("config: el area de chests esta fuera del mapa o invertida");
     return cfg;
 }
 

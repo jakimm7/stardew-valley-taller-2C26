@@ -32,7 +32,8 @@ bool RockSpawner::is_reserved(const Zone& level, int tile_x, int tile_y) {
 }
 
 void RockSpawner::populate(const Zone& level, uint8_t zone, int depth, uint16_t& next_id,
-                           std::mt19937& rng, std::vector<std::unique_ptr<Mineral>>& rocks) const {
+                           std::mt19937& rng, std::vector<std::unique_ptr<Mineral>>& rocks,
+                           const std::set<std::pair<int, int>>& blocked) const {
     std::uniform_int_distribution<int> col(0, level.get_cols() - 1);
     std::uniform_int_distribution<int> row(0, level.get_rows() - 1);
     std::set<std::pair<int, int>> used;
@@ -41,7 +42,7 @@ void RockSpawner::populate(const Zone& level, uint8_t zone, int depth, uint16_t&
             const int tile_x = col(rng);
             const int tile_y = row(rng);
             if (!level.is_walkable(tile_x, tile_y) || is_reserved(level, tile_x, tile_y) ||
-                !used.insert({tile_x, tile_y}).second)
+                blocked.contains({tile_x, tile_y}) || !used.insert({tile_x, tile_y}).second)
                 continue;
             rocks.push_back(make_random_mineral(
                     next_id++, zone, static_cast<uint16_t>(tile_x * TILE_SIZE),

@@ -16,7 +16,25 @@ Mine::Mine(const GameConfig& config, const WorldMap& map, const ZoneLayout& zone
         rock_spawner(config.minerals),
         trap_spawner(config.traps) {}
 
-void Mine::refresh_levels(const std::map<uint16_t, Player>& players, std::mt19937& rng) {
+namespace {
+// Baldosas que toca algo tirado en el piso de esa zona (se toma una baldosa de lado desde su
+// posicion, asi un item que no esta alineado bloquea todas las que pisa).
+std::set<std::pair<int, int>> tiles_with_loot(const std::vector<LootDrop>& loot, uint8_t zone) {
+    std::set<std::pair<int, int>> tiles;
+    for (const LootDrop& drop: loot) {
+        if (drop.zone != zone)
+            continue;
+        for (int tx = drop.pos_x / TILE_SIZE; tx <= (drop.pos_x + TILE_SIZE - 1) / TILE_SIZE; tx++)
+            for (int ty = drop.pos_y / TILE_SIZE; ty <= (drop.pos_y + TILE_SIZE - 1) / TILE_SIZE;
+                 ty++)
+                tiles.insert({tx, ty});
+    }
+    return tiles;
+}
+}  // namespace
+
+void Mine::refresh_levels(const std::map<uint16_t, Player>& players, std::mt19937& rng,
+                          const std::vector<LootDrop>& loot) {
     const std::vector<uint8_t>& levels = zones.get_mine_levels();
     for (size_t depth = 0; depth < levels.size(); depth++) {
         const uint8_t zone = levels[depth];
@@ -27,7 +45,7 @@ void Mine::refresh_levels(const std::map<uint16_t, Player>& players, std::mt1993
             spawner.populate(map.get_zone(zone), zone, static_cast<int>(depth), next_enemy_id, rng,
                              enemies);
             rock_spawner.populate(map.get_zone(zone), zone, static_cast<int>(depth), next_rock_id,
-                                  rng, rocks);
+                                  rng, rocks, tiles_with_loot(loot, zone));
             trap_spawner.populate(map.get_zone(zone), zone, next_trap_id, traps);
             populated_levels.insert(zone);
         } else if (!occupied && populated_levels.erase(zone) > 0) {
