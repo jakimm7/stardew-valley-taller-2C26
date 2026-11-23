@@ -35,6 +35,7 @@ private:
 
     void draw_zone(const ZoneView& view);
     void draw_points_of_interest(const ZoneView& view);
+    void draw_point_labels(const ZoneView& view);
     void draw_players(const ZoneView& farm, const ZoneView& town, int footer_y);
     // Cara (sprite recortado a la cabeza) en un marquito de color, con el nombre abajo.
     void draw_face(const PlayerLocationDTO& player, const std::string& name, int center_x,

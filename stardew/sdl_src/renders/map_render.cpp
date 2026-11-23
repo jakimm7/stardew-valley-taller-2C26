@@ -31,6 +31,7 @@ namespace {
     constexpr Uint8 TILE_ALPHA = 170;
 
     constexpr SDL_Color TEXT = {74, 29, 13, 255};
+    constexpr SDL_Color LABEL_BACKGROUND = {252, 233, 190, 220};  // pergamino claro, casi opaco
 
     struct PointOfInterest {
         const char* type;
@@ -85,6 +86,8 @@ void MapRender::render() {
     draw_text("Granja", farm_view.x, footer_y, TEXT);
     draw_text("Pueblo", town_view.x, footer_y, TEXT);
     draw_players(farm_view, town_view, footer_y + FONT_SIZE + 8);
+    for (const ZoneView& view: {farm_view, town_view})
+        draw_point_labels(view);  // al final: encima de las caras
 }
 
 void MapRender::fill(const SDL2pp::Rect& rect, SDL_Color color) {
@@ -130,7 +133,22 @@ void MapRender::draw_points_of_interest(const ZoneView& view) {
         renderer.SetDrawColor(TEXT.r, TEXT.g, TEXT.b, 255);
         renderer.DrawRect(area);
         renderer.DrawRect(SDL2pp::Rect(area.x + 1, area.y + 1, area.w - 2, area.h - 2));
-        draw_text(point.label, area.x, std::max(0, area.y - FONT_SIZE - 4), TEXT);
+    }
+}
+
+// Los nombres de los puntos de interes van al final, encima de las caras, con un fondo claro:
+// asi se leen aunque haya un jugador justo ahi.
+void MapRender::draw_point_labels(const ZoneView& view) {
+    for (const PointOfInterest& point: POINTS_OF_INTEREST) {
+        const EntityPlacement* e = find_entity(*view.zone, point.type);
+        if (!e)
+            continue;
+        const SDL2pp::Rect area = cell_rect(view, e->x, e->y, e->w, e->h);
+        SDL2pp::Texture label(renderer, font.RenderText_Blended(point.label, TEXT));
+        const SDL2pp::Rect text(area.x, std::max(0, area.y - label.GetHeight() - 4), label.GetWidth(),
+                                label.GetHeight());
+        fill(SDL2pp::Rect(text.x - 3, text.y - 1, text.w + 6, text.h + 2), LABEL_BACKGROUND);
+        renderer.Copy(label, SDL2pp::NullOpt, text);
     }
 }
 
