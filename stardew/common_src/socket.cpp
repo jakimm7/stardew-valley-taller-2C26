@@ -1,31 +1,32 @@
-#include "socket.h"
-
-#include <iostream>
-#include <stdexcept>
-
-#include <arpa/inet.h>
-#include <assert.h>
-#include <errno.h>
-#include <netdb.h>
 #include <stdio.h>
+#include <assert.h>
 #include <string.h>
+#include <errno.h>
+
 #include <sys/socket.h>
 #include <sys/types.h>
+#include <arpa/inet.h>
+#include <netdb.h>
 #include <unistd.h>
 
-#include "liberror.h"
+#include "socket.h"
 #include "resolver.h"
+#include "liberror.h"
+
+#include <stdexcept>
 
 #define STREAM_SEND_CLOSED 0x01
 #define STREAM_RECV_CLOSED 0x02
 #define STREAM_BOTH_CLOSED 0x03
 #define STREAM_BOTH_OPEN 0x00
 
-Socket::Socket(const char* hostname, const char* servname) {
+Socket::Socket(
+        const char *hostname,
+        const char *servname) {
     Resolver resolver(hostname, servname, false);
 
     int s = -1;
-    int new_skt = -1;
+    int skt = -1;
     this->closed = true;
     this->stream_status = STREAM_BOTH_CLOSED;
 
@@ -39,19 +40,19 @@ Socket::Socket(const char* hostname, const char* servname) {
      * una que funcione.
      * */
     while (resolver.has_next()) {
-        struct addrinfo* addr = resolver.next();
+        struct addrinfo *addr = resolver.next();
 
         /* Cerramos el socket si nos quedo abierto de la iteración
          * anterior
          * */
-        if (new_skt != -1)
-            ::close(new_skt);
+        if (skt != -1)
+            ::close(skt);
 
         /*
          * Con esta llamada creamos/obtenemos un socket.
          * */
-        new_skt = socket(addr->ai_family, addr->ai_socktype, addr->ai_protocol);
-        if (new_skt == -1) {
+        skt = socket(addr->ai_family, addr->ai_socktype, addr->ai_protocol);
+        if (skt == -1) {
             continue;
         }
 
@@ -59,10 +60,10 @@ Socket::Socket(const char* hostname, const char* servname) {
          * fue dada por `getaddrinfo`
          *
          * Esta operación es **bloqueante** lo que significa que el programa
-         * va a detenerse unos momentos hasta poder conectarse al server_src
+         * va a detenerse unos momentos hasta poder conectarse al server
          * o detectar y notificar de un error.
          * */
-        s = connect(new_skt, addr->ai_addr, addr->ai_addrlen);
+        s = connect(skt, addr->ai_addr, addr->ai_addrlen);
         if (s == -1) {
             continue;
         }
@@ -72,7 +73,7 @@ Socket::Socket(const char* hostname, const char* servname) {
          * */
         this->closed = false;
         this->stream_status = STREAM_BOTH_OPEN;
-        this->skt = new_skt;
+        this->skt = skt;
         return;
     }
 
@@ -93,25 +94,28 @@ Socket::Socket(const char* hostname, const char* servname) {
     if (skt != -1)
         ::close(skt);
 
-    throw LibError(saved_errno, "socket construction failed (connect to %s:%s)",
-                   (hostname ? hostname : ""), (servname ? servname : ""));
+    throw LibError(
+            saved_errno,
+            "socket construction failed (connect to %s:%s)",
+            (hostname ? hostname : ""),
+            (servname ? servname : ""));
 }
 
-Socket::Socket(const char* servname) {
+Socket::Socket(const char *servname) {
     Resolver resolver(nullptr, servname, true);
 
     int s = -1;
-    int new_skt = -1;
+    int skt = -1;
     this->closed = true;
     this->stream_status = STREAM_BOTH_CLOSED;
     while (resolver.has_next()) {
-        struct addrinfo* addr = resolver.next();
+        struct addrinfo *addr = resolver.next();
 
-        if (new_skt != -1)
-            ::close(new_skt);
+        if (skt != -1)
+            ::close(skt);
 
-        new_skt = socket(addr->ai_family, addr->ai_socktype, addr->ai_protocol);
-        if (new_skt == -1) {
+        skt = socket(addr->ai_family, addr->ai_socktype, addr->ai_protocol);
+        if (skt == -1) {
             continue;
         }
 
@@ -139,7 +143,7 @@ Socket::Socket(const char* servname) {
          * Por que? Long story short: el OS no sabe si hay paquetes de red
          * "aun viajando" hacia el puerto y prefiere reservar el puerto
          * para evitar q algún otro servidor desprevenido se levanta ahí
-         * y se "morfe" paquetes destinados para el server_src anterior.
+         * y se "morfe" paquetes destinados para el server anterior.
          *
          * Con SO_REUSEADDR le decimos al OS q "esta todo bien" si el
          * puerto aun esta en WAIT, y q nos debe dejar hacer un bind.
@@ -147,7 +151,7 @@ Socket::Socket(const char* servname) {
          * De ahí el nombre "reuse address" o "SO_REUSEADDR".
          **/
         int optval = 1;
-        s = setsockopt(new_skt, SOL_SOCKET, SO_REUSEADDR, &optval, sizeof(optval));
+        s = setsockopt(skt, SOL_SOCKET, SO_REUSEADDR, &optval, sizeof(optval));
         if (s == -1) {
             continue;
         }
@@ -162,7 +166,7 @@ Socket::Socket(const char* servname) {
          * Con `bind` asociaremos el socket a dicha dirección local
          * y con `listen` pondremos el socket a escuchar conexiones entrantes.
          * */
-        s = bind(new_skt, addr->ai_addr, addr->ai_addrlen);
+        s = bind(skt, addr->ai_addr, addr->ai_addrlen);
         if (s == -1) {
             continue;
         }
@@ -171,9 +175,9 @@ Socket::Socket(const char* servname) {
          * Ponemos el socket a escuchar. Ese 20 (podría ser otro valor)
          * indica cuantas conexiones a la espera de ser aceptadas se toleraran
          *
-         * No tiene nada q ver con cuantas conexiones totales el server_src tendrá.
+         * No tiene nada q ver con cuantas conexiones totales el server tendrá.
          * */
-        s = listen(new_skt, 20);
+        s = listen(skt, 20);
         if (s == -1) {
             continue;
         }
@@ -183,7 +187,7 @@ Socket::Socket(const char* servname) {
          * */
         this->closed = false;
         this->stream_status = STREAM_BOTH_OPEN;
-        this->skt = new_skt;
+        this->skt = skt;
         return;
     }
 
@@ -192,15 +196,17 @@ Socket::Socket(const char* servname) {
     if (skt != -1)
         ::close(skt);
 
-    throw LibError(saved_errno, "socket construction failed (listen on %s)",
-                   (servname ? servname : ""));
+    throw LibError(
+            saved_errno,
+            "socket construction failed (listen on %s)",
+            (servname ? servname : ""));
 }
 
 Socket::Socket(Socket&& other) {
     /* Nos copiamos del otro socket... */
     this->skt = other.skt;
     this->closed = other.closed;
-    this->stream_status = other.closed;
+    this->stream_status = other.stream_status;
 
     /* ...pero luego le sacamos al otro socket
      * el ownership del recurso.
@@ -239,6 +245,7 @@ Socket& Socket::operator=(Socket&& other) {
     /* Ahora hacemos los mismos pasos que en el move constructor */
     this->skt = other.skt;
     this->closed = other.closed;
+    this->stream_status = other.stream_status;
     other.skt = -1;
     other.closed = true;
     other.stream_status = STREAM_BOTH_CLOSED;
@@ -246,9 +253,12 @@ Socket& Socket::operator=(Socket&& other) {
     return *this;
 }
 
-int Socket::recvsome(void* data, unsigned int sz) {
+int Socket::recvsome(
+        void *data,
+        unsigned int sz
+    ) {
     chk_skt_or_fail();
-    int s = recv(this->skt, static_cast<char*>(data), sz, 0);
+    int s = recv(this->skt, (char*)data, sz, 0);
     if (s == 0) {
         /*
          * Puede ser o no un error, dependerá del protocolo.
@@ -268,7 +278,10 @@ int Socket::recvsome(void* data, unsigned int sz) {
     }
 }
 
-int Socket::sendsome(const void* data, unsigned int sz) {
+int Socket::sendsome(
+        const void *data,
+        unsigned int sz
+    ) {
     chk_skt_or_fail();
     /*
      * Cuando se hace un send, el sistema operativo puede aceptar
@@ -287,7 +300,7 @@ int Socket::sendsome(const void* data, unsigned int sz) {
      * Esta en nosotros luego hace el chequeo correspondiente
      * (ver más abajo).
      * */
-    int s = send(this->skt, static_cast<const char*>(data), sz, MSG_NOSIGNAL);
+    int s = send(this->skt, (char*)data, sz, MSG_NOSIGNAL);
     if (s == -1) {
         /*
          * Este es un caso especial: cuando enviamos algo pero en el medio
@@ -319,11 +332,16 @@ int Socket::sendsome(const void* data, unsigned int sz) {
     }
 }
 
-int Socket::recvall(void* data, unsigned int sz) {
+int Socket::recvall(
+        void *data,
+        unsigned int sz
+    ) {
     unsigned int received = 0;
 
     while (received < sz) {
-        int s = recvsome(static_cast<char*>(data) + received, sz - received);
+        int s = recvsome(
+                (char*)data + received,
+                sz - received);
 
         if (s <= 0) {
             /*
@@ -338,7 +356,11 @@ int Socket::recvall(void* data, unsigned int sz) {
              * */
             assert(s == 0);
             if (received)
-                throw LibError(EPIPE, "socket received only %d of %d bytes", received, sz);
+                throw LibError(
+                        EPIPE,
+                        "socket received only %d of %d bytes",
+                        received,
+                        sz);
             else
                 return 0;
         } else {
@@ -354,17 +376,26 @@ int Socket::recvall(void* data, unsigned int sz) {
 }
 
 
-int Socket::sendall(const void* data, unsigned int sz) {
+int Socket::sendall(
+        const void *data,
+        unsigned int sz
+    ) {
     unsigned int sent = 0;
 
     while (sent < sz) {
-        int s = sendsome(static_cast<const char*>(data) + sent, sz - sent);
+        int s = sendsome(
+                (char*)data + sent,
+                sz - sent);
 
         /* Véase los comentarios de `Socket::recvall` */
         if (s <= 0) {
             assert(s == 0);
             if (sent)
-                throw LibError(EPIPE, "socket sent only %d of %d bytes", sent, sz);
+                throw LibError(
+                        EPIPE,
+                        "socket sent only %d of %d bytes",
+                        sent,
+                        sz);
             else
                 return 0;
         } else {
@@ -430,9 +461,13 @@ void Socket::shutdown(int how) {
     }
 }
 
-bool Socket::is_stream_send_closed() const { return stream_status & STREAM_SEND_CLOSED; }
+bool Socket::is_stream_send_closed() const {
+    return stream_status & STREAM_SEND_CLOSED;
+}
 
-bool Socket::is_stream_recv_closed() const { return stream_status & STREAM_RECV_CLOSED; }
+bool Socket::is_stream_recv_closed() const {
+    return stream_status & STREAM_RECV_CLOSED;
+}
 
 int Socket::close() {
     chk_skt_or_fail();
@@ -450,8 +485,10 @@ Socket::~Socket() {
 
 void Socket::chk_skt_or_fail() const {
     if (skt == -1) {
-        throw std::runtime_error("socket with invalid file descriptor (-1), "
-                                 "perhaps you are using a *previously moved* "
-                                 "socket (and therefore invalid).");
+        throw std::runtime_error(
+                "socket with invalid file descriptor (-1), "
+                "perhaps you are using a *previously moved* "
+                "socket (and therefore invalid)."
+                );
     }
 }
