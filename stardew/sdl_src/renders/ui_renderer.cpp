@@ -20,7 +20,7 @@ namespace {
 const std::map<uint8_t, std::string> HINT_TEXTS = {
         {Protocol_constants::HINT_TALK, "[Clic] Hablar"},
         {Protocol_constants::HINT_OPEN_CHEST, "[Clic] Abrir cofre"},
-        {Protocol_constants::HINT_OPEN_GOLD_CHEST, "[E] Abrir cofre"},
+        {Protocol_constants::HINT_OPEN_GOLD_CHEST, "[E] Agarrar oro del cofre"},
         {Protocol_constants::HINT_SLEEP, "[Q] Dormir"},
         {Protocol_constants::HINT_MILK, "[Espacio] Ordeñar"},
         {Protocol_constants::HINT_GIFT, "[Clic] Regalar el ítem seleccionado"},

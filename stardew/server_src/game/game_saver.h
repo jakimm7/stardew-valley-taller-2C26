@@ -151,6 +151,7 @@ public:
     static std::optional<SaveHeader> read_header(const std::string& path);
 
     void set_multiplayer(bool multiplayer);
+    bool is_multiplayer() const { return header.multiplayer; }
 
     void save(const WorldSave& state);
     std::optional<WorldSave> load() const;

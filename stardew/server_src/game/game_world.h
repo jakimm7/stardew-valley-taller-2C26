@@ -19,10 +19,10 @@
 #include "model/decorations.h"
 #include "model/house.h"
 #include "model/loot.h"
+#include "model/market_modifiers.h"
 #include "model/npc.h"
 
 #include "community_center.h"
-#include "model/market_modifiers.h"
 #include "farm.h"
 #include "game_clock.h"
 #include "gift_exchange.h"
@@ -43,7 +43,7 @@ private:
     std::map<std::string, PlayerSave> offline_players;
     House house;
     MarketModifiers market;
-    Decorations decorations;                     // muebles colocados en la casa y la granja
+    Decorations decorations;                       // muebles colocados en la casa y la granja
     std::map<std::string, BedPosition> bed_spots;  // donde dejo su cama cada jugador
     std::vector<std::unique_ptr<NPC>> npcs;
     Mine mine;
@@ -57,17 +57,17 @@ private:
     CommunityCenter community_center;
     bool bundle_completed_pending = false;
     bool center_completed_pending = false;
-    AnimalFarm animals;                 // vacas y gallinas de la granja
-    uint16_t cows_ready_today = 0;      // para avisar por el chat al empezar el dia
-    uint16_t crops_withered_today = 0;  // idem: cultivos que se resecaron anoche
-    uint16_t crops_thirsty_today = 0;   // idem: cultivos que hay que regar hoy
-    uint16_t crops_thirsty_now = 0;     // cultivos que volvieron a pedir agua en el dia
+    AnimalFarm animals;                  // vacas y gallinas de la granja
+    uint16_t cows_ready_today = 0;       // para avisar por el chat al empezar el dia
+    uint16_t crops_withered_today = 0;   // idem: cultivos que se resecaron anoche
+    uint16_t crops_thirsty_today = 0;    // idem: cultivos que hay que regar hoy
+    uint16_t crops_thirsty_now = 0;      // cultivos que volvieron a pedir agua en el dia
     bool thirst_notice_pending = false;  // empezo una ventana de riego: hay que avisar
     bool farm_refresh_pending = false;   // hay que reenviar la granja (cambio quien pide agua)
     std::map<uint16_t, uint8_t> sent_hints;
-    GiftExchange gifts;                       // regalos entre jugadores pendientes de respuesta
+    GiftExchange gifts;  // regalos entre jugadores pendientes de respuesta
     std::vector<ServerResponseDTO> combat_notices;
-    std::vector<GiftDelivery> gift_notices;   // avisos de regalos que vencieron o se cancelaron
+    std::vector<GiftDelivery> gift_notices;  // avisos de regalos que vencieron o se cancelaron
     bool zone_changed;
     bool loot_changed;
     void refresh_mine_levels();
@@ -200,7 +200,7 @@ public:
     bool take_bundle_completed();
     bool take_center_completed();
     bool is_center_complete() const;
-    ServerResponseDTO build_center_completed() const;
+    ServerResponseDTO build_center_completed(bool multiplayer) const;
     void set_player_movement(uint16_t id, uint8_t action);
     std::vector<uint16_t> get_moving_players() const;
 };

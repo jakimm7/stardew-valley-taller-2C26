@@ -6,9 +6,12 @@
 #include <gtest/gtest.h>
 
 #include "../common_src/protocol_constants.h"
+#include "../sdl_src/audio/sound_player.h"
 #include "../sdl_src/handlers/input_handler.h"
 #include "../sdl_src/handlers/output_handler.h"
+#include "../sdl_src/renders/bundles_renderer.h"
 #include "../sdl_src/renders/dialogue_renderer.h"
+#include "../sdl_src/renders/endgame_renderer.h"
 #include "../sdl_src/sdl_constants.h"
 
 using namespace Protocol_constants;
@@ -24,6 +27,87 @@ public:
     ~WorkingDirectory() { std::filesystem::current_path(previous); }
 };
 }  // namespace
+
+TEST(GiftSDLTest, FinalAbreResumenYEscLoCierraInclusoConMapaAbierto) {
+    WorkingDirectory assets_directory;
+    SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
+    SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+    SDL2pp::SDL sdl(SDL_INIT_VIDEO);
+    SDL2pp::SDLTTF ttf;
+    SDL2pp::Window window("Final", 0, 0, 1200, 720, SDL_WINDOW_HIDDEN);
+    SDL2pp::Renderer renderer(window, -1, SDL_RENDERER_SOFTWARE);
+    VideoSettings video_settings(window);
+    SoundManager sound_manager;
+    TextureManager textures(renderer);
+    GameState state;
+    WorldMap world;
+    std::atomic<bool> running{true};
+    bool menu_open = false;
+    bool settings_open = false;
+    bool chest_open = false;
+    bool return_to_lobby = false;
+    Queue<OperationDTO> outgoing;
+    Queue<ServerResponseDTO> incoming;
+    InputHandler input(1, outgoing, running, state, world, sound_manager, video_settings, menu_open,
+                       settings_open, chest_open, return_to_lobby);
+    OutputHandler output(1, window, running, incoming, state);
+    BundlesRenderer bundles_renderer(renderer, textures, state);
+    EndgameRenderer endgame_renderer(renderer, textures, state);
+    SoundPlayer sound_player(sound_manager, state, world);
+    state.toggle_world_map();
+
+    ServerResponseDTO completed{};
+    completed.domain = SERVER_IMPULSE;
+    completed.action = CENTER_COMPLETED;
+    completed.multiplayer = true;
+    completed.day = 17;
+    completed.participants = {"Ana", "Luis"};
+    BundleDTO bundle{};
+    bundle.name = "Cultivos";
+    bundle.completed = true;
+    for (int index = 0; index < 4; ++index) {
+        BundleEntryDTO entry{};
+        entry.label = "Un requisito muy largo que debe ocupar varias lineas";
+        entry.donated = 1;
+        entry.required = 1;
+        bundle.entries.push_back(entry);
+    }
+    for (int index = 0; index < 8; ++index) completed.bundles.push_back(bundle);
+    incoming.push(completed);
+    output.process_messages();
+    ASSERT_TRUE(state.is_endgame_open());
+    EXPECT_FALSE(state.is_bundles_panel_open());
+    EXPECT_EQ(state.get_endgame().participants, completed.participants);
+    ASSERT_EQ(state.get_endgame().bundles.size(), 8u);
+    EXPECT_TRUE(state.get_endgame().bundles[0].completed);
+    state.set_bundles({});
+    EXPECT_EQ(state.get_endgame().bundles.size(), 8u);
+    EXPECT_NO_THROW(endgame_renderer.render());
+    sound_player.update();
+    EXPECT_TRUE(sound_manager.is_music_playing());
+
+    SDL_Event wheel{};
+    wheel.type = SDL_MOUSEWHEEL;
+    wheel.wheel.y = -1;
+    ASSERT_EQ(SDL_PushEvent(&wheel), 1);
+    input.poll_events();
+    EXPECT_GT(state.get_endgame_scroll(), 0);
+    EXPECT_NO_THROW(endgame_renderer.render());
+
+    SDL_Event key{};
+    key.type = SDL_KEYDOWN;
+    key.key.keysym.sym = SDLK_ESCAPE;
+    ASSERT_EQ(SDL_PushEvent(&key), 1);
+    input.poll_events();
+    EXPECT_FALSE(state.is_endgame_open());
+    EXPECT_FALSE(state.is_bundles_panel_open());
+    EXPECT_TRUE(state.is_world_map_open());
+    state.open_bundles_panel();
+    EXPECT_NO_THROW(bundles_renderer.render());
+    EXPECT_FALSE(state.is_endgame_open());
+    sound_player.update();
+    EXPECT_FALSE(sound_manager.is_music_playing());
+}
 
 TEST(GiftSDLTest, OfertaRespuestaYRechazo) {
     WorkingDirectory assets_directory;

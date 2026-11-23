@@ -1,0 +1,31 @@
+#ifndef ENDGAME_RENDERER_H
+#define ENDGAME_RENDERER_H
+
+#include <string>
+
+#include <SDL2pp/SDL2pp.hh>
+
+#include "../sdl_wrappers/game_state.h"
+#include "../sdl_wrappers/texture_manager.h"
+
+#include "i_renderer.h"
+
+class EndgameRenderer: public IRenderer {
+private:
+    SDL2pp::Renderer& renderer;
+    TextureManager& texture_manager;
+    GameState& game_state;
+    SDL2pp::Font title_font;
+    SDL2pp::Font heading_font;
+    SDL2pp::Font text_font;
+
+    int draw_text(SDL2pp::Font& font, const std::string& text, int x, int y, int width,
+                  SDL_Color color, bool centered = false);
+
+public:
+    EndgameRenderer(SDL2pp::Renderer& renderer, TextureManager& texture_manager,
+                    GameState& game_state);
+    void render() override;
+};
+
+#endif

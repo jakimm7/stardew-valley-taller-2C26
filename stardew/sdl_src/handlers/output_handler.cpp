@@ -225,7 +225,7 @@ void OutputHandler::set_server_impulse_handler() {
             game_state.update_inventory(my_id, response.items);
         }
         if (response.action == CENTER_COMPLETED) {
-            game_state.set_center_completed();
+            game_state.open_endgame(response);
             game_state.add_chat_message(response.message);
         }
         if (response.action == CHAT_UPDATE) {
@@ -255,8 +255,7 @@ void OutputHandler::set_chat_handler() {
         if (response.status != STATUS_OK) {
             game_state.add_chat_message(response.message);
         } else if (response.sub_action == PRIVATE_CHAT) {
-            game_state.add_chat_message("Vos -> " + response.receiver_name, response.message,
-                                        true);
+            game_state.add_chat_message("Vos -> " + response.receiver_name, response.message, true);
         } else {
             game_state.add_chat_message("Vos", response.message, false);
         }

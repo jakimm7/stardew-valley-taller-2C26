@@ -5,6 +5,8 @@
 #include <string>
 #include <vector>
 
+#include <SDL2/SDL_ttf.h>
+
 #include "../../common_src/protocol_constants.h"
 #include "../sdl_constants.h"
 
@@ -95,14 +97,21 @@ int BundlesRenderer::draw_bundle(const BundleDTO& bundle, int x, int y, int widt
 
     const int entries_y = reward_y + text_font.GetHeight() + LINE_GAP;
     const int column_width = width / ENTRY_COLUMNS;
+    int entry_y = entries_y;
+    int row_height = ICON_SIZE;
     for (size_t i = 0; i < bundle.entries.size(); i++) {
-        const int column_x = x + static_cast<int>(i) * column_width;
-        draw_entry(bundle.entries[i], column_x, entries_y, column_width - ICON_GAP);
+        if (i > 0 && i % ENTRY_COLUMNS == 0) {
+            entry_y += row_height + LINE_GAP;
+            row_height = ICON_SIZE;
+        }
+        const int column_x = x + static_cast<int>(i % ENTRY_COLUMNS) * column_width;
+        row_height = std::max(row_height, draw_entry(bundle.entries[i], column_x, entry_y,
+                                                     column_width - ICON_GAP));
     }
-    return entries_y + ICON_SIZE - y;
+    return entry_y + row_height - y;
 }
 
-void BundlesRenderer::draw_entry(const BundleEntryDTO& entry, int x, int y, int width) {
+int BundlesRenderer::draw_entry(const BundleEntryDTO& entry, int x, int y, int width) {
     int text_x = x;
     if (entry.item_id != Protocol_constants::ITEM_NONE) {
         const ItemTexture icon = texture_manager.get_item_texture(entry.item_id, entry.min_quality);
@@ -118,9 +127,12 @@ void BundlesRenderer::draw_entry(const BundleEntryDTO& entry, int x, int y, int 
     if (entry.required != SINGLE_STEP)
         text += " " + std::to_string(entry.donated) + COUNT_SEPARATOR +
                 std::to_string(entry.required);
-    draw_text(text_font, text, text_x, y, done ? DONE_COLOR : TEXT_COLOR);
-    draw_bar(text_x, y + text_font.GetHeight() + BAR_GAP, x + width - text_x, entry.donated,
-             entry.required);
+    const int text_width = std::max(1, x + width - text_x);
+    const int text_height = draw_wrapped_text(text_font, text, text_x, y, text_width,
+                                              done ? DONE_COLOR : TEXT_COLOR)
+                                    .y;
+    draw_bar(text_x, y + text_height + BAR_GAP, text_width, entry.donated, entry.required);
+    return std::max(ICON_SIZE, text_height + BAR_GAP + BAR_HEIGHT);
 }
 
 SDL2pp::Rect BundlesRenderer::icon_area(const ItemTexture& icon, int x, int y) const {
@@ -151,6 +163,18 @@ SDL2pp::Point BundlesRenderer::draw_text(SDL2pp::Font& font, const std::string& 
     if (text.empty())
         return SDL2pp::Point(0, font.GetHeight());
     SDL2pp::Texture texture(renderer, font.RenderUTF8_Blended(text, color));
+    const SDL2pp::Point size(texture.GetWidth(), texture.GetHeight());
+    renderer.Copy(texture, SDL2pp::NullOpt, SDL2pp::Rect(x, y, size.x, size.y));
+    return size;
+}
+
+SDL2pp::Point BundlesRenderer::draw_wrapped_text(SDL2pp::Font& font, const std::string& text, int x,
+                                                 int y, int width, SDL_Color color) {
+    if (text.empty())
+        return SDL2pp::Point(0, font.GetHeight());
+    SDL2pp::Surface surface(TTF_RenderUTF8_Blended_Wrapped(font.Get(), text.c_str(), color,
+                                                           static_cast<Uint32>(width)));
+    SDL2pp::Texture texture(renderer, surface);
     const SDL2pp::Point size(texture.GetWidth(), texture.GetHeight());
     renderer.Copy(texture, SDL2pp::NullOpt, SDL2pp::Rect(x, y, size.x, size.y));
     return size;

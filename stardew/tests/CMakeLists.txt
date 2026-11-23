@@ -76,7 +76,10 @@ if(TALLER_CLIENT)
             ../sdl_src/handlers/output_handler.cpp
             ../sdl_src/sdl_wrappers/texture_manager.cpp
             ../sdl_src/renders/dialogue_renderer.cpp
+            ../sdl_src/renders/bundles_renderer.cpp
+            ../sdl_src/renders/endgame_renderer.cpp
             ../sdl_src/audio/sound_manager.cpp
+            ../sdl_src/audio/sound_player.cpp
             ../sdl_src/sdl_wrappers/video_settings.cpp)
     target_link_libraries(taller_tests SDL2pp::SDL2pp SDL2_image::SDL2_image
             SDL2_mixer::SDL2_mixer)
