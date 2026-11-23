@@ -149,6 +149,9 @@ void OutputHandler::set_interact_community_center_handler(const ServerResponseDT
         return;
     game_state.update_entity_gold(my_id, response.gold);
     game_state.update_inventory(my_id, response.items);
+    game_state.set_bundles(response.bundles);
+    if (response.sub_action == CC_STATUS && response.status == STATUS_OK)
+        game_state.open_bundles_panel();
     std::istringstream lines(response.message);
     std::string line;
     while (std::getline(lines, line)) game_state.add_chat_message(line);

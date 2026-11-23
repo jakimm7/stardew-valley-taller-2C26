@@ -411,6 +411,31 @@ void GameState::close_chest() {
     chest_inventory.clear();
 }
 
+void GameState::set_bundles(const std::vector<BundleDTO>& new_bundles) {
+    std::lock_guard<std::mutex> lock(m);
+    bundles = new_bundles;
+}
+
+std::vector<BundleDTO> GameState::get_bundles() {
+    std::lock_guard<std::mutex> lock(m);
+    return bundles;
+}
+
+void GameState::open_bundles_panel() {
+    std::lock_guard<std::mutex> lock(m);
+    bundles_panel_open = true;
+}
+
+void GameState::close_bundles_panel() {
+    std::lock_guard<std::mutex> lock(m);
+    bundles_panel_open = false;
+}
+
+bool GameState::is_bundles_panel_open() {
+    std::lock_guard<std::mutex> lock(m);
+    return bundles_panel_open;
+}
+
 bool GameState::is_chest_open() {
     std::lock_guard<std::mutex> lock(m);
     return chest_open;

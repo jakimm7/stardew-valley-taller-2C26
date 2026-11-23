@@ -40,6 +40,8 @@ private:
 
     bool chest_open = false;
     uint16_t open_chest_id = 0;
+    std::vector<BundleDTO> bundles;
+    bool bundles_panel_open = false;
     std::vector<InventorySlotDTO> chest_inventory;
 
     std::string multiplayer_code;
@@ -129,6 +131,11 @@ public:
 
     void open_chest(uint16_t chest_id, const std::vector<InventorySlotDTO>& items);
     void close_chest();
+    void set_bundles(const std::vector<BundleDTO>& new_bundles);
+    std::vector<BundleDTO> get_bundles();
+    void open_bundles_panel();
+    void close_bundles_panel();
+    bool is_bundles_panel_open();
     bool is_chest_open();
     uint16_t get_open_chest_id();
     std::vector<InventorySlotDTO> get_chest_inventory();

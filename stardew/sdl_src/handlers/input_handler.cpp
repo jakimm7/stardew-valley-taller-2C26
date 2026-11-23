@@ -166,6 +166,12 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
     }
 
     if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE &&
+        game_state.is_bundles_panel_open()) {
+        game_state.close_bundles_panel();
+        return;
+    }
+
+    if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE &&
         game_state.get_merchant_dialog()) {
         game_state.close_merchant();
         return;
@@ -206,8 +212,11 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
     }
 
     if (event.key.keysym.sym == SDLK_c) {
-        outgoing.push(OperationDTO{
-                .domain = INTERACT, .action = COMMUNITY_CENTER, .sub_action = CC_STATUS});
+        if (game_state.is_bundles_panel_open())
+            game_state.close_bundles_panel();
+        else
+            outgoing.push(OperationDTO{
+                    .domain = INTERACT, .action = COMMUNITY_CENTER, .sub_action = CC_STATUS});
         return;
     }
     if (event.key.keysym.sym == SDLK_f) {
@@ -281,7 +290,8 @@ void InputHandler::release_movement_key(SDL_Keycode key) {
 
 bool InputHandler::is_movement_blocked() const {
     return writing_chat || menu_open || chest_open || game_state.is_waiting_for_day() ||
-           game_state.get_merchant_dialog().has_value() || is_unconscious();
+           game_state.get_merchant_dialog().has_value() || game_state.is_bundles_panel_open() ||
+           is_unconscious();
 }
 
 bool InputHandler::is_unconscious() const { return game_state.is_unconscious(my_id); }
