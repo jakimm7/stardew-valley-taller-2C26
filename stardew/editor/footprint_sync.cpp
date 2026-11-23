@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 22/11/26.
-//
-
 #include "footprint_sync.h"
 
 FootprintSync::FootprintSync(const TileCatalog& catalog): catalog(catalog) {}

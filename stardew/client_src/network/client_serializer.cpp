@@ -83,8 +83,8 @@ Interact_CS::Interact_CS(Protocol& protocol): ClientSerializer(protocol) {
 
     actionDispatcher[CHEST] = [this](const OperationDTO& operationDTO) {
         send_sub_action_and_id(operationDTO.sub_action, operationDTO.target_id);
-        this->protocol.send_uint16(operationDTO.sub_target_id);  // CHEST_ID
-        this->protocol.send_uint8(operationDTO.moved_quantity);  // 0 = todo el slot
+        this->protocol.send_uint16(operationDTO.sub_target_id);
+        this->protocol.send_uint8(operationDTO.moved_quantity);
     };
 
     SubDispatcher inventory_actions;
@@ -97,18 +97,18 @@ Interact_CS::Interact_CS(Protocol& protocol): ClientSerializer(protocol) {
     actionDispatcher[INVENTORY] = [this, inventory_actions = std::move(inventory_actions)](
                                           const OperationDTO& operationDTO) {
         send_sub_action_and_id(operationDTO.sub_action,
-                               operationDTO.target_id);  // OBJECT/FURNITURE, SLOT_ID
+                               operationDTO.target_id);
         dispatch_sub_action(inventory_actions, operationDTO, "Objeto para interactuar invalido");
     };
 
     actionDispatcher[BED] = [](const OperationDTO&) {};
 
     actionDispatcher[MERCHANT] = [this](const OperationDTO& operationDTO) {
-        this->protocol.send_uint16(operationDTO.target_id);  // MERCHANT_ID
+        this->protocol.send_uint16(operationDTO.target_id);
     };
 
     actionDispatcher[LOOT] = [this](const OperationDTO& operationDTO) {
-        this->protocol.send_uint16(operationDTO.target_id);  // LOOT_ID
+        this->protocol.send_uint16(operationDTO.target_id);
     };
 
     actionDispatcher[COMMUNITY_CENTER] = [this](const OperationDTO& operationDTO) {
@@ -130,14 +130,14 @@ Chat_CS::Chat_CS(Protocol& protocol): ClientSerializer(protocol) {
 
     SubDispatcher chat_modes;
     chat_modes[PRIVATE_CHAT] = [this](const OperationDTO& operationDTO) {
-        this->protocol.send_string(operationDTO.player_name);  // nombre del destinatario
+        this->protocol.send_string(operationDTO.player_name);
     };
     chat_modes[PUBLIC_CHAT] = [](const OperationDTO&) {};
 
     actionDispatcher[PLAYER_CHAT] =
             [this, chat_modes = std::move(chat_modes)](const OperationDTO& operationDTO) {
-                this->protocol.send_uint8(operationDTO.sub_action);  // CHAT_MODE
-                this->protocol.send_string(operationDTO.message);    // mensaje
+                this->protocol.send_uint8(operationDTO.sub_action);
+                this->protocol.send_string(operationDTO.message);
                 dispatch_sub_action(chat_modes, operationDTO, "Modo de chat invalido");
             };
 }

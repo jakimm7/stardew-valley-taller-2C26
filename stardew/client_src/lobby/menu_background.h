@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 21/11/26.
-//
-
 #ifndef STARDEW_VALLEY_MENU_BACKGROUND_H
 #define STARDEW_VALLEY_MENU_BACKGROUND_H
 
@@ -11,8 +7,6 @@
 #include <array>
 #include <vector>
 
-// Fondo animado del lobby: paisaje en capas (assets/menu), nubes que pasan en loop
-// y pajaros que cruzan el cielo aleteando.
 class MenuBackground: public QWidget {
     Q_OBJECT
 
@@ -31,15 +25,14 @@ private:
         int frame;
     };
 
-    // Orden de dibujo: de atras hacia adelante.
     enum Layer { Sky, Clouds, Mountains, Ground, Bushes, TreeBack, TreeFront, Grass, LayerCount };
 
-    static constexpr int TICK_MS = 33;  // ~30 fps
+    static constexpr int TICK_MS = 33;
     static constexpr int BIRD_COUNT = 4;
     static constexpr int BIRD_FRAMES = 8;
-    static constexpr int BIRD_SIZE = 16;  // cuadro del sprite, en pixeles
+    static constexpr int BIRD_SIZE = 16;
     static constexpr int BIRD_SCALE = 3;
-    static constexpr int TICKS_PER_FRAME = 3;  // velocidad del aleteo
+    static constexpr int TICKS_PER_FRAME = 3;
     static constexpr double TREE_BACK_SHIFT = -0.30;
     static constexpr double TREE_FRONT_SHIFT = 0.33;
 
@@ -56,4 +49,4 @@ private:
     void drawLooping(QPainter& p, const QPixmap& layer, double offset) const;
 };
 
-#endif  // STARDEW_VALLEY_MENU_BACKGROUND_H
+#endif

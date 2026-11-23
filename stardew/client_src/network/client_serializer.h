@@ -5,7 +5,6 @@
 #include <functional>
 #include <string>
 #include <unordered_map>
-#include <vector>
 
 #include "../../common_src/dto_codec.h"
 #include "../../common_src/dtos.h"

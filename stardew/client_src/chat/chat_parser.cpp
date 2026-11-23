@@ -58,7 +58,6 @@ std::optional<OperationDTO> ChatParser::parse(const std::string& raw_line,
                         .message = raw_line};
 }
 
-// /vida N, /energia N, /oro N (negativo quita), /bundle N, /bundles, /nivel, /cultivos, /animales
 std::optional<OperationDTO> ChatParser::parse_cheat(const std::string& command) {
     static const std::map<std::string, uint8_t> without_amount = {
             {"bundles", COMPLETE_ALL_BUNDLES},

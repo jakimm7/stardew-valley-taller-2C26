@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 23/11/26.
-//
-
 #include "lobby_theme.h"
 
 #include <QApplication>
@@ -9,7 +5,6 @@
 #include <QStyleFactory>
 
 QString LobbyTheme::style_sheet() {
-    // %1 UI_DIR, %2 BUTTON_TEXT, %3 TEXT, %4 FIELD, %5 FRAME, %6 HIGHLIGHT, %7 PARCHMENT
     return QString(R"(
         QFrame#lobbyPanel {
             border-image: url(%1panel.png) 15 15 15 15 stretch;

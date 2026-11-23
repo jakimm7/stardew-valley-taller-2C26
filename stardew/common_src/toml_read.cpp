@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 8/11/26.
-//
-
 #include "toml_read.h"
 
 #include <cstdint>
@@ -24,7 +20,7 @@ int checked_int(const toml::node_view<const toml::node>& node, std::string_view 
     return static_cast<int>(val);
 }
 
-}  // namespace
+}
 
 int TomlRead::read_int(const toml::table& tbl, std::string_view key, int def, int min_val,
                        int max_val) {

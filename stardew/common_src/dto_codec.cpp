@@ -20,7 +20,7 @@ bool has_kind(uint8_t type) {
 }
 
 bool has_max_hp(uint8_t type) { return type == ENTITY_TYPE_PLAYER || type == ENTITY_TYPE_ROCK; }
-}  // namespace
+}
 
 DtoCodec::DtoCodec(Protocol& protocol): protocol(protocol) {}
 
@@ -30,7 +30,6 @@ void DtoCodec::send_count(size_t count) {
     protocol.send_uint16(static_cast<uint16_t>(count));
 }
 
-// Siempre SKIN_LAYER_COUNT capas; si faltan, se completa con layer_id = indice y custo_id = 0.
 void DtoCodec::send_skin(const std::vector<SkinLayerDTO>& skin) {
     for (uint8_t i = 0; i < SKIN_LAYER_COUNT; i++) {
         uint8_t layer_id = (i < skin.size()) ? skin[i].layer_id : i;

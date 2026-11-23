@@ -17,4 +17,4 @@ public:
 };
 
 
-#endif  // STARDEW_VALLEY_CHAT_PARSER_H
+#endif

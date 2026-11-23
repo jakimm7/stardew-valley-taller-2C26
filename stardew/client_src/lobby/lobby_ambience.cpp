@@ -7,7 +7,7 @@
 
 namespace {
 constexpr char BIRDS_PATH[] = "assets/sfx/pajaros.mp3";
-constexpr int BIRDS_VOLUME = 30;  // de 0 a 128 (MIX_MAX_VOLUME): bajito, de fondo
+constexpr int BIRDS_VOLUME = 30;
 constexpr int FADE_IN_MS = 1500;
 constexpr int MIXER_CHUNK_SIZE = 4096;
 constexpr int LOOP_FOREVER = -1;

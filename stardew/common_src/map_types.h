@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 6/11/26.
-//
-
 #ifndef STARDEW_VALLEY_MAP_TYPES_H
 #define STARDEW_VALLEY_MAP_TYPES_H
 
@@ -9,7 +5,6 @@
 #include <cstdint>
 #include <string>
 
-// Constantes del formato
 constexpr uint16_t EMPTY_TILE = 0;
 constexpr int MAX_TILE_ID = 65535;
 constexpr int MAP_FORMAT_VERSION = 1;
@@ -17,16 +12,13 @@ constexpr int MINE_LEVELS = 10;
 constexpr int MAX_ZONES = 255;
 constexpr int MAX_DARKNESS = 100;
 
-// Zonas obligatorias
 constexpr char FARM_ZONE_ID[] = "farm";
 constexpr char TOWN_ZONE_ID[] = "town";
 constexpr char HOME_ZONE_ID[] = "home";
 constexpr char MARKET_ZONE_ID[] = "market";
 constexpr char COMMUNITY_CENTER_ZONE_ID[] = "community_center";
 
-// Tipos de entidad con significado para el juego
 constexpr char CABIN[] = "cabin";
-// En la casa son las camas donde duermen los jugadores (las dibuja el servidor, no el mapa)
 constexpr char BED_ENTITY[] = "bed";
 constexpr char MARKET_BUILDING[] = "market";
 constexpr char COMMUNITY_CENTER_BUILDING[] = "community_center";
@@ -36,14 +28,12 @@ constexpr char MINE_ENTRANCE[] = "mine_entrance";
 constexpr char LADDER_UP[] = "ladder_up";
 constexpr char LADDER_DOWN[] = "ladder_down";
 
-// Entidad que tiene que aparecer exactamente una vez en una zona.
 struct RequiredEntity {
     const char* zone;
     const char* type;
     const char* what;
 };
 
-// Lo que hace valido a un mundo (ademas de las zonas y las escaleras de las minas).
 constexpr std::array<RequiredEntity, 10> REQUIRED_ENTITIES = {{
         {FARM_ZONE_ID, CABIN, "la cabaña"},
         {FARM_ZONE_ID, TO_TOWN, "la salida al pueblo"},
@@ -83,4 +73,4 @@ struct Warp {
     int to_y = 0;
 };
 
-#endif  // STARDEW_VALLEY_MAP_TYPES_H
+#endif

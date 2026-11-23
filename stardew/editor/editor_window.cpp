@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 27/10/26.
-//
-
 #include "editor_window.h"
 
 #include <QCheckBox>
@@ -27,7 +23,6 @@
 
 namespace {
 
-// Que guarda cada item de la paleta: si es un tile o una entidad, y su id / type.
 constexpr int ROLE_ITEM_KIND = Qt::UserRole;
 constexpr int ROLE_ITEM_KEY = Qt::UserRole + 1;
 constexpr int ITEM_TILE = 0;
@@ -254,8 +249,6 @@ void EditorWindow::activateZone(size_t index) {
     refreshPalette(z.get_kind());
 }
 
-// La paleta muestra solo lo que el catalogo permite en este tipo de zona: suelos, objetos y
-// entidades.
 void EditorWindow::refreshPalette(ZoneKind kind) {
     palette_list->clear();
 
@@ -294,7 +287,6 @@ void EditorWindow::selectTool(MapCanvas::Tool tool) {
         combo_tool->setCurrentIndex(idx);
 }
 
-// Elegir un item de la paleta lo deja listo para pintar y cambia a la herramienta que corresponde.
 void EditorWindow::onPaletteItem(const QListWidgetItem* item) {
     if (!item)
         return;
@@ -323,8 +315,6 @@ void EditorWindow::showErrors(const QString& title, const QString& intro,
     }
     QMessageBox::warning(this, title, intro + lines.join("\n"));
 }
-
-// acciones
 
 void EditorWindow::newWorld() {
     const auto reply = QMessageBox::question(this, "Nuevo mundo", "¿Descartar el mapa actual?",
@@ -380,7 +370,6 @@ void EditorWindow::deleteCurrentZone() {
     activateZone(0);
 }
 
-// Guardar: reglas -> colision -> warps -> colision -> validacion completa -> archivo.
 void EditorWindow::exportToml() {
     const std::string map_name = input_map_name->text().trimmed().toStdString();
     if (map_name.empty()) {
@@ -425,7 +414,6 @@ void EditorWindow::exportToml() {
     }
 }
 
-// Abrir: un mapa que no cumple las reglas igual se abre (con aviso), para poder arreglarlo.
 void EditorWindow::importToml() {
     const QString filepath = QFileDialog::getOpenFileName(
             this, "Abrir mapa", QStringLiteral(MAPS_DIR), "TOML (*.toml)");
@@ -434,7 +422,6 @@ void EditorWindow::importToml() {
 
     try {
         WorldMap loaded = WorldMapIO::load(filepath.toStdString());
-        // El catalogo define el tamaño de cada entidad: al abrir, las del mapa se ajustan a el
         std::vector<std::string> errors = FootprintSync(catalog).apply(loaded);
         const std::vector<std::string> invalid =
                 MapValidator(loaded).validate_with_catalog(catalog);

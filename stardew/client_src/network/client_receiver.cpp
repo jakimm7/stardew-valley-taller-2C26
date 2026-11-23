@@ -18,7 +18,7 @@ void ClientReceiver::run() {
             const ServerResponseDTO response = protocol_client.receive_operation_response();
             incoming.push(response);
             if (response.domain == SETTINGS && response.action == EXIT_GAME)
-                break;  // vuelve al lobby con la misma conexion: lo que sigue lo lee el lobby
+                break;
         }
     } catch (const ConnectionClosed& e) {
     } catch (const ProtocolError& e) {

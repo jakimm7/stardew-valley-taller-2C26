@@ -1,6 +1,4 @@
-//
-// Created by lorenzopuchetta on 17/11/26.
-//
+
 
 #include "collision_calculator.h"
 

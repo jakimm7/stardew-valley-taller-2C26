@@ -2,14 +2,11 @@
 #define DTO_CODEC_H
 
 #include <cstddef>
-#include <cstdint>
 #include <vector>
 
 #include "dtos.h"
 #include "protocol.h"
 
-// Formato de los tipos compuestos que viajan en varios mensajes. Cada par send/receive
-// esta junto para que el formato de escritura y de lectura no se puedan desincronizar.
 class DtoCodec {
 private:
     Protocol& protocol;
