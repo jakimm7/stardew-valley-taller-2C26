@@ -11,6 +11,7 @@ target_sources(taller_client PRIVATE
         lobby/character_customizer_widget.cpp
         lobby/menu_background.cpp
         lobby/lobby_theme.cpp
+        lobby/lobby_ambience.cpp
         main.cpp
         client.cpp
         ../sdl_src/sdl_wrappers/game.cpp
@@ -40,6 +41,7 @@ target_sources(taller_client PRIVATE
         lobby/character_customizer_widget.h
         lobby/menu_background.h
         lobby/lobby_theme.h
+        lobby/lobby_ambience.h
         client.h
         ../sdl_src/renders/ui_renderer.h
         ../sdl_src/sdl_wrappers/game.h

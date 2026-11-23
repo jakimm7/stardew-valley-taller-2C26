@@ -16,9 +16,11 @@
 #include <cstdint>
 #include <exception>
 #include <functional>
+#include <memory>
 #include <string>
 
 #include "character_customizer_widget.h"
+#include "lobby_ambience.h"
 #include "lobby_backend.h"
 
 
@@ -75,6 +77,7 @@ private:
     QPushButton* btn_confirm_setup = nullptr;
 
     bool is_joining_by_code = false;
+    std::unique_ptr<LobbyAmbience> ambience;  // pajaros de fondo; se apaga al entrar al juego
 
     void setupConnectPage();
     void setupMainMenuPage();

@@ -8,9 +8,11 @@
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QIntValidator>
+#include <QKeySequence>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QShortcut>
 #include <QString>
 #include <QVBoxLayout>
 #include <string>
@@ -24,7 +26,14 @@
 lobby_window::lobby_window(lobby_backend& backend, QWidget* parent): QMainWindow(parent), backend(backend) {
     auto* background = new MenuBackground(this);
     setCentralWidget(background);
-    setFixedSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+    // Redimensionable (y maximizable): el fondo se reescala y los paneles quedan centrados.
+    // El tamaño inicial es tambien el minimo, para que los paneles siempre entren.
+    resize(WINDOW_WIDTH, WINDOW_HEIGHT);
+    setMinimumSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+    auto* fullscreen = new QShortcut(QKeySequence(Qt::Key_F11), this);
+    connect(fullscreen, &QShortcut::activated, this, [this]() {
+        setWindowState(windowState() ^ Qt::WindowFullScreen);
+    });
     setStyleSheet(LobbyTheme::style_sheet());
 
     auto* logo = new QLabel();
@@ -56,13 +65,14 @@ lobby_window::lobby_window(lobby_backend& backend, QWidget* parent): QMainWindow
     setupLoadGamePage();
 
     showPage(PAGE_CONNECT);
+    ambience = std::make_unique<LobbyAmbience>();
 }
 
 void lobby_window::setupConnectPage() {
     auto page = new QWidget();
     auto layout = new QVBoxLayout(page);
     input_player_name = new QLineEdit();
-    input_player_name->setPlaceholderText("El nombre de tu personaje");
+    input_player_name->setPlaceholderText("Nombre");
     input_player_name->setMaxLength(MAX_NAME_LEN);
 
     input_host = new QLineEdit(DEFAULT_HOST);
@@ -139,7 +149,11 @@ void lobby_window::setupMainMenuPage() {
         showPage(PAGE_JOIN_BY_CODE);
     });
 
-    connect(btn_exit, &QPushButton::clicked, this, &QWidget::close);
+    // Salir = cerrar sesion: avisa al servidor, corta y vuelve a nombre, IP y puerto.
+    connect(btn_exit, &QPushButton::clicked, this, [this]() {
+        backend.notifyExitClient();
+        showPage(PAGE_CONNECT);
+    });
 
     stacked_widget->addWidget(new QWidget());
 }
@@ -334,7 +348,6 @@ void lobby_window::refreshRoomTable() {
     }
 }
 
-// El texto de los botones de madera es una imagen de LobbyTheme::TEXT_DIR (la fuente del juego).
 void lobby_window::setButtonText(QPushButton* button, const QString& text_file) {
     const QPixmap label(QString(LobbyTheme::TEXT_DIR) + text_file + ".png");
     button->setIcon(label);
@@ -347,7 +360,6 @@ QPushButton* lobby_window::woodButton(const QString& text_file) {
     return button;
 }
 
-// Texto con la fuente del juego (titulo de cada pantalla), como imagen de LobbyTheme::TEXT_DIR.
 QLabel* lobby_window::textImage(const QString& text_file) {
     auto* label = new QLabel();
     label->setPixmap(QPixmap(QString(LobbyTheme::TEXT_DIR) + text_file + ".png"));
@@ -372,6 +384,7 @@ void lobby_window::enterGame(const JoinResults& result) {
                              QString::fromStdString(result.message));
         return;
     }
+    ambience.reset();  // libera el audio antes de que el juego abra el suyo
     emit gameStarted(result.game_id, result.player_id, result.map_id);
 }
 
