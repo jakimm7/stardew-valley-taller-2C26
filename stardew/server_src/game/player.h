@@ -31,6 +31,8 @@ private:
     bool is_sleeping;
     Inventory inventory;
     bool moving;
+    uint16_t held_tool = 0;
+    uint8_t tool_uses = 0;
 
     void give_starter_kit();
 
@@ -51,6 +53,7 @@ public:
     ServerResponseDTO build_stats_dto() const;
     ServerResponseDTO build_inventory_dto() const;
     EntityDTO to_entity_dto() const;
+    void register_tool_use(uint16_t tool);
 
     uint16_t get_id() const { return id; }
     const std::string& get_name() const { return name; }

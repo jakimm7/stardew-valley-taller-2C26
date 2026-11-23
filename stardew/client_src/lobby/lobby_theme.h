@@ -4,6 +4,7 @@
 
 #ifndef STARDEW_VALLEY_LOBBY_THEME_H
 #define STARDEW_VALLEY_LOBBY_THEME_H
+#include <QPalette>
 #include <QString>
 
 
@@ -28,6 +29,11 @@ public:
     static QString style_sheet();
     // Fondo y borde del preview del personaje
     static QString preview_style();
+    // Paleta clara fija para toda la app: asi lo que el QSS no estila (lista desplegable,
+    // scrollbars, carteles) no toma los colores del modo oscuro del sistema.
+    static QPalette palette();
+    // Estilo Fusion + palette(): el lobby se ve igual en cualquier PC.
+    static void apply_to_app();
 };
 
 
