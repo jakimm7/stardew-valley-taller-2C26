@@ -278,8 +278,7 @@ void GameWorld::restock_merchants() {
 
 ServerResponseDTO GameWorld::talk_to_npc(uint16_t player_id, uint16_t npc_id) const {
     const Player& player = players.at(player_id);
-    if (npc_id < npcs.size() && player.get_zone() == zones.get_market() &&
-        npcs[npc_id]->is_near(player.get_x(), player.get_y(), config.npcs.interact_range))
+    if (npc_id < npcs.size() && can_talk_to(player, *npcs[npc_id]))
         return npcs[npc_id]->build_greeting_dto();
 
     ServerResponseDTO response{};
@@ -292,8 +291,7 @@ ServerResponseDTO GameWorld::talk_to_npc(uint16_t player_id, uint16_t npc_id) co
 
 ServerResponseDTO GameWorld::send_npc_command(uint16_t player_id, const OperationDTO& dto) {
     Player& player = players.at(player_id);
-    if (dto.target_id < npcs.size() && player.get_zone() == zones.get_market() &&
-        npcs[dto.target_id]->is_near(player.get_x(), player.get_y(), config.npcs.interact_range))
+    if (dto.target_id < npcs.size() && can_talk_to(player, *npcs[dto.target_id]))
         return npcs[dto.target_id]->handle_command(player, dto.message);
 
     ServerResponseDTO response{};
@@ -974,9 +972,7 @@ ServerResponseDTO GameWorld::chest_action(uint16_t player_id, const OperationDTO
 bool GameWorld::try_milk(Player& player, ServerResponseDTO& response) {
     if (player.get_zone() != zones.get_farm())
         return false;
-    const auto [tile_x, tile_y] = player.facing_tile();
-    const int center_x = tile_x * TILE_SIZE + TILE_SIZE / 2;
-    const int center_y = tile_y * TILE_SIZE + TILE_SIZE / 2;
+    const auto [center_x, center_y] = facing_center(player);
     Animal* cow = animals.ready_cow_near(center_x, center_y, config.animals.milk_range);
     if (!cow)
         return false;  // no hay vaca lista adelante: el item hace lo de siempre
@@ -1178,4 +1174,71 @@ std::vector<uint16_t> GameWorld::get_moving_players() const {
             moving_players.push_back(id);
     }
     return moving_players;
+}
+
+std::pair<int, int> GameWorld::facing_center(const Player& player) const {
+    const auto [tile_x, tile_y] = player.facing_tile();
+    return {tile_x * TILE_SIZE + TILE_SIZE / 2, tile_y * TILE_SIZE + TILE_SIZE / 2};
+}
+
+bool GameWorld::can_talk_to(const Player& player, const NPC& npc) const {
+    return player.get_zone() == zones.get_market() &&
+           npc.is_near(player.get_x(), player.get_y(), config.npcs.interact_range);
+}
+
+uint8_t GameWorld::interaction_hint(uint16_t player_id) const {
+    const Player& player = players.at(player_id);
+    if (player.is_unconscious() || player.is_sleeping_right_now())
+        return HINT_NONE;
+    if (can_sleep(player))
+        return HINT_SLEEP;
+    if (can_talk(player))
+        return HINT_TALK;
+    if (can_open_gold_chest(player))
+        return HINT_OPEN_GOLD_CHEST;
+    if (can_open_chest(player))
+        return HINT_OPEN_CHEST;
+    if (can_milk(player))
+        return HINT_MILK;
+    if (can_gift(player))
+        return HINT_GIFT;
+    if (is_in_community_center(player))
+        return HINT_COMMUNITY_CENTER;
+    return HINT_NONE;
+}
+
+bool GameWorld::can_sleep(const Player& player) const {
+    const auto& beds = house.get_beds();
+    auto bed = beds.find(player.get_id());
+    return player.get_zone() == house.get_zone() && bed != beds.end() && player.is_on(bed->second);
+}
+
+bool GameWorld::can_talk(const Player& player) const {
+    return std::any_of(npcs.begin(), npcs.end(),
+                       [this, &player](const auto& npc) { return can_talk_to(player, *npc); });
+}
+
+bool GameWorld::can_open_gold_chest(const Player& player) const {
+    return std::any_of(loot.begin(), loot.end(), [this, &player](const LootDrop& drop) {
+        return is_gold_chest(drop) && in_reach(player, drop);
+    });
+}
+
+bool GameWorld::can_open_chest(const Player& player) const { return farm.has_chest_near(player); }
+
+bool GameWorld::can_milk(const Player& player) const {
+    const auto [center_x, center_y] = facing_center(player);
+    return player.get_zone() == zones.get_farm() &&
+           animals.has_ready_cow_near(center_x, center_y, config.animals.milk_range);
+}
+
+bool GameWorld::can_gift(const Player& player) const {
+    return std::any_of(players.begin(), players.end(), [this, &player](const auto& entry) {
+        const Player& other = entry.second;
+        return other.get_id() != player.get_id() && gifts.can_reach(player, other);
+    });
+}
+
+bool GameWorld::is_in_community_center(const Player& player) const {
+    return player.get_zone() == zones.get_community_center();
 }

@@ -4,7 +4,9 @@
 #include "../common_src/protocol_constants.h"
 #include "../server_src/game/game_saver.h"
 #include "../server_src/game/model/decorations.h"
+#include "../server_src/game/model/furniture/bed.h"
 #include "../server_src/game/model/house.h"
+#include "../server_src/game/player.h"
 
 using namespace Protocol_constants;
 using namespace MapConstants;
@@ -107,4 +109,14 @@ TEST(HouseBeds, MoverLaCamaYDetectarSuperposicion) {
     EXPECT_EQ(house.get_bed(1).get_x(), 256);
     EXPECT_FALSE(house.overlaps_bed(0, 32, 32, 32));
     EXPECT_TRUE(house.overlaps_bed(256, 192, 32, 32));
+}
+
+TEST(HouseBeds, ElJugadorEstaEnLaCamaSiLaPisaConLosPies) {
+    const Bed bed(1, 100, 100, 32, 64);
+    const Player on_bed(1, "ana", HOME, 100, 100 + 64 - PLAYER_HEIGHT, 100, 100, 0, {});
+    const Player above(1, "ana", HOME, 100, 100 - PLAYER_HEIGHT, 100, 100, 0, {});
+    const Player beside(1, "ana", HOME, 100 + 32, 100, 100, 100, 0, {});
+    EXPECT_TRUE(on_bed.is_on(bed));
+    EXPECT_FALSE(above.is_on(bed));
+    EXPECT_FALSE(beside.is_on(bed));
 }

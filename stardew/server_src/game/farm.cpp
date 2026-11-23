@@ -284,3 +284,11 @@ void Farm::load(const WorldSave& save) {
 bool Farm::has_changed() const { return changed; }
 
 void Farm::reset_changed() { changed = false; }
+
+bool Farm::has_chest_near(const Player& player) const {
+    return player.get_zone() == zone &&
+           std::any_of(chests.begin(), chests.end(), [&player, this](const StorageChest& chest) {
+               return chest.is_near(player.get_x(), player.get_y(),
+                                    config.storage_chests.interact_range);
+           });
+}

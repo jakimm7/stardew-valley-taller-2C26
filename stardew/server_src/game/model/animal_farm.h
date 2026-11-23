@@ -47,6 +47,7 @@ public:
     bool care_all();
 
     Animal* ready_cow_near(int px, int py, int range);
+    bool has_ready_cow_near(int px, int py, int range) const;
 
     std::vector<EntityDTO> to_entity_dtos() const;
     std::vector<EntityDTO> take_moved();

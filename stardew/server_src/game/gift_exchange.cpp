@@ -80,10 +80,7 @@ std::vector<GiftDelivery> GiftExchange::offer(uint16_t giver_id, uint16_t receiv
         return fail("Ese jugador no esta conectado");
     const Player& receiver = receiver_it->second;
 
-    // Cerca: misma zona y los centros a `range` px o menos en cada eje
-    const int dx = std::abs((giver.get_x() + PLAYER_WIDTH / 2) - (receiver.get_x() + PLAYER_WIDTH / 2));
-    const int dy = std::abs(giver.get_y() - receiver.get_y());
-    if (giver.get_zone() != receiver.get_zone() || dx > config.range || dy > config.range)
+    if (!can_reach(giver, receiver))
         return fail("Tenes que estar cerca de " + receiver.get_name() + " para regalarle algo");
 
     const Inventory& inventory = giver.get_inventory();
@@ -219,4 +216,11 @@ std::vector<GiftDelivery> GiftExchange::cancel_for(uint16_t player_id,
         it = pending.erase(it);
     }
     return deliveries;
+}
+
+bool GiftExchange::can_reach(const Player& giver, const Player& receiver) const {
+    // Cerca: misma zona y los centros a `range` px o menos en cada eje
+    const int dx = std::abs((giver.get_x() + PLAYER_WIDTH / 2) - (receiver.get_x() + PLAYER_WIDTH / 2));
+    const int dy = std::abs(giver.get_y() - receiver.get_y());
+    return giver.get_zone() == receiver.get_zone() && dx <= config.range && dy <= config.range;
 }

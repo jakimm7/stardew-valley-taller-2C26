@@ -275,10 +275,12 @@ void Player::restore_half() {
     this->energy = this->max_energy / 2;
 }
 
+bool Player::is_on(const Bed& bed) const {
+    return bed.contains(pos_x + PLAYER_WIDTH / 2, pos_y + PLAYER_HEIGHT - 1);
+}
+
 bool Player::sleep(const Bed& bed) {
-    const int feet_x = pos_x + PLAYER_WIDTH / 2;
-    const int feet_y = pos_y + PLAYER_HEIGHT - 1;
-    if (!bed.contains(feet_x, feet_y))
+    if (!is_on(bed))
         return false;
     is_sleeping = true;
     return true;

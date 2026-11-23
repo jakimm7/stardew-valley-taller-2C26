@@ -86,6 +86,7 @@ public:
     void restore_full();
     void restore_half();
     bool is_sleeping_right_now() const;
+    bool is_on(const Bed& bed) const;
     bool sleep(const Bed& bed);
     void wake_up();
     void start_moving(uint8_t dir);

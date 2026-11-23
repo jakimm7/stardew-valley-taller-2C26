@@ -53,6 +53,8 @@ private:
 public:
     GiftExchange(const GiftsConfig& config, int ticks_per_second);
 
+    bool can_reach(const Player& giver, const Player& receiver) const;
+
     // INTERACT/PLAYER: GIFT_OFFER (target_id = quien recibe, sub_target_id = slot), GIFT_ACCEPT o
     // GIFT_REJECT (target_id = quien regalo).
     std::vector<GiftDelivery> handle(uint16_t actor_id, const OperationDTO& dto,

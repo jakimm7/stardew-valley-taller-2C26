@@ -114,12 +114,24 @@ bool AnimalFarm::care_all() {
     return cared;
 }
 
+namespace {
+bool is_ready_cow_near(const Animal& animal, int px, int py, int range) {
+    return animal.needs_care() && animal.is_product_ready() && animal.is_near(px, py, range);
+}
+}  // namespace
+
 Animal* AnimalFarm::ready_cow_near(int px, int py, int range) {
     for (auto& animal: animals) {
-        if (animal->needs_care() && animal->is_product_ready() && animal->is_near(px, py, range))
+        if (is_ready_cow_near(*animal, px, py, range))
             return animal.get();
     }
     return nullptr;
+}
+
+bool AnimalFarm::has_ready_cow_near(int px, int py, int range) const {
+    return std::any_of(animals.begin(), animals.end(), [px, py, range](const auto& animal) {
+        return is_ready_cow_near(*animal, px, py, range);
+    });
 }
 
 std::vector<EntityDTO> AnimalFarm::to_entity_dtos() const {

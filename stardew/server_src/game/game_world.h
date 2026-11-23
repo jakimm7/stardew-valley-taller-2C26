@@ -89,6 +89,16 @@ private:
     void move_bed(uint16_t player_id, uint16_t x, uint16_t y, ServerResponseDTO& response);
     // Si hay una vaca lista en la baldosa de adelante, la ordena y devuelve true.
     bool try_milk(Player& player, ServerResponseDTO& response);
+    std::pair<int, int> facing_center(const Player& player) const;
+    bool can_talk_to(const Player& player, const NPC& npc) const;
+
+    bool can_sleep(const Player& player) const;
+    bool can_talk(const Player& player) const;
+    bool can_open_gold_chest(const Player& player) const;
+    bool can_open_chest(const Player& player) const;
+    bool can_milk(const Player& player) const;
+    bool can_gift(const Player& player) const;
+    bool is_in_community_center(const Player& player) const;
     // set_number arranca en 1, en el orden de progress_text
     bool cheat_complete_set(uint8_t set_number);
     bool cheat_complete_all_sets();
@@ -115,6 +125,7 @@ public:
     // Saca los cofres de oro que quedaron en la cueva y pone chests.per_day nuevos al azar.
     void restock_chests();
     ServerResponseDTO talk_to_npc(uint16_t player_id, uint16_t npc_id) const;
+    uint8_t interaction_hint(uint16_t player_id) const;
     ServerResponseDTO send_npc_command(uint16_t player_id, const OperationDTO& dto);
 
     ServerResponseDTO build_zone_snapshot(uint16_t player_id) const;
