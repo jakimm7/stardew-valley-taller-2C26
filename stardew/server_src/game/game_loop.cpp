@@ -129,10 +129,7 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
             handle_interact(player_id, dto);
             break;
         case CHEAT:
-            if (world.apply_cheat(player_id, dto))
-                clients_manager.send_to(player_id, world.build_stats_update(player_id));
-            if (world.take_center_completed())
-                clients_manager.broadcast(world.build_center_completed(saver.is_multiplayer()));
+            handle_cheat(player_id, dto);
             break;
         case CHAT:
             if (dto.action == PLAYER_CHAT) {
@@ -205,6 +202,37 @@ void GameLoop::handle_join(uint16_t player_id, const OperationDTO& dto) {
         clients_manager.send_to(player_id, world.build_center_completed(saver.is_multiplayer()));
 }
 
+void GameLoop::handle_cheat(uint16_t player_id, const OperationDTO& dto) {
+    const uint8_t old_zone = world.get_player_zone(player_id);
+    if (!world.apply_cheat(player_id, dto))
+        return;
+    clients_manager.send_to(player_id, world.build_stats_update(player_id));
+    const uint8_t new_zone = world.get_player_zone(player_id);
+    if (new_zone != old_zone) {
+        world.set_player_movement(player_id, STOP);
+        send_zone_snapshots(old_zone);
+        send_zone_snapshots(new_zone);
+    }
+    if (dto.action == CARE_ALL_CROPS)
+        send_zone_snapshots(world.get_farm_zone());
+    send_bundle_rewards();
+}
+
+void GameLoop::send_bundle_rewards() {
+    if (world.take_bundle_completed()) {
+        for (const ServerResponseDTO& stats: world.build_stats_updates()) {
+            clients_manager.send_to(stats.actor_id, stats);
+            clients_manager.send_to(stats.actor_id, world.build_inventory_update(stats.actor_id));
+            const uint8_t zone = world.get_player_zone(stats.actor_id);
+            clients_manager.send_to(stats.actor_id, world.build_zone_snapshot(stats.actor_id));
+            clients_manager.send_to(stats.actor_id, world.build_loot_update(zone));
+        }
+        world.take_animals_changed();
+    }
+    if (world.take_center_completed())
+        clients_manager.broadcast(world.build_center_completed(saver.is_multiplayer()));
+}
+
 void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
     switch (dto.action) {
         case BED: {
@@ -233,20 +261,7 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
             break;
         case COMMUNITY_CENTER:
             clients_manager.send_to(player_id, world.community_center_action(player_id, dto));
-            if (world.take_bundle_completed()) {
-                for (const ServerResponseDTO& stats: world.build_stats_updates()) {
-                    clients_manager.send_to(stats.actor_id, stats);
-                    clients_manager.send_to(stats.actor_id,
-                                            world.build_inventory_update(stats.actor_id));
-                    const uint8_t zone = world.get_player_zone(stats.actor_id);
-                    clients_manager.send_to(stats.actor_id,
-                                            world.build_zone_snapshot(stats.actor_id));
-                    clients_manager.send_to(stats.actor_id, world.build_loot_update(zone));
-                }
-                world.take_animals_changed();
-            }
-            if (world.take_center_completed())
-                clients_manager.broadcast(world.build_center_completed(saver.is_multiplayer()));
+            send_bundle_rewards();
             break;
         case LOOT: {
             ServerResponseDTO response = world.pick_up_loot(player_id, dto.target_id);

@@ -103,6 +103,9 @@ private:
     // set_number arranca en 1, en el orden de CommunityCenter::to_dto
     bool cheat_complete_bundle(uint8_t set_number);
     bool cheat_complete_all_bundles();
+    // False si no esta en la mina o ya esta en el ultimo nivel.
+    bool cheat_next_mine_level(uint16_t player_id);
+    void change_zone_to_tile(uint16_t player_id, uint8_t zone, int tile_x, int tile_y);
     void deliver_bundle_rewards(const RewardContext& context);
 
 public:
