@@ -206,6 +206,7 @@ void GameLoop::handle_join(uint16_t player_id, const OperationDTO& dto) {
 
 void GameLoop::handle_cheat(uint16_t player_id, const OperationDTO& dto) {
     const uint8_t old_zone = world.get_player_zone(player_id);
+    const bool was_unconscious = world.is_player_unconscious(player_id);
     if (!world.apply_cheat(player_id, dto))
         return;
     clients_manager.send_to(player_id, world.build_stats_update(player_id));
@@ -215,6 +216,8 @@ void GameLoop::handle_cheat(uint16_t player_id, const OperationDTO& dto) {
         send_zone_snapshots(old_zone);
         send_zone_snapshots(new_zone);
     }
+    if (was_unconscious && !world.is_player_unconscious(player_id))
+        send_zone_snapshots(new_zone);  // para que los demas no lo sigan viendo desmayado
     if (dto.action == CARE_ALL_CROPS)
         send_zone_snapshots(world.get_farm_zone());
     send_bundle_rewards();
@@ -223,11 +226,10 @@ void GameLoop::handle_cheat(uint16_t player_id, const OperationDTO& dto) {
 void GameLoop::send_bundle_rewards() {
     if (world.take_bundle_completed()) {
         for (const ServerResponseDTO& stats: world.build_stats_updates()) {
-            clients_manager.send_to(stats.actor_id, stats);
-            clients_manager.send_to(stats.actor_id, world.build_inventory_update(stats.actor_id));
-            const uint8_t zone = world.get_player_zone(stats.actor_id);
-            clients_manager.send_to(stats.actor_id, world.build_zone_snapshot(stats.actor_id));
-            clients_manager.send_to(stats.actor_id, world.build_loot_update(zone));
+            const uint16_t id = stats.actor_id;
+            clients_manager.send_to(id, stats);
+            clients_manager.send_to(id, world.build_zone_snapshot(id));
+            clients_manager.send_to(id, world.build_loot_update(world.get_player_zone(id)));
         }
         world.take_animals_changed();
     }

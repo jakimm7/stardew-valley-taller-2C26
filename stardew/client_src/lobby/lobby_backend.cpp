@@ -84,10 +84,10 @@ ServerResponseDTO lobby_backend::send_request(const OperationDTO& operation) {
             throw ProtocolError("se pidio la accion " + std::to_string(operation.action) +
                                 " y llego el dominio " + std::to_string(reply.domain));
         return reply;
-    } catch (const ProtocolError&) {
+    } catch (...) {
         disconnect();
         throw;
-    }
+    } 
 }
 
 
