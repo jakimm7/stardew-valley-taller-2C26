@@ -90,6 +90,55 @@ bool GameState::is_center_completed() {
     return center_completed;
 }
 
+void GameState::open_endgame(const ServerResponseDTO& response) {
+    std::lock_guard<std::mutex> lock(m);
+    center_completed = true;
+    endgame_bundles = response.bundles;
+    endgame_multiplayer = response.multiplayer;
+    endgame_day = response.day;
+    endgame_participants = response.participants;
+    endgame_scroll = 0;
+    endgame_scroll_max = 0;
+    bundles_panel_open = false;
+    endgame_open = true;
+}
+
+void GameState::close_endgame() {
+    std::lock_guard<std::mutex> lock(m);
+    endgame_open = false;
+}
+
+bool GameState::is_endgame_open() {
+    std::lock_guard<std::mutex> lock(m);
+    return endgame_open;
+}
+
+ServerResponseDTO GameState::get_endgame() {
+    std::lock_guard<std::mutex> lock(m);
+    ServerResponseDTO response{};
+    response.multiplayer = endgame_multiplayer;
+    response.day = endgame_day;
+    response.participants = endgame_participants;
+    response.bundles = endgame_bundles;
+    return response;
+}
+
+int GameState::get_endgame_scroll() {
+    std::lock_guard<std::mutex> lock(m);
+    return endgame_scroll;
+}
+
+void GameState::scroll_endgame(int delta) {
+    std::lock_guard<std::mutex> lock(m);
+    endgame_scroll = std::clamp(endgame_scroll + delta, 0, endgame_scroll_max);
+}
+
+void GameState::set_endgame_scroll_max(int maximum) {
+    std::lock_guard<std::mutex> lock(m);
+    endgame_scroll_max = std::max(0, maximum);
+    endgame_scroll = std::min(endgame_scroll, endgame_scroll_max);
+}
+
 void GameState::set_interaction_hint(uint8_t hint) {
     std::lock_guard<std::mutex> lock(m);
     interaction_hint = hint;

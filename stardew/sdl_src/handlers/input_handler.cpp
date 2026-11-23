@@ -110,8 +110,7 @@ void InputHandler::pick_up_nearest_loot() {
     }
     if (nearest == nullptr)
         return;  // no hay nada en el piso de esta zona
-    outgoing.push(
-            OperationDTO{.domain = INTERACT, .action = LOOT, .target_id = nearest->loot_id});
+    outgoing.push(OperationDTO{.domain = INTERACT, .action = LOOT, .target_id = nearest->loot_id});
 }
 
 void InputHandler::handle_keydown(const SDL_Event& event) {
@@ -124,6 +123,16 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
     };
 
     const auto offer = game_state.get_gift_offer();
+    if (game_state.is_endgame_open()) {
+        if (event.type == SDL_KEYDOWN &&
+            (event.key.keysym.sym == SDLK_ESCAPE || event.key.keysym.sym == SDLK_c))
+            game_state.close_endgame();
+        else if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_DOWN)
+            game_state.scroll_endgame(60);
+        else if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_UP)
+            game_state.scroll_endgame(-60);
+        return;
+    }
     if (event.type == SDL_KEYDOWN && event.key.repeat == 0 && offer && !is_unconscious() &&
         (event.key.keysym.sym == SDLK_s || event.key.keysym.sym == SDLK_n)) {
         outgoing.push(OperationDTO{
@@ -223,9 +232,9 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
         const size_t selected_slot = game_state.get_selected_inventory_slot();
         if (selected_slot < INVENTORY_SLOT_COUNT) {
             outgoing.push(OperationDTO{.domain = INTERACT,
-                                             .action = COMMUNITY_CENTER,
-                                             .sub_action = CC_DONATE_ITEM,
-                                             .target_id = static_cast<uint16_t>(selected_slot)});
+                                       .action = COMMUNITY_CENTER,
+                                       .sub_action = CC_DONATE_ITEM,
+                                       .target_id = static_cast<uint16_t>(selected_slot)});
         }
         return;
     }
@@ -250,9 +259,9 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
         const size_t selected_slot = game_state.get_selected_inventory_slot();
         if (selected_slot < INVENTORY_SLOT_COUNT) {
             outgoing.push(OperationDTO{.domain = INTERACT,
-                                             .action = INVENTORY,
-                                             .sub_action = OBJECT,
-                                             .target_id = static_cast<uint16_t>(selected_slot)});
+                                       .action = INVENTORY,
+                                       .sub_action = OBJECT,
+                                       .target_id = static_cast<uint16_t>(selected_slot)});
         }
         return;
     }
@@ -291,7 +300,7 @@ void InputHandler::release_movement_key(SDL_Keycode key) {
 bool InputHandler::is_movement_blocked() const {
     return writing_chat || menu_open || chest_open || game_state.is_waiting_for_day() ||
            game_state.get_merchant_dialog().has_value() || game_state.is_bundles_panel_open() ||
-           is_unconscious();
+           game_state.is_endgame_open() || is_unconscious();
 }
 
 bool InputHandler::is_unconscious() const { return game_state.is_unconscious(my_id); }
@@ -415,9 +424,9 @@ void InputHandler::handle_clicking_chest(int world_x, int world_y, const EntityR
         chest_open = true;
         game_state.open_chest(static_cast<uint16_t>(entity.id), {});
         outgoing.push(OperationDTO{.domain = INTERACT,
-                                         .action = CHEST,
-                                         .sub_action = CHEST_OPEN,
-                                         .sub_target_id = static_cast<uint16_t>(entity.id)});
+                                   .action = CHEST,
+                                   .sub_action = CHEST_OPEN,
+                                   .sub_target_id = static_cast<uint16_t>(entity.id)});
         return;
     }
 }
@@ -428,10 +437,10 @@ void InputHandler::click_inventory_from_chest(const SDL_Event& event, int invent
         event.button.y >= SLOT_Y && event.button.y < SLOT_Y + SLOT_SIZE) {
         const size_t slot = static_cast<size_t>((event.button.x - inventory_x) / SLOT_SIZE);
         outgoing.push(OperationDTO{.domain = INTERACT,
-                                         .action = CHEST,
-                                         .sub_action = CHEST_STORE,
-                                         .target_id = static_cast<uint16_t>(slot),
-                                         .sub_target_id = game_state.get_open_chest_id()});
+                                   .action = CHEST,
+                                   .sub_action = CHEST_STORE,
+                                   .target_id = static_cast<uint16_t>(slot),
+                                   .sub_target_id = game_state.get_open_chest_id()});
         return;
     }
 }
@@ -441,10 +450,10 @@ void InputHandler::click_chest_slot(const SDL_Event& event) {
     const size_t row = static_cast<size_t>((event.button.y - CHEST_SLOT_Y) / CHEST_SLOT_STEP_Y);
     const size_t slot = row * CHEST_COLUMNS + column;
     outgoing.push(OperationDTO{.domain = INTERACT,
-                                     .action = CHEST,
-                                     .sub_action = CHEST_TAKE,
-                                     .target_id = static_cast<uint16_t>(slot),
-                                     .sub_target_id = game_state.get_open_chest_id()});
+                               .action = CHEST,
+                               .sub_action = CHEST_TAKE,
+                               .target_id = static_cast<uint16_t>(slot),
+                               .sub_target_id = game_state.get_open_chest_id()});
 }
 
 void InputHandler::handle_clicking_inventory_chest(const SDL_Event& event) {
@@ -504,19 +513,19 @@ void InputHandler::handle_mouse_click(const SDL_Event& event) {
             world_x <= entity.x + SPRITE_DRAW_WIDTH && world_y >= entity.y &&
             world_y <= entity.y + SPRITE_DRAW_HEIGHT) {
             outgoing.push(OperationDTO{.domain = INTERACT,
-                                             .action = PLAYER,
-                                             .sub_action = GIFT_OFFER,
-                                             .target_id = static_cast<uint16_t>(entity.id),
-                                             .sub_target_id = static_cast<uint16_t>(
-                                                     game_state.get_selected_inventory_slot())});
+                                       .action = PLAYER,
+                                       .sub_action = GIFT_OFFER,
+                                       .target_id = static_cast<uint16_t>(entity.id),
+                                       .sub_target_id = static_cast<uint16_t>(
+                                               game_state.get_selected_inventory_slot())});
             return;
         }
         if (entity.type == ENTITY_TYPE_NPC && world_x >= entity.x &&
             world_x <= entity.x + SPRITE_DRAW_WIDTH && world_y >= entity.y &&
             world_y <= entity.y + SPRITE_DRAW_HEIGHT) {
             outgoing.push(OperationDTO{.domain = INTERACT,
-                                             .action = MERCHANT,
-                                             .target_id = static_cast<uint16_t>(entity.id)});
+                                       .action = MERCHANT,
+                                       .target_id = static_cast<uint16_t>(entity.id)});
             return;
         }
     }
@@ -552,8 +561,8 @@ void InputHandler::handle_right_click(const SDL_Event& event) {
                                .target_id = static_cast<uint16_t>(entities.at(*furniture).id)});
 }
 
-bool InputHandler::handle_world_map_key(const SDL_Event &event) {
-    if (writing_chat  || event.type != SDL_KEYDOWN)
+bool InputHandler::handle_world_map_key(const SDL_Event& event) {
+    if (writing_chat || event.type != SDL_KEYDOWN)
         return false;
     const SDL_Keycode key = event.key.keysym.sym;
     if (game_state.is_world_map_open()) {
@@ -605,8 +614,7 @@ std::optional<int> InputHandler::furniture_at(const std::unordered_map<int, Enti
     return std::nullopt;
 }
 
-void InputHandler::move_selected_furniture(const EntityRender& selected, int world_x,
-                                           int world_y) {
+void InputHandler::move_selected_furniture(const EntityRender& selected, int world_x, int world_y) {
     const bool is_bed = selected.type == ENTITY_TYPE_BED;
     outgoing.push(OperationDTO{.domain = INTERACT,
                                .action = DECORATION,
@@ -638,8 +646,15 @@ void InputHandler::poll_events() {
     while (SDL_PollEvent(&event)) {
         if (event.type == SDL_QUIT) {
             is_running = false;
+        } else if (game_state.is_endgame_open()) {
+            if (event.type == SDL_KEYDOWN)
+                handle_keydown(event);
+            else if (event.type == SDL_KEYUP)
+                release_movement_key(event.key.keysym.sym);
+            else if (event.type == SDL_MOUSEWHEEL)
+                game_state.scroll_endgame(-event.wheel.y * 60);
         } else if (handle_world_map_key(event)) {
-        }else if (event.type == SDL_KEYDOWN || event.type == SDL_TEXTINPUT) {
+        } else if (event.type == SDL_KEYDOWN || event.type == SDL_TEXTINPUT) {
             handle_keydown(event);
         } else if (event.type == SDL_KEYUP) {
             release_movement_key(event.key.keysym.sym);

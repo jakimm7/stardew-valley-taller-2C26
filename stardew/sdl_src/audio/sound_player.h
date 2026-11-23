@@ -18,6 +18,7 @@ private:
     bool menu_sound_playing = false;
     bool chest_sound_playing = false;
     bool zone_music_playing = false;
+    bool endgame_music_active = false;
     std::string current_music_zone;
     size_t music_track_index = 0;
     const WorldMap& world_map;

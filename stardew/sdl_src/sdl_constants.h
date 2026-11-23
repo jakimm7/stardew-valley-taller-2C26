@@ -212,7 +212,7 @@ constexpr int CHAT_PANEL_WIDTH = 480;
 constexpr int CHAT_PANEL_PADDING = 10;
 constexpr int CHAT_PANEL_BORDER = 3;
 constexpr int CHAT_TEXT_WIDTH = CHAT_PANEL_WIDTH - 2 * CHAT_PANEL_PADDING;
-constexpr size_t CHAT_HISTORY_SIZE = 12;
+constexpr size_t CHAT_HISTORY_SIZE = 7;
 constexpr size_t CHAT_VISIBLE_LINES = 5;
 constexpr int CHAT_VISIBLE_MS = 8000;
 constexpr int CHAT_FADE_MS = 1500;
@@ -314,6 +314,8 @@ constexpr char PATH_FLAMETHROWER_VERTICAL[] =
         "assets/img/Caverns/items and trap_animation/flamethrower/flamethrower_1_";
 constexpr char PATH_FLAMETHROWER_HORIZONTAL[] =
         "assets/img/Caverns/items and trap_animation/flamethrower/flamethrower_2_";
+constexpr char VAMPIRE_DEATH_PATH[] =
+        "assets/img/Caverns/Enemies/Vampire/enemies-vampire_death.png";
 constexpr int FLAMETHROWER_IDLE_FRAME = 4;
 constexpr int FLAMETHROWER_FIRST_FIRE_FRAME = 1;
 constexpr int FLAMETHROWER_FIRE_FRAMES = 2;
@@ -404,6 +406,65 @@ constexpr char PATH_ORE_ROCKS[] = "assets/img/Caverns/Mining/ore.png";
 constexpr int ORE_ROW_HEIGHT = 32;
 constexpr int ORE_FIRST_ROW_Y = 2;
 constexpr RockFrame FRAMES[] = {{4, 0, 26, 25}, {37, 3, 24, 22}, {72, 9, 18, 16}};
+
+// Recorte para la pantalla de endgame
+constexpr char PAPER_PATH[] = "assets/img/map/map_paper.png";
+constexpr int PANEL_MARGIN_ENDGAME = 40;
+constexpr int PANEL_PADDING_ENDGAME = 60;
+constexpr int LINE_GAP_ENDGAME = 6;
+constexpr SDL_Color TEXT_COLOR_ENDGAME = {74, 29, 13, 255};
+constexpr SDL_Color DONE_COLOR = {46, 125, 50, 255};
+
+// Recorte para la pantalla del centro comunitario
+constexpr int PANEL_MARGIN_BUNDLES = 40;
+constexpr int PANEL_PADDING_BUNDLES = 56;
+constexpr int TITLE_FONT_SIZE = 28;
+constexpr int NAME_FONT_SIZE = 20;
+constexpr int TEXT_FONT_SIZE = 15;
+constexpr int TITLE_GAP = 14;
+constexpr int BUNDLE_GAP = 10;
+constexpr int LINE_GAP_BUNDLES = 4;
+constexpr int STATUS_GAP = 12;
+constexpr int ICON_SIZE = 32;
+constexpr int ICON_MAX_UPSCALE = 2;
+constexpr int ICON_GAP = 8;
+constexpr int ENTRY_COLUMNS = 4;
+constexpr int BAR_GAP = 4;
+constexpr uint16_t SINGLE_STEP = 1;
+constexpr SDL_Color SHADE_COLOR = {0, 0, 0, 160};
+constexpr SDL_Color TEXT_COLOR_BUNDLES = {74, 29, 13, 255};
+constexpr SDL_Color NOTE_COLOR = {180, 90, 20, 255};
+constexpr SDL_Color BAR_BACKGROUND_COLOR = {120, 90, 60, 255};
+constexpr SDL_Color BAR_FILL_COLOR = {90, 170, 70, 255};
+const std::string TITLE = "Progreso";
+const std::string COMPLETED_TEXT = "Completo";
+const std::string REWARD_PREFIX = "Premio: ";
+const std::string COUNT_SEPARATOR = "/";
+const std::string FOOTER =
+        "[F] Donar ítem seleccionado   [G] Donar oro   [I] Empezar pelea   [R] Reclamar   "
+        "[C] Cerrar";
+
+// Recorte para el mapa
+constexpr int PANEL_MARGIN = 40;
+constexpr int PANEL_PADDING = 60;
+constexpr int TITLE_HEIGHT = 80;
+constexpr int FOOTER_HEIGHT = 100;
+constexpr int ZONE_GAP = 24;
+constexpr int FONT_SIZE = 16;
+constexpr int FACE_SCALE = 2;   // el sprite de 16x32 se dibuja a 32x64
+constexpr int FACE_BOX_W = 40;  // zona de la cara (lo que queda afuera se recorta)
+constexpr int FACE_BOX_H = 42;
+constexpr int FACE_TOP =
+        6;  // cuanto baja el sprite dentro del marco: entra el sombrero y corta en el cuello
+constexpr Uint8 TILE_ALPHA = 170;
+
+constexpr SDL_Color TEXT = {74, 29, 13, 255};
+constexpr SDL_Color LABEL_BACKGROUND = {252, 233, 190, 220};  // pergamino claro, casi opaco
+constexpr PointOfInterest POINTS_OF_INTEREST[] = {{CABIN, "Casa"},
+                                                  {MARKET_BUILDING, "Mercado"},
+                                                  {COMMUNITY_CENTER_BUILDING, "Centro comunitario"},
+                                                  {MINE_ENTRANCE, "Mina"}};
+
 }  // namespace SDL_Constants
 
 #endif  // SDL_CONSTANTS_H

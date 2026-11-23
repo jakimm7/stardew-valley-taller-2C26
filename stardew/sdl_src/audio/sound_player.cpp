@@ -113,6 +113,20 @@ void SoundPlayer::update_triggers() {
 }
 
 void SoundPlayer::update_music() {
+    if (game_state.is_endgame_open()) {
+        if (!endgame_music_active) {
+            sound_manager.stop_music();
+            zone_music_playing = false;
+            menu_sound_playing = false;
+            sound_manager.play_music("endgame", -1);
+            endgame_music_active = true;
+        }
+        return;
+    }
+    if (endgame_music_active) {
+        sound_manager.stop_music();
+        endgame_music_active = false;
+    }
     if (game_state.is_menu_active()) {
         if (zone_music_playing) {
             sound_manager.stop_music();

@@ -13,6 +13,7 @@
 #include "model/npcs/marnie.h"
 #include "model/npcs/pierre.h"
 #include "model/npcs/robin.h"
+
 #include "rock_spawner.h"
 using namespace Protocol_constants;
 using namespace MapConstants;
@@ -31,8 +32,9 @@ ServerResponseDTO combat_notice(uint16_t player_id, const std::string& message) 
     return notice;
 }
 
-std::pair<uint16_t, uint16_t> npc_position(const Zone& market, const std::string& type, uint16_t fallback_x, uint16_t fallback_y) {
-    for (const EntityPlacement& e : market.get_entities()) {
+std::pair<uint16_t, uint16_t> npc_position(const Zone& market, const std::string& type,
+                                           uint16_t fallback_x, uint16_t fallback_y) {
+    for (const EntityPlacement& e: market.get_entities()) {
         if (e.type == type) {
             const int x = e.x * TILE_SIZE + (TILE_SIZE - PLAYER_WIDTH) / 2;
             const int y = std::max(0, e.y * TILE_SIZE + TILE_SIZE - PLAYER_HEIGHT);
@@ -63,7 +65,7 @@ GameWorld::GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayou
         loot_changed(false) {
     const Zone& market_zone = map.get_zone(zones.get_market());
     const auto [marnie_x, marnie_y] =
-        npc_position(market_zone, "npc_marnie", cfg.npcs.marnie.x, cfg.npcs.marnie.y);
+            npc_position(market_zone, "npc_marnie", cfg.npcs.marnie.x, cfg.npcs.marnie.y);
     const auto [clint_x, clint_y] =
             npc_position(market_zone, "npc_clint", cfg.npcs.clint.x, cfg.npcs.clint.y);
     const auto [pierre_x, pierre_y] =
@@ -71,14 +73,14 @@ GameWorld::GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayou
     const auto [robin_x, robin_y] =
             npc_position(market_zone, "npc_robin", cfg.npcs.robin.x, cfg.npcs.robin.y);
 
-    npcs.push_back(std::make_unique<Marnie>(NPC_MARNIE, marnie_x, marnie_y,
-                                            cfg.shop.marnie, cfg.prices, market, animals, rng));
-    npcs.push_back(std::make_unique<Clint>(NPC_CLINT, clint_x, clint_y,
-                                           cfg.shop.clint, cfg.prices, market));
-    npcs.push_back(std::make_unique<Pierre>(NPC_PIERRE, pierre_x, pierre_y,
-                                            cfg.shop.pierre, cfg.prices, market));
-    npcs.push_back(std::make_unique<Robin>(NPC_ROBIN, robin_x, robin_y,
-                                           cfg.shop.robin, cfg.prices, market));
+    npcs.push_back(std::make_unique<Marnie>(NPC_MARNIE, marnie_x, marnie_y, cfg.shop.marnie,
+                                            cfg.prices, market, animals, rng));
+    npcs.push_back(std::make_unique<Clint>(NPC_CLINT, clint_x, clint_y, cfg.shop.clint, cfg.prices,
+                                           market));
+    npcs.push_back(std::make_unique<Pierre>(NPC_PIERRE, pierre_x, pierre_y, cfg.shop.pierre,
+                                            cfg.prices, market));
+    npcs.push_back(std::make_unique<Robin>(NPC_ROBIN, robin_x, robin_y, cfg.shop.robin, cfg.prices,
+                                           market));
     restock_merchants();
     restock_chests();
 }
@@ -102,9 +104,8 @@ void GameWorld::add_player(uint16_t player_id, const std::string& name,
     const Zone& farm = map.get_zone(zones.get_farm());
     players.at(player_id).clamp_position(farm.get_cols() * TILE_SIZE, farm.get_rows() * TILE_SIZE);
     auto spot = bed_spots.find(name);
-    house.assign_bed(player_id, spot != bed_spots.end() ?
-                                        std::optional<BedPosition>(spot->second) :
-                                        std::nullopt);
+    house.assign_bed(player_id, spot != bed_spots.end() ? std::optional<BedPosition>(spot->second) :
+                                                          std::nullopt);
 }
 
 void GameWorld::remove_player(uint16_t player_id) {
@@ -652,7 +653,9 @@ ServerResponseDTO GameWorld::build_players_location() const {
     return dto;
 }
 
-std::set<uint8_t> GameWorld::take_hazard_zones_changed() { return mine.take_hazard_zones_changed(); }
+std::set<uint8_t> GameWorld::take_hazard_zones_changed() {
+    return mine.take_hazard_zones_changed();
+}
 
 std::vector<ServerResponseDTO> GameWorld::build_night_faint_notices() const {
     std::vector<ServerResponseDTO> notices;
@@ -933,8 +936,7 @@ void GameWorld::move_decoration(Player& player, uint16_t id, uint16_t x, uint16_
     response.status = STATUS_OK;
 }
 
-void GameWorld::move_bed(uint16_t player_id, uint16_t x, uint16_t y,
-                         ServerResponseDTO& response) {
+void GameWorld::move_bed(uint16_t player_id, uint16_t x, uint16_t y, ServerResponseDTO& response) {
     Player& player = players.at(player_id);
     if (player.get_zone() != house.get_zone()) {
         response.message = "Tenes que estar en la casa para mover la cama";
@@ -1075,7 +1077,7 @@ bool GameWorld::take_farm_refresh() {
 
 ServerResponseDTO GameWorld::community_center_action(uint16_t player_id, const OperationDTO& dto) {
     Player& player = players.at(player_id);
-    loot_changed = false; //por si quedó de una función anterior
+    loot_changed = false;  // por si quedó de una función anterior
 
     ServerResponseDTO response{};
     response.domain = INTERACT;
@@ -1104,7 +1106,6 @@ ServerResponseDTO GameWorld::community_center_action(uint16_t player_id, const O
                 drop_item(drop.zone, drop.pos_x, drop.pos_y, drop.item);
                 loot_changed = true;
             }
-
         }
     } else if (dto.sub_action == CC_CLAIM) {
         RewardContext context(players, animals, market, rng);
@@ -1156,11 +1157,16 @@ bool GameWorld::take_center_completed() {
 
 bool GameWorld::is_center_complete() const { return community_center.is_complete(); }
 
-ServerResponseDTO GameWorld::build_center_completed() const {
+ServerResponseDTO GameWorld::build_center_completed(bool multiplayer) const {
     ServerResponseDTO dto{};
     dto.domain = SERVER_IMPULSE;
     dto.action = CENTER_COMPLETED;
     dto.message = "El centro comunitario fue completado!";
+    dto.bundles = community_center.to_dto();
+    dto.multiplayer = multiplayer;
+    dto.day = clock.get_day_time().day;
+    for (const auto& [id, player]: players) dto.participants.push_back(player.get_name());
+    for (const auto& [name, player]: offline_players) dto.participants.push_back(name);
     return dto;
 }
 

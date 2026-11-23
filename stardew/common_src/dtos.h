@@ -20,8 +20,8 @@ struct OperationDTO {
     uint16_t sub_target_id = 0;
     uint8_t moved_quantity = 0;
     uint16_t cheat_amount = 0;
-    uint16_t pos_x = 0;          // INVENTORY/mueble
-    uint16_t pos_y = 0;          // INVENTORY/mueble
+    uint16_t pos_x = 0;  // INVENTORY/mueble
+    uint16_t pos_y = 0;  // INVENTORY/mueble
     std::string game_name = "";
     std::string join_code = "";
     std::string player_name = "";
@@ -135,7 +135,9 @@ struct ServerResponseDTO {
     std::vector<SkinLayerDTO> skin = {};  // muchas capas (layer) de skin hacen a la skin
     std::vector<PlayerLocationDTO> locations = {};
     std::vector<BundleDTO> bundles = {};
-    std::string map_data = "";            // SESSION_ADMIN: TOML del mapa de la partida
+    std::vector<std::string> participants = {};
+    bool multiplayer = false;
+    std::string map_data = "";  // SESSION_ADMIN: TOML del mapa de la partida
 };
 
 #endif

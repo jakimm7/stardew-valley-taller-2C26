@@ -10,13 +10,12 @@
 
 #include "../../common_src/tile_catalog.h"
 #include "../../common_src/world_map.h"
+#include "../sdl_structs.h"
 #include "../sdl_wrappers/game_state.h"
 #include "../sdl_wrappers/texture_manager.h"
 
-#include "ZoneView.h"
-#include "player_sprite.h"
 #include "i_renderer.h"
-
+#include "player_sprite.h"
 
 class MapRender: public IRenderer {
 private:
@@ -28,6 +27,9 @@ private:
     SDL2pp::Texture paper;
     PlayerSprite player_sprite;  // la cara de cada jugador, con su skin
     int my_id;
+
+    const EntityPlacement* find_entity(const Zone& zone, const std::string& type);
+    SDL_Color with_alpha(const Rgb& c, Uint8 alpha);
 
     void fill(const SDL2pp::Rect& rect, SDL_Color color);
     void draw_text(const std::string& text, int x, int y, SDL_Color color);
@@ -48,4 +50,4 @@ public:
 };
 
 
-#endif //STARDEW_VALLEY_MAP_RENDER_H
+#endif  // STARDEW_VALLEY_MAP_RENDER_H

@@ -6,9 +6,13 @@
 #include <gtest/gtest.h>
 
 #include "../common_src/protocol_constants.h"
+#include "../sdl_src/audio/sound_player.h"
 #include "../sdl_src/handlers/input_handler.h"
 #include "../sdl_src/handlers/output_handler.h"
+#include "../sdl_src/renders/bundles_renderer.h"
 #include "../sdl_src/renders/dialogue_renderer.h"
+#include "../sdl_src/renders/endgame_renderer.h"
+#include "../sdl_src/renders/ui_renderer.h"
 #include "../sdl_src/sdl_constants.h"
 
 using namespace Protocol_constants;
@@ -24,6 +28,149 @@ public:
     ~WorkingDirectory() { std::filesystem::current_path(previous); }
 };
 }  // namespace
+
+TEST(GiftSDLTest, ChatConservaSoloLosUltimosSieteMensajes) {
+    GameState state;
+    for (int index = 0; index < 10; ++index)
+        state.add_chat_message("Jugador", std::to_string(index), index % 2 == 0);
+
+    const auto messages = state.get_chat_messages();
+    ASSERT_EQ(messages.size(), 7u);
+    for (size_t index = 0; index < messages.size(); ++index) {
+        EXPECT_EQ(messages[index].text, std::to_string(index + 3));
+        EXPECT_EQ(messages[index].sender, "Jugador");
+        EXPECT_EQ(messages[index].is_private, (index + 3) % 2 == 0);
+    }
+}
+
+TEST(GiftSDLTest, BorradorDelChatPermaneceArribaDelHistorial) {
+    WorkingDirectory assets_directory;
+    SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
+    SDL2pp::SDL sdl(SDL_INIT_VIDEO);
+    SDL2pp::SDLTTF ttf;
+    SDL2pp::Window window("Chat", 0, 0, 1200, 720, SDL_WINDOW_HIDDEN);
+    SDL2pp::Renderer renderer(window, -1, SDL_RENDERER_SOFTWARE);
+    TextureManager textures(renderer);
+    GameState state;
+    UIRenderer ui(1, renderer, textures, state);
+    state.set_chat_draft("Escribiendo");
+    SDL2pp::Font font(CHAT_FONT_PATH, CHAT_FONT_SIZE);
+    const SDL_Rect area{POS_X_CHAT + CHAT_PANEL_PADDING, POS_Y_CHAT + CHAT_PANEL_PADDING,
+                        CHAT_TEXT_WIDTH, font.GetHeight()};
+    std::vector<Uint32> before(static_cast<size_t>(area.w * area.h));
+    std::vector<Uint32> after(before.size());
+
+    renderer.SetDrawColor(0, 0, 0, 255);
+    renderer.Clear();
+    ui.render();
+    ASSERT_EQ(SDL_RenderReadPixels(renderer.Get(), &area, SDL_PIXELFORMAT_ARGB8888, before.data(),
+                                   area.w * static_cast<int>(sizeof(Uint32))),
+              0);
+    state.add_chat_message("Jugador", std::string(200, 'a'), false);
+    renderer.SetDrawColor(0, 0, 0, 255);
+    renderer.Clear();
+    ui.render();
+    ASSERT_EQ(SDL_RenderReadPixels(renderer.Get(), &area, SDL_PIXELFORMAT_ARGB8888, after.data(),
+                                   area.w * static_cast<int>(sizeof(Uint32))),
+              0);
+    EXPECT_EQ(before, after);
+}
+
+TEST(GiftSDLTest, PrecargaTexturasYCargaFotogramasDeLanzallamas) {
+    WorkingDirectory assets_directory;
+    SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
+    SDL2pp::SDL sdl(SDL_INIT_VIDEO);
+    SDL2pp::Window window("Texturas", 0, 0, 1200, 720, SDL_WINDOW_HIDDEN);
+    SDL2pp::Renderer renderer(window, -1, SDL_RENDERER_SOFTWARE);
+    TextureManager textures(renderer);
+    for (const char* prefix: {PATH_FLAMETHROWER_VERTICAL, PATH_FLAMETHROWER_HORIZONTAL}) {
+        for (int frame: {1, 2, FLAMETHROWER_IDLE_FRAME})
+            EXPECT_NO_THROW(
+                    textures.get_texture(std::string(prefix) + std::to_string(frame) + ".png"));
+    }
+    EXPECT_THROW(textures.get_texture("assets/img/no_existe.png"), std::runtime_error);
+}
+
+TEST(GiftSDLTest, FinalAbreResumenYEscLoCierraInclusoConMapaAbierto) {
+    WorkingDirectory assets_directory;
+    SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
+    SDL_setenv("SDL_AUDIODRIVER", "dummy", 1);
+    SDL2pp::SDL sdl(SDL_INIT_VIDEO);
+    SDL2pp::SDLTTF ttf;
+    SDL2pp::Window window("Final", 0, 0, 1200, 720, SDL_WINDOW_HIDDEN);
+    SDL2pp::Renderer renderer(window, -1, SDL_RENDERER_SOFTWARE);
+    VideoSettings video_settings(window);
+    SoundManager sound_manager;
+    TextureManager textures(renderer);
+    GameState state;
+    WorldMap world;
+    std::atomic<bool> running{true};
+    bool menu_open = false;
+    bool settings_open = false;
+    bool chest_open = false;
+    bool return_to_lobby = false;
+    Queue<OperationDTO> outgoing;
+    Queue<ServerResponseDTO> incoming;
+    InputHandler input(1, outgoing, running, state, world, sound_manager, video_settings, menu_open,
+                       settings_open, chest_open, return_to_lobby);
+    OutputHandler output(1, window, running, incoming, state);
+    BundlesRenderer bundles_renderer(renderer, textures, state);
+    EndgameRenderer endgame_renderer(renderer, textures, state);
+    SoundPlayer sound_player(sound_manager, state, world);
+    state.toggle_world_map();
+
+    ServerResponseDTO completed{};
+    completed.domain = SERVER_IMPULSE;
+    completed.action = CENTER_COMPLETED;
+    completed.multiplayer = true;
+    completed.day = 17;
+    completed.participants = {"Ana", "Luis"};
+    BundleDTO bundle{};
+    bundle.name = "Cultivos";
+    bundle.completed = true;
+    for (int index = 0; index < 4; ++index) {
+        BundleEntryDTO entry{};
+        entry.label = "Un requisito muy largo que debe ocupar varias lineas";
+        entry.donated = 1;
+        entry.required = 1;
+        bundle.entries.push_back(entry);
+    }
+    for (int index = 0; index < 8; ++index) completed.bundles.push_back(bundle);
+    incoming.push(completed);
+    output.process_messages();
+    ASSERT_TRUE(state.is_endgame_open());
+    EXPECT_FALSE(state.is_bundles_panel_open());
+    EXPECT_EQ(state.get_endgame().participants, completed.participants);
+    ASSERT_EQ(state.get_endgame().bundles.size(), 8u);
+    EXPECT_TRUE(state.get_endgame().bundles[0].completed);
+    state.set_bundles({});
+    EXPECT_EQ(state.get_endgame().bundles.size(), 8u);
+    EXPECT_NO_THROW(endgame_renderer.render());
+    sound_player.update();
+    EXPECT_TRUE(sound_manager.is_music_playing());
+
+    SDL_Event wheel{};
+    wheel.type = SDL_MOUSEWHEEL;
+    wheel.wheel.y = -1;
+    ASSERT_EQ(SDL_PushEvent(&wheel), 1);
+    input.poll_events();
+    EXPECT_GT(state.get_endgame_scroll(), 0);
+    EXPECT_NO_THROW(endgame_renderer.render());
+
+    SDL_Event key{};
+    key.type = SDL_KEYDOWN;
+    key.key.keysym.sym = SDLK_ESCAPE;
+    ASSERT_EQ(SDL_PushEvent(&key), 1);
+    input.poll_events();
+    EXPECT_FALSE(state.is_endgame_open());
+    EXPECT_FALSE(state.is_bundles_panel_open());
+    EXPECT_TRUE(state.is_world_map_open());
+    state.open_bundles_panel();
+    EXPECT_NO_THROW(bundles_renderer.render());
+    EXPECT_FALSE(state.is_endgame_open());
+    sound_player.update();
+    EXPECT_FALSE(sound_manager.is_music_playing());
+}
 
 TEST(GiftSDLTest, OfertaRespuestaYRechazo) {
     WorkingDirectory assets_directory;

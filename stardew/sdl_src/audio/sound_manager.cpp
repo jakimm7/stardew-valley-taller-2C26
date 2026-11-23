@@ -89,6 +89,8 @@ void SoundManager::load_music_config(const std::string& path) {
 
         if (const toml::node* menu = (*music)["menu"].node())
             load_track("menu", *menu);
+        if (const toml::node* endgame = (*music)["endgame"].node())
+            load_track("endgame", *endgame);
 
         if (const toml::table* zones = (*music)["zones"].as_table()) {
             for (const auto& [zone_node, tracks_node]: *zones) {

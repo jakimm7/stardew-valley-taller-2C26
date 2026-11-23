@@ -8,6 +8,9 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "../common_src/dtos.h"
+#include "../common_src/zone.h"
+
 struct ItemTexture {
     std::shared_ptr<SDL2pp::Texture> texture;
     SDL2pp::Rect source;
@@ -99,6 +102,18 @@ struct GiftOffer {
 struct SoundTrigger {
     std::function<bool()> check_and_clear_condition;
     std::string sound_id;
+};
+
+struct ZoneView {
+    const Zone* zone;
+    int x;
+    int y;
+    int cell;
+};
+
+struct PointOfInterest {
+    const char* type;
+    const char* label;
 };
 
 #endif

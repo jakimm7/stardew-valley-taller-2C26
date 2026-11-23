@@ -2,6 +2,8 @@
 
 #include <utility>
 
+#include "../common_src/protocol_constants.h"
+
 void ProtocolTest::SetUp() {
     // 1. El "servidor" abre el puerto y queda escuchando.
     Socket listener(TEST_PORT);
@@ -26,4 +28,38 @@ OperationDTO ProtocolTest::client_to_server(const OperationDTO& sent) {
 ServerResponseDTO ProtocolTest::server_to_client(const ServerResponseDTO& sent) {
     server->send_response(sent);
     return client->receive_operation_response();
+}
+
+TEST_F(ProtocolTest, FinalDePartidaIncluyeSetsYParticipantes) {
+    ServerResponseDTO progress{};
+    progress.domain = Protocol_constants::INTERACT;
+    progress.action = Protocol_constants::COMMUNITY_CENTER;
+    progress.status = Protocol_constants::STATUS_OK;
+    progress.sub_action = Protocol_constants::CC_STATUS;
+    EXPECT_EQ(server_to_client(progress).action, Protocol_constants::COMMUNITY_CENTER);
+
+    ServerResponseDTO sent{};
+    sent.domain = Protocol_constants::SERVER_IMPULSE;
+    sent.action = Protocol_constants::CENTER_COMPLETED;
+    sent.message = "Centro completado";
+    sent.multiplayer = true;
+    sent.day = 17;
+    sent.participants = {"Ana", "Luis"};
+    BundleDTO bundle{};
+    bundle.name = "Cultivos";
+    bundle.completed = true;
+    bundle.entries.push_back(BundleEntryDTO{.item_id = Protocol_constants::ITEM_POTATO,
+                                            .label = "Papa",
+                                            .donated = 4,
+                                            .required = 4});
+    sent.bundles.push_back(bundle);
+
+    const ServerResponseDTO received = server_to_client(sent);
+    EXPECT_TRUE(received.multiplayer);
+    EXPECT_EQ(received.day, 17);
+    EXPECT_EQ(received.participants, sent.participants);
+    ASSERT_EQ(received.bundles.size(), 1u);
+    EXPECT_TRUE(received.bundles[0].completed);
+    ASSERT_EQ(received.bundles[0].entries.size(), 1u);
+    EXPECT_EQ(received.bundles[0].entries[0].donated, 4);
 }

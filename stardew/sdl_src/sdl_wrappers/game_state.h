@@ -42,6 +42,13 @@ private:
     uint16_t open_chest_id = 0;
     std::vector<BundleDTO> bundles;
     bool bundles_panel_open = false;
+    bool endgame_open = false;
+    bool endgame_multiplayer = false;
+    uint16_t endgame_day = 0;
+    std::vector<std::string> endgame_participants;
+    std::vector<BundleDTO> endgame_bundles;
+    int endgame_scroll = 0;
+    int endgame_scroll_max = 0;
     std::vector<InventorySlotDTO> chest_inventory;
 
     std::string multiplayer_code;
@@ -71,6 +78,13 @@ public:
     void set_water_flag();
     void set_center_completed();
     bool is_center_completed();
+    void open_endgame(const ServerResponseDTO& response);
+    void close_endgame();
+    bool is_endgame_open();
+    ServerResponseDTO get_endgame();
+    int get_endgame_scroll();
+    void scroll_endgame(int delta);
+    void set_endgame_scroll_max(int maximum);
     void set_interaction_hint(uint8_t hint);
     uint8_t get_interaction_hint();
     void set_menu_open_flag();

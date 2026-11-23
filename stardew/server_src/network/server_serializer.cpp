@@ -2,8 +2,8 @@
 
 #include <vector>
 
-#include "../../common_src/protocol_constants.h"
 #include "../../common_src/map_types.h"
+#include "../../common_src/protocol_constants.h"
 #include "../../common_src/protocol_error.h"
 
 using namespace Protocol_constants;
@@ -93,10 +93,10 @@ Interact_SS::Interact_SS(Protocol& protocol): ServerSerializer(protocol) {
 
     actionDispatcher[CHEST] = [this](const ServerResponseDTO& dto) {
         this->protocol.send_uint8(dto.status);
-        this->protocol.send_uint8(dto.sub_action);       // CHEST_OPEN/STORE/TAKE
-        this->protocol.send_uint16(dto.target_id);       // CHEST_ID
-        this->dto_codec.send_items(dto.chest_items);    // contenido del cofre
-        this->dto_codec.send_items(dto.items);          // inventario del jugador
+        this->protocol.send_uint8(dto.sub_action);    // CHEST_OPEN/STORE/TAKE
+        this->protocol.send_uint16(dto.target_id);    // CHEST_ID
+        this->dto_codec.send_items(dto.chest_items);  // contenido del cofre
+        this->dto_codec.send_items(dto.items);        // inventario del jugador
         this->protocol.send_string(dto.message);
     };
 
@@ -199,6 +199,11 @@ ServerImpulse_SS::ServerImpulse_SS(Protocol& protocol): ServerSerializer(protoco
 
     actionDispatcher[CENTER_COMPLETED] = [this](const ServerResponseDTO& dto) {
         this->protocol.send_string(dto.message);
+        this->dto_codec.send_bundles(dto.bundles);
+        this->protocol.send_uint8(dto.multiplayer ? 1 : 0);
+        this->protocol.send_uint16(dto.day);
+        this->protocol.send_uint16(static_cast<uint16_t>(dto.participants.size()));
+        for (const auto& name: dto.participants) this->protocol.send_string(name);
     };
 
     actionDispatcher[HINT_UPDATE] = [this](const ServerResponseDTO& dto) {

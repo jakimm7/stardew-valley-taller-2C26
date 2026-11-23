@@ -4,8 +4,8 @@
 #include <utility>
 #include <vector>
 
-#include "../../common_src/protocol_constants.h"
 #include "../../common_src/map_types.h"
+#include "../../common_src/protocol_constants.h"
 #include "../../common_src/protocol_error.h"
 
 using namespace Protocol_constants;
@@ -101,8 +101,8 @@ Interact_CD::Interact_CD(Protocol& protocol): ClientDeserializer(protocol) {
         responseDTO.domain = INTERACT;
         responseDTO.action = CHEST;
         responseDTO.status = this->protocol.receive_uint8();
-        responseDTO.sub_action = this->protocol.receive_uint8();   // CHEST_OPEN/STORE/TAKE
-        responseDTO.target_id = this->protocol.receive_uint16();   // CHEST_ID
+        responseDTO.sub_action = this->protocol.receive_uint8();    // CHEST_OPEN/STORE/TAKE
+        responseDTO.target_id = this->protocol.receive_uint16();    // CHEST_ID
         responseDTO.chest_items = this->dto_codec.receive_items();  // contenido del cofre
         responseDTO.items = this->dto_codec.receive_items();        // inventario del jugador
         responseDTO.message = this->protocol.receive_string();
@@ -281,7 +281,7 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol): ClientDeserializer(proto
         responseDTO.locations = this->dto_codec.receive_locations();
         return responseDTO;
     };
-    
+
     this->actionDispatcher[INVENTORY_UPDATE] = [this]() {
         ServerResponseDTO responseDTO;
         responseDTO.domain = SERVER_IMPULSE;
@@ -295,6 +295,12 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol): ClientDeserializer(proto
         responseDTO.domain = SERVER_IMPULSE;
         responseDTO.action = CENTER_COMPLETED;
         responseDTO.message = this->protocol.receive_string();
+        responseDTO.bundles = this->dto_codec.receive_bundles();
+        responseDTO.multiplayer = this->protocol.receive_uint8() != 0;
+        responseDTO.day = this->protocol.receive_uint16();
+        const uint16_t participant_count = this->protocol.receive_uint16();
+        for (uint16_t index = 0; index < participant_count; ++index)
+            responseDTO.participants.push_back(this->protocol.receive_string());
         return responseDTO;
     };
 

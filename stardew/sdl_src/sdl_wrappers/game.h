@@ -17,6 +17,7 @@
 #include "../renders/bundles_renderer.h"
 #include "../renders/camera_renderer.h"
 #include "../renders/dialogue_renderer.h"
+#include "../renders/endgame_renderer.h"
 #include "../renders/inventory_renderer.h"
 #include "../renders/map_render.h"
 #include "../renders/ui_renderer.h"
@@ -52,6 +53,7 @@ private:
     UIRenderer ui_renderer;
     MapRender map_render;
     BundlesRenderer bundles_renderer;
+    EndgameRenderer endgame_renderer;
     ClientProtocol& protocol;
     Queue<OperationDTO> outgoing;
     Queue<ServerResponseDTO> incoming;

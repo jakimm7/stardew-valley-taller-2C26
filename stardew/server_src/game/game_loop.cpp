@@ -8,7 +8,7 @@
 using namespace Protocol_constants;
 
 namespace {
-    constexpr int LOCATION_EVERY_TIKS = 6;
+constexpr int LOCATION_EVERY_TIKS = 6;
 }
 
 
@@ -131,6 +131,8 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
         case CHEAT:
             if (world.apply_cheat(player_id, dto))
                 clients_manager.send_to(player_id, world.build_stats_update(player_id));
+            if (world.take_center_completed())
+                clients_manager.broadcast(world.build_center_completed(saver.is_multiplayer()));
             break;
         case CHAT:
             if (dto.action == PLAYER_CHAT) {
@@ -169,7 +171,8 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
 
 void GameLoop::step_player(uint16_t player_id) {
     uint8_t old_zone = world.get_player_zone(player_id);
-    ServerResponseDTO response = world.move_player(player_id, world.get_player_direction(player_id));
+    ServerResponseDTO response =
+            world.move_player(player_id, world.get_player_direction(player_id));
     uint8_t new_zone = world.get_player_zone(player_id);
     if (new_zone != old_zone) {
         world.set_player_movement(player_id, STOP);
@@ -199,7 +202,7 @@ void GameLoop::handle_join(uint16_t player_id, const OperationDTO& dto) {
     clients_manager.send_to(player_id, world.build_time_change());
     send_zone_snapshots(world.get_player_zone(player_id));
     if (world.is_center_complete())
-        clients_manager.send_to(player_id, world.build_center_completed());
+        clients_manager.send_to(player_id, world.build_center_completed(saver.is_multiplayer()));
 }
 
 void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
@@ -243,7 +246,7 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
                 world.take_animals_changed();
             }
             if (world.take_center_completed())
-                clients_manager.broadcast(world.build_center_completed());
+                clients_manager.broadcast(world.build_center_completed(saver.is_multiplayer()));
             break;
         case LOOT: {
             ServerResponseDTO response = world.pick_up_loot(player_id, dto.target_id);
@@ -265,8 +268,8 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
         case INVENTORY: {
             clients_manager.send_to(
                     player_id, dto.sub_action == FURNITURE ?
-                                       world.place_furniture_at(player_id, dto.target_id,
-                                                                dto.pos_x, dto.pos_y) :
+                                       world.place_furniture_at(player_id, dto.target_id, dto.pos_x,
+                                                                dto.pos_y) :
                                        world.use_item(player_id, dto.target_id));
             clients_manager.send_to(player_id, world.build_stats_update(player_id));
             const uint8_t zone = world.get_player_zone(player_id);
@@ -302,9 +305,10 @@ void GameLoop::handle_world_map(uint16_t player_id, uint8_t action) {
 }
 
 void GameLoop::send_players_location() {
-    if (world_map_viewers.empty()) return;
+    if (world_map_viewers.empty())
+        return;
     const ServerResponseDTO locations = world.build_players_location();
-    for (uint16_t viewer : world_map_viewers) {
+    for (uint16_t viewer: world_map_viewers) {
         clients_manager.send_to(viewer, locations);
     }
 }
@@ -320,8 +324,7 @@ void GameLoop::send_gift_notices() {
 }
 
 void GameLoop::update_game_state(int ticks_to_advance) {
-    for (uint16_t player_id: world.get_moving_players())
-        step_player(player_id);
+    for (uint16_t player_id: world.get_moving_players()) step_player(player_id);
 
     world.update(ticks_to_advance);
     for (uint16_t player_id: world.get_hurt_players()) {
@@ -393,9 +396,7 @@ void GameLoop::handle_new_day() {
     }
 }
 
-bool GameLoop::has_several_players() const {
-    return world.get_active_players().size() > 1;
-}
+bool GameLoop::has_several_players() const { return world.get_active_players().size() > 1; }
 
 void GameLoop::send_to_zone(uint8_t zone, const ServerResponseDTO& dto) {
     for (uint16_t id: world.players_in_zone(zone)) {
