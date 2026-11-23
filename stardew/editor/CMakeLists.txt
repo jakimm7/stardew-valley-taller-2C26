@@ -9,6 +9,8 @@ target_sources(taller_editor PRIVATE
         main.cpp
         editor_window.cpp
         editor_window.h
+        footprint_sync.cpp
+        footprint_sync.h
         map_canvas.cpp
         map_canvas.h
         sprite_loader.cpp
