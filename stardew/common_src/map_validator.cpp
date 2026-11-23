@@ -1,6 +1,4 @@
-//
-// Created by lorenzopuchetta on 17/11/26.
-//
+
 
 #include "map_validator.h"
 
@@ -71,8 +69,6 @@ void MapValidator::check_start_zone_kind() {
     }
 }
 
-// Si falta la zona no se revisa su contenido: ya hay un error por la zona (evita errores en
-// cascada).
 void MapValidator::check_required_entities() {
     for (const RequiredEntity& req: REQUIRED_ENTITIES) {
         if (const Zone* zone = world.find_zone(req.zone)) {
@@ -131,8 +127,6 @@ void MapValidator::check_catalog_ids(const Zone& zone, const TileCatalog& catalo
     }
 }
 
-// Necesita la colision ya calculada. Que el destino de cada warp exista ya lo garantiza
-// WorldMapIO (check_structure); aca solo se mira que se pueda caminar donde se aparece.
 void MapValidator::check_walkable_points() {
     for (const Zone& zone: world.get_zones()) {
         if (!zone.is_walkable(zone.get_spawn_x(), zone.get_spawn_y())) {

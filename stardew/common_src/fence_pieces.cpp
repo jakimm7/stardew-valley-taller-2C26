@@ -7,7 +7,7 @@ bool is_fence(const Zone& zone, int x, int y) {
     const uint16_t object = zone.object_at(x, y);
     return object == FENCE_TILE_ID || object == FENCE_POST_TILE_ID;
 }
-}  // namespace
+}
 
 FencePiece fence_piece(const Zone& zone, int x, int y) {
     const bool up = is_fence(zone, x, y - 1);

@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 31/10/26.
-//
-
 #ifndef STARDEW_VALLEY_SKIN_RENDER_H
 #define STARDEW_VALLEY_SKIN_RENDER_H
 
@@ -27,4 +23,4 @@ private:
 };
 
 
-#endif  // STARDEW_VALLEY_SKIN_RENDER_H
+#endif

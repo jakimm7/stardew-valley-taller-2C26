@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 6/11/26.
-//
-
 #include "world_map.h"
 
 #include <stdexcept>

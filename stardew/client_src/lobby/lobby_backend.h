@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 26/10/26.
-//
-
 #ifndef STARDEW_VALLEY_LOBBY_BACKEND_H
 #define STARDEW_VALLEY_LOBBY_BACKEND_H
 #include <cstdint>

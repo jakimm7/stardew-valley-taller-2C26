@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 21/11/26.
-//
-
 #include "menu_background.h"
 
 #include <QPainter>
@@ -13,9 +9,9 @@ namespace {
 
 constexpr char MENU_DIR[] = "assets/menu/";
 constexpr char BIRD_SHEET[] = "assets/menu/Pixel Art Bird 16x16/BirdSprite.png";
-constexpr int BIRD_FLY_ROW = 1;  // fila del sprite con el aleteo (la 0 es parado, la 2 aterrizando)
+constexpr int BIRD_FLY_ROW = 1;
 
-}  // namespace
+}
 
 MenuBackground::MenuBackground(QWidget* parent): QWidget(parent) {
     const std::array<const char*, LayerCount> files = {
@@ -24,7 +20,6 @@ MenuBackground::MenuBackground(QWidget* parent): QWidget(parent) {
         originals[i] = QPixmap(QString(MENU_DIR) + files[i] + ".png");
     }
 
-    // Recorta los cuadros del aleteo una sola vez, ya escalados (sin suavizar: pixel art nitido).
     const QPixmap sheet(BIRD_SHEET);
     for (int f = 0; f < BIRD_FRAMES; ++f) {
         bird_frames[f] = sheet.copy(f * BIRD_SIZE, BIRD_FLY_ROW * BIRD_SIZE, BIRD_SIZE, BIRD_SIZE)
@@ -40,8 +35,6 @@ MenuBackground::MenuBackground(QWidget* parent): QWidget(parent) {
     timer.start(TICK_MS);
 }
 
-// Un pajaro nuevo entra por la derecha (el sprite mira a la izquierda), o en cualquier lugar al
-// arrancar.
 MenuBackground::Bird MenuBackground::newBird(bool anywhere) const {
     auto* rng = QRandomGenerator::global();
     const double w = std::max(width(), 1152);
@@ -49,7 +42,6 @@ MenuBackground::Bird MenuBackground::newBird(bool anywhere) const {
                 1.0 + rng->bounded(1.2), static_cast<int>(rng->bounded(BIRD_FRAMES))};
 }
 
-// Escala cada capa al tamano de la ventana una sola vez por resize, no en cada repintado.
 void MenuBackground::resizeEvent(QResizeEvent* event) {
     for (int i = 0; i < LayerCount; ++i) {
         scaled[i] =
@@ -68,13 +60,12 @@ void MenuBackground::tick() {
             b.frame = (b.frame + 1) % BIRD_FRAMES;
         }
         if (b.x < -size) {
-            b = newBird(false);  // salio por la izquierda: vuelve a entrar por la derecha
+            b = newBird(false);
         }
     }
     update();
 }
 
-// Dibuja la capa dos veces, una al lado de la otra, para que el loop no tenga cortes.
 void MenuBackground::drawLooping(QPainter& p, const QPixmap& layer, double offset) const {
     const int w = layer.width();
     if (w == 0)

@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 27/10/26.
-//
-
 #ifndef STARDEW_VALLEY_EDITOR_WINDOW_H
 #define STARDEW_VALLEY_EDITOR_WINDOW_H
 
@@ -60,4 +56,4 @@ private:
     void importToml();
 };
 
-#endif  // STARDEW_VALLEY_EDITOR_WINDOW_H
+#endif

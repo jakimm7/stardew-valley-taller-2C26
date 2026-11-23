@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 31/10/26.
-//
-
 #include "skin_render.h"
 
 #include <QMap>
@@ -50,7 +46,7 @@ QPixmap tinted(const QPixmap& src, const uint8_t rgb[3]) {
     p.end();
     return QPixmap::fromImage(img);
 }
-}  // namespace
+}
 
 QPixmap& SkinRender::getSheet(const QString& filename) {
     static QMap<QString, QPixmap> cache;

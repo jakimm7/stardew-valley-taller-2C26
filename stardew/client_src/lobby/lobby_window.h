@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 26/10/26.
-//
-
 #ifndef TPF_LOBBY_WINDOW_H
 #define TPF_LOBBY_WINDOW_H
 
@@ -106,4 +102,4 @@ public:
 };
 
 
-#endif  // TPF_LOBBY_WINDOW_H
+#endif

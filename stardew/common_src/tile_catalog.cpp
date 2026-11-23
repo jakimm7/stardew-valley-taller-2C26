@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 8/11/26.
-//
-
 #include "tile_catalog.h"
 
 #include <stdexcept>

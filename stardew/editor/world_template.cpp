@@ -7,8 +7,6 @@
 #include <string>
 #include <vector>
 
-// Interior dibujado en una sola imagen, estirada sobre la zona. En `floor`, '.' es piso y '#'
-// pared o mueble; cada string es una fila de baldosas.
 struct BackdropInterior {
     const char* image;
     std::vector<const char*> floor;

@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 3/11/26.
-//
-
 #include "world_map_io.h"
 
 #include <cstdint>
@@ -22,8 +18,6 @@ namespace {
 constexpr int MAX_COORD = 10000;
 constexpr int64_t MAX_COLLISION = 1;
 
-// Lee una grilla de cols*rows enteros en [0, max_val]. Es template porque hay grillas de
-// uint16_t (ground, objects) y de uint8_t (collision).
 template <typename T>
 std::vector<T> read_cells(const toml::table& tbl, std::string_view key, size_t total,
                           int64_t max_val) {
@@ -239,7 +233,6 @@ WorldMap world_from_table(const toml::table& data) {
     return world;
 }
 
-// Escribe primero a un archivo temporal y despues lo renombra sobre el destino.
 void write_atomically(const std::string& filepath, const toml::table& root) {
     const std::string tmp_path = filepath + ".tmp";
     {

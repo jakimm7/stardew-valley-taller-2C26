@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 31/10/26.
-//
-
 #ifndef STARDEW_VALLEY_CHARACTER_CUSTOMIZER_WIDGET_H
 #define STARDEW_VALLEY_CHARACTER_CUSTOMIZER_WIDGET_H
 
@@ -38,4 +34,4 @@ public:
 };
 
 
-#endif  // STARDEW_VALLEY_CHARACTER_CUSTOMIZER_WIDGET_H
+#endif

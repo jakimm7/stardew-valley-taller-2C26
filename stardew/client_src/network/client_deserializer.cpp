@@ -28,7 +28,7 @@ SessionAdmin_CD::SessionAdmin_CD(Protocol& protocol): ClientDeserializer(protoco
             responseDTO.domain = SESSION_ADMIN;
             responseDTO.action = action;
             responseDTO.status = this->protocol.receive_uint8();
-            responseDTO.actor_id = this->protocol.receive_uint16();   // player_id
+            responseDTO.actor_id = this->protocol.receive_uint16();
             responseDTO.message = this->protocol.receive_string();
             responseDTO.skin = this->dto_codec.receive_skin();
             responseDTO.map_data = this->protocol.receive_long_string();
@@ -81,15 +81,14 @@ Map_CD::Map_CD(Protocol& protocol): ClientDeserializer(protocol) {
 }
 
 Interact_CD::Interact_CD(Protocol& protocol): ClientDeserializer(protocol) {
-    // Respuesta a este cliente por ofrecer, aceptar o rechazar un regalo
     this->actionDispatcher[PLAYER] = [this]() {
         ServerResponseDTO responseDTO;
         responseDTO.domain = INTERACT;
         responseDTO.action = PLAYER;
         responseDTO.status = this->protocol.receive_uint8();
-        responseDTO.sub_action = this->protocol.receive_uint8();  // GIFT_OFFER/ACCEPT/REJECT
-        responseDTO.target_id = this->protocol.receive_uint16();  // el otro jugador
-        responseDTO.items = this->dto_codec.receive_items();      // inventario actualizado
+        responseDTO.sub_action = this->protocol.receive_uint8();
+        responseDTO.target_id = this->protocol.receive_uint16();
+        responseDTO.items = this->dto_codec.receive_items();
         responseDTO.message = this->protocol.receive_string();
         return responseDTO;
     };
@@ -99,10 +98,10 @@ Interact_CD::Interact_CD(Protocol& protocol): ClientDeserializer(protocol) {
         responseDTO.domain = INTERACT;
         responseDTO.action = CHEST;
         responseDTO.status = this->protocol.receive_uint8();
-        responseDTO.sub_action = this->protocol.receive_uint8();    // CHEST_OPEN/STORE/TAKE
-        responseDTO.target_id = this->protocol.receive_uint16();    // CHEST_ID
-        responseDTO.chest_items = this->dto_codec.receive_items();  // contenido del cofre
-        responseDTO.items = this->dto_codec.receive_items();        // inventario del jugador
+        responseDTO.sub_action = this->protocol.receive_uint8();
+        responseDTO.target_id = this->protocol.receive_uint16();
+        responseDTO.chest_items = this->dto_codec.receive_items();
+        responseDTO.items = this->dto_codec.receive_items();
         responseDTO.message = this->protocol.receive_string();
         return responseDTO;
     };
@@ -149,7 +148,7 @@ Interact_CD::Interact_CD(Protocol& protocol): ClientDeserializer(protocol) {
         responseDTO.action = INVENTORY;
         responseDTO.status = this->protocol.receive_uint8();
         responseDTO.sub_action = this->protocol.receive_uint8();
-        responseDTO.target_id = this->protocol.receive_uint16();  // SLOT del inventario
+        responseDTO.target_id = this->protocol.receive_uint16();
         if (responseDTO.sub_action == FURNITURE) {
             responseDTO.pos_x = this->protocol.receive_uint16();
             responseDTO.pos_y = this->protocol.receive_uint16();
@@ -173,8 +172,8 @@ Interact_CD::Interact_CD(Protocol& protocol): ClientDeserializer(protocol) {
         responseDTO.domain = INTERACT;
         responseDTO.action = LOOT;
         responseDTO.status = this->protocol.receive_uint8();
-        responseDTO.target_id = this->protocol.receive_uint16();  // LOOT_ID
-        responseDTO.items = this->dto_codec.receive_items();      // inventario actualizado
+        responseDTO.target_id = this->protocol.receive_uint16();
+        responseDTO.items = this->dto_codec.receive_items();
         return responseDTO;
     };
 }
@@ -186,7 +185,7 @@ Chat_CD::Chat_CD(Protocol& protocol): ClientDeserializer(protocol) {
         responseDTO.action = MERCHANT_CHAT;
         responseDTO.status = this->protocol.receive_uint8();
         responseDTO.sub_action = this->protocol.receive_uint8();
-        responseDTO.target_id = this->protocol.receive_uint16();  // MERCHANT_ID
+        responseDTO.target_id = this->protocol.receive_uint16();
         responseDTO.gold = this->protocol.receive_uint16();
         responseDTO.message = this->protocol.receive_string();
         responseDTO.items = this->dto_codec.receive_items();
@@ -194,16 +193,15 @@ Chat_CD::Chat_CD(Protocol& protocol): ClientDeserializer(protocol) {
         return responseDTO;
     };
 
-    // Respuesta sobre el mensaje que mando este cliente: se entrego (OK) o fue rechazado (ERROR).
     this->actionDispatcher[PLAYER_CHAT] = [this]() {
         ServerResponseDTO responseDTO;
         responseDTO.domain = CHAT;
         responseDTO.action = PLAYER_CHAT;
         responseDTO.status = this->protocol.receive_uint8();
-        responseDTO.sub_action = this->protocol.receive_uint8();      // CHAT_MODE
-        responseDTO.actor_id = this->protocol.receive_uint16();       // remitente
-        responseDTO.receiver_name = this->protocol.receive_string();  // vacio si es publico
-        responseDTO.message = this->protocol.receive_string();        // su mensaje o el error
+        responseDTO.sub_action = this->protocol.receive_uint8();
+        responseDTO.actor_id = this->protocol.receive_uint16();
+        responseDTO.receiver_name = this->protocol.receive_string();
+        responseDTO.message = this->protocol.receive_string();
         return responseDTO;
     };
 }
@@ -247,16 +245,15 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol): ClientDeserializer(proto
         return responseDTO;
     };
 
-    // Mensaje que le escribieron a este cliente (publico o privado).
     this->actionDispatcher[CHAT_UPDATE] = [this]() {
         ServerResponseDTO responseDTO;
         responseDTO.domain = SERVER_IMPULSE;
         responseDTO.action = CHAT_UPDATE;
         responseDTO.sub_action =
-                this->protocol.receive_uint8();  // PUBLIC_CHAT o PRIVATE_CHAT (modo)
-        responseDTO.actor_id = this->protocol.receive_uint16();     // id del remitente
-        responseDTO.sender_name = this->protocol.receive_string();  // quien envio el mensaje
-        responseDTO.message = this->protocol.receive_string();      // que mensaje
+                this->protocol.receive_uint8();
+        responseDTO.actor_id = this->protocol.receive_uint16();
+        responseDTO.sender_name = this->protocol.receive_string();
+        responseDTO.message = this->protocol.receive_string();
         return responseDTO;
     };
 
@@ -272,7 +269,7 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol): ClientDeserializer(proto
         ServerResponseDTO responseDTO;
         responseDTO.domain = SERVER_IMPULSE;
         responseDTO.action = LOOT_UPDATE;
-        responseDTO.loot = this->dto_codec.receive_loot();  // todo el loot de la zona
+        responseDTO.loot = this->dto_codec.receive_loot();
         return responseDTO;
     };
 
@@ -314,27 +311,25 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol): ClientDeserializer(proto
         return responseDTO;
     };
 
-    // Alguien le ofrece un regalo a este cliente
     this->actionDispatcher[GIFT_OFFERED] = [this]() {
         ServerResponseDTO responseDTO;
         responseDTO.domain = SERVER_IMPULSE;
         responseDTO.action = GIFT_OFFERED;
-        responseDTO.actor_id = this->protocol.receive_uint16();     // quien regala
-        responseDTO.sender_name = this->protocol.receive_string();  // su nombre
-        responseDTO.items = this->dto_codec.receive_items();        // el item ofrecido
+        responseDTO.actor_id = this->protocol.receive_uint16();
+        responseDTO.sender_name = this->protocol.receive_string();
+        responseDTO.items = this->dto_codec.receive_items();
         responseDTO.message = this->protocol.receive_string();
         return responseDTO;
     };
 
-    // Como termino un regalo en el que participaba este cliente
     this->actionDispatcher[GIFT_RESULT] = [this]() {
         ServerResponseDTO responseDTO;
         responseDTO.domain = SERVER_IMPULSE;
         responseDTO.action = GIFT_RESULT;
         responseDTO.status = this->protocol.receive_uint8();
-        responseDTO.sub_action = this->protocol.receive_uint8();  // ACCEPT/REJECT/EXPIRED/CANCELLED
-        responseDTO.sender_name = this->protocol.receive_string();  // el otro jugador
-        responseDTO.items = this->dto_codec.receive_items();        // inventario actualizado
+        responseDTO.sub_action = this->protocol.receive_uint8();
+        responseDTO.sender_name = this->protocol.receive_string();
+        responseDTO.items = this->dto_codec.receive_items();
         responseDTO.message = this->protocol.receive_string();
         return responseDTO;
     };

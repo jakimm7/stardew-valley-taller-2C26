@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 6/11/26.
-//
-
 #ifndef STARDEW_VALLEY_ZONE_H
 #define STARDEW_VALLEY_ZONE_H
 #include <cstddef>
@@ -15,7 +11,6 @@ class Zone {
 public:
     Zone(std::string id, ZoneKind kind, int cols, int rows, uint16_t ground_fill);
 
-    // Metadatos
     const std::string& get_id() const { return id; }
     ZoneKind get_kind() const { return kind; }
     int get_level() const { return level; }
@@ -30,12 +25,9 @@ public:
     int get_darkness() const { return darkness; }
     void set_darkness(int new_darkness);
 
-    // Imagen (relativa a assets/img) que se dibuja estirada sobre toda la zona, arriba del suelo.
-    // Las colisiones siguen saliendo del suelo. Vacio: sin fondo.
     const std::string& get_backdrop() const { return backdrop; }
     void set_backdrop(std::string new_backdrop) { backdrop = std::move(new_backdrop); }
 
-    // Puerta de salida de un interior. Sin definir (-1), va abajo al centro.
     bool has_door() const { return door_x >= 0 && door_y >= 0; }
     int get_door_x() const { return door_x; }
     int get_door_y() const { return door_y; }
@@ -115,4 +107,4 @@ private:
 };
 
 
-#endif  // STARDEW_VALLEY_ZONE_H
+#endif

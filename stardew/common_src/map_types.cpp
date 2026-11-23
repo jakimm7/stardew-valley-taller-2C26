@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 6/11/26.
-//
-
 #include "map_types.h"
 
 #include <stdexcept>
