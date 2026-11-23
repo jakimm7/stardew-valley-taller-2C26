@@ -25,6 +25,7 @@ private:
     void render_npc_name_and_greeting(auto merchant) const;
     void render_escape_text() const;
     void render_merchant_commands(std::optional<MerchantDialog> merchant) const;
+    void render_merchant_catalog(const MerchantDialog& merchant) const;
     void render_merchant_dialog() const;
 
     void render_gift_offer_message(const GiftOffer& offer, auto draw_text) const;

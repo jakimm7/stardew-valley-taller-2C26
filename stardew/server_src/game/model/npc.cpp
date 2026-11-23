@@ -92,6 +92,7 @@ ServerResponseDTO NPC::handle_command(Player& player, const std::string& command
     dto.domain = CHAT;
     dto.action = MERCHANT_CHAT;
     dto.status = ok ? STATUS_OK : STATUS_ERROR;
+    dto.sub_action = action == "consultar_catalogo" ? MERCHANT_REPLY_CATALOG : 0;
     dto.target_id = id;
     dto.gold = player.get_gold();
     dto.items = player.get_inventory().to_dto();

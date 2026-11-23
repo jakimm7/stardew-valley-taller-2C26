@@ -59,6 +59,7 @@ constexpr uint8_t BED_MOVE = 2;  // mueve la cama propia (target_id no se usa)
 
 // Targets del dominio de CHAT
 constexpr uint8_t MERCHANT_CHAT = 0;
+constexpr uint8_t MERCHANT_REPLY_CATALOG = 1;
 constexpr uint8_t PLAYER_CHAT = 1;
 
 // Opciones para los settings
@@ -174,7 +175,6 @@ constexpr uint8_t GIFT_ACCEPT = 1;
 constexpr uint8_t GIFT_REJECT = 2;
 constexpr uint8_t GIFT_EXPIRED = 3;
 constexpr uint8_t GIFT_CANCELLED = 4;
-
 
 
 // Modos de chat para jugadores

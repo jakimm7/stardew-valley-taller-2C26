@@ -30,6 +30,20 @@ ServerResponseDTO ProtocolTest::server_to_client(const ServerResponseDTO& sent) 
     return client->receive_operation_response();
 }
 
+TEST_F(ProtocolTest, RespuestaDeCatalogoIdentificaAlComerciante) {
+    ServerResponseDTO sent{};
+    sent.domain = Protocol_constants::CHAT;
+    sent.action = Protocol_constants::MERCHANT_CHAT;
+    sent.status = Protocol_constants::STATUS_OK;
+    sent.sub_action = Protocol_constants::MERCHANT_REPLY_CATALOG;
+    sent.target_id = 3;
+    sent.message = "Hoy vendo: papa";
+    const ServerResponseDTO received = server_to_client(sent);
+    EXPECT_EQ(received.sub_action, sent.sub_action);
+    EXPECT_EQ(received.target_id, sent.target_id);
+    EXPECT_EQ(received.message, sent.message);
+}
+
 TEST_F(ProtocolTest, FinalDePartidaIncluyeSetsYParticipantes) {
     ServerResponseDTO progress{};
     progress.domain = Protocol_constants::INTERACT;

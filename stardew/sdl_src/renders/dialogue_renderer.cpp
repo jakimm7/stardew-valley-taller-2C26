@@ -1,5 +1,6 @@
 #include "dialogue_renderer.h"
 
+#include <algorithm>
 #include <array>
 #include <utility>
 
@@ -78,6 +79,34 @@ void DialogueRenderer::render_merchant_dialog() const {
     render_npc_name_and_greeting(merchant);
     render_merchant_commands(merchant);
     render_escape_text();
+    if (merchant->catalog)
+        render_merchant_catalog(*merchant);
+}
+
+void DialogueRenderer::render_merchant_catalog(const MerchantDialog& merchant) const {
+    const SDL2pp::Rect panel(MERCHANT_DIALOG_X, MERCHANT_CATALOG_Y, MERCHANT_DIALOG_WIDTH,
+                             MERCHANT_SUBCATALOG_HEIGHT);
+    renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
+    renderer.SetDrawColor(31, 24, 30, 235);
+    renderer.FillRect(panel);
+    renderer.SetDrawColor(236, 190, 96, 255);
+    renderer.DrawRect(panel);
+
+    const int text_x = panel.x + MERCHANT_DIALOG_PADDING;
+    const int text_y = panel.y + MERCHANT_DIALOG_PADDING;
+    const int text_width = panel.w - 2 * MERCHANT_DIALOG_PADDING;
+    const int text_height = panel.h - 2 * MERCHANT_DIALOG_PADDING;
+    const std::string text = merchant.catalog->empty() ? " " : *merchant.catalog;
+    SDL2pp::Surface surface(TTF_RenderUTF8_Blended_Wrapped(font.Get(), text.c_str(), TEXT_COLOR,
+                                                           static_cast<Uint32>(text_width)));
+    SDL2pp::Texture texture(renderer, surface);
+    const int max_scroll = std::max(0, texture.GetHeight() - text_height);
+    game_state.set_merchant_catalog_scroll_max(merchant.id, max_scroll);
+    renderer.SetClipRect(SDL2pp::Rect(text_x, text_y, text_width, text_height));
+    renderer.Copy(texture, SDL2pp::NullOpt,
+                  SDL2pp::Rect(text_x, text_y - std::min(merchant.catalog_scroll, max_scroll),
+                               texture.GetWidth(), texture.GetHeight()));
+    renderer.SetClipRect();
 }
 
 void DialogueRenderer::render_gift_offer_message(const GiftOffer& offer, auto draw_text) const {

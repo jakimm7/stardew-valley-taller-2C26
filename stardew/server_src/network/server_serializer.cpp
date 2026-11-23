@@ -141,6 +141,7 @@ Chat_SS::Chat_SS(Protocol& protocol): ServerSerializer(protocol) {
 
     actionDispatcher[MERCHANT_CHAT] = [this](const ServerResponseDTO& dto) {
         this->protocol.send_uint8(dto.status);
+        this->protocol.send_uint8(dto.sub_action);
         this->protocol.send_uint16(dto.target_id);
         this->protocol.send_uint16(dto.gold);
         this->protocol.send_string(dto.message);

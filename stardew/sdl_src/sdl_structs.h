@@ -35,6 +35,9 @@ struct MerchantDialog {
     std::string name;
     std::string greeting;
     std::vector<std::string> commands;
+    std::optional<std::string> catalog = std::nullopt;
+    int catalog_scroll = 0;
+    int catalog_scroll_max = 0;
 };
 
 struct EntityRender {

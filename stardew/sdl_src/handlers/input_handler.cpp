@@ -133,6 +133,17 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
             game_state.scroll_endgame(-60);
         return;
     }
+    if (!writing_chat && !menu_open && !chest_open && event.type == SDL_KEYDOWN) {
+        const auto merchant = game_state.get_merchant_dialog();
+        if (merchant && merchant->catalog && event.key.keysym.sym == SDLK_DOWN) {
+            game_state.scroll_merchant_catalog(60);
+            return;
+        }
+        if (merchant && merchant->catalog && event.key.keysym.sym == SDLK_UP) {
+            game_state.scroll_merchant_catalog(-60);
+            return;
+        }
+    }
     if (event.type == SDL_KEYDOWN && event.key.repeat == 0 && offer && !is_unconscious() &&
         (event.key.keysym.sym == SDLK_s || event.key.keysym.sym == SDLK_n)) {
         outgoing.push(OperationDTO{
@@ -656,6 +667,8 @@ void InputHandler::poll_events() {
         } else if (handle_world_map_key(event)) {
         } else if (event.type == SDL_KEYDOWN || event.type == SDL_TEXTINPUT) {
             handle_keydown(event);
+        } else if (event.type == SDL_MOUSEWHEEL && !menu_open && !chest_open && !writing_chat) {
+            game_state.scroll_merchant_catalog(-event.wheel.y * 60);
         } else if (event.type == SDL_KEYUP) {
             release_movement_key(event.key.keysym.sym);
         } else if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {

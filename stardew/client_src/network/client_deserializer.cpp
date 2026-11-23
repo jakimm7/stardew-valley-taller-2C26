@@ -187,6 +187,7 @@ Chat_CD::Chat_CD(Protocol& protocol): ClientDeserializer(protocol) {
         responseDTO.domain = CHAT;
         responseDTO.action = MERCHANT_CHAT;
         responseDTO.status = this->protocol.receive_uint8();
+        responseDTO.sub_action = this->protocol.receive_uint8();
         responseDTO.target_id = this->protocol.receive_uint16();  // MERCHANT_ID
         responseDTO.gold = this->protocol.receive_uint16();
         responseDTO.message = this->protocol.receive_string();

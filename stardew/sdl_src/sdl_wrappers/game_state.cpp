@@ -391,6 +391,31 @@ std::optional<MerchantDialog> GameState::get_merchant_dialog() {
     return merchant_dialog;
 }
 
+void GameState::set_merchant_catalog(uint16_t merchant_id, const std::string& catalog) {
+    std::lock_guard<std::mutex> lock(m);
+    if (!merchant_dialog || merchant_dialog->id != merchant_id)
+        return;
+    merchant_dialog->catalog = catalog;
+    merchant_dialog->catalog_scroll = 0;
+    merchant_dialog->catalog_scroll_max = 0;
+}
+
+void GameState::scroll_merchant_catalog(int delta) {
+    std::lock_guard<std::mutex> lock(m);
+    if (merchant_dialog && merchant_dialog->catalog)
+        merchant_dialog->catalog_scroll = std::clamp(merchant_dialog->catalog_scroll + delta, 0,
+                                                     merchant_dialog->catalog_scroll_max);
+}
+
+void GameState::set_merchant_catalog_scroll_max(uint16_t merchant_id, int maximum) {
+    std::lock_guard<std::mutex> lock(m);
+    if (!merchant_dialog || merchant_dialog->id != merchant_id || !merchant_dialog->catalog)
+        return;
+    merchant_dialog->catalog_scroll_max = std::max(0, maximum);
+    merchant_dialog->catalog_scroll =
+            std::min(merchant_dialog->catalog_scroll, merchant_dialog->catalog_scroll_max);
+}
+
 std::unordered_map<int, EntityRender> GameState::get_copy() {
     std::lock_guard<std::mutex> lock(m);
     return entities;

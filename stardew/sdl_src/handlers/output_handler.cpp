@@ -245,7 +245,10 @@ void OutputHandler::set_chat_handler() {
         if (response.action == MERCHANT_CHAT) {
             game_state.update_entity_gold(my_id, response.gold);
             game_state.update_inventory(my_id, response.items);
-            game_state.add_chat_message(response.message);
+            if (response.status == STATUS_OK && response.sub_action == MERCHANT_REPLY_CATALOG)
+                game_state.set_merchant_catalog(response.target_id, response.message);
+            else
+                game_state.add_chat_message(response.message);
             return;
         }
 
