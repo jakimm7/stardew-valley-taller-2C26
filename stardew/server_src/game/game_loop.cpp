@@ -320,6 +320,9 @@ void GameLoop::update_game_state(int ticks_to_advance) {
     }
     for (uint8_t zone: world.take_hazard_zones_changed()) send_zone_snapshots(zone);
 
+    for (const ServerResponseDTO& hint: world.take_hint_updates())
+        clients_manager.send_to(hint.actor_id, hint);
+
     ServerResponseDTO animals = world.build_animal_update();
     if (!animals.entities.empty())
         send_to_zone(world.get_farm_zone(), animals);

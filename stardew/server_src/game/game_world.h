@@ -64,6 +64,7 @@ private:
     uint16_t crops_thirsty_now = 0;     // cultivos que volvieron a pedir agua en el dia
     bool thirst_notice_pending = false;  // empezo una ventana de riego: hay que avisar
     bool farm_refresh_pending = false;   // hay que reenviar la granja (cambio quien pide agua)
+    std::map<uint16_t, uint8_t> sent_hints;
     GiftExchange gifts;                       // regalos entre jugadores pendientes de respuesta
     std::vector<ServerResponseDTO> combat_notices;
     std::vector<GiftDelivery> gift_notices;   // avisos de regalos que vencieron o se cancelaron
@@ -126,6 +127,7 @@ public:
     void restock_chests();
     ServerResponseDTO talk_to_npc(uint16_t player_id, uint16_t npc_id) const;
     uint8_t interaction_hint(uint16_t player_id) const;
+    std::vector<ServerResponseDTO> take_hint_updates();
     ServerResponseDTO send_npc_command(uint16_t player_id, const OperationDTO& dto);
 
     ServerResponseDTO build_zone_snapshot(uint16_t player_id) const;

@@ -108,6 +108,7 @@ void GameWorld::remove_player(uint16_t player_id) {
     const Player& player = players.at(player_id);
     offline_players[player.get_name()] = player.to_save();
     players.erase(player_id);
+    sent_hints.erase(player_id);
     house.free_bed(player_id);
     refresh_mine_levels();
 }
@@ -1205,6 +1206,24 @@ uint8_t GameWorld::interaction_hint(uint16_t player_id) const {
     if (is_in_community_center(player))
         return HINT_COMMUNITY_CENTER;
     return HINT_NONE;
+}
+
+std::vector<ServerResponseDTO> GameWorld::take_hint_updates() {
+    std::vector<ServerResponseDTO> updates;
+    for (const auto& [id, player]: players) {
+        const uint8_t hint = interaction_hint(id);
+        auto sent = sent_hints.try_emplace(id, HINT_NONE).first;
+        if (sent->second == hint)
+            continue;
+        sent->second = hint;
+        ServerResponseDTO update{};
+        update.domain = SERVER_IMPULSE;
+        update.action = HINT_UPDATE;
+        update.sub_action = hint;
+        update.actor_id = id;
+        updates.push_back(update);
+    }
+    return updates;
 }
 
 bool GameWorld::can_sleep(const Player& player) const {
