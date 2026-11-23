@@ -141,6 +141,7 @@ public:
                               const std::vector<CatalogEntryDTO>& entries);
     void scroll_merchant_catalog(int delta);
     void set_merchant_catalog_scroll_max(uint16_t merchant_id, int maximum);
+    void set_merchant_catalog_hitboxes(uint16_t merchant_id, std::vector<CatalogHitbox> hitboxes);
 
     std::unordered_map<int, EntityRender> get_copy();
 

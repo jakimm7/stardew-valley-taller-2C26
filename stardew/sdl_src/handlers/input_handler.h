@@ -43,6 +43,8 @@ private:
     void sync_movement();
 
     void handle_clicking_npc(const SDL_Event& event);
+    void click_catalog_entry(const SDL_Event& event, const MerchantDialog& merchant);
+    int next_catalog_quantity(const std::string& command) const;
 
     void click_option_menu(int option);
     void handle_clicking_menu(const SDL_Event& event);

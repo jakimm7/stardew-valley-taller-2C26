@@ -1,8 +1,10 @@
 #include "input_handler.h"
 
 #include <algorithm>
+#include <charconv>
 #include <cmath>
 #include <optional>
+#include <string>
 #include <unordered_map>
 
 #include <SDL2/SDL_image.h>  // Si no lo pongo no me corre las flags
@@ -346,8 +348,34 @@ void InputHandler::handle_clicking_npc(const SDL_Event& event) {
                 return;
             }
         }
+        click_catalog_entry(event, *merchant);
         return;
     }
+}
+
+void InputHandler::click_catalog_entry(const SDL_Event& event, const MerchantDialog& merchant) {
+    const SDL2pp::Point click(event.button.x, event.button.y);
+    for (const CatalogHitbox& hitbox: merchant.catalog_hitboxes) {
+        if (!hitbox.area.Contains(click))
+            continue;
+        const std::string verb =
+                hitbox.entry.trade == CATALOG_SELLS ? CATALOG_BUY_COMMAND : CATALOG_SELL_COMMAND;
+        const std::string command = verb + " " + hitbox.entry.name + " ";
+        open_chat(command + std::to_string(next_catalog_quantity(command)));
+        return;
+    }
+}
+
+int InputHandler::next_catalog_quantity(const std::string& command) const {
+    if (!writing_chat || !chat_text.starts_with(command))
+        return 1;
+    const std::string amount = chat_text.substr(command.size());
+    int quantity = 0;
+    const auto [end, error] =
+            std::from_chars(amount.data(), amount.data() + amount.size(), quantity);
+    if (amount.empty() || error != std::errc() || end != amount.data() + amount.size())
+        return 1;
+    return quantity + 1;
 }
 
 void InputHandler::click_option_menu(int option) {

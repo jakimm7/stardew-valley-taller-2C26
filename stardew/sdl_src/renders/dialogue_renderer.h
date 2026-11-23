@@ -30,8 +30,8 @@ private:
     void render_catalog_text(const MerchantDialog& merchant, const SDL2pp::Rect& panel) const;
     void render_catalog_grid(const MerchantDialog& merchant, const SDL2pp::Rect& panel) const;
     int render_catalog_section(const std::string& title, uint8_t trade,
-                               const std::vector<CatalogEntryDTO>& entries, int x, int y,
-                               int width) const;
+                               const std::vector<CatalogEntryDTO>& entries, int x, int y, int width,
+                               std::vector<CatalogHitbox>& hitboxes) const;
     int catalog_entry_width(const CatalogEntryDTO& entry) const;
     void render_catalog_entry(const CatalogEntryDTO& entry, int x, int y) const;
     static std::string catalog_label(const std::string& name);

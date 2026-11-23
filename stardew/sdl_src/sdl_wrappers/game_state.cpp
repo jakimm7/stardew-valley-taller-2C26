@@ -418,6 +418,14 @@ void GameState::set_merchant_catalog_scroll_max(uint16_t merchant_id, int maximu
             std::min(merchant_dialog->catalog_scroll, merchant_dialog->catalog_scroll_max);
 }
 
+void GameState::set_merchant_catalog_hitboxes(uint16_t merchant_id,
+                                              std::vector<CatalogHitbox> hitboxes) {
+    std::lock_guard<std::mutex> lock(m);
+    if (!merchant_dialog || merchant_dialog->id != merchant_id)
+        return;
+    merchant_dialog->catalog_hitboxes = std::move(hitboxes);
+}
+
 std::unordered_map<int, EntityRender> GameState::get_copy() {
     std::lock_guard<std::mutex> lock(m);
     return entities;

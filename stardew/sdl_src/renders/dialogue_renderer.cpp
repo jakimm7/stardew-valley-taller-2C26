@@ -131,17 +131,23 @@ void DialogueRenderer::render_catalog_grid(const MerchantDialog& merchant,
             panel.w - 2 * MERCHANT_CATALOG_PADDING, panel.h - 2 * MERCHANT_CATALOG_PADDING);
     renderer.SetClipRect(content);
     const int top = content.y - merchant.catalog_scroll;
+    std::vector<CatalogHitbox> hitboxes;
     int y = render_catalog_section(MERCHANT_CATALOG_SELLS_TITLE, Protocol_constants::CATALOG_SELLS,
-                                   merchant.catalog_entries, content.x, top, content.w);
+                                   merchant.catalog_entries, content.x, top, content.w, hitboxes);
     y = render_catalog_section(MERCHANT_CATALOG_BUYS_TITLE, Protocol_constants::CATALOG_BUYS,
-                               merchant.catalog_entries, content.x, y, content.w);
+                               merchant.catalog_entries, content.x, y, content.w, hitboxes);
     renderer.SetClipRect();
+    std::erase_if(hitboxes, [&content](const CatalogHitbox& hitbox) {
+        return hitbox.area.y < content.y || hitbox.area.y + hitbox.area.h > content.y + content.h;
+    });
     game_state.set_merchant_catalog_scroll_max(merchant.id, (y - top) - content.h);
+    game_state.set_merchant_catalog_hitboxes(merchant.id, std::move(hitboxes));
 }
 
 int DialogueRenderer::render_catalog_section(const std::string& title, uint8_t trade,
                                              const std::vector<CatalogEntryDTO>& entries, int x,
-                                             int y, int width) const {
+                                             int y, int width,
+                                             std::vector<CatalogHitbox>& hitboxes) const {
     std::vector<CatalogEntryDTO> section;
     std::copy_if(entries.begin(), entries.end(), std::back_inserter(section),
                  [trade](const CatalogEntryDTO& entry) { return entry.trade == trade; });
@@ -158,6 +164,9 @@ int DialogueRenderer::render_catalog_section(const std::string& title, uint8_t t
             y += MERCHANT_CATALOG_ROW_HEIGHT;
         }
         render_catalog_entry(entry, entry_x, y);
+        hitboxes.push_back(CatalogHitbox{
+                .area = SDL2pp::Rect(entry_x, y, entry_width, MERCHANT_CATALOG_ROW_HEIGHT),
+                .entry = entry});
         entry_x += entry_width + MERCHANT_CATALOG_ENTRY_GAP;
     }
     return y + MERCHANT_CATALOG_ROW_HEIGHT;
@@ -203,9 +212,9 @@ ItemTexture DialogueRenderer::catalog_icon(const CatalogEntryDTO& entry) const {
     if (entry.product == Protocol_constants::CATALOG_ITEM)
         return texture_manager.get_item_texture(entry.id, Protocol_constants::QUALITY_BASE);
     const bool cow = entry.id == Protocol_constants::ANIMAL_COW;
-    const int frame_size = cow ? COW_FRAME_SIZE : CHICKEN_FRAME_SIZE;
+    const int* src = cow ? COW_ICON_SRC : CHICKEN_ICON_SRC;
     return ItemTexture{.texture = texture_manager.get_texture(cow ? PATH_COW : PATH_CHICKEN),
-                       .source = SDL2pp::Rect(0, 0, frame_size, frame_size),
+                       .source = SDL2pp::Rect(src[0], src[1], src[2], src[3]),
                        .has_source_rect = true};
 }
 
