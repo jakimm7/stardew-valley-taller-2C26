@@ -14,6 +14,7 @@ target_sources(taller_tests
         messages_test.cpp
         house_test.cpp
         trap_test.cpp
+        player_test.cpp
         # chest_test.cpp
         # vampire_test.cpp
         ../server_src/game/model/enemy.cpp

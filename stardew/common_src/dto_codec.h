@@ -36,6 +36,9 @@ public:
 
     void send_locations(const std::vector<PlayerLocationDTO>& locations);
     std::vector<PlayerLocationDTO> receive_locations();
+
+    void send_bundles(const std::vector<BundleDTO>& bundles);
+    std::vector<BundleDTO> receive_bundles();
 };
 
 #endif

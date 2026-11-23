@@ -125,6 +125,7 @@ Interact_SS::Interact_SS(Protocol& protocol): ServerSerializer(protocol) {
         this->protocol.send_uint16(dto.gold);
         this->dto_codec.send_items(dto.items);
         this->protocol.send_string(dto.message);
+        this->dto_codec.send_bundles(dto.bundles);
     };
 }
 

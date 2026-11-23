@@ -238,3 +238,47 @@ std::vector<PlayerLocationDTO> DtoCodec::receive_locations() {
     }
     return locations;
 }
+
+void DtoCodec::send_bundles(const std::vector<BundleDTO>& bundles) {
+    protocol.send_uint16(static_cast<uint16_t>(bundles.size()));
+    for (const auto& bundle: bundles) {
+        protocol.send_string(bundle.name);
+        protocol.send_string(bundle.reward);
+        protocol.send_string(bundle.note);
+        protocol.send_uint8(bundle.completed ? 1 : 0);
+        protocol.send_uint16(static_cast<uint16_t>(bundle.entries.size()));
+        for (const auto& entry: bundle.entries) {
+            protocol.send_uint16(entry.item_id);
+            protocol.send_uint8(entry.min_quality);
+            protocol.send_string(entry.label);
+            protocol.send_uint16(entry.donated);
+            protocol.send_uint16(entry.required);
+        }
+    }
+}
+
+std::vector<BundleDTO> DtoCodec::receive_bundles() {
+    const uint16_t count = protocol.receive_uint16();
+    std::vector<BundleDTO> bundles;
+    bundles.reserve(count);
+    for (uint16_t i = 0; i < count; i++) {
+        BundleDTO bundle;
+        bundle.name = protocol.receive_string();
+        bundle.reward = protocol.receive_string();
+        bundle.note = protocol.receive_string();
+        bundle.completed = protocol.receive_uint8() != 0;
+        const uint16_t entries = protocol.receive_uint16();
+        bundle.entries.reserve(entries);
+        for (uint16_t j = 0; j < entries; j++) {
+            BundleEntryDTO entry;
+            entry.item_id = protocol.receive_uint16();
+            entry.min_quality = protocol.receive_uint8();
+            entry.label = protocol.receive_string();
+            entry.donated = protocol.receive_uint16();
+            entry.required = protocol.receive_uint16();
+            bundle.entries.push_back(entry);
+        }
+        bundles.push_back(bundle);
+    }
+    return bundles;
+}

@@ -88,6 +88,22 @@ struct PlayerLocationDTO {
     std::vector<SkinLayerDTO> skin;
 };
 
+struct BundleEntryDTO {
+    uint16_t item_id = 0;
+    uint8_t min_quality = 0;
+    std::string label;
+    uint16_t donated = 0;
+    uint16_t required = 0;
+};
+
+struct BundleDTO {
+    std::string name;
+    std::string reward;
+    std::string note;
+    bool completed = false;
+    std::vector<BundleEntryDTO> entries;
+};
+
 struct ServerResponseDTO {
     uint8_t domain = 0;
     uint8_t action = 0;
@@ -118,6 +134,7 @@ struct ServerResponseDTO {
     std::vector<LootDTO> loot = {};       // SERVER_IMPULSE/LOOT_UPDATE: todo el loot de la zona
     std::vector<SkinLayerDTO> skin = {};  // muchas capas (layer) de skin hacen a la skin
     std::vector<PlayerLocationDTO> locations = {};
+    std::vector<BundleDTO> bundles = {};
     std::string map_data = "";            // SESSION_ADMIN: TOML del mapa de la partida
 };
 
