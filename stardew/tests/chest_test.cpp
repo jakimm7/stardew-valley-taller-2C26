@@ -14,7 +14,7 @@ TEST_F(ProtocolTest, ChestStoreLlegaConSlotCofreYCantidad) {
     OperationDTO got = client_to_server(OperationDTO{.domain = INTERACT,
                                                      .action = CHEST,
                                                      .sub_action = CHEST_STORE,
-                                                     .target_id = 4,       // slot del inventario
+                                                     .target_id = 4,        // slot del inventario
                                                      .sub_target_id = 258,  // CHEST_ID
                                                      .moved_quantity = 12});
 
@@ -66,11 +66,12 @@ TEST_F(ProtocolTest, ChestRespuestaTraeCofreEInventario) {
 }
 
 TEST_F(ProtocolTest, ChestErrorTraeElMensaje) {
-    ServerResponseDTO got = server_to_client(ServerResponseDTO{.domain = INTERACT,
-                                                               .action = CHEST,
-                                                               .status = STATUS_ERROR,
-                                                               .sub_action = CHEST_TAKE,
-                                                               .message = "No hay ningun cofre cerca"});
+    ServerResponseDTO got =
+            server_to_client(ServerResponseDTO{.domain = INTERACT,
+                                               .action = CHEST,
+                                               .status = STATUS_ERROR,
+                                               .sub_action = CHEST_TAKE,
+                                               .message = "No hay ningun cofre cerca"});
 
     EXPECT_EQ(got.status, STATUS_ERROR);
     EXPECT_EQ(got.message, "No hay ningun cofre cerca");

@@ -53,7 +53,7 @@ void EndgameRenderer::render() {
 
     const int content_top = y;
     const int content_bottom =
-            panel.y + panel.h - PANEL_PADDING_ENDGAME - text_font.GetHeight() - LINE_GAP_BUNDLES;
+            panel.y + panel.h - PANEL_PADDING_ENDGAME - text_font.GetHeight() - LINE_GAP_ENDGAME;
     const int scroll = game_state.get_endgame_scroll();
     renderer.SetClipRect(
             SDL2pp::Rect(x, content_top, width, std::max(0, content_bottom - content_top)));
@@ -62,7 +62,7 @@ void EndgameRenderer::render() {
     const std::string mode = details.multiplayer ? "Multijugador" : "Offline";
     y += draw_text(text_font, "Modo: " + mode + "    |    Dia: " + std::to_string(details.day), x,
                    y, width, TEXT_COLOR_ENDGAME, true) +
-         LINE_GAP_BUNDLES;
+         LINE_GAP_ENDGAME;
     std::string participants = "Participantes: ";
     for (const auto& name: details.participants) {
         if (participants != "Participantes: ")
@@ -71,18 +71,18 @@ void EndgameRenderer::render() {
     }
     y += draw_text(text_font, participants, x, y, width, TEXT_COLOR_ENDGAME, true) + 18;
     y += draw_text(heading_font, "Sets completados", x, y, width, TEXT_COLOR_ENDGAME) +
-         LINE_GAP_BUNDLES;
+         LINE_GAP_ENDGAME;
 
     for (const BundleDTO& bundle: details.bundles) {
         if (!bundle.completed)
             continue;
-        y += draw_text(heading_font, bundle.name, x, y, width, DONE_COLOR) + LINE_GAP_BUNDLES;
+        y += draw_text(heading_font, bundle.name, x, y, width, DONE_COLOR) + LINE_GAP_ENDGAME;
         for (const BundleEntryDTO& entry: bundle.entries) {
             std::string label = entry.label;
             if (entry.required > 1)
                 label += " " + std::to_string(entry.donated) + "/" + std::to_string(entry.required);
             y += draw_text(text_font, "- " + label, x + 20, y, width - 20, TEXT_COLOR_ENDGAME) +
-                 LINE_GAP_BUNDLES;
+                 LINE_GAP_ENDGAME;
         }
         y += 12;
     }

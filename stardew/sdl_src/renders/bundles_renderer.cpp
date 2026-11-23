@@ -46,7 +46,7 @@ void BundlesRenderer::render() {
     int y = panel.y + PANEL_PADDING_BUNDLES;
     y += draw_text(title_font, TITLE, x, y, TEXT_COLOR_BUNDLES).y + TITLE_GAP;
     for (const BundleDTO& bundle: game_state.get_bundles())
-        y += draw_bundle(bundle, x, y, width) + BUNDLE_GAP;
+        y += draw_bundle(bundle, x, y, width) - BUNDLE_GAP;
 
     draw_text(text_font, FOOTER, x,
               panel.y + panel.h - PANEL_PADDING_BUNDLES - text_font.GetHeight(),
@@ -57,13 +57,23 @@ int BundlesRenderer::draw_bundle(const BundleDTO& bundle, int x, int y, int widt
     const SDL2pp::Point name_size = draw_text(name_font, bundle.name, x, y,
                                               bundle.completed ? DONE_COLOR : TEXT_COLOR_BUNDLES);
     const std::string status = bundle.completed ? COMPLETED_TEXT : bundle.note;
-    draw_text(text_font, status, x + name_size.x + STATUS_GAP, y + LINE_GAP_BUNDLES,
-              bundle.completed ? DONE_COLOR : NOTE_COLOR);
-
-    const int reward_y = y + name_size.y + LINE_GAP_BUNDLES;
-    draw_text(text_font, REWARD_PREFIX + bundle.reward, x, reward_y, TEXT_COLOR_BUNDLES);
-
-    const int entries_y = reward_y + text_font.GetHeight() + LINE_GAP_BUNDLES;
+    const SDL2pp::Point status_size =
+            draw_text(text_font, status, x + name_size.x + STATUS_GAP, y + LINE_GAP_BUNDLES,
+                      bundle.completed ? DONE_COLOR : NOTE_COLOR);
+    SDL2pp::Texture reward(renderer, text_font.RenderUTF8_Blended(REWARD_PREFIX + bundle.reward,
+                                                                  TEXT_COLOR_BUNDLES));
+    const int reward_x = x + name_size.x + STATUS_GAP + status_size.x + STATUS_GAP;
+    const int header_height = std::max(name_size.y, status_size.y);
+    int entries_y = y + header_height + LINE_GAP_BUNDLES;
+    if (reward_x + reward.GetWidth() <= x + width) {
+        renderer.Copy(reward, SDL2pp::NullOpt,
+                      SDL2pp::Rect(reward_x, y + (header_height - reward.GetHeight()) / 2,
+                                   reward.GetWidth(), reward.GetHeight()));
+    } else {
+        renderer.Copy(reward, SDL2pp::NullOpt,
+                      SDL2pp::Rect(x, entries_y, reward.GetWidth(), reward.GetHeight()));
+        entries_y += reward.GetHeight() + LINE_GAP_BUNDLES;
+    }
     const int column_width = width / ENTRY_COLUMNS;
     int entry_y = entries_y;
     int row_height = ICON_SIZE;
@@ -114,11 +124,11 @@ SDL2pp::Rect BundlesRenderer::icon_area(const ItemTexture& icon, int x, int y) c
 }
 
 void BundlesRenderer::draw_bar(int x, int y, int width, uint16_t donated, uint16_t required) {
-    fill(SDL2pp::Rect(x, y, width, BAR_HEIGHT), BAR_BACKGROUND_COLOR);
+    fill(SDL2pp::Rect(x, y, width, BAR_HEIGHT_BUNDLES), BAR_BACKGROUND_COLOR);
     if (required == 0)
         return;
     const int filled = width * std::min(donated, required) / required;
-    fill(SDL2pp::Rect(x, y, filled, BAR_HEIGHT), BAR_FILL_COLOR);
+    fill(SDL2pp::Rect(x, y, filled, BAR_HEIGHT_BUNDLES), BAR_FILL_COLOR);
 }
 
 void BundlesRenderer::fill(const SDL2pp::Rect& rect, SDL_Color color) {

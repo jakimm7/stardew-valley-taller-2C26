@@ -22,7 +22,7 @@
 #include "lobby_backend.h"
 
 
-class lobby_window : public QMainWindow {
+class lobby_window: public QMainWindow {
     Q_OBJECT
 
 signals:
@@ -46,7 +46,7 @@ private:
     static constexpr int MAIN_BUTTON_WIDTH = 222;  // botones del menu principal
     static constexpr int MAIN_BUTTON_HEIGHT = 62;
     static constexpr int MAIN_BUTTON_SPACING = 18;
-    static constexpr int TABLE_MIN_HEIGHT = 300;   // tabla de partidas guardadas
+    static constexpr int TABLE_MIN_HEIGHT = 300;  // tabla de partidas guardadas
     static constexpr int TABLE_ROW_HEIGHT = 56;
     static constexpr int AVATAR_ICON_SIZE = 48;
     static constexpr int MIN_PORT = 1;

@@ -12,9 +12,7 @@
 
 #include "../common_src/collision_calculator.h"
 
-MapCanvas::MapCanvas(QWidget* parent) : QWidget(parent) {
-    setMouseTracking(true);
-}
+MapCanvas::MapCanvas(QWidget* parent): QWidget(parent) { setMouseTracking(true); }
 
 void MapCanvas::setZone(Zone* zone) {
     active_zone = zone;
@@ -27,13 +25,9 @@ void MapCanvas::setCurrentTile(uint16_t tile_id, TileLayer layer) {
     current_tile_layer = layer;
 }
 
-void MapCanvas::setCurrentEntity(const EntityDef& def) {
-    current_entity = def;
-}
+void MapCanvas::setCurrentEntity(const EntityDef& def) { current_entity = def; }
 
-void MapCanvas::setTool(Tool tool) {
-    active_tool = tool;
-}
+void MapCanvas::setTool(Tool tool) { active_tool = tool; }
 
 void MapCanvas::registerFencePieces(const std::array<QPixmap, FENCE_PIECE_COUNT>& pieces) {
     fence_pieces = pieces;
@@ -138,7 +132,8 @@ void MapCanvas::registerEntityPixmap(const QString& type, const QPixmap& pixmap)
     update();
 }
 void MapCanvas::resizeMap(int new_cols, int new_rows) {
-    if (!active_zone || new_cols <= 0 || new_rows <= 0) return;
+    if (!active_zone || new_cols <= 0 || new_rows <= 0)
+        return;
     active_zone->resize(new_cols, new_rows, default_ground);
     updateCanvasSize();
     update();
@@ -161,15 +156,15 @@ void MapCanvas::updateCanvasSize() {
     if (!active_zone)
         return;
     int highest = 0;
-    for (const auto& e : active_zone->get_entities())
+    for (const auto& e: active_zone->get_entities())
         highest = std::min(highest, spriteRect(e).top());
     top_margin = -highest;
-    setFixedSize(active_zone->get_cols() * TILE_PX,
-                 active_zone->get_rows() * TILE_PX + top_margin);
+    setFixedSize(active_zone->get_cols() * TILE_PX, active_zone->get_rows() * TILE_PX + top_margin);
 }
 
 void MapCanvas::paintEvent(QPaintEvent* /*event*/) {
-    if (!active_zone) return;
+    if (!active_zone)
+        return;
     QPainter painter(this);
     painter.fillRect(rect(), QColor(30, 34, 40));
     painter.translate(0, top_margin);  // desde aca se dibuja en coordenadas del mapa
@@ -202,14 +197,15 @@ void MapCanvas::paintEvent(QPaintEvent* /*event*/) {
 
     std::vector<const EntityPlacement*> ordered;
     ordered.reserve(active_zone->get_entities().size());
-    for (const auto& e : active_zone->get_entities()) {
+    for (const auto& e: active_zone->get_entities()) {
         ordered.push_back(&e);
     }
-    std::stable_sort(ordered.begin(), ordered.end(), [](const EntityPlacement* a, const EntityPlacement* b) {
-        return a->y + a->h < b->y + b->h;
-    });
+    std::stable_sort(ordered.begin(), ordered.end(),
+                     [](const EntityPlacement* a, const EntityPlacement* b) {
+                         return a->y + a->h < b->y + b->h;
+                     });
 
-    for (const EntityPlacement* ep : ordered) {
+    for (const EntityPlacement* ep: ordered) {
         const EntityPlacement& e = *ep;
         QRect foot_rect(e.x * TILE_PX, e.y * TILE_PX, e.w * TILE_PX, e.h * TILE_PX);
         QString qtype = QString::fromStdString(e.type);
@@ -230,27 +226,29 @@ void MapCanvas::paintEvent(QPaintEvent* /*event*/) {
         for (int y = 0; y < rows; ++y) {
             for (int x = 0; x < cols; ++x) {
                 if (collision[static_cast<size_t>(y) * cols + x]) {
-                    painter.fillRect(QRect(x * TILE_PX, y * TILE_PX, TILE_PX, TILE_PX), QColor(220, 40, 40, 90));
+                    painter.fillRect(QRect(x * TILE_PX, y * TILE_PX, TILE_PX, TILE_PX),
+                                     QColor(220, 40, 40, 90));
                 }
             }
         }
     }
 
-    for (const auto& w : active_zone->get_warps()) {
+    for (const auto& w: active_zone->get_warps()) {
         QRect w_rect(w.x * TILE_PX, w.y * TILE_PX, TILE_PX, TILE_PX);
         painter.fillRect(w_rect, QColor(138, 43, 226, 160));
         painter.setPen(Qt::white);
         painter.drawText(w_rect, Qt::AlignCenter, "W");
     }
 
-    const QRect s_rect(active_zone->get_spawn_x() * TILE_PX, active_zone->get_spawn_y() * TILE_PX, TILE_PX, TILE_PX);
+    const QRect s_rect(active_zone->get_spawn_x() * TILE_PX, active_zone->get_spawn_y() * TILE_PX,
+                       TILE_PX, TILE_PX);
     painter.setBrush(QColor(255, 215, 0, 200));
     painter.setPen(QPen(Qt::black, 1));
     painter.drawEllipse(s_rect.adjusted(4, 4, -4, -4));
     painter.setBrush(Qt::NoBrush);
     painter.drawText(s_rect, Qt::AlignCenter, "S");
 
-    if (active_zone->in_bounds(hover_x, hover_y)){
+    if (active_zone->in_bounds(hover_x, hover_y)) {
         const int hw = (active_tool == Tool::Entity) ? current_entity.foot_w : 1;
         const int hh = (active_tool == Tool::Entity) ? current_entity.foot_h : 1;
         QRect hover_rect(hover_x * TILE_PX, hover_y * TILE_PX, hw * TILE_PX, hh * TILE_PX);
@@ -261,12 +259,13 @@ void MapCanvas::paintEvent(QPaintEvent* /*event*/) {
 }
 
 void MapCanvas::eraseAt(int grid_x, int grid_y) {
-    if (!active_zone || !active_zone->in_bounds(grid_x, grid_y)) return;
+    if (!active_zone || !active_zone->in_bounds(grid_x, grid_y))
+        return;
     const auto& ents = active_zone->get_entities();
-    const bool had_something =
-            active_zone->object_at(grid_x, grid_y) != EMPTY_TILE ||
-            std::any_of(ents.begin(), ents.end(),
-                        [&](const EntityPlacement& e) { return e.covers(grid_x, grid_y); });
+    const bool had_something = active_zone->object_at(grid_x, grid_y) != EMPTY_TILE ||
+                               std::any_of(ents.begin(), ents.end(), [&](const EntityPlacement& e) {
+                                   return e.covers(grid_x, grid_y);
+                               });
 
     active_zone->clear_cell(grid_x, grid_y);
     if (!had_something && default_ground != EMPTY_TILE) {
@@ -276,28 +275,32 @@ void MapCanvas::eraseAt(int grid_x, int grid_y) {
 
 bool MapCanvas::cellAt(const QPoint& pos, int& grid_x, int& grid_y) const {
     const int map_y = pos.y() - top_margin;
-    if (pos.x() < 0 || map_y < 0) return false;
+    if (pos.x() < 0 || map_y < 0)
+        return false;
     grid_x = pos.x() / TILE_PX;
     grid_y = map_y / TILE_PX;
     return active_zone && active_zone->in_bounds(grid_x, grid_y);
 }
 
 std::string MapCanvas::generateNextEntityId(const std::string& type_prefix) const {
-    if (!active_zone) return type_prefix + "_1";
+    if (!active_zone)
+        return type_prefix + "_1";
     const auto& ents = active_zone->get_entities();
     for (int i = 1;; i++) {
         std::string candidate = type_prefix + "_" + std::to_string(i);
         bool exists = std::any_of(ents.begin(), ents.end(), [&candidate](const EntityPlacement& e) {
-        return e.id == candidate;
+            return e.id == candidate;
         });
-        if (!exists) return candidate;
+        if (!exists)
+            return candidate;
     }
 }
 
 void MapCanvas::applyToolAt(int x_pixels, int y_pixels) {
     int grid_x = 0;
     int grid_y = 0;
-    if (!cellAt(QPoint(x_pixels, y_pixels), grid_x, grid_y)) return;
+    if (!cellAt(QPoint(x_pixels, y_pixels), grid_x, grid_y))
+        return;
 
     if (active_tool == Tool::Ground) {
         if (current_selected_tile != EMPTY_TILE && current_tile_layer == TileLayer::Ground) {
@@ -308,13 +311,13 @@ void MapCanvas::applyToolAt(int x_pixels, int y_pixels) {
             active_zone->set_object(grid_x, grid_y, current_selected_tile);
         }
     } else if (active_tool == Tool::Entity) {
-        if (current_entity.type.empty()) return;
+        if (current_entity.type.empty())
+            return;
 
         EntityPlacement placed;
         placed.type = current_entity.type;
-        placed.id = current_entity.unique
-                        ? current_entity.type
-                        : generateNextEntityId(current_entity.type);
+        placed.id = current_entity.unique ? current_entity.type :
+                                            generateNextEntityId(current_entity.type);
         placed.x = grid_x;
         placed.y = grid_y;
         placed.w = current_entity.foot_w;
@@ -322,7 +325,7 @@ void MapCanvas::applyToolAt(int x_pixels, int y_pixels) {
 
         std::optional<EntityPlacement> backup;
         if (current_entity.unique) {
-            for (const auto& e : active_zone->get_entities()) {
+            for (const auto& e: active_zone->get_entities()) {
                 if (e.id == placed.id) {
                     backup = e;
                     break;
@@ -334,7 +337,8 @@ void MapCanvas::applyToolAt(int x_pixels, int y_pixels) {
         try {
             active_zone->place_entity(placed);
             if (placed.type == CABIN) {  // la granja arranca delante de la puerta
-                const int sx = std::clamp(grid_x + current_entity.door_column(), 0, active_zone->get_cols() - 1);
+                const int sx = std::clamp(grid_x + current_entity.door_column(), 0,
+                                          active_zone->get_cols() - 1);
                 const int sy = std::clamp(grid_y + placed.h, 0, active_zone->get_rows() - 1);
                 active_zone->set_spawn(sx, sy);
             }
@@ -353,7 +357,8 @@ void MapCanvas::applyToolAt(int x_pixels, int y_pixels) {
 }
 
 void MapCanvas::mousePressEvent(QMouseEvent* event) {
-    if (!active_zone) return;
+    if (!active_zone)
+        return;
     if (event->button() == Qt::LeftButton) {
         applyToolAt(event->pos().x(), event->pos().y());
     } else if (event->button() == Qt::RightButton) {
@@ -397,5 +402,3 @@ void MapCanvas::leaveEvent(QEvent* /*event*/) {
     hover_y = -1;
     update();
 }
-
-

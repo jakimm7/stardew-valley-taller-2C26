@@ -14,11 +14,7 @@
 #include "map_types.h"
 
 
-
-enum class TileLayer {
-    Ground,
-    Objects
-};
+enum class TileLayer { Ground, Objects };
 
 struct Rgb {
     int r = 100;
@@ -64,7 +60,9 @@ struct TileDef {
     std::vector<ColorSwap> recolor;  // colores que se cambian en el sprite base
     std::vector<AutotileDef> autotiles;
 
-    bool allowed_in(ZoneKind k) const { return std::find(zones.begin(), zones.end(), k) != zones.end(); }
+    bool allowed_in(ZoneKind k) const {
+        return std::find(zones.begin(), zones.end(), k) != zones.end();
+    }
 };
 
 // Rectangulo en celdas. En EntityDef es la parte de la huella que bloquea (relativa a su esquina
@@ -109,7 +107,9 @@ struct EntityDef {
     std::vector<ZoneKind> zones;
     Rgb color;
 
-    bool allowed_in(ZoneKind k) const { return std::find(zones.begin(), zones.end(), k) != zones.end(); }
+    bool allowed_in(ZoneKind k) const {
+        return std::find(zones.begin(), zones.end(), k) != zones.end();
+    }
 };
 
 #endif  // STARDEW_VALLEY_CATALOG_TYPES_H

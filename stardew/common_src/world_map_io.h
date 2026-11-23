@@ -20,4 +20,4 @@ public:
     // Igual que load, pero parsea el TOML ya leido (por ejemplo, el recibido del servidor).
     static WorldMap load_from_string(const std::string& text);
 };
-#endif //STARDEW_VALLEY_WORLD_MAP_IO_H
+#endif  // STARDEW_VALLEY_WORLD_MAP_IO_H

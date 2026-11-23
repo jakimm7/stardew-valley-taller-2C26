@@ -5,9 +5,6 @@
 #ifndef STARDEW_VALLEY_EDITOR_WINDOW_H
 #define STARDEW_VALLEY_EDITOR_WINDOW_H
 
-#include <string>
-#include <vector>
-
 #include <QComboBox>
 #include <QLabel>
 #include <QLineEdit>
@@ -15,13 +12,16 @@
 #include <QMainWindow>
 #include <QSpinBox>
 #include <QString>
+#include <string>
+#include <vector>
 
-#include "map_canvas.h"
-#include "sprite_loader.h"
 #include "../common_src/tile_catalog.h"
 #include "../common_src/world_map.h"
 
-class EditorWindow : public QMainWindow {
+#include "map_canvas.h"
+#include "sprite_loader.h"
+
+class EditorWindow: public QMainWindow {
     Q_OBJECT
 public:
     explicit EditorWindow(TileCatalog catalog, QWidget* parent = nullptr);
@@ -50,7 +50,8 @@ private:
     void refreshPalette(ZoneKind kind);
     void selectTool(MapCanvas::Tool tool);
     void onPaletteItem(const QListWidgetItem* item);
-    void showErrors(const QString& title, const QString& intro, const std::vector<std::string>& errors);
+    void showErrors(const QString& title, const QString& intro,
+                    const std::vector<std::string>& errors);
 
     void newWorld();
     void addInteriorZone();

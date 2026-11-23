@@ -24,4 +24,4 @@ private:
 };
 
 
-#endif //STARDEW_VALLEY_FOOTPRINT_SYNC_H
+#endif  // STARDEW_VALLEY_FOOTPRINT_SYNC_H

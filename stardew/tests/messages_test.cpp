@@ -12,8 +12,11 @@ using namespace Protocol_constants;
 class MessagesTest: public ProtocolTest {
 protected:
     void expect_server_stream_ok() {
-        ServerResponseDTO got = server_to_client(ServerResponseDTO{
-                .domain = SERVER_IMPULSE, .action = TIME_UPDATE, .day = 4321, .hour = 13, .minute = 37});
+        ServerResponseDTO got = server_to_client(ServerResponseDTO{.domain = SERVER_IMPULSE,
+                                                                   .action = TIME_UPDATE,
+                                                                   .day = 4321,
+                                                                   .hour = 13,
+                                                                   .minute = 37});
         EXPECT_EQ(got.domain, SERVER_IMPULSE) << "el mensaje anterior desincronizo el stream";
         EXPECT_EQ(got.action, TIME_UPDATE);
         EXPECT_EQ(got.day, 4321);
@@ -42,7 +45,8 @@ static void expect_same_items(const std::vector<InventorySlotDTO>& expected,
 }
 
 static const std::vector<InventorySlotDTO> SAMPLE_ITEMS = {
-        {.item_id = 501, .quality = 3, .quantity = 17}, {.item_id = 0, .quality = 0, .quantity = 0},
+        {.item_id = 501, .quality = 3, .quantity = 17},
+        {.item_id = 0, .quality = 0, .quantity = 0},
         {.item_id = 65000, .quality = 1, .quantity = 255}};
 
 // ---------------------------------------------------------------- servidor -> cliente
@@ -66,30 +70,70 @@ TEST_F(MessagesTest, MovimientoRespuestaEnLasCuatroDirecciones) {
 }
 
 TEST_F(MessagesTest, SnapshotDeZonaConTodosLosTiposDeEntidad) {
-    EntityDTO player{.entity_id = 1, .type = ENTITY_TYPE_PLAYER, .pos_x = 10, .pos_y = 20,
-                     .direction = LEFT, .hp = 90, .energy = 80, .max_hp = 100,
-                     .max_energy = 120, .state = ENTITY_STATE_IDLE, .gold = 300,
+    EntityDTO player{.entity_id = 1,
+                     .type = ENTITY_TYPE_PLAYER,
+                     .pos_x = 10,
+                     .pos_y = 20,
+                     .direction = LEFT,
+                     .hp = 90,
+                     .energy = 80,
+                     .max_hp = 100,
+                     .max_energy = 120,
+                     .state = ENTITY_STATE_IDLE,
+                     .gold = 300,
                      .skin = {}};
     for (uint8_t i = 0; i < SKIN_LAYER_COUNT; i++)
         player.skin.push_back({.layer_id = i, .custo_id = static_cast<uint16_t>(900 + i)});
-    EntityDTO bed{.entity_id = 2, .type = ENTITY_TYPE_BED, .pos_x = 30, .pos_y = 40,
-                  .width = 64, .height = 96};
-    EntityDTO monster{.entity_id = 3, .type = ENTITY_TYPE_MONSTER, .pos_x = 50, .pos_y = 60,
-                      .kind = MONSTER_VAMPIRE_MALE, .hp = 33};
-    EntityDTO soil{.entity_id = 4, .type = ENTITY_TYPE_SOIL, .pos_x = 70, .pos_y = 80,
-                   .kind = 2, .watered = true, .state = CROP_STATE_GROWING};
-    EntityDTO animal{.entity_id = 5, .type = ENTITY_TYPE_ANIMAL, .pos_x = 90, .pos_y = 100,
-                     .kind = ANIMAL_CHICKEN, .state = ANIMAL_STATE_READY};
-    EntityDTO rock{.entity_id = 6, .type = ENTITY_TYPE_ROCK, .pos_x = 110, .pos_y = 120,
-                   .kind = MINERAL_GOLD, .hp = 2, .max_hp = 5};
+    EntityDTO bed{.entity_id = 2,
+                  .type = ENTITY_TYPE_BED,
+                  .pos_x = 30,
+                  .pos_y = 40,
+                  .width = 64,
+                  .height = 96};
+    EntityDTO monster{.entity_id = 3,
+                      .type = ENTITY_TYPE_MONSTER,
+                      .pos_x = 50,
+                      .pos_y = 60,
+                      .kind = MONSTER_VAMPIRE_MALE,
+                      .hp = 33};
+    EntityDTO soil{.entity_id = 4,
+                   .type = ENTITY_TYPE_SOIL,
+                   .pos_x = 70,
+                   .pos_y = 80,
+                   .kind = 2,
+                   .watered = true,
+                   .state = CROP_STATE_GROWING};
+    EntityDTO animal{.entity_id = 5,
+                     .type = ENTITY_TYPE_ANIMAL,
+                     .pos_x = 90,
+                     .pos_y = 100,
+                     .kind = ANIMAL_CHICKEN,
+                     .state = ANIMAL_STATE_READY};
+    EntityDTO rock{.entity_id = 6,
+                   .type = ENTITY_TYPE_ROCK,
+                   .pos_x = 110,
+                   .pos_y = 120,
+                   .kind = MINERAL_GOLD,
+                   .hp = 2,
+                   .max_hp = 5};
     EntityDTO npc{.entity_id = NPC_ROBIN, .type = ENTITY_TYPE_NPC, .pos_x = 130, .pos_y = 140};
     EntityDTO chest{.entity_id = 8, .type = ENTITY_TYPE_CHEST, .pos_x = 150, .pos_y = 160};
-    EntityDTO table{.entity_id = 9, .type = ENTITY_TYPE_FURNITURE, .pos_x = 64, .pos_y = 96,
-                    .width = 64, .height = 64, .kind = ITEM_TABLE};
-    EntityDTO trap{.entity_id = 10, .type = ENTITY_TYPE_TRAP, .pos_x = 32, .pos_y = 64,
-                   .width = 32, .kind = TRAP_FLAMETHROWER, .direction = LEFT,
+    EntityDTO table{.entity_id = 9,
+                    .type = ENTITY_TYPE_FURNITURE,
+                    .pos_x = 64,
+                    .pos_y = 96,
+                    .width = 64,
+                    .height = 64,
+                    .kind = ITEM_TABLE};
+    EntityDTO trap{.entity_id = 10,
+                   .type = ENTITY_TYPE_TRAP,
+                   .pos_x = 32,
+                   .pos_y = 64,
+                   .width = 32,
+                   .kind = TRAP_FLAMETHROWER,
+                   .direction = LEFT,
                    .state = TRAP_ACTIVE};
-    std::vector<EntityDTO> sent_entities = {player, bed, monster, soil, animal,
+    std::vector<EntityDTO> sent_entities = {player, bed, monster, soil,  animal,
                                             rock,   npc, chest,   table, trap};
 
     ServerResponseDTO got = server_to_client(ServerResponseDTO{.domain = MAP,
@@ -131,8 +175,13 @@ TEST_F(MessagesTest, SnapshotDeZonaConTodosLosTiposDeEntidad) {
 }
 
 TEST_F(MessagesTest, EntityUpdateNoMandaLaSkin) {
-    EntityDTO player{.entity_id = 1, .type = ENTITY_TYPE_PLAYER, .pos_x = 10, .pos_y = 20,
-                     .hp = 50, .max_hp = 100, .max_energy = 100,
+    EntityDTO player{.entity_id = 1,
+                     .type = ENTITY_TYPE_PLAYER,
+                     .pos_x = 10,
+                     .pos_y = 20,
+                     .hp = 50,
+                     .max_hp = 100,
+                     .max_energy = 100,
                      .skin = {{.layer_id = 0, .custo_id = 9}}};
     ServerResponseDTO got = server_to_client(ServerResponseDTO{
             .domain = SERVER_IMPULSE, .action = ENTITY_UPDATE, .entities = {player}});
@@ -408,8 +457,10 @@ TEST_F(MessagesTest, UsarObjetoYColocarMueble) {
 }
 
 TEST_F(MessagesTest, ChatPublicoPrivadoYConMercader) {
-    OperationDTO pub = client_to_server(OperationDTO{
-            .domain = CHAT, .action = PLAYER_CHAT, .sub_action = PUBLIC_CHAT, .message = "hola a todos"});
+    OperationDTO pub = client_to_server(OperationDTO{.domain = CHAT,
+                                                     .action = PLAYER_CHAT,
+                                                     .sub_action = PUBLIC_CHAT,
+                                                     .message = "hola a todos"});
     EXPECT_EQ(pub.sub_action, PUBLIC_CHAT);
     EXPECT_EQ(pub.message, "hola a todos");
     EXPECT_EQ(pub.target_id, NONE_ID);
@@ -423,8 +474,10 @@ TEST_F(MessagesTest, ChatPublicoPrivadoYConMercader) {
     EXPECT_EQ(priv.player_name, "dipa");
     EXPECT_EQ(priv.message, "vamos a las mazmorras?");
 
-    OperationDTO merchant = client_to_server(OperationDTO{
-            .domain = CHAT, .action = MERCHANT_CHAT, .target_id = NPC_CLINT, .message = "vender oro 2"});
+    OperationDTO merchant = client_to_server(OperationDTO{.domain = CHAT,
+                                                          .action = MERCHANT_CHAT,
+                                                          .target_id = NPC_CLINT,
+                                                          .message = "vender oro 2"});
     EXPECT_EQ(merchant.action, MERCHANT_CHAT);
     EXPECT_EQ(merchant.target_id, NPC_CLINT);
     EXPECT_EQ(merchant.message, "vender oro 2");

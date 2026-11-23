@@ -4,14 +4,12 @@
 
 #ifndef STARDEW_VALLEY_MAP_CANVAS_H
 #define STARDEW_VALLEY_MAP_CANVAS_H
+#include <QMap>
+#include <QPixmap>
 #include <QWidget>
-
 #include <array>
 #include <unordered_map>
 #include <vector>
-
-#include <QMap>
-#include <QPixmap>
 
 #include "../common_src/fence_pieces.h"
 #include "../common_src/tile_catalog.h"
@@ -19,18 +17,11 @@
 
 class QPainter;
 
-class MapCanvas : public QWidget{
+class MapCanvas: public QWidget {
     Q_OBJECT
 
 public:
-
-    enum class Tool {
-        Ground,
-        Objects,
-        Entity,
-        Spawn,
-        Eraser
-    };
+    enum class Tool { Ground, Objects, Entity, Spawn, Eraser };
 
     static constexpr int TILE_PX = 32;
     static constexpr int SOURCE_TILE_PX = 16;
@@ -55,7 +46,10 @@ public:
     void resizeMap(int new_cols, int new_rows);
 
     void setCatalog(const TileCatalog* new_catalog) { catalog = new_catalog; }
-    void setShowCollision(bool show) { show_collision = show; update(); }
+    void setShowCollision(bool show) {
+        show_collision = show;
+        update();
+    }
 
 protected:
     void paintEvent(QPaintEvent* event) override;
@@ -106,4 +100,4 @@ private:
 };
 
 
-#endif //STARDEW_VALLEY_MAP_CANVAS_H
+#endif  // STARDEW_VALLEY_MAP_CANVAS_H

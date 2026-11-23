@@ -32,7 +32,7 @@ struct CropQualityConfig {
     uint16_t harvest_grace_days;  // esperar esto o mas para cosechar da puntaje de cosecha 0
     double luck_min;              // la suerte multiplica el puntaje, al azar en [min, max]
     double luck_max;
-    double good;                  // puntaje minimo (0 a 1) para cada calidad
+    double good;  // puntaje minimo (0 a 1) para cada calidad
     double excellent;
     double incredible;
     double perfect;

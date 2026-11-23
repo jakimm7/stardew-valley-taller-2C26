@@ -2,8 +2,8 @@
 // Created by lorenzopuchetta on 31/10/26.
 //
 
-#ifndef STARDEW_VALLEY_SKINRENDER_H
-#define STARDEW_VALLEY_SKINRENDER_H
+#ifndef STARDEW_VALLEY_SKIN_RENDER_H
+#define STARDEW_VALLEY_SKIN_RENDER_H
 
 #include <QPixmap>
 #include <QString>
@@ -21,9 +21,10 @@ public:
 
     static QPixmap render(const LayerArray& custo_ids);
     static QPixmap render(const std::vector<SkinLayerDTO>& skin);
+
 private:
     static QPixmap& getSheet(const QString& filename);
 };
 
 
-#endif //STARDEW_VALLEY_SKINRENDER_H
+#endif  // STARDEW_VALLEY_SKIN_RENDER_H

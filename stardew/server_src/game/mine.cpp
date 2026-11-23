@@ -185,8 +185,8 @@ bool Mine::can_stand_at(uint8_t zone, int tile_x, int tile_y) const {
     return map.get_zone(zone).is_walkable(tile_x, tile_y) && !has_rock_at(zone, tile_x, tile_y);
 }
 
-std::vector<PendingDrop> Mine::attack(Player& player, std::mt19937& rng, ServerResponseDTO& response,
-                                      std::vector<KillInfo>& kills) {
+std::vector<PendingDrop> Mine::attack(Player& player, std::mt19937& rng,
+                                      ServerResponseDTO& response, std::vector<KillInfo>& kills) {
     std::vector<PendingDrop> drops;
     const uint16_t damage = player.is_badly_hurt(config.player.badly_hurt_percent) ?
                                     config.player.sword_damage / 2 :

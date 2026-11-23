@@ -6,7 +6,13 @@ using namespace Protocol_constants;
 
 Decoration::Decoration(uint16_t id, uint8_t zone, uint16_t item_type, uint16_t x, uint16_t y,
                        uint16_t width, uint16_t height):
-        id(id), zone(zone), item_type(item_type), pos_x(x), pos_y(y), width(width), height(height) {}
+        id(id),
+        zone(zone),
+        item_type(item_type),
+        pos_x(x),
+        pos_y(y),
+        width(width),
+        height(height) {}
 
 void Decoration::move_to(uint16_t x, uint16_t y) {
     pos_x = x;

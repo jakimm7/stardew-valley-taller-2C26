@@ -168,6 +168,9 @@ constexpr int CHAIR_SRC[] = {0, 0, 16, 32};
 constexpr int LAMP_SRC[] = {50, 733, 13, 34};
 constexpr int PLANT_SRC[] = {0, 688, 15, 32};
 constexpr int RUG_SRC[] = {176, 720, 48, 32};
+constexpr int SOFA_SRC[] = {0, 208, 48, 32};
+constexpr int BOOKSHELF_SRC[] = {80, 640, 32, 48};
+constexpr int ARMCHAIR_SRC[] = {0, 144, 32, 32};
 constexpr int FURNITURE_SELECTED_COLOR[] = {255, 220, 80};
 
 // Ruta del reloj
@@ -417,6 +420,7 @@ constexpr int LINE_GAP_ENDGAME = 6;
 constexpr SDL_Color TEXT_COLOR_ENDGAME = {74, 29, 13, 255};
 constexpr SDL_Color DONE_COLOR = {46, 125, 50, 255};
 
+
 // Recorte para la pantalla del centro comunitario
 constexpr int PANEL_MARGIN_BUNDLES = 40;
 constexpr int PANEL_PADDING_BUNDLES = 56;
@@ -424,14 +428,15 @@ constexpr int TITLE_FONT_SIZE = 28;
 constexpr int NAME_FONT_SIZE = 20;
 constexpr int TEXT_FONT_SIZE = 15;
 constexpr int TITLE_GAP = 14;
-constexpr int BUNDLE_GAP = 10;
+constexpr int BUNDLE_GAP = 100;
 constexpr int LINE_GAP_BUNDLES = 4;
 constexpr int STATUS_GAP = 12;
 constexpr int ICON_SIZE = 32;
 constexpr int ICON_MAX_UPSCALE = 2;
 constexpr int ICON_GAP = 8;
 constexpr int ENTRY_COLUMNS = 4;
-constexpr int BAR_GAP = 4;
+constexpr int BAR_GAP = 2;
+constexpr int BAR_HEIGHT_BUNDLES = 5;
 constexpr uint16_t SINGLE_STEP = 1;
 constexpr SDL_Color SHADE_COLOR = {0, 0, 0, 160};
 constexpr SDL_Color TEXT_COLOR_BUNDLES = {74, 29, 13, 255};

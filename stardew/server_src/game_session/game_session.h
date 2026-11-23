@@ -9,7 +9,6 @@
 #include <string>
 
 #include "../../common_src/dtos.h"
-#include "player_operation.h"
 #include "../../common_src/queue.h"
 #include "../../common_src/world_map.h"
 #include "../config/game_config.h"
@@ -17,6 +16,7 @@
 #include "../game/zone_layout.h"
 
 #include "clients_manager.h"
+#include "player_operation.h"
 
 struct ServerMap {
     std::string file;
@@ -59,15 +59,14 @@ private:
     size_t connected_count() const;
 
 public:
-    GameSession(uint16_t game_id, const std::string& name, uint8_t map_id,
-                const ServerMap& map, const std::string& join_code, bool multiplayer,
-                const GameConfig& cfg);
+    GameSession(uint16_t game_id, const std::string& name, uint8_t map_id, const ServerMap& map,
+                const std::string& join_code, bool multiplayer, const GameConfig& cfg);
 
     GameSession(const GameSession&) = delete;
     GameSession& operator=(const GameSession&) = delete;
 
-    JoinResult add_player(const std::string& player_name, std::vector<SkinLayerDTO> skin, uint8_t action,
-                          Queue<ServerResponseDTO>& outgoing);
+    JoinResult add_player(const std::string& player_name, std::vector<SkinLayerDTO> skin,
+                          uint8_t action, Queue<ServerResponseDTO>& outgoing);
     void remove_player(uint16_t player_id);
     void push_command(const PlayerOperation& operation);
 

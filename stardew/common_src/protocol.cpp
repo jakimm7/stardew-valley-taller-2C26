@@ -6,9 +6,9 @@
 #include <sys/socket.h>
 
 #include "connection_closed.h"
-#include "protocol_error.h"
 #include "liberror.h"
 #include "protocol_constants.h"
+#include "protocol_error.h"
 
 using namespace Protocol_constants;
 

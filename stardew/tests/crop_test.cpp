@@ -1,6 +1,7 @@
+#include "../server_src/game/model/crop.h"
+
 #include "../common_src/protocol_constants.h"
 #include "../server_src/game/game_clock.h"
-#include "../server_src/game/model/crop.h"
 #include "../server_src/game/model/farm_land.h"
 
 #include "test_connection.h"
@@ -74,9 +75,9 @@ TEST(CropWatering, CebollaPideAguaTresVecesPorDia) {
     Crop onion = *Crop::from_seed(ITEM_SPRING_ONION_SEED, crops_config());
     EXPECT_TRUE(onion.needs_water(0));
     EXPECT_TRUE(onion.water(0));
-    EXPECT_FALSE(onion.water(100));            // misma ventana (6:00 a 12:40): ya regada
+    EXPECT_FALSE(onion.water(100));  // misma ventana (6:00 a 12:40): ya regada
     EXPECT_FALSE(onion.needs_water(DAY / 3 - 1));
-    EXPECT_TRUE(onion.needs_water(DAY / 3));   // 12:40: vuelve a pedir agua
+    EXPECT_TRUE(onion.needs_water(DAY / 3));  // 12:40: vuelve a pedir agua
     EXPECT_TRUE(onion.water(DAY / 3));
     EXPECT_TRUE(onion.water(2 * DAY / 3));
     EXPECT_EQ(onion.get_waterings_today(), 3);

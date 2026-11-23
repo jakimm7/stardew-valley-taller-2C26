@@ -1,4 +1,4 @@
-#include "ChatRouter.h"
+#include "chat_router.h"
 
 #include "../../common_src/protocol_constants.h"
 
@@ -67,7 +67,8 @@ std::vector<ChatDelivery> ChatRouter::route_message(
         const std::string& target_name = op.player_name;
 
         if (target_name.empty()) {
-            return {make_error_delivery(sender_id, PRIVATE_CHAT, "Tenes que indicar a quien va el mensaje: @jugador")};
+            return {make_error_delivery(sender_id, PRIVATE_CHAT,
+                                        "Tenes que indicar a quien va el mensaje: @jugador")};
         }
         if (target_name == sender_name) {
             return {make_error_delivery(sender_id, PRIVATE_CHAT,

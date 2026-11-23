@@ -51,5 +51,4 @@ void ServerProtocol::send_response(const ServerResponseDTO& response) {
 }
 
 
-
 void ServerProtocol::shutdown() { protocol.shutdown(); }

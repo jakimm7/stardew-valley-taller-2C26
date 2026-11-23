@@ -135,8 +135,7 @@ Interact_SD::Interact_SD(Protocol& protocol): ServerDeserializer(protocol) {
         OperationDTO operationDTO;
         operationDTO.domain = INTERACT;
         operationDTO.action = MERCHANT;
-        operationDTO.target_id =
-                this->protocol.receive_uint16();
+        operationDTO.target_id = this->protocol.receive_uint16();
         return operationDTO;
     };
 
@@ -209,15 +208,20 @@ Settings_SD::Settings_SD(Protocol& protocol): ServerDeserializer(protocol) {
 Cheats_SD::Cheats_SD(Protocol& protocol): ServerDeserializer(protocol) {
     for (uint8_t action: {SET_HP, SET_ENERGY, ADD_GOLD, REMOVE_GOLD}) {
         this->actionDispatcher[action] = [this, action]() {
-            return OperationDTO{.domain = CHEAT, .action = action, .cheat_amount = this->protocol.receive_uint16()};
+            return OperationDTO{.domain = CHEAT,
+                                .action = action,
+                                .cheat_amount = this->protocol.receive_uint16()};
         };
     }
 
     this->actionDispatcher[COMPLETE_BUNDLE] = [this]() {
-        return OperationDTO{.domain = CHEAT, .action = COMPLETE_BUNDLE, .sub_action = this->protocol.receive_uint8()};
+        return OperationDTO{.domain = CHEAT,
+                            .action = COMPLETE_BUNDLE,
+                            .sub_action = this->protocol.receive_uint8()};
     };
 
-    for (uint8_t action: {COMPLETE_ALL_BUNDLES, COMPLETE_DUNGEON_LVL, CARE_ALL_CROPS, CARE_ALL_ANIMALS}) {
+    for (uint8_t action:
+         {COMPLETE_ALL_BUNDLES, COMPLETE_DUNGEON_LVL, CARE_ALL_CROPS, CARE_ALL_ANIMALS}) {
         this->actionDispatcher[action] = [this, action]() {
             return OperationDTO{.domain = CHEAT, .action = action};
         };

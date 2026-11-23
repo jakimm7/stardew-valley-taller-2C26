@@ -17,7 +17,6 @@
 // Catalogo de todo lo que se puede poner en un mapa.
 class TileCatalog {
 public:
-
     static TileCatalog load(const std::string& path);
 
     const std::vector<TileDef>& tiles() const { return tile_defs; }

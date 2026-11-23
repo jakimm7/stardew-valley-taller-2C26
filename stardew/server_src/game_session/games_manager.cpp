@@ -51,7 +51,7 @@ void GamesManager::load_maps() {
             const auto errors = MapValidator(world).validate_rules();
             if (!errors.empty()) {
                 std::cerr << "Se ignora el mapa " << path << " por errores de validacion.\n";
-                for (const std::string& err : errors) {
+                for (const std::string& err: errors) {
                     std::cerr << "  - " << err << "\n";
                 }
                 continue;
@@ -257,8 +257,7 @@ void GamesManager::release_if_empty(uint16_t game_id) {
         closing.emplace(game_id, finished->get_join_code());
     }
 
-    StoredGame stored{finished->get_header(), finished->get_map_id(),
-                      finished->get_member_skins()};
+    StoredGame stored{finished->get_header(), finished->get_map_id(), finished->get_member_skins()};
     finished.reset();
 
     std::lock_guard<std::mutex> lock(mutex);

@@ -4,7 +4,7 @@
 
 #include "footprint_sync.h"
 
-FootprintSync::FootprintSync(const TileCatalog& catalog): catalog(catalog){}
+FootprintSync::FootprintSync(const TileCatalog& catalog): catalog(catalog) {}
 
 std::vector<std::string> FootprintSync::apply(WorldMap& world) const {
     std::vector<std::string> warnings;
@@ -18,7 +18,7 @@ void FootprintSync::apply(Zone& zone, std::vector<std::string>& warnings) const 
     const std::vector<EntityPlacement> entities = zone.get_entities();
     for (const EntityPlacement& old: entities) {
         const EntityDef* def = catalog.find_entity(old.type);
-        if (!def || (old.w == def->foot_w&& old.h == def->foot_h))
+        if (!def || (old.w == def->foot_w && old.h == def->foot_h))
             continue;
 
         EntityPlacement resized = old;
@@ -30,8 +30,8 @@ void FootprintSync::apply(Zone& zone, std::vector<std::string>& warnings) const 
         zone.remove_entities_by_id(old.id);
         try {
             zone.place_entity(resized);
-        }catch (const std::exception&) {
-            zone.place_entity(old); 
+        } catch (const std::exception&) {
+            zone.place_entity(old);
             warnings.push_back("zona '" + zone.get_id() + "': '" + old.type + "' en (" +
                                std::to_string(old.x) + ", " + std::to_string(old.y) +
                                ") no entra con su tamaño actual (" + std::to_string(def->foot_w) +

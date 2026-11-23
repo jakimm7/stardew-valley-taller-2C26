@@ -7,9 +7,13 @@
 #include <algorithm>
 #include <stdexcept>
 
-Zone::Zone(std::string zone_id, ZoneKind zone_kind, int zone_cols, int zone_rows, uint16_t ground_fill)
-: id(std::move(zone_id)), kind(zone_kind), level(zone_kind == ZoneKind::Mine ? 1 : 0), cols(zone_cols),
-rows(zone_rows) {
+Zone::Zone(std::string zone_id, ZoneKind zone_kind, int zone_cols, int zone_rows,
+           uint16_t ground_fill):
+        id(std::move(zone_id)),
+        kind(zone_kind),
+        level(zone_kind == ZoneKind::Mine ? 1 : 0),
+        cols(zone_cols),
+        rows(zone_rows) {
     if (id.empty()) {
         throw std::invalid_argument("El id de la zona no puede ser vacío");
     }
@@ -85,14 +89,14 @@ void Zone::set_ground(int x, int y, uint16_t tile_id) {
     if (!in_bounds(x, y)) {
         throw std::out_of_range("Coordenadas fuera de rango en set_ground");
     }
-    ground[index(x,y)] = tile_id;
+    ground[index(x, y)] = tile_id;
 }
 
 void Zone::set_object(int x, int y, uint16_t tile_id) {
     if (!in_bounds(x, y)) {
         throw std::out_of_range("Coordenadas fuera de rango en set_object");
     }
-    objects[index(x,y)] = tile_id;
+    objects[index(x, y)] = tile_id;
 }
 
 void Zone::clear_cell(int x, int y) {
@@ -101,19 +105,17 @@ void Zone::clear_cell(int x, int y) {
     }
     objects[index(x, y)] = EMPTY_TILE;
 
-    std::erase_if(entities, [x, y](const EntityPlacement& e) {
-        return e.covers(x, y);
-    });
+    std::erase_if(entities, [x, y](const EntityPlacement& e) { return e.covers(x, y); });
 }
 
 void Zone::check_size(size_t size, const char* what) const {
     if (size != static_cast<size_t>(cols) * static_cast<size_t>(rows)) {
-        throw std::invalid_argument(std::string("El tamaño de ") + what + " no coincide con cols * rows");
+        throw std::invalid_argument(std::string("El tamaño de ") + what +
+                                    " no coincide con cols * rows");
     }
 }
 
-void Zone::set_cells(std::vector<uint16_t> new_ground,
-                     std::vector<uint16_t> new_objects,
+void Zone::set_cells(std::vector<uint16_t> new_ground, std::vector<uint16_t> new_objects,
                      std::vector<uint8_t> new_collision) {
     check_size(new_ground.size(), "ground");
     check_size(new_objects.size(), "objects");
@@ -136,20 +138,23 @@ void Zone::set_spawn(int x, int y) {
     spawn_y = y;
 }
 
-void Zone::place_entity(const EntityPlacement &entity) {
+void Zone::place_entity(const EntityPlacement& entity) {
     if (entity.type.empty()) {
         throw std::invalid_argument("La entidad debe tener un type valido");
     }
     if (entity.w <= 0 || entity.h <= 0) {
         throw std::invalid_argument("Las dimensiones de la entidad deben ser mayores a 0");
     }
-    if (!in_bounds(entity.x, entity.y) || !in_bounds(entity.x + entity.w - 1, entity.y + entity.h - 1)) {
+    if (!in_bounds(entity.x, entity.y) ||
+        !in_bounds(entity.x + entity.w - 1, entity.y + entity.h - 1)) {
         throw std::out_of_range("La huella de la entidad se sale de los limites de la zona");
     }
 
-    for (const auto& existing : entities) {
-        const bool overlaps_x = entity.x < existing.x + existing.w && existing.x < entity.x + entity.w;
-        const bool overlaps_y = entity.y < existing.y + existing.h && existing.y < entity.y + entity.h;
+    for (const auto& existing: entities) {
+        const bool overlaps_x =
+                entity.x < existing.x + existing.w && existing.x < entity.x + entity.w;
+        const bool overlaps_y =
+                entity.y < existing.y + existing.h && existing.y < entity.y + entity.h;
         if (overlaps_x && overlaps_y) {
             throw std::runtime_error("La entidad se superpone con otra existente");
         }
@@ -158,10 +163,8 @@ void Zone::place_entity(const EntityPlacement &entity) {
     entities.push_back(entity);
 }
 
-void Zone::remove_entities_by_id(const std::string &entity_id) {
-    std::erase_if(entities, [&entity_id](const EntityPlacement& e) {
-        return e.id == entity_id;
-    });
+void Zone::remove_entities_by_id(const std::string& entity_id) {
+    std::erase_if(entities, [&entity_id](const EntityPlacement& e) { return e.id == entity_id; });
 }
 
 void Zone::add_warp(const Warp& warp) {

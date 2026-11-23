@@ -15,8 +15,7 @@ uint8_t Inventory::add(uint16_t type, uint8_t quality, uint8_t quantity) {
     for (auto& slot: slots) {
         if (quantity == 0)
             return 0;
-        if (slot && slot->type == type && slot->quality == quality &&
-            slot->quantity < MAX_STACK) {
+        if (slot && slot->type == type && slot->quality == quality && slot->quantity < MAX_STACK) {
             uint8_t space = MAX_STACK - slot->quantity;
             uint8_t moved = std::min(space, quantity);
             slot->quantity += moved;
@@ -70,7 +69,8 @@ std::vector<InventorySlotDTO> Inventory::to_dto() const {
     std::vector<InventorySlotDTO> dto;
     for (const auto& slot: slots) {
         if (slot)
-            dto.push_back({.item_id = slot->type, .quality = slot->quality, .quantity = slot->quantity});
+            dto.push_back(
+                    {.item_id = slot->type, .quality = slot->quality, .quantity = slot->quantity});
         else
             dto.push_back({.item_id = ITEM_NONE, .quality = QUALITY_BASE, .quantity = 0});
     }
