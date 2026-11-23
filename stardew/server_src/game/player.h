@@ -42,7 +42,7 @@ public:
     Player(uint16_t id, const PlayerSave& save, uint8_t initial_zone, uint16_t x, uint16_t y,
            uint16_t max_hp, uint16_t max_energy);
 
-    void move(uint8_t new_direction, uint16_t step);
+    void move(uint8_t new_direction, uint16_t step, uint8_t exhausted_percent);
     void clamp_position(int zone_width, int zone_height);
     void place_at(uint16_t x, uint16_t y);
     void change_zone(uint8_t new_zone, uint16_t spawn_x, uint16_t spawn_y);
@@ -80,8 +80,8 @@ public:
 
     void spend_energy(uint16_t amount);
     void decrease_hp(uint16_t damage);
-    bool is_exhausted() const;
-    bool is_badly_hurt() const;
+    bool is_exhausted(uint8_t percent) const;
+    bool is_badly_hurt(uint8_t percent) const;
     bool is_unconscious() const;
     void boost_max_stats(uint8_t percent);
     void restore_full();

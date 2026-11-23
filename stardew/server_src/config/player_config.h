@@ -20,6 +20,8 @@ struct PlayerConfig {
     uint16_t watering_energy_cost;
     uint16_t talking_npc_energy_cost;
     uint16_t loot_pickup_range;
+    uint8_t exhausted_percent;
+    uint8_t badly_hurt_percent;
 };
 
 #endif

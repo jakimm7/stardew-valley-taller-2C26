@@ -10,9 +10,6 @@ using namespace Protocol_constants;
 using namespace GameConstants;
 using namespace MapConstants;
 
-constexpr int EXHAUSTED_PERCENT = 10;
-constexpr int BADLY_HURT_PERCENT = 20;
-
 Player::Player(uint16_t id, const std::string& name, uint8_t initial_zone, uint16_t x, uint16_t y,
                uint16_t hp, uint16_t energy, uint16_t gold, std::vector<SkinLayerDTO> skin):
         id(id),
@@ -145,10 +142,10 @@ void Player::stop_moving() { this->moving = false; }
 
 bool Player::is_moving() const { return moving; }
 
-void Player::move(uint8_t new_direction, uint16_t step) {
+void Player::move(uint8_t new_direction, uint16_t step, uint8_t exhausted_percent) {
     wake_up();
     this->direction = new_direction;
-    if (is_exhausted())
+    if (is_exhausted(exhausted_percent))
         step = step / 2;
 
     int x = pos_x;
@@ -248,11 +245,13 @@ void Player::spend_energy(uint16_t amount) {
     this->energy = amount >= this->energy ? 0 : this->energy - amount;
 }
 
-bool Player::is_exhausted() const {
-    return this->energy * 100 <= this->max_energy * EXHAUSTED_PERCENT;
+bool Player::is_exhausted(uint8_t percent) const {
+    return this->energy * 100 <= this->max_energy * percent;
 }
 
-bool Player::is_badly_hurt() const { return this->hp * 100 <= this->max_hp * BADLY_HURT_PERCENT; }
+bool Player::is_badly_hurt(uint8_t percent) const {
+    return this->hp * 100 <= this->max_hp * percent;
+}
 
 bool Player::is_unconscious() const { return this->hp == 0 or this->energy == 0; }
 

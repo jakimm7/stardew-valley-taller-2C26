@@ -78,6 +78,8 @@ PlayerConfig ConfigLoader::load_player() const {
     cfg.watering_energy_cost = require<uint16_t>(section, "watering_energy_cost");
     cfg.talking_npc_energy_cost = require<uint16_t>(section, "talking_npc_energy_cost");
     cfg.loot_pickup_range = require<uint16_t>(section, "loot_pickup_range");
+    cfg.exhausted_percent = require<uint8_t>(section, "exhausted_percent");
+    cfg.badly_hurt_percent = require<uint8_t>(section, "badly_hurt_percent");
 
     if (cfg.initial_hp == 0 || cfg.initial_energy == 0)
         throw std::runtime_error(
@@ -85,6 +87,9 @@ PlayerConfig ConfigLoader::load_player() const {
     if (cfg.min_initial_gold > cfg.max_initial_gold)
         throw std::runtime_error(
                 "config: player.min_initial_gold no puede superar a max_initial_gold");
+    if (cfg.exhausted_percent > 100 || cfg.badly_hurt_percent > 100)
+        throw std::runtime_error(
+                "config: player.exhausted_percent y badly_hurt_percent deben ser <= 100");
     return cfg;
 }
 

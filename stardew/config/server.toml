@@ -19,6 +19,8 @@ shovel_energy_cost = 2
 watering_energy_cost = 1
 talking_npc_energy_cost = 1
 loot_pickup_range = 48
+exhausted_percent = 10
+badly_hurt_percent = 20
 
 [house]
 bed_width = 32

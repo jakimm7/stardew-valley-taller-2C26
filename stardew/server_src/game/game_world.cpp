@@ -144,7 +144,7 @@ ServerResponseDTO GameWorld::move_player(uint16_t player_id, uint8_t direction) 
     const uint16_t previous_x = player.get_x();
     const uint16_t previous_y = player.get_y();
     const bool was_blocked = feet_blocked(player);
-    player.move(direction, config.player.player_step);
+    player.move(direction, config.player.player_step, config.player.exhausted_percent);
     const Zone& zone = map.get_zone(player.get_zone());
     player.clamp_position(zone.get_cols() * TILE_SIZE, zone.get_rows() * TILE_SIZE);
     if (!was_blocked && feet_blocked(player))

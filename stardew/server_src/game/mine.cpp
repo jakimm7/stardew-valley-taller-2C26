@@ -188,8 +188,9 @@ bool Mine::can_stand_at(uint8_t zone, int tile_x, int tile_y) const {
 std::vector<PendingDrop> Mine::attack(Player& player, std::mt19937& rng, ServerResponseDTO& response,
                                       std::vector<KillInfo>& kills) {
     std::vector<PendingDrop> drops;
-    const uint16_t damage =
-            player.is_badly_hurt() ? config.player.sword_damage / 2 : config.player.sword_damage;
+    const uint16_t damage = player.is_badly_hurt(config.player.badly_hurt_percent) ?
+                                    config.player.sword_damage / 2 :
+                                    config.player.sword_damage;
     bool hit = false;
     for (auto& enemy: enemies) {
         if (enemy->is_killable() && enemy->get_zone() == player.get_zone() &&
@@ -321,7 +322,8 @@ bool Mine::has_hurt_player_near(const Enemy& enemy,
     return std::any_of(players.begin(), players.end(), [this, &enemy](const auto& entry) {
         const Player& player = entry.second;
         return player.get_zone() == enemy.get_zone() &&
-               (player.is_badly_hurt() || player.is_unconscious()) &&
+               (player.is_badly_hurt(config.player.badly_hurt_percent) ||
+                player.is_unconscious()) &&
                enemy.is_near(player.get_x(), player.get_y(), config.enemies.vampire_revive_range);
     });
 }
