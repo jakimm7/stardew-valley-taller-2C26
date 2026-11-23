@@ -55,6 +55,8 @@ private:
     void handle_mouse_click(const SDL_Event& event);
     void handle_right_click(const SDL_Event& event);
 
+    bool handle_world_map_key(const SDL_Event& event);
+
     // Punto del mundo (px) bajo el click, con la misma camara que dibuja CameraRenderer.
     std::pair<int, int> to_world(const EntityRender& player, int screen_x, int screen_y) const;
     // Clave en `entities` del mueble (o de la cama propia, si include_bed) bajo el punto.

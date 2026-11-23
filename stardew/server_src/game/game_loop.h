@@ -25,11 +25,15 @@ private:
     int ticks_per_second;
     GameSaver& saver;
     bool paused = false;
+    std::set<uint16_t> world_map_viewers;
+    int tick_since_locations = 0;
 
     void process_pending_commands();
     void handle_operation(const PlayerOperation& operation);
     void handle_join(uint16_t player_id, const OperationDTO& dto);
     void handle_leave(uint16_t player_id);
+    void handle_world_map(uint16_t player_id, uint8_t action);
+    void send_players_location();
     // Manda los avisos de regalos que vencieron o se cancelaron.
     void send_gift_notices();
     void send_combat_notices();

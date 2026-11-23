@@ -549,3 +549,28 @@ std::chrono::steady_clock::time_point GameState::get_tool_swing_start() const {
     std::lock_guard<std::mutex> lock(m);
     return tool_swing_start;
 }
+
+void GameState::set_player_locations(const std::vector<PlayerLocationDTO> &locations) {
+    std::lock_guard<std::mutex> lock(m);
+    player_locations = locations;
+}
+
+std::vector<PlayerLocationDTO> GameState::get_player_locations() {
+    std::lock_guard<std::mutex> lock(m);
+    return player_locations;
+}
+
+void GameState::toggle_world_map() {
+    std::lock_guard<std::mutex> lock(m);
+    world_map_open = !world_map_open;
+}
+
+void GameState::close_world_map() {
+    std::lock_guard<std::mutex> lock(m);
+    world_map_open = false;
+}
+
+bool GameState::is_world_map_open() {
+    std::lock_guard<std::mutex> lock(m);
+    return world_map_open;
+}

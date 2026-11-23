@@ -33,6 +33,9 @@ private:
     std::unordered_map<int, std::vector<InventorySlotDTO>> players_inventories;
     std::vector<LootDTO> loot;
 
+    std::vector<PlayerLocationDTO> player_locations;
+    bool world_map_open = false;
+
     bool chest_open = false;
     uint16_t open_chest_id = 0;
     std::vector<InventorySlotDTO> chest_inventory;
@@ -146,6 +149,12 @@ public:
     void close_gift_offer();
     void set_gift_offer_error(const std::string& message);
     std::optional<GiftOffer> get_gift_offer();
+
+    void set_player_locations(const std::vector<PlayerLocationDTO>& locations);
+    std::vector<PlayerLocationDTO> get_player_locations();
+    void toggle_world_map();
+    void close_world_map();
+    bool is_world_map_open();
 };
 
 #endif
