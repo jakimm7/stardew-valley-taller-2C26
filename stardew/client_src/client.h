@@ -13,7 +13,7 @@ private:
     QApplication qt_app;
 
 public:
-    Client(int argc, char* argv[]);
+    Client(int& argc, char* argv[]);
 
     Client(const Client&) = delete;
     Client& operator=(const Client&) = delete;

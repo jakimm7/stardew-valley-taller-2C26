@@ -1,7 +1,7 @@
 # Rutas relativas a assets/music. Deja una lista vacia para silenciar esa zona.
 [music]
 menu = "menu.wav"
-endgame = "spring_day.wav"
+endgame = "endgame_music.wav"
 
 [music.zones]
 farm = ["background_music.wav", "spring_day.wav"]
