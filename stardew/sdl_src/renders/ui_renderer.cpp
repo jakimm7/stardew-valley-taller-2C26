@@ -267,6 +267,11 @@ void UIRenderer::render_chat() const {
 
     int y = panel.y + CHAT_PANEL_PADDING;
     const int x = panel.x + CHAT_PANEL_PADDING;
+    if (draft_line) {
+        renderer.Copy(*draft_line, SDL2pp::NullOpt,
+                      SDL2pp::Rect(x, y, draft_line->GetWidth(), draft_line->GetHeight()));
+        y += draft_line->GetHeight() + CHAT_LINE_GAP;
+    }
     for (ChatLine& line: lines) {
         int text_x = x;
         if (line.sender) {
@@ -281,9 +286,6 @@ void UIRenderer::render_chat() const {
         y += std::max(line.text.GetHeight(), line.sender ? line.sender->GetHeight() : 0) +
              CHAT_LINE_GAP;
     }
-    if (draft_line)
-        renderer.Copy(*draft_line, SDL2pp::NullOpt,
-                      SDL2pp::Rect(x, y, draft_line->GetWidth(), draft_line->GetHeight()));
 }
 
 void UIRenderer::render_interaction_hint() const {

@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <iostream>
+#include <stdexcept>
 
 #include <SDL2/SDL_image.h>
 
@@ -12,10 +13,30 @@ using namespace Protocol_constants;
 using namespace SDL_Constants;
 
 TextureManager::TextureManager(SDL2pp::Renderer& renderer): renderer(renderer) {
-    get_texture(EMPTY_BARS);
+    get_texture(PAPER_PATH);
+    get_texture(CLINT_PATH);
+    get_texture(PIERRE_PATH);
+    get_texture(ROBIN_PATH);
+    get_texture(MARNIE_PATH);
+    get_texture(FURNITURE_PATH);
+    get_texture(SOIL_WET_PATH);
+    get_texture(SOIL_DRY_PATH);
+    get_texture(PATH_CROPS);
+    get_texture(PATH_ALERT_ICON);
+    get_texture(VAMPIRE_DEATH_PATH);
+    get_texture(PATH_COW);
+    get_texture(PATH_CHICKEN);
+    get_texture(FLAME_SPRITE_PATH);
+    get_texture(PATH_SPIKES_ACTIVE);
+    get_texture(PATH_SPIKES_IDLE);
+    get_texture(PATH_ORE_ROCKS);
+    get_texture(PAPER_PATH);
+    get_texture(CHEST_INVENTORY);
+    get_texture(INVENTORY_BAR);
     get_texture(BARS);
-    get_texture(CLOCK);
+    get_texture(EMPTY_BARS);
     get_texture(CLOCK_HAND);
+    get_texture(CLOCK);
 }
 
 ItemTexture TextureManager::get_item_texture(uint16_t item_id, uint8_t quality) {
@@ -162,6 +183,8 @@ std::shared_ptr<SDL2pp::Texture> TextureManager::get_texture(const std::string& 
     }
 
     SDL_Surface* loaded = IMG_Load(path.c_str());
+    if (!loaded)
+        throw std::runtime_error("No se pudo cargar la imagen " + path + ": " + IMG_GetError());
     auto surface = std::make_shared<SDL2pp::Surface>(loaded);
     auto nueva_textura = std::make_shared<SDL2pp::Texture>(renderer, *surface);
 

@@ -20,6 +20,8 @@ private:
     SDL2pp::Font name_font;
     SDL2pp::Font text_font;
 
+    std::string capitalized(std::string text);
+
     void fill(const SDL2pp::Rect& rect, SDL_Color color);
     SDL2pp::Point draw_text(SDL2pp::Font& font, const std::string& text, int x, int y,
                             SDL_Color color);

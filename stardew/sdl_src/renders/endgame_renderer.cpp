@@ -7,14 +7,7 @@
 
 #include "../sdl_constants.h"
 
-namespace {
-constexpr char PAPER_PATH[] = "assets/img/map/map_paper.png";
-constexpr int PANEL_MARGIN = 40;
-constexpr int PANEL_PADDING = 60;
-constexpr int LINE_GAP = 6;
-constexpr SDL_Color TEXT_COLOR = {74, 29, 13, 255};
-constexpr SDL_Color DONE_COLOR = {46, 125, 50, 255};
-}  // namespace
+using namespace SDL_Constants;
 
 EndgameRenderer::EndgameRenderer(SDL2pp::Renderer& renderer, TextureManager& texture_manager,
                                  GameState& game_state):
@@ -46,20 +39,21 @@ void EndgameRenderer::render() {
     renderer.SetDrawColor(0, 0, 0, 160);
     renderer.FillRect(
             SDL2pp::Rect(0, 0, SDL_Constants::WINDOW_WIDTH, SDL_Constants::WINDOW_HEIGHT));
-    const SDL2pp::Rect panel(PANEL_MARGIN, PANEL_MARGIN,
-                             SDL_Constants::WINDOW_WIDTH - 2 * PANEL_MARGIN,
-                             SDL_Constants::WINDOW_HEIGHT - 2 * PANEL_MARGIN);
+    const SDL2pp::Rect panel(PANEL_MARGIN_ENDGAME, PANEL_MARGIN_ENDGAME,
+                             SDL_Constants::WINDOW_WIDTH - 2 * PANEL_MARGIN_ENDGAME,
+                             SDL_Constants::WINDOW_HEIGHT - 2 * PANEL_MARGIN_ENDGAME);
     auto paper = texture_manager.get_texture(PAPER_PATH);
     paper->SetColorMod(255, 255, 255);
     renderer.Copy(*paper, SDL2pp::NullOpt, panel);
 
-    const int x = panel.x + PANEL_PADDING;
-    const int width = panel.w - 2 * PANEL_PADDING;
+    const int x = panel.x + PANEL_PADDING_ENDGAME;
+    const int width = panel.w - 2 * PANEL_PADDING_ENDGAME;
     int y = panel.y + 35;
     y += draw_text(title_font, "Haz completado el juego!", x, y, width, DONE_COLOR, true) + 14;
 
     const int content_top = y;
-    const int content_bottom = panel.y + panel.h - PANEL_PADDING - text_font.GetHeight() - LINE_GAP;
+    const int content_bottom =
+            panel.y + panel.h - PANEL_PADDING_ENDGAME - text_font.GetHeight() - LINE_GAP_BUNDLES;
     const int scroll = game_state.get_endgame_scroll();
     renderer.SetClipRect(
             SDL2pp::Rect(x, content_top, width, std::max(0, content_bottom - content_top)));
@@ -67,31 +61,34 @@ void EndgameRenderer::render() {
     const ServerResponseDTO details = game_state.get_endgame();
     const std::string mode = details.multiplayer ? "Multijugador" : "Offline";
     y += draw_text(text_font, "Modo: " + mode + "    |    Dia: " + std::to_string(details.day), x,
-                   y, width, TEXT_COLOR, true) +
-         LINE_GAP;
+                   y, width, TEXT_COLOR_ENDGAME, true) +
+         LINE_GAP_BUNDLES;
     std::string participants = "Participantes: ";
     for (const auto& name: details.participants) {
         if (participants != "Participantes: ")
             participants += ", ";
         participants += name;
     }
-    y += draw_text(text_font, participants, x, y, width, TEXT_COLOR, true) + 18;
-    y += draw_text(heading_font, "Sets completados", x, y, width, TEXT_COLOR) + LINE_GAP;
+    y += draw_text(text_font, participants, x, y, width, TEXT_COLOR_ENDGAME, true) + 18;
+    y += draw_text(heading_font, "Sets completados", x, y, width, TEXT_COLOR_ENDGAME) +
+         LINE_GAP_BUNDLES;
 
     for (const BundleDTO& bundle: details.bundles) {
         if (!bundle.completed)
             continue;
-        y += draw_text(heading_font, bundle.name, x, y, width, DONE_COLOR) + LINE_GAP;
+        y += draw_text(heading_font, bundle.name, x, y, width, DONE_COLOR) + LINE_GAP_BUNDLES;
         for (const BundleEntryDTO& entry: bundle.entries) {
             std::string label = entry.label;
             if (entry.required > 1)
                 label += " " + std::to_string(entry.donated) + "/" + std::to_string(entry.required);
-            y += draw_text(text_font, "- " + label, x + 20, y, width - 20, TEXT_COLOR) + LINE_GAP;
+            y += draw_text(text_font, "- " + label, x + 20, y, width - 20, TEXT_COLOR_ENDGAME) +
+                 LINE_GAP_BUNDLES;
         }
         y += 12;
     }
     renderer.SetClipRect();
     game_state.set_endgame_scroll_max(y + scroll - content_bottom);
     draw_text(text_font, "[Arriba/Abajo] Desplazar   [C] o [ESC] Continuar", x,
-              panel.y + panel.h - PANEL_PADDING - text_font.GetHeight(), width, TEXT_COLOR, true);
+              panel.y + panel.h - PANEL_PADDING_ENDGAME - text_font.GetHeight(), width,
+              TEXT_COLOR_ENDGAME, true);
 }

@@ -53,7 +53,6 @@ target_sources(taller_client PRIVATE
         ../sdl_src/renders/dialogue_renderer.h
         ../sdl_src/renders/map_render.h
         ../sdl_src/renders/player_sprite.h
-        ../sdl_src/renders/ZoneView.h
         ../sdl_src/audio/sound_manager.h
         ../sdl_src/audio/sound_player.h
         ../sdl_src/sdl_wrappers/video_settings.h

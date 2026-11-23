@@ -12,6 +12,7 @@
 #include "../sdl_src/renders/bundles_renderer.h"
 #include "../sdl_src/renders/dialogue_renderer.h"
 #include "../sdl_src/renders/endgame_renderer.h"
+#include "../sdl_src/renders/ui_renderer.h"
 #include "../sdl_src/sdl_constants.h"
 
 using namespace Protocol_constants;
@@ -27,6 +28,68 @@ public:
     ~WorkingDirectory() { std::filesystem::current_path(previous); }
 };
 }  // namespace
+
+TEST(GiftSDLTest, ChatConservaSoloLosUltimosSieteMensajes) {
+    GameState state;
+    for (int index = 0; index < 10; ++index)
+        state.add_chat_message("Jugador", std::to_string(index), index % 2 == 0);
+
+    const auto messages = state.get_chat_messages();
+    ASSERT_EQ(messages.size(), 7u);
+    for (size_t index = 0; index < messages.size(); ++index) {
+        EXPECT_EQ(messages[index].text, std::to_string(index + 3));
+        EXPECT_EQ(messages[index].sender, "Jugador");
+        EXPECT_EQ(messages[index].is_private, (index + 3) % 2 == 0);
+    }
+}
+
+TEST(GiftSDLTest, BorradorDelChatPermaneceArribaDelHistorial) {
+    WorkingDirectory assets_directory;
+    SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
+    SDL2pp::SDL sdl(SDL_INIT_VIDEO);
+    SDL2pp::SDLTTF ttf;
+    SDL2pp::Window window("Chat", 0, 0, 1200, 720, SDL_WINDOW_HIDDEN);
+    SDL2pp::Renderer renderer(window, -1, SDL_RENDERER_SOFTWARE);
+    TextureManager textures(renderer);
+    GameState state;
+    UIRenderer ui(1, renderer, textures, state);
+    state.set_chat_draft("Escribiendo");
+    SDL2pp::Font font(CHAT_FONT_PATH, CHAT_FONT_SIZE);
+    const SDL_Rect area{POS_X_CHAT + CHAT_PANEL_PADDING, POS_Y_CHAT + CHAT_PANEL_PADDING,
+                        CHAT_TEXT_WIDTH, font.GetHeight()};
+    std::vector<Uint32> before(static_cast<size_t>(area.w * area.h));
+    std::vector<Uint32> after(before.size());
+
+    renderer.SetDrawColor(0, 0, 0, 255);
+    renderer.Clear();
+    ui.render();
+    ASSERT_EQ(SDL_RenderReadPixels(renderer.Get(), &area, SDL_PIXELFORMAT_ARGB8888, before.data(),
+                                   area.w * static_cast<int>(sizeof(Uint32))),
+              0);
+    state.add_chat_message("Jugador", std::string(200, 'a'), false);
+    renderer.SetDrawColor(0, 0, 0, 255);
+    renderer.Clear();
+    ui.render();
+    ASSERT_EQ(SDL_RenderReadPixels(renderer.Get(), &area, SDL_PIXELFORMAT_ARGB8888, after.data(),
+                                   area.w * static_cast<int>(sizeof(Uint32))),
+              0);
+    EXPECT_EQ(before, after);
+}
+
+TEST(GiftSDLTest, PrecargaTexturasYCargaFotogramasDeLanzallamas) {
+    WorkingDirectory assets_directory;
+    SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
+    SDL2pp::SDL sdl(SDL_INIT_VIDEO);
+    SDL2pp::Window window("Texturas", 0, 0, 1200, 720, SDL_WINDOW_HIDDEN);
+    SDL2pp::Renderer renderer(window, -1, SDL_RENDERER_SOFTWARE);
+    TextureManager textures(renderer);
+    for (const char* prefix: {PATH_FLAMETHROWER_VERTICAL, PATH_FLAMETHROWER_HORIZONTAL}) {
+        for (int frame: {1, 2, FLAMETHROWER_IDLE_FRAME})
+            EXPECT_NO_THROW(
+                    textures.get_texture(std::string(prefix) + std::to_string(frame) + ".png"));
+    }
+    EXPECT_THROW(textures.get_texture("assets/img/no_existe.png"), std::runtime_error);
+}
 
 TEST(GiftSDLTest, FinalAbreResumenYEscLoCierraInclusoConMapaAbierto) {
     WorkingDirectory assets_directory;

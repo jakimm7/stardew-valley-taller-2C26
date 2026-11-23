@@ -13,69 +13,54 @@
 #include "../../common_src/map_types.h"
 #include "../sdl_constants.h"
 
-using namespace MapConstants;
 using namespace SDL_Constants;
+using namespace MapConstants;
 
-namespace {
-    constexpr char PAPER_PATH[] = "assets/img/map/map_paper.png";
-    constexpr int PANEL_MARGIN = 40;
-    constexpr int PANEL_PADDING = 60;
-    constexpr int TITLE_HEIGHT = 80;
-    constexpr int FOOTER_HEIGHT = 100;
-    constexpr int ZONE_GAP = 24;
-    constexpr int FONT_SIZE = 16;
-    constexpr int FACE_SCALE = 2;   // el sprite de 16x32 se dibuja a 32x64
-    constexpr int FACE_BOX_W = 40;  // zona de la cara (lo que queda afuera se recorta)
-    constexpr int FACE_BOX_H = 42;
-    constexpr int FACE_TOP = 6;     // cuanto baja el sprite dentro del marco: entra el sombrero y corta en el cuello
-    constexpr Uint8 TILE_ALPHA = 170;
+const EntityPlacement* MapRender::find_entity(const Zone& zone, const std::string& type) {
+    for (const EntityPlacement& e: zone.get_entities())
+        if (e.type == type)
+            return &e;
+    return nullptr;
+}
 
-    constexpr SDL_Color TEXT = {74, 29, 13, 255};
-    constexpr SDL_Color LABEL_BACKGROUND = {252, 233, 190, 220};  // pergamino claro, casi opaco
+SDL_Color MapRender::with_alpha(const Rgb& c, Uint8 alpha) {
+    return SDL_Color{static_cast<Uint8>(c.r), static_cast<Uint8>(c.g), static_cast<Uint8>(c.b),
+                     alpha};
+}
 
-    struct PointOfInterest {
-        const char* type;
-        const char* label;
-    };
-    constexpr PointOfInterest POINTS_OF_INTEREST[] = {{CABIN, "Casa"},
-                                                      {MARKET_BUILDING, "Mercado"},
-                                                      {COMMUNITY_CENTER_BUILDING, "Centro comunitario"},
-                                                      {MINE_ENTRANCE, "Mina"}};
-
-    const EntityPlacement* find_entity(const Zone& zone, const std::string& type) {
-        for (const EntityPlacement& e: zone.get_entities())
-            if (e.type == type)
-                return &e;
-        return nullptr;
-    }
-
-    SDL_Color with_alpha(const Rgb& c, Uint8 alpha) {
-        return SDL_Color{static_cast<Uint8>(c.r), static_cast<Uint8>(c.g), static_cast<Uint8>(c.b), alpha};
-    }
-}  // namespace
-
-MapRender::MapRender(SDL2pp::Renderer &renderer, TextureManager& texture_manager, GameState &game_state, const WorldMap &world_map, int my_id):
-renderer(renderer), game_state(game_state), world_map(world_map), catalog(TileCatalog::load("assets/tiles.toml")),
-font(CHAT_FONT_PATH, FONT_SIZE), paper(renderer, SDL2pp::Surface(IMG_Load(PAPER_PATH))), player_sprite(renderer, texture_manager), my_id(my_id){}
+MapRender::MapRender(SDL2pp::Renderer& renderer, TextureManager& texture_manager,
+                     GameState& game_state, const WorldMap& world_map, int my_id):
+        renderer(renderer),
+        game_state(game_state),
+        world_map(world_map),
+        catalog(TileCatalog::load("assets/tiles.toml")),
+        font(CHAT_FONT_PATH, FONT_SIZE),
+        paper(renderer, SDL2pp::Surface(IMG_Load(PAPER_PATH))),
+        player_sprite(renderer, texture_manager),
+        my_id(my_id) {}
 
 void MapRender::render() {
-    if (!game_state.is_world_map_open()) return;
+    if (!game_state.is_world_map_open())
+        return;
     const Zone* farm = world_map.find_zone(FARM_ZONE_ID);
     const Zone* town = world_map.find_zone(TOWN_ZONE_ID);
-    if (!farm || !town) return;
+    if (!farm || !town)
+        return;
 
     renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
     fill(SDL2pp::Rect(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT), SDL_Color{0, 0, 0, 160});
-    const SDL2pp::Rect panel(PANEL_MARGIN, PANEL_MARGIN, WINDOW_WIDTH - 2 * PANEL_MARGIN, WINDOW_HEIGHT - 2 * PANEL_MARGIN);
+    const SDL2pp::Rect panel(PANEL_MARGIN, PANEL_MARGIN, WINDOW_WIDTH - 2 * PANEL_MARGIN,
+                             WINDOW_HEIGHT - 2 * PANEL_MARGIN);
     renderer.Copy(paper, SDL2pp::NullOpt, panel);
     draw_text("Mapa (M o Esc para cerrar)", panel.x + PANEL_PADDING, panel.y + 40, TEXT);
 
     const int area_w = panel.w - 2 * PANEL_PADDING - ZONE_GAP;
     const int area_h = panel.h - TITLE_HEIGHT - FOOTER_HEIGHT;
     const int cell = std::max(1, std::min(area_w / (farm->get_cols() + town->get_cols()),
-                                      area_h / std::max(farm->get_rows(), town->get_rows())));
+                                          area_h / std::max(farm->get_rows(), town->get_rows())));
     const ZoneView farm_view{farm, panel.x + PANEL_PADDING, panel.y + TITLE_HEIGHT, cell};
-    const ZoneView town_view{town, farm_view.x + farm->get_cols() * cell + ZONE_GAP, farm_view.y, cell};
+    const ZoneView town_view{town, farm_view.x + farm->get_cols() * cell + ZONE_GAP, farm_view.y,
+                             cell};
 
     for (const ZoneView& view: {farm_view, town_view}) {
         draw_zone(view);
@@ -145,8 +130,8 @@ void MapRender::draw_point_labels(const ZoneView& view) {
             continue;
         const SDL2pp::Rect area = cell_rect(view, e->x, e->y, e->w, e->h);
         SDL2pp::Texture label(renderer, font.RenderText_Blended(point.label, TEXT));
-        const SDL2pp::Rect text(area.x, std::max(0, area.y - label.GetHeight() - 4), label.GetWidth(),
-                                label.GetHeight());
+        const SDL2pp::Rect text(area.x, std::max(0, area.y - label.GetHeight() - 4),
+                                label.GetWidth(), label.GetHeight());
         fill(SDL2pp::Rect(text.x - 3, text.y - 1, text.w + 6, text.h + 2), LABEL_BACKGROUND);
         renderer.Copy(label, SDL2pp::NullOpt, text);
     }
@@ -159,7 +144,8 @@ void MapRender::draw_players(const ZoneView& farm, const ZoneView& town, int foo
             continue;
         const Zone& zone = world_map.get_zone(player.zone);
         const bool me = player.player_id == my_id;
-        const std::string name = player.name.empty() ? "J" + std::to_string(player.player_id) : player.name;
+        const std::string name =
+                player.name.empty() ? "J" + std::to_string(player.player_id) : player.name;
 
         const ZoneView* view = nullptr;
         int tile_x = 0;
