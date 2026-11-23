@@ -97,11 +97,12 @@ private:
     void runGuarded(const std::function<void()>& action);
     void handleConnectionLost(const std::exception& error);
 
-    std::string playername() const;
-
 public:
     explicit lobby_window(lobby_backend& backend, QWidget* parent = nullptr);
     ~lobby_window() override = default;
+
+    std::string playername() const;
+    void resumeSession(const std::string& player_name);
 };
 
 

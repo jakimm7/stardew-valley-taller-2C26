@@ -52,10 +52,14 @@ Game::Game(int id_jugador, ClientProtocol& protocol, const WorldMap& world_map):
 }
 
 void Game::close_everything() {
-    outgoing.push(OperationDTO{.domain = SESSION_ADMIN, .action = EXIT_CLIENT});
+    if (return_to_lobby)
+        outgoing.push(OperationDTO{.domain = SETTINGS, .action = Protocol_constants::EXIT_GAME});
+    else
+        outgoing.push(OperationDTO{.domain = SESSION_ADMIN, .action = EXIT_CLIENT});
     outgoing.close();
     sender.join();
-    protocol.shutdown();
+    if (!return_to_lobby)
+        protocol.shutdown();
     receiver.join();
 }
 
