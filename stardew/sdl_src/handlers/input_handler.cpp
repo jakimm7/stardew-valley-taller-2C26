@@ -115,10 +115,6 @@ void InputHandler::pick_up_nearest_loot() {
 
 void InputHandler::handle_keydown(const SDL_Event& event) {
     static const std::unordered_map<SDL_Keycode, OperationDTO> key_bindings = {
-            {SDLK_F1, OperationDTO{.domain = MAP, .action = GO_FARM}},
-            {SDLK_F2, OperationDTO{.domain = MAP, .action = GO_MARKET}},
-            {SDLK_F3, OperationDTO{.domain = MAP, .action = GO_HOME}},
-            {SDLK_F4, OperationDTO{.domain = MAP, .action = GO_MINE}},
             {SDLK_q, OperationDTO{.domain = INTERACT, .action = BED}},
     };
 
@@ -157,7 +153,6 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
     if (event.type == SDL_KEYDOWN && event.key.repeat == 0)
         press_movement_key(event.key.keysym.sym);
 
-    // Primero el chat: si estas escribiendo, Esc cierra el chat y no la tienda
     if (writing_chat) {
         handle_chat_typing(event);
         return;
