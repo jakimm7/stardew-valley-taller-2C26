@@ -78,7 +78,7 @@ TEST(GiftSDLTest, ChatPropioUsaElIdLocalYLaEntidadConservaElNombre) {
     EXPECT_FALSE(messages[1].is_own);
 }
 
-TEST(GiftSDLTest, BorradorDelChatPermaneceArribaDelHistorial) {
+TEST(GiftSDLTest, BorradorDelChatQuedaFijoAbajoDelHistorial) {
     WorkingDirectory assets_directory;
     SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
     SDL2pp::SDL sdl(SDL_INIT_VIDEO);
@@ -90,7 +90,8 @@ TEST(GiftSDLTest, BorradorDelChatPermaneceArribaDelHistorial) {
     UIRenderer ui(1, renderer, textures, state);
     state.set_chat_draft("Escribiendo");
     SDL2pp::Font font(CHAT_FONT_PATH, CHAT_FONT_SIZE);
-    const SDL_Rect area{POS_X_CHAT + CHAT_PANEL_PADDING, POS_Y_CHAT + CHAT_PANEL_PADDING,
+    const SDL_Rect area{POS_X_CHAT + CHAT_PANEL_PADDING,
+                        POS_Y_CHAT + CHAT_PANEL_MAX_HEIGHT - CHAT_PANEL_PADDING - font.GetHeight(),
                         CHAT_TEXT_WIDTH, font.GetHeight()};
     std::vector<Uint32> before(static_cast<size_t>(area.w * area.h));
     std::vector<Uint32> after(before.size());

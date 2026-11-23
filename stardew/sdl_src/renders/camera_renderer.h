@@ -76,6 +76,9 @@ private:
 
     void render_loot(const SDL2pp::Rect& camera);
     void render_selected_item(const EntityRender& player, const SDL2pp::Rect& camera);
+    void render_tool_swing(const EntityRender& player, uint16_t item_id,
+                           std::chrono::steady_clock::time_point swing_start,
+                           const SDL2pp::Rect& camera);
 
     void render_rock(const EntityRender& rock, const SDL2pp::Rect& camera);
     void render_flame(const EntityRender& flame, const SDL2pp::Rect& camera);

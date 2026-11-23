@@ -574,8 +574,17 @@ static EntityRender to_render(const EntityDTO& entity, const std::string& direct
     render.direction = direction;
     render.state = entity.state;
     render.watered = entity.watered;
+    render.held_tool = entity.held_tool;
+    render.tool_uses = entity.tool_uses;
     render.skin = entity.skin;
     return render;
+}
+
+static std::chrono::steady_clock::time_point next_tool_swing(const EntityRender& previous,
+                                                             const EntityDTO& entity) {
+    if (entity.type == ENTITY_TYPE_PLAYER && entity.tool_uses != previous.tool_uses)
+        return std::chrono::steady_clock::now();
+    return previous.tool_swing_start;
 }
 
 void GameState::update_entities(const std::vector<EntityDTO>& changed) {
@@ -584,8 +593,10 @@ void GameState::update_entities(const std::vector<EntityDTO>& changed) {
         const int render_id = render_id_for(entity);
         auto existing = entities.find(render_id);
         auto damaged_at = std::chrono::steady_clock::time_point{};
+        auto tool_swing_start = std::chrono::steady_clock::time_point{};
         if (existing != entities.end() && existing->second.type == entity.type) {
             damaged_at = existing->second.damaged_at;
+            tool_swing_start = next_tool_swing(existing->second, entity);
             if ((entity.type == ENTITY_TYPE_MONSTER || entity.type == ENTITY_TYPE_PLAYER) &&
                 static_cast<int>(entity.hp) < existing->second.hp) {
                 damaged_at = std::chrono::steady_clock::now();
@@ -602,6 +613,7 @@ void GameState::update_entities(const std::vector<EntityDTO>& changed) {
         auto moving_since = current.moving_since;
         current = to_render(entity, direction_to_state(entity.direction));
         current.moving_since = moving_since;
+        current.tool_swing_start = tool_swing_start;
         if (current.skin.empty())
             current.skin = std::move(skin);
     }
@@ -657,6 +669,7 @@ void GameState::update_world(const std::vector<EntityDTO>& world) {
         auto existing = entities.find(render_id);
         if (existing != entities.end() && existing->second.type == entity.type) {
             render.damaged_at = existing->second.damaged_at;
+            render.tool_swing_start = next_tool_swing(existing->second, entity);
             if ((entity.type == ENTITY_TYPE_MONSTER || entity.type == ENTITY_TYPE_PLAYER) &&
                 render.hp < existing->second.hp)
                 render.damaged_at = std::chrono::steady_clock::now();

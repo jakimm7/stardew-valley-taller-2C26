@@ -246,8 +246,15 @@ EntityDTO Player::to_entity_dto() const {
     ent.max_energy = this->max_energy;
     ent.gold = this->gold;
     ent.name = this->name;
+    ent.held_tool = this->held_tool;
+    ent.tool_uses = this->tool_uses;
     ent.skin = this->skin;
     return ent;
+}
+
+void Player::register_tool_use(uint16_t tool) {
+    this->held_tool = tool;
+    this->tool_uses++;
 }
 
 void Player::decrease_hp(uint16_t damage) { this->hp = damage >= this->hp ? 0 : this->hp - damage; }

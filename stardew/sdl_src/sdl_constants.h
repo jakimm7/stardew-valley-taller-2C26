@@ -212,6 +212,7 @@ constexpr int POS_X_CHAT = 20;
 constexpr int POS_Y_CHAT = 20;
 constexpr int CHAT_LINE_GAP = 4;  // separacion entre el mensaje y el borrador
 constexpr int CHAT_PANEL_WIDTH = 480;
+constexpr int CHAT_PANEL_MAX_HEIGHT = 250;
 constexpr int CHAT_PANEL_PADDING = 10;
 constexpr int CHAT_PANEL_BORDER = 3;
 constexpr int CHAT_TEXT_WIDTH = CHAT_PANEL_WIDTH - 2 * CHAT_PANEL_PADDING;

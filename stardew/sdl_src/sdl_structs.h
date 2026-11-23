@@ -67,6 +67,9 @@ struct EntityRender {
     bool watered = false;
     std::chrono::steady_clock::time_point damaged_at{};
     std::chrono::steady_clock::time_point moving_since{};
+    uint16_t held_tool = 0;
+    uint8_t tool_uses = 0;
+    std::chrono::steady_clock::time_point tool_swing_start{};
     std::vector<SkinLayerDTO> skin;
 };
 
