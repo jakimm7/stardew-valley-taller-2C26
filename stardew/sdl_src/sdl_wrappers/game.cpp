@@ -30,6 +30,7 @@ Game::Game(int id_jugador, ClientProtocol& protocol, const WorldMap& world_map):
         dialogue_renderer(renderer, game_state, texture_manager, sound_manager, video_settings,
                           menu_open, sound_settings_open),
         ui_renderer(my_id, renderer, texture_manager, game_state),
+        map_render(renderer, texture_manager, game_state, world_map, id_jugador),
         protocol(protocol),
         sender(protocol, outgoing),
         receiver(protocol, incoming),
@@ -43,6 +44,7 @@ Game::Game(int id_jugador, ClientProtocol& protocol, const WorldMap& world_map):
     renderers.push_back(&ui_renderer);
     renderers.push_back(&inventory_renderer);
     renderers.push_back(&dialogue_renderer);
+    renderers.push_back(&map_render);  // ultimo: el mapa general queda encima de todo
 
     SDL_Surface* cursor_surface = IMG_Load(NORMAL_CURSOR_PATH);
     if (cursor_surface != nullptr) {
