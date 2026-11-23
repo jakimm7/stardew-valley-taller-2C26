@@ -39,6 +39,9 @@ public:
 
     void send_bundles(const std::vector<BundleDTO>& bundles);
     std::vector<BundleDTO> receive_bundles();
+
+    void send_catalog(const std::vector<CatalogEntryDTO>& catalog);
+    std::vector<CatalogEntryDTO> receive_catalog();
 };
 
 #endif
