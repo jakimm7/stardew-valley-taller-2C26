@@ -18653,13 +18653,13 @@ collision = [
     0,
     0,
     0,
+    1,
     0,
     0,
     0,
     0,
     0,
-    0,
-    0,
+    1,
     0,
     0,
     0,
@@ -20171,6 +20171,54 @@ spawn_y = 10
     x = 23
     y = 18
 
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_1'
+    type = 'trap_spikes'
+    w = 1
+    x = 18
+    y = 9
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_2'
+    type = 'trap_spikes'
+    w = 1
+    x = 11
+    y = 14
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_3'
+    type = 'trap_spikes'
+    w = 1
+    x = 10
+    y = 1
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_4'
+    type = 'trap_spikes'
+    w = 1
+    x = 17
+    y = 12
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_down_1'
+    type = 'trap_flamethrower_down'
+    w = 1
+    x = 19
+    y = 0
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_down_2'
+    type = 'trap_flamethrower_down'
+    w = 1
+    x = 13
+    y = 0
+
     [[zones.warps]]
     to = 'town'
     to_x = 31
@@ -20196,6 +20244,7 @@ collision = [
     0,
     0,
     0,
+    1,
     0,
     0,
     0,
@@ -20462,8 +20511,7 @@ collision = [
     0,
     0,
     0,
-    0,
-    0,
+    1,
     0,
     0,
     0,
@@ -21719,6 +21767,54 @@ spawn_y = 10
     x = 23
     y = 18
 
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_1'
+    type = 'trap_spikes'
+    w = 1
+    x = 4
+    y = 2
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_2'
+    type = 'trap_spikes'
+    w = 1
+    x = 15
+    y = 15
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_3'
+    type = 'trap_spikes'
+    w = 1
+    x = 21
+    y = 6
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_4'
+    type = 'trap_spikes'
+    w = 1
+    x = 22
+    y = 13
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_right_1'
+    type = 'trap_flamethrower_right'
+    w = 1
+    x = 0
+    y = 11
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_down_1'
+    type = 'trap_flamethrower_down'
+    w = 1
+    x = 8
+    y = 0
+
     [[zones.warps]]
     to = 'mine_1'
     to_x = 1
@@ -21747,6 +21843,7 @@ collision = [
     0,
     0,
     0,
+    1,
     0,
     0,
     0,
@@ -22185,8 +22282,7 @@ collision = [
     0,
     0,
     0,
-    0,
-    0,
+    1,
     0,
     0,
     0,
@@ -23267,6 +23363,62 @@ spawn_y = 10
     x = 23
     y = 18
 
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_1'
+    type = 'trap_spikes'
+    w = 1
+    x = 8
+    y = 12
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_2'
+    type = 'trap_spikes'
+    w = 1
+    x = 22
+    y = 10
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_3'
+    type = 'trap_spikes'
+    w = 1
+    x = 17
+    y = 12
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_4'
+    type = 'trap_spikes'
+    w = 1
+    x = 8
+    y = 4
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_5'
+    type = 'trap_spikes'
+    w = 1
+    x = 18
+    y = 10
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_down_1'
+    type = 'trap_flamethrower_down'
+    w = 1
+    x = 11
+    y = 0
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_right_1'
+    type = 'trap_flamethrower_right'
+    w = 1
+    x = 0
+    y = 18
+
     [[zones.warps]]
     to = 'mine_2'
     to_x = 1
@@ -23289,6 +23441,7 @@ collision = [
     0,
     0,
     0,
+    1,
     0,
     0,
     0,
@@ -23302,6 +23455,7 @@ collision = [
     0,
     0,
     0,
+    1,
     0,
     0,
     0,
@@ -23776,9 +23930,7 @@ collision = [
     0,
     0,
     0,
-    0,
-    0,
-    0,
+    1,
     0,
     0,
     0,
@@ -24815,6 +24967,70 @@ spawn_y = 10
     x = 23
     y = 18
 
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_1'
+    type = 'trap_spikes'
+    w = 1
+    x = 4
+    y = 9
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_2'
+    type = 'trap_spikes'
+    w = 1
+    x = 14
+    y = 16
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_3'
+    type = 'trap_spikes'
+    w = 1
+    x = 13
+    y = 7
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_4'
+    type = 'trap_spikes'
+    w = 1
+    x = 8
+    y = 14
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_5'
+    type = 'trap_spikes'
+    w = 1
+    x = 21
+    y = 2
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_down_1'
+    type = 'trap_flamethrower_down'
+    w = 1
+    x = 5
+    y = 0
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_up_1'
+    type = 'trap_flamethrower_up'
+    w = 1
+    x = 19
+    y = 19
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_down_2'
+    type = 'trap_flamethrower_down'
+    w = 1
+    x = 19
+    y = 0
+
     [[zones.warps]]
     to = 'mine_3'
     to_x = 1
@@ -24837,6 +25053,7 @@ collision = [
     0,
     0,
     0,
+    1,
     0,
     0,
     0,
@@ -25318,15 +25535,14 @@ collision = [
     0,
     0,
     0,
+    1,
     0,
     0,
     0,
     0,
     0,
     0,
-    0,
-    0,
-    0,
+    1,
     0,
     0,
     0,
@@ -26363,6 +26579,78 @@ spawn_y = 10
     x = 23
     y = 18
 
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_1'
+    type = 'trap_spikes'
+    w = 1
+    x = 18
+    y = 3
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_2'
+    type = 'trap_spikes'
+    w = 1
+    x = 8
+    y = 13
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_3'
+    type = 'trap_spikes'
+    w = 1
+    x = 6
+    y = 18
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_4'
+    type = 'trap_spikes'
+    w = 1
+    x = 11
+    y = 7
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_5'
+    type = 'trap_spikes'
+    w = 1
+    x = 17
+    y = 14
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_6'
+    type = 'trap_spikes'
+    w = 1
+    x = 20
+    y = 16
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_up_1'
+    type = 'trap_flamethrower_up'
+    w = 1
+    x = 19
+    y = 19
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_up_2'
+    type = 'trap_flamethrower_up'
+    w = 1
+    x = 12
+    y = 19
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_down_1'
+    type = 'trap_flamethrower_down'
+    w = 1
+    x = 5
+    y = 0
+
     [[zones.warps]]
     to = 'mine_4'
     to_x = 1
@@ -26654,6 +26942,7 @@ collision = [
     0,
     0,
     0,
+    1,
     0,
     0,
     0,
@@ -26855,13 +27144,12 @@ collision = [
     0,
     0,
     0,
+    1,
     0,
     0,
     0,
     0,
-    0,
-    0,
-    0,
+    1,
     0,
     0,
     0,
@@ -27911,6 +28199,78 @@ spawn_y = 10
     x = 23
     y = 18
 
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_1'
+    type = 'trap_spikes'
+    w = 1
+    x = 3
+    y = 12
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_2'
+    type = 'trap_spikes'
+    w = 1
+    x = 4
+    y = 10
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_3'
+    type = 'trap_spikes'
+    w = 1
+    x = 15
+    y = 10
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_4'
+    type = 'trap_spikes'
+    w = 1
+    x = 21
+    y = 7
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_5'
+    type = 'trap_spikes'
+    w = 1
+    x = 16
+    y = 14
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_6'
+    type = 'trap_spikes'
+    w = 1
+    x = 19
+    y = 8
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_left_1'
+    type = 'trap_flamethrower_left'
+    w = 1
+    x = 24
+    y = 10
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_up_1'
+    type = 'trap_flamethrower_up'
+    w = 1
+    x = 6
+    y = 19
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_up_2'
+    type = 'trap_flamethrower_up'
+    w = 1
+    x = 1
+    y = 19
+
     [[zones.warps]]
     to = 'mine_5'
     to_x = 1
@@ -27945,6 +28305,7 @@ collision = [
     0,
     0,
     0,
+    1,
     0,
     0,
     0,
@@ -28302,6 +28663,7 @@ collision = [
     0,
     0,
     0,
+    1,
     0,
     0,
     0,
@@ -28325,6 +28687,7 @@ collision = [
     0,
     0,
     0,
+    1,
     0,
     0,
     0,
@@ -28419,10 +28782,7 @@ collision = [
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
+    1,
     0,
     0,
     0,
@@ -29459,6 +29819,94 @@ spawn_y = 10
     x = 23
     y = 18
 
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_1'
+    type = 'trap_spikes'
+    w = 1
+    x = 11
+    y = 17
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_2'
+    type = 'trap_spikes'
+    w = 1
+    x = 12
+    y = 2
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_3'
+    type = 'trap_spikes'
+    w = 1
+    x = 15
+    y = 2
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_4'
+    type = 'trap_spikes'
+    w = 1
+    x = 22
+    y = 15
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_5'
+    type = 'trap_spikes'
+    w = 1
+    x = 4
+    y = 12
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_6'
+    type = 'trap_spikes'
+    w = 1
+    x = 12
+    y = 7
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_7'
+    type = 'trap_spikes'
+    w = 1
+    x = 14
+    y = 13
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_left_1'
+    type = 'trap_flamethrower_left'
+    w = 1
+    x = 24
+    y = 15
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_right_1'
+    type = 'trap_flamethrower_right'
+    w = 1
+    x = 0
+    y = 15
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_up_1'
+    type = 'trap_flamethrower_up'
+    w = 1
+    x = 19
+    y = 19
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_down_1'
+    type = 'trap_flamethrower_down'
+    w = 1
+    x = 17
+    y = 0
+
     [[zones.warps]]
     to = 'mine_6'
     to_x = 1
@@ -29489,6 +29937,7 @@ collision = [
     0,
     0,
     0,
+    1,
     0,
     0,
     0,
@@ -29624,6 +30073,7 @@ collision = [
     0,
     0,
     0,
+    1,
     0,
     0,
     0,
@@ -29774,6 +30224,7 @@ collision = [
     0,
     0,
     0,
+    1,
     0,
     0,
     0,
@@ -29952,10 +30403,7 @@ collision = [
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
+    1,
     0,
     0,
     0,
@@ -31007,6 +31455,94 @@ spawn_y = 10
     x = 23
     y = 18
 
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_1'
+    type = 'trap_spikes'
+    w = 1
+    x = 4
+    y = 2
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_2'
+    type = 'trap_spikes'
+    w = 1
+    x = 18
+    y = 3
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_3'
+    type = 'trap_spikes'
+    w = 1
+    x = 16
+    y = 18
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_4'
+    type = 'trap_spikes'
+    w = 1
+    x = 12
+    y = 14
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_5'
+    type = 'trap_spikes'
+    w = 1
+    x = 16
+    y = 1
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_6'
+    type = 'trap_spikes'
+    w = 1
+    x = 15
+    y = 16
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_7'
+    type = 'trap_spikes'
+    w = 1
+    x = 17
+    y = 6
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_up_1'
+    type = 'trap_flamethrower_up'
+    w = 1
+    x = 4
+    y = 19
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_right_1'
+    type = 'trap_flamethrower_right'
+    w = 1
+    x = 0
+    y = 12
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_left_1'
+    type = 'trap_flamethrower_left'
+    w = 1
+    x = 24
+    y = 5
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_down_1'
+    type = 'trap_flamethrower_down'
+    w = 1
+    x = 13
+    y = 0
+
     [[zones.warps]]
     to = 'mine_7'
     to_x = 1
@@ -31042,10 +31578,12 @@ collision = [
     0,
     0,
     0,
+    1,
     0,
     0,
     0,
     0,
+    1,
     0,
     0,
     0,
@@ -31396,6 +31934,7 @@ collision = [
     0,
     0,
     0,
+    1,
     0,
     0,
     0,
@@ -31514,10 +32053,7 @@ collision = [
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
+    1,
     0,
     0,
     0,
@@ -32555,6 +33091,102 @@ spawn_y = 10
     x = 23
     y = 18
 
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_1'
+    type = 'trap_spikes'
+    w = 1
+    x = 17
+    y = 12
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_2'
+    type = 'trap_spikes'
+    w = 1
+    x = 6
+    y = 9
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_3'
+    type = 'trap_spikes'
+    w = 1
+    x = 16
+    y = 7
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_4'
+    type = 'trap_spikes'
+    w = 1
+    x = 19
+    y = 8
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_5'
+    type = 'trap_spikes'
+    w = 1
+    x = 17
+    y = 17
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_6'
+    type = 'trap_spikes'
+    w = 1
+    x = 14
+    y = 3
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_7'
+    type = 'trap_spikes'
+    w = 1
+    x = 4
+    y = 3
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_8'
+    type = 'trap_spikes'
+    w = 1
+    x = 20
+    y = 6
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_up_1'
+    type = 'trap_flamethrower_up'
+    w = 1
+    x = 18
+    y = 19
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_left_1'
+    type = 'trap_flamethrower_left'
+    w = 1
+    x = 24
+    y = 14
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_down_1'
+    type = 'trap_flamethrower_down'
+    w = 1
+    x = 23
+    y = 0
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_down_2'
+    type = 'trap_flamethrower_down'
+    w = 1
+    x = 18
+    y = 0
+
     [[zones.warps]]
     to = 'mine_8'
     to_x = 1
@@ -32576,6 +33208,7 @@ collision = [
     0,
     0,
     0,
+    1,
     0,
     0,
     0,
@@ -32589,6 +33222,7 @@ collision = [
     0,
     0,
     0,
+    1,
     0,
     0,
     0,
@@ -32669,6 +33303,7 @@ collision = [
     0,
     0,
     0,
+    1,
     0,
     0,
     0,
@@ -32743,6 +33378,7 @@ collision = [
     0,
     0,
     0,
+    1,
     0,
     0,
     0,
@@ -33052,11 +33688,7 @@ collision = [
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
+    1,
     0,
     0,
     0,
@@ -34094,6 +34726,110 @@ spawn_y = 10
     w = 1
     x = 1
     y = 1
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_1'
+    type = 'trap_spikes'
+    w = 1
+    x = 21
+    y = 8
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_2'
+    type = 'trap_spikes'
+    w = 1
+    x = 18
+    y = 13
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_3'
+    type = 'trap_spikes'
+    w = 1
+    x = 10
+    y = 4
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_4'
+    type = 'trap_spikes'
+    w = 1
+    x = 17
+    y = 5
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_5'
+    type = 'trap_spikes'
+    w = 1
+    x = 3
+    y = 15
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_6'
+    type = 'trap_spikes'
+    w = 1
+    x = 8
+    y = 12
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_7'
+    type = 'trap_spikes'
+    w = 1
+    x = 6
+    y = 13
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_spikes_8'
+    type = 'trap_spikes'
+    w = 1
+    x = 1
+    y = 12
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_down_1'
+    type = 'trap_flamethrower_down'
+    w = 1
+    x = 18
+    y = 0
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_left_1'
+    type = 'trap_flamethrower_left'
+    w = 1
+    x = 24
+    y = 3
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_down_2'
+    type = 'trap_flamethrower_down'
+    w = 1
+    x = 4
+    y = 0
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_left_2'
+    type = 'trap_flamethrower_left'
+    w = 1
+    x = 24
+    y = 6
+
+    [[zones.entities]]
+    h = 1
+    id = 'trap_flamethrower_up_1'
+    type = 'trap_flamethrower_up'
+    w = 1
+    x = 9
+    y = 19
 
     [[zones.warps]]
     to = 'mine_9'
