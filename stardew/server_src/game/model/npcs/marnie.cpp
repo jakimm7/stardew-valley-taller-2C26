@@ -105,3 +105,20 @@ std::string Marnie::other_catalog() const {
            std::to_string(farm.count(ANIMAL_CHICKEN)) + "/" +
            std::to_string(farm.max(ANIMAL_CHICKEN)) + ")";
 }
+
+std::vector<CatalogEntryDTO> Marnie::other_catalog_entries() const {
+    std::vector<CatalogEntryDTO> entries;
+    for (uint8_t kind: {ANIMAL_COW, ANIMAL_CHICKEN}) {
+        entries.push_back(
+                CatalogEntryDTO{.product = CATALOG_ANIMAL,
+                                .id = kind,
+                                .trade = CATALOG_SELLS,
+                                .price = static_cast<uint16_t>(market.buy_price(price_of(kind)))});
+        entries.push_back(
+                CatalogEntryDTO{.product = CATALOG_ANIMAL,
+                                .id = kind,
+                                .trade = CATALOG_BUYS,
+                                .price = static_cast<uint16_t>(market.sell_price(price_of(kind)))});
+    }
+    return entries;
+}

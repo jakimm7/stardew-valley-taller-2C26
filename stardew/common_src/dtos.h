@@ -89,9 +89,9 @@ struct PlayerLocationDTO {
 };
 
 struct CatalogEntryDTO {
-    uint8_t product = 0;  // CATALOG_ITEM o CATALOG_ANIMAL
-    uint16_t id = 0;      // item_id o ANIMAL_*
-    uint8_t trade = 0;    // CATALOG_SELLS o CATALOG_BUYS
+    uint8_t product = 0;
+    uint16_t id = 0;
+    uint8_t trade = 0;
     uint16_t price = 0;
 };
 
@@ -142,7 +142,7 @@ struct ServerResponseDTO {
     std::vector<SkinLayerDTO> skin = {};  // muchas capas (layer) de skin hacen a la skin
     std::vector<PlayerLocationDTO> locations = {};
     std::vector<BundleDTO> bundles = {};
-    std::vector<CatalogEntryDTO> catalog = {};  // CHAT/MERCHANT_CHAT: respuesta a /consultar_catalogo
+    std::vector<CatalogEntryDTO> catalog = {};
     std::vector<std::string> participants = {};
     bool multiplayer = false;
     std::string map_data = "";  // SESSION_ADMIN: TOML del mapa de la partida

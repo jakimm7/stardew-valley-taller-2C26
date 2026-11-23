@@ -28,6 +28,7 @@ private:
     std::vector<ShopOffer> today_offers;  // lo que vende hoy: se sortea cada dia
 
     std::string catalog_text() const;
+    std::vector<CatalogEntryDTO> catalog_entries() const;
     bool buy(Player& player, const std::string& item_word, int quantity, std::string& message);
     bool sell(Player& player, const std::string& item_word, int quantity, std::string& message);
 
@@ -41,6 +42,7 @@ protected:
                                            std::string& message);
     // Texto extra para /consultar_catalogo (vacio si no tiene).
     virtual std::string other_catalog() const;
+    virtual std::vector<CatalogEntryDTO> other_catalog_entries() const;
 
 public:
     NPC(uint16_t id, const std::string& name, uint16_t x, uint16_t y, const std::string& greeting,

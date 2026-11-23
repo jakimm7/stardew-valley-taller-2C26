@@ -154,7 +154,6 @@ constexpr uint8_t TRAP_ACTIVE = 1;
 constexpr uint8_t ANIMAL_COW = 0;
 constexpr uint8_t ANIMAL_CHICKEN = 1;
 
-// Entradas del catalogo de un comerciante: que es el producto y si el NPC lo vende o lo compra
 constexpr uint8_t CATALOG_ITEM = 0;
 constexpr uint8_t CATALOG_ANIMAL = 1;
 
