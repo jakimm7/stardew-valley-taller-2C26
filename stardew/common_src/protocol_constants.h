@@ -39,6 +39,8 @@ constexpr uint8_t GO_FARM = 0;
 constexpr uint8_t GO_MARKET = 1;
 constexpr uint8_t GO_HOME = 2;
 constexpr uint8_t GO_MINE = 3;
+constexpr uint8_t OPEN_WORLD_MAP = 4;
+constexpr uint8_t CLOSE_WORLD_MAP = 5;
 
 // Targets (entidades) del dominio de INTERACT
 constexpr uint8_t PLAYER = 0;
@@ -75,6 +77,7 @@ constexpr uint8_t GIFT_OFFERED = 5;  // a quien recibe: alguien le ofrece un reg
 constexpr uint8_t GIFT_RESULT = 6;   // como termino un regalo (aceptado, rechazado, vencido...)
 constexpr uint8_t INVENTORY_UPDATE = 7;
 constexpr uint8_t CENTER_COMPLETED = 8;
+constexpr uint8_t PLAYERS_LOCATION = 9;
 
 // Tipos de cheats
 constexpr uint8_t SET_HP = 0;

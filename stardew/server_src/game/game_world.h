@@ -116,6 +116,7 @@ public:
     ServerResponseDTO build_zone_snapshot(uint16_t player_id) const;
     ServerResponseDTO build_player_chat(uint16_t sender_id, const OperationDTO& dto) const;
     ServerResponseDTO build_enemy_update(uint8_t zone);
+    ServerResponseDTO build_players_location() const;
     std::set<uint8_t> take_flame_zones_changed();
 
     // Tira un item al piso (por ejemplo, cuando muere un mob).

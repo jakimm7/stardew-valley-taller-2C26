@@ -585,6 +585,21 @@ ServerResponseDTO GameWorld::build_enemy_update(uint8_t zone) {
     return mine.build_enemy_update(zone);
 }
 
+ServerResponseDTO GameWorld::build_players_location() const {
+    ServerResponseDTO dto{};
+    dto.domain = SERVER_IMPULSE;
+    dto.action = PLAYERS_LOCATION;
+    for (const auto& [id, player]: players) {
+        dto.locations.push_back(PlayerLocationDTO{.player_id = id,
+                                                  .zone = player.get_zone(),
+                                                  .pos_x = player.get_x(),
+                                                  .pos_y = player.get_y(),
+                                                  .name = player.get_name(),
+                                                  .skin = player.get_skin()});
+    }
+    return dto;
+}
+
 std::set<uint8_t> GameWorld::take_flame_zones_changed() { return mine.take_flame_zones_changed(); }
 
 std::vector<ServerResponseDTO> GameWorld::build_night_faint_notices() const {
