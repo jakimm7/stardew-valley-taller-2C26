@@ -102,7 +102,7 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
     if (!world.has_player(player_id))
         return;
 
-    if (world.is_player_unconscious(player_id) && dto.domain != SETTINGS && dto.domain != CHAT)
+    if (world.is_player_unconscious(player_id) && dto.domain != SETTINGS && dto.domain != CHAT && dto.domain != CHEAT)
         return;
 
     bool was_unconscious = world.is_player_unconscious(player_id);
