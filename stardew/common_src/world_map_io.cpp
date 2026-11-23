@@ -98,6 +98,9 @@ Zone parse_zone(const toml::table& tbl, size_t index) {
         zone.set_music(TomlRead::read_string(tbl, "music", ""));
         zone.set_ambient(TomlRead::read_string(tbl, "ambient", ""));
         zone.set_darkness(TomlRead::read_int(tbl, "darkness", 0, 0, MAX_DARKNESS));
+        zone.set_backdrop(TomlRead::read_string(tbl, "backdrop", ""));
+        zone.set_door(TomlRead::read_int(tbl, "door_x", -1, -1, MAX_COORD),
+                      TomlRead::read_int(tbl, "door_y", -1, -1, MAX_COORD));
 
         const size_t total = static_cast<size_t>(cols) * static_cast<size_t>(rows);
         zone.set_cells(read_cells<uint16_t>(tbl, "ground", total, MAX_TILE_ID),
@@ -147,6 +150,12 @@ toml::table zone_to_table(const Zone& z) {
     tbl.insert("music", z.get_music());
     tbl.insert("ambient", z.get_ambient());
     tbl.insert("darkness", static_cast<int64_t>(z.get_darkness()));
+    if (!z.get_backdrop().empty())
+        tbl.insert("backdrop", z.get_backdrop());
+    if (z.has_door()) {
+        tbl.insert("door_x", static_cast<int64_t>(z.get_door_x()));
+        tbl.insert("door_y", static_cast<int64_t>(z.get_door_y()));
+    }
 
     tbl.insert("ground", write_cells(z.get_ground()));
     tbl.insert("objects", write_cells(z.get_objects()));

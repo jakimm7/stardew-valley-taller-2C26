@@ -81,6 +81,7 @@ private:
     QMap<uint16_t, QPixmap> tile_pixmaps;
     std::array<QPixmap, FENCE_PIECE_COUNT> fence_pieces;  // vacio si no se registraron
     QMap<QString, QPixmap> entity_pixmaps;
+    QMap<QString, QPixmap> backdrop_pixmaps;  // fondos de zona, se cargan al primer uso
 
     struct AutotilePieces {
         uint16_t over;
@@ -90,6 +91,7 @@ private:
     std::unordered_map<uint16_t, std::vector<AutotilePieces>> autotiles;
 
     bool cellAt(const QPoint& pos, int& grid_x, int& grid_y) const;
+    void drawBackdrop(QPainter& painter, int cols, int rows);
     void applyToolAt(int x_pixels, int y_pixels);
     void eraseAt(int grid_x, int grid_y);
     // Borra con el click derecho, una sola vez por celda en cada arrastre: si no, al pasar varias

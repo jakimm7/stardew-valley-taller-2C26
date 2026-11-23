@@ -121,6 +121,17 @@ void MapCanvas::drawGround(QPainter& painter, int x, int y, const QRect& rect) c
     }
 }
 
+void MapCanvas::drawBackdrop(QPainter& painter, int cols, int rows) {
+    if (active_zone->get_backdrop().empty())
+        return;
+    const QString path = QString::fromStdString(active_zone->get_backdrop());
+    if (!backdrop_pixmaps.contains(path))
+        backdrop_pixmaps[path] = QPixmap(QStringLiteral(ASSETS_DIR) + "/" + path);
+    const QPixmap& backdrop = backdrop_pixmaps[path];
+    if (!backdrop.isNull())
+        painter.drawPixmap(QRect(0, 0, cols * TILE_PX, rows * TILE_PX), backdrop);
+}
+
 void MapCanvas::registerEntityPixmap(const QString& type, const QPixmap& pixmap) {
     entity_pixmaps[type] = pixmap;
     updateCanvasSize();
@@ -167,10 +178,14 @@ void MapCanvas::paintEvent(QPaintEvent* /*event*/) {
     int rows = active_zone->get_rows();
 
     for (int y = 0; y < rows; y++) {
+        for (int x = 0; x < cols; x++)
+            drawGround(painter, x, y, QRect(x * TILE_PX, y * TILE_PX, TILE_PX, TILE_PX));
+    }
+    drawBackdrop(painter, cols, rows);
+
+    for (int y = 0; y < rows; y++) {
         for (int x = 0; x < cols; x++) {
             QRect rect(x * TILE_PX, y * TILE_PX, TILE_PX, TILE_PX);
-
-            drawGround(painter, x, y, rect);
 
             const uint16_t obj_id = active_zone->object_at(x, y);
             const bool fence = obj_id == FENCE_TILE_ID && !fence_pieces[0].isNull();

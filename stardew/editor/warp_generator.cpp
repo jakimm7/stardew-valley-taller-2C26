@@ -61,8 +61,10 @@ void WarpGenerator::link_portals(Zone& a, const std::string& type_a,
 
 void WarpGenerator::link_building(Zone& outside, const std::string& building_type, Zone& interior) {
     const EntityPlacement& b = entity(outside, building_type);
-    const int in_x = interior.get_cols() / 2;
-    const int in_y = interior.get_rows() - 1;
+    const bool custom_door =
+            interior.has_door() && interior.in_bounds(interior.get_door_x(), interior.get_door_y());
+    const int in_x = custom_door ? interior.get_door_x() : interior.get_cols() / 2;
+    const int in_y = custom_door ? interior.get_door_y() : interior.get_rows() - 1;
     const auto [out_x, out_y] = arrival(outside, b);
     for (int i = 0; i < door_w(b); ++i) {
         outside.add_warp(Warp{door_x(b) + i, door_y(b), interior.get_id(), in_x, in_y - 1});
