@@ -203,6 +203,7 @@ Chat_CD::Chat_CD(Protocol& protocol): ClientDeserializer(protocol) {
         responseDTO.action = PLAYER_CHAT;
         responseDTO.status = this->protocol.receive_uint8();
         responseDTO.sub_action = this->protocol.receive_uint8();      // CHAT_MODE
+        responseDTO.actor_id = this->protocol.receive_uint16();       // remitente
         responseDTO.receiver_name = this->protocol.receive_string();  // vacio si es publico
         responseDTO.message = this->protocol.receive_string();        // su mensaje o el error
         return responseDTO;
@@ -255,6 +256,7 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol): ClientDeserializer(proto
         responseDTO.action = CHAT_UPDATE;
         responseDTO.sub_action =
                 this->protocol.receive_uint8();  // PUBLIC_CHAT o PRIVATE_CHAT (modo)
+        responseDTO.actor_id = this->protocol.receive_uint16();     // id del remitente
         responseDTO.sender_name = this->protocol.receive_string();  // quien envio el mensaje
         responseDTO.message = this->protocol.receive_string();      // que mensaje
         return responseDTO;

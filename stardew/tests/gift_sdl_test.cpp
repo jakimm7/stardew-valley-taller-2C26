@@ -43,6 +43,41 @@ TEST(GiftSDLTest, ChatConservaSoloLosUltimosSieteMensajes) {
     }
 }
 
+TEST(GiftSDLTest, ChatPropioUsaElIdLocalYLaEntidadConservaElNombre) {
+    WorkingDirectory assets_directory;
+    SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
+    SDL2pp::SDL sdl(SDL_INIT_VIDEO);
+    SDL2pp::Window window("POV", 0, 0, 1200, 720, SDL_WINDOW_HIDDEN);
+    std::atomic<bool> running{true};
+    Queue<ServerResponseDTO> incoming;
+    GameState state;
+    OutputHandler output(7, window, running, incoming, state);
+
+    EntityDTO player{};
+    player.entity_id = 7;
+    player.type = ENTITY_TYPE_PLAYER;
+    player.name = "Luna";
+    state.update_world({player});
+    ASSERT_EQ(state.get_copy().at(7).name, "Luna");
+
+    ServerResponseDTO own{};
+    own.domain = CHAT;
+    own.action = PLAYER_CHAT;
+    own.status = STATUS_OK;
+    own.actor_id = 7;
+    own.message = "Mensaje mio";
+    incoming.push(own);
+    own.actor_id = 9;
+    own.message = "Mensaje ajeno";
+    incoming.push(own);
+    output.process_messages();
+
+    const auto messages = state.get_chat_messages();
+    ASSERT_EQ(messages.size(), 2u);
+    EXPECT_TRUE(messages[0].is_own);
+    EXPECT_FALSE(messages[1].is_own);
+}
+
 TEST(GiftSDLTest, BorradorDelChatPermaneceArribaDelHistorial) {
     WorkingDirectory assets_directory;
     SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
