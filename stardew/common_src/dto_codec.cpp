@@ -286,3 +286,30 @@ std::vector<BundleDTO> DtoCodec::receive_bundles() {
     }
     return bundles;
 }
+
+void DtoCodec::send_catalog(const std::vector<CatalogEntryDTO>& catalog) {
+    protocol.send_uint16(static_cast<uint16_t>(catalog.size()));
+    for (const auto& entry: catalog) {
+        protocol.send_uint8(entry.product);
+        protocol.send_uint16(entry.id);
+        protocol.send_uint8(entry.trade);
+        protocol.send_uint16(entry.price);
+        protocol.send_string(entry.name);
+    }
+}
+
+std::vector<CatalogEntryDTO> DtoCodec::receive_catalog() {
+    uint16_t count = protocol.receive_uint16();
+    std::vector<CatalogEntryDTO> catalog;
+    catalog.reserve(count);
+    for (uint16_t i = 0; i < count; i++) {
+        CatalogEntryDTO entry;
+        entry.product = protocol.receive_uint8();
+        entry.id = protocol.receive_uint16();
+        entry.trade = protocol.receive_uint8();
+        entry.price = protocol.receive_uint16();
+        entry.name = protocol.receive_string();
+        catalog.push_back(entry);
+    }
+    return catalog;
+}

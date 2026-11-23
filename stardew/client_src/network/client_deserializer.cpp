@@ -192,6 +192,7 @@ Chat_CD::Chat_CD(Protocol& protocol): ClientDeserializer(protocol) {
         responseDTO.gold = this->protocol.receive_uint16();
         responseDTO.message = this->protocol.receive_string();
         responseDTO.items = this->dto_codec.receive_items();
+        responseDTO.catalog = this->dto_codec.receive_catalog();
         return responseDTO;
     };
 

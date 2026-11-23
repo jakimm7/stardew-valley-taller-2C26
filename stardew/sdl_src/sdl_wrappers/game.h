@@ -22,6 +22,7 @@
 #include "../renders/map_render.h"
 #include "../renders/ui_renderer.h"
 
+#include "game_cursor.h"
 #include "game_state.h"
 #include "texture_manager.h"
 #include "video_settings.h"
@@ -61,7 +62,7 @@ private:
     ClientReceiver receiver;
     InputHandler input_handler;
     OutputHandler output_handler;
-    SDL_Cursor* my_cursor = nullptr;
+    GameCursor cursor;
 
     SoundPlayer sound_player;
 
@@ -70,7 +71,6 @@ private:
 
 public:
     explicit Game(int id_jugador, ClientProtocol& protocol, const WorldMap& world_map);
-    ~Game();
 
     bool execute();
 };

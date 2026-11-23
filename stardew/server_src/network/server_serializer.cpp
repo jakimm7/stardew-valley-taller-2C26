@@ -147,6 +147,7 @@ Chat_SS::Chat_SS(Protocol& protocol): ServerSerializer(protocol) {
         this->protocol.send_uint16(dto.gold);
         this->protocol.send_string(dto.message);
         this->dto_codec.send_items(dto.items);
+        this->dto_codec.send_catalog(dto.catalog);
     };
 }
 

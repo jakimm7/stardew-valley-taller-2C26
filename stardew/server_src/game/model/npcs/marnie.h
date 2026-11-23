@@ -5,6 +5,7 @@
 #include <optional>
 #include <random>
 #include <string>
+#include <vector>
 
 #include "../animal_farm.h"
 #include "../npc.h"
@@ -27,6 +28,7 @@ protected:
     std::optional<bool> sell_other(Player& player, const std::string& word, int quantity,
                                    std::string& message) override;
     std::string other_catalog() const override;
+    std::vector<CatalogEntryDTO> other_catalog_entries() const override;
 
 public:
     Marnie(uint16_t id, uint16_t x, uint16_t y, const MerchantShop& shop,

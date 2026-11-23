@@ -49,15 +49,6 @@ Game::Game(int id_jugador, ClientProtocol& protocol, const WorldMap& world_map):
     renderers.push_back(&map_render);
     renderers.push_back(&bundles_renderer);
     renderers.push_back(&endgame_renderer);
-
-    SDL_Surface* cursor_surface = IMG_Load(NORMAL_CURSOR_PATH);
-    if (cursor_surface != nullptr) {
-        my_cursor = SDL_CreateColorCursor(cursor_surface, 0, 0);
-        if (my_cursor != nullptr) {
-            SDL_SetCursor(my_cursor);
-        }
-        SDL_FreeSurface(cursor_surface);
-    }
 }
 
 void Game::close_everything() {
@@ -83,6 +74,7 @@ bool Game::execute() {
 
     while (running) {
         input_handler.poll_events();
+        cursor.show_hand(input_handler.is_pointing_at_clickable());
         output_handler.process_messages();
         render_game();
         sound_player.update();
@@ -90,10 +82,4 @@ bool Game::execute() {
 
     close_everything();
     return return_to_lobby;
-}
-
-Game::~Game() {
-    if (my_cursor != nullptr) {
-        SDL_FreeCursor(my_cursor);
-    }
 }

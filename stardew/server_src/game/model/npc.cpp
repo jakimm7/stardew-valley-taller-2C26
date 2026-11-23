@@ -97,7 +97,33 @@ ServerResponseDTO NPC::handle_command(Player& player, const std::string& command
     dto.gold = player.get_gold();
     dto.items = player.get_inventory().to_dto();
     dto.message = message;
+    if (action == "consultar_catalogo")
+        dto.catalog = catalog_entries();
     return dto;
+}
+
+std::vector<CatalogEntryDTO> NPC::catalog_entries() const {
+    std::vector<CatalogEntryDTO> entries;
+    for (const ShopOffer& offer: today_offers)
+        entries.push_back(
+                CatalogEntryDTO{.product = CATALOG_ITEM,
+                                .id = offer.item,
+                                .trade = CATALOG_SELLS,
+                                .price = static_cast<uint16_t>(market.buy_price(offer.price)),
+                                .name = item_name(offer.item)});
+    for (uint16_t item: shop.buys) {
+        std::optional<uint16_t> price =
+                unit_sell_price(Item{.type = item, .quality = QUALITY_BASE, .quantity = 1}, prices);
+        entries.push_back(CatalogEntryDTO{
+                .product = CATALOG_ITEM,
+                .id = item,
+                .trade = CATALOG_BUYS,
+                .price = static_cast<uint16_t>(market.sell_price(price.value_or(0))),
+                .name = item_name(item)});
+    }
+    const std::vector<CatalogEntryDTO> others = other_catalog_entries();
+    entries.insert(entries.end(), others.begin(), others.end());
+    return entries;
 }
 
 std::string NPC::catalog_text() const {
@@ -210,3 +236,5 @@ std::optional<bool> NPC::sell_other(Player&, const std::string&, int, std::strin
 }
 
 std::string NPC::other_catalog() const { return ""; }
+
+std::vector<CatalogEntryDTO> NPC::other_catalog_entries() const { return {}; }

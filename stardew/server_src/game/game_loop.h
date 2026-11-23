@@ -38,6 +38,9 @@ private:
     void send_gift_notices();
     void send_combat_notices();
     void handle_interact(uint16_t player_id, const OperationDTO& dto);
+    void handle_cheat(uint16_t player_id, const OperationDTO& dto);
+    // Premios de un bundle recien completado (son para todos) y aviso si se completo el centro.
+    void send_bundle_rewards();
     void handle_faint(uint16_t player_id);
     void update_game_state(int ticks_to_advance);
     void handle_new_day();

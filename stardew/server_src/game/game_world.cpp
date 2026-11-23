@@ -198,10 +198,13 @@ void GameWorld::take_warp(uint16_t player_id, int previous_tile_x, int previous_
     const int destination = map.zone_index(warp->to_zone);
     if (destination == -1)
         return;
-    const int arrival_x = warp->to_x * TILE_SIZE + (TILE_SIZE - PLAYER_WIDTH) / 2;
-    const int arrival_y = std::max(0, warp->to_y * TILE_SIZE + TILE_SIZE - PLAYER_HEIGHT);
-    change_zone(player_id, static_cast<uint8_t>(destination), static_cast<uint16_t>(arrival_x),
-                static_cast<uint16_t>(arrival_y));
+    change_zone_to_tile(player_id, static_cast<uint8_t>(destination), warp->to_x, warp->to_y);
+}
+
+void GameWorld::change_zone_to_tile(uint16_t player_id, uint8_t zone, int tile_x, int tile_y) {
+    const int x = tile_x * TILE_SIZE + (TILE_SIZE - PLAYER_WIDTH) / 2;
+    const int y = std::max(0, tile_y * TILE_SIZE + TILE_SIZE - PLAYER_HEIGHT);
+    change_zone(player_id, zone, static_cast<uint16_t>(x), static_cast<uint16_t>(y));
 }
 
 bool GameWorld::apply_cheat(uint16_t player_id, const OperationDTO& dto) {
@@ -223,6 +226,8 @@ bool GameWorld::apply_cheat(uint16_t player_id, const OperationDTO& dto) {
             return cheat_complete_bundle(dto.sub_action);
         case COMPLETE_ALL_BUNDLES:
             return cheat_complete_all_bundles();
+        case COMPLETE_DUNGEON_LVL:
+            return cheat_next_mine_level(player_id);
         case CARE_ALL_CROPS:
             return farm.water_all();
         case CARE_ALL_ANIMALS:
@@ -247,6 +252,23 @@ bool GameWorld::cheat_complete_all_bundles() {
     if (!community_center.force_complete_all(context))
         return false;
     deliver_bundle_rewards(context);
+    return true;
+}
+
+bool GameWorld::cheat_next_mine_level(uint16_t player_id) {
+    const std::vector<uint8_t>& levels = zones.get_mine_levels();
+    const auto current = std::find(levels.begin(), levels.end(), players.at(player_id).get_zone());
+    if (current == levels.end() || std::next(current) == levels.end())
+        return false;
+    const uint8_t next = *std::next(current);
+    const std::vector<Warp>& warps = map.get_zone(*current).get_warps();
+    const auto stairs = std::find_if(warps.begin(), warps.end(), [this, next](const Warp& warp) {
+        return map.zone_index(warp.to_zone) == next;
+    });
+    const Zone& level = map.get_zone(next);
+    const bool has_stairs = stairs != warps.end();
+    change_zone_to_tile(player_id, next, has_stairs ? stairs->to_x : level.get_spawn_x(),
+                        has_stairs ? stairs->to_y : level.get_spawn_y());
     return true;
 }
 
