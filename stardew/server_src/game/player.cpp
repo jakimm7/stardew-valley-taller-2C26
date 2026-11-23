@@ -73,7 +73,9 @@ bool Player::spend_gold(uint16_t amount) {
     return true;
 }
 
-void Player::remove_gold(uint16_t amount) { this->gold = amount >= this->gold ? 0 : this->gold - amount; }
+void Player::remove_gold(uint16_t amount) {
+    this->gold = amount >= this->gold ? 0 : this->gold - amount;
+}
 
 void Player::set_hp(uint16_t value) { this->hp = value; }
 
@@ -88,7 +90,6 @@ std::optional<Item> Player::get_item(size_t slot) const {
 }
 
 bool Player::remove_item(size_t slot, uint8_t quantity) { return inventory.remove(slot, quantity); }
-
 
 
 bool Player::add_item(size_t slot, uint8_t quality, uint8_t quantity) {
@@ -151,16 +152,25 @@ void Player::move(uint8_t new_direction, uint16_t step, uint8_t exhausted_percen
     int x = pos_x;
     int y = pos_y;
     switch (direction) {
-        case UP: y -= step; break;
-        case DOWN: y += step; break;
-        case RIGHT: x += step; break;
-        case LEFT: x -= step; break;
-        default: break;
+        case UP:
+            y -= step;
+            break;
+        case DOWN:
+            y += step;
+            break;
+        case RIGHT:
+            x += step;
+            break;
+        case LEFT:
+            x -= step;
+            break;
+        default:
+            break;
     }
 
     // El mapa arranca en (0,0), entonces un paso que se pasa del borde te deja justo en el borde.
     // EL borde de abajo y el de la derecha los resulve clamp_position.
-    pos_x = static_cast<uint16_t>(std::max(x,0));
+    pos_x = static_cast<uint16_t>(std::max(x, 0));
     pos_y = static_cast<uint16_t>(std::max(y, 0));
 }
 

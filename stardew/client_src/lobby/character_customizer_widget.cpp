@@ -8,42 +8,42 @@
 #include <QHBoxLayout>
 #include <QPushButton>
 
-#include "SkinRender.h"
 #include "lobby_theme.h"
 #include "skin_catalog.h"
+#include "skin_render.h"
 
 using namespace Protocol_constants;
 using namespace SkinCatalog;
 
 namespace {
-    struct LayerMeta {
-        uint8_t layer_id;
-        const char* label;
-        uint16_t max_options;
-    };
+struct LayerMeta {
+    uint8_t layer_id;
+    const char* label;
+    uint16_t max_options;
+};
 
-    constexpr std::array<LayerMeta, SKIN_LAYER_COUNT> LAYER_CONFIG = {{
-        {LAYER_BODY,      "Cuerpo",    static_cast<uint16_t>(BODIES.size())},
-        {LAYER_PANTS,     "Pantalón",  static_cast<uint16_t>(PANTS.size())},
-        {LAYER_SHIRT,     "Remera",    static_cast<uint16_t>(SHIRTS.size())},
+constexpr std::array<LayerMeta, SKIN_LAYER_COUNT> LAYER_CONFIG = {{
+        {LAYER_BODY, "Cuerpo", static_cast<uint16_t>(BODIES.size())},
+        {LAYER_PANTS, "Pantalón", static_cast<uint16_t>(PANTS.size())},
+        {LAYER_SHIRT, "Remera", static_cast<uint16_t>(SHIRTS.size())},
         {LAYER_ACCESSORY, "Accesorio", static_cast<uint16_t>(ACCESSORIES.size() + 1)},
-        {LAYER_HAIR,      "Peinado",   static_cast<uint16_t>(HAIRS.size())},
-        {LAYER_HAT,       "Sombrero",  static_cast<uint16_t>(HATS.size() + 1)},
-    }};
+        {LAYER_HAIR, "Peinado", static_cast<uint16_t>(HAIRS.size())},
+        {LAYER_HAT, "Sombrero", static_cast<uint16_t>(HATS.size() + 1)},
+}};
 
-    QString formatLayerValue(uint8_t layer_id, uint16_t val) {
-        if (layer_id == LAYER_BODY && val < BODIES.size()) {
-            return BODIES[val].female ? "Mujer" : "Hombre";
-        }
-        if ((layer_id == LAYER_ACCESSORY || layer_id == LAYER_HAT) && val == 0) {
-            return "Nada";
-        }
-        return QString::number(val);
+QString formatLayerValue(uint8_t layer_id, uint16_t val) {
+    if (layer_id == LAYER_BODY && val < BODIES.size()) {
+        return BODIES[val].female ? "Mujer" : "Hombre";
     }
+    if ((layer_id == LAYER_ACCESSORY || layer_id == LAYER_HAT) && val == 0) {
+        return "Nada";
+    }
+    return QString::number(val);
 }
+}  // namespace
 
-CharacterCustomizerWidget::CharacterCustomizerWidget(QWidget* parent)
-    : QGroupBox(parent) {  // el titulo lo pone el lobby como imagen
+CharacterCustomizerWidget::CharacterCustomizerWidget(QWidget* parent):
+        QGroupBox(parent) {  // el titulo lo pone el lobby como imagen
     auto custom_layout = new QHBoxLayout(this);
 
     lbl_skin_preview = new QLabel();
@@ -80,16 +80,16 @@ CharacterCustomizerWidget::CharacterCustomizerWidget(QWidget* parent)
         connect(btn_prev, &QPushButton::clicked, this, [this, i, layer_id]() {
             const uint16_t max_opt = LAYER_CONFIG[i].max_options;
             current_custo_ids[layer_id] =
-                (current_custo_ids[layer_id] == 0)
-                    ? static_cast<uint16_t>(max_opt - 1)
-                    : static_cast<uint16_t>(current_custo_ids[layer_id] - 1);
+                    (current_custo_ids[layer_id] == 0) ?
+                            static_cast<uint16_t>(max_opt - 1) :
+                            static_cast<uint16_t>(current_custo_ids[layer_id] - 1);
             updatePreview();
         });
 
         connect(btn_next, &QPushButton::clicked, this, [this, i, layer_id]() {
             const uint16_t max_opt = LAYER_CONFIG[i].max_options;
             current_custo_ids[layer_id] =
-                static_cast<uint16_t>((current_custo_ids[layer_id] + 1) % max_opt);
+                    static_cast<uint16_t>((current_custo_ids[layer_id] + 1) % max_opt);
             updatePreview();
         });
     }
@@ -105,7 +105,7 @@ void CharacterCustomizerWidget::reset() {
 std::vector<SkinLayerDTO> CharacterCustomizerWidget::buildSelectedSkin() const {
     std::vector<SkinLayerDTO> skin;
     skin.reserve(SKIN_LAYER_COUNT);
-    for (const auto& meta : LAYER_CONFIG) {
+    for (const auto& meta: LAYER_CONFIG) {
         skin.push_back({meta.layer_id, current_custo_ids[meta.layer_id]});
     }
     return skin;
@@ -120,6 +120,7 @@ void CharacterCustomizerWidget::updatePreview() {
     }
     if (lbl_skin_preview) {
         lbl_skin_preview->setPixmap(SkinRender::render(current_custo_ids)
-        .scaled(lbl_skin_preview->size() - QSize(12, 12), Qt::KeepAspectRatio, Qt::FastTransformation));
+                                            .scaled(lbl_skin_preview->size() - QSize(12, 12),
+                                                    Qt::KeepAspectRatio, Qt::FastTransformation));
     }
 }

@@ -153,8 +153,8 @@ void CameraRenderer::draw_tile(uint16_t tile_id, const SDL2pp::Rect& destination
         renderer.FillRect(destination);
         return;
     }
-    auto texture =
-            texture_manager.get_recolored_texture("assets/img/" + tile->sprite.sheet, tile->recolor);
+    auto texture = texture_manager.get_recolored_texture("assets/img/" + tile->sprite.sheet,
+                                                         tile->recolor);
     texture->SetColorMod(255, 255, 255);
     renderer.Copy(*texture,
                   SDL2pp::Rect(tile->sprite.x, tile->sprite.y, tile->sprite.w, tile->sprite.h),
@@ -285,10 +285,10 @@ SDL2pp::Rect CameraRenderer::map_entity_area(const EntityPlacement& entity) cons
     const int width = std::max(foot_width, sprite.w * TILE_SIZE / 16);
     const int height = std::max(foot_height, sprite.h * TILE_SIZE / 16);
     return SDL2pp::Rect(entity.x * TILE_SIZE + (foot_width - width) / 2,
-        entity.y * TILE_SIZE + foot_height - height, width, height);
+                        entity.y * TILE_SIZE + foot_height - height, width, height);
 }
 
-void CameraRenderer::render_map_entity(const EntityPlacement &entity, const SDL2pp::Rect &camera) {
+void CameraRenderer::render_map_entity(const EntityPlacement& entity, const SDL2pp::Rect& camera) {
     if (entity.type.rfind("npc_", 0) == 0 || entity.type.rfind(MAP_TRAP_PREFIX, 0) == 0)
         return;
     const EntityDef* definition = catalog.find_entity(entity.type);
@@ -297,7 +297,8 @@ void CameraRenderer::render_map_entity(const EntityPlacement &entity, const SDL2
     }
     const SDL2pp::Rect area = map_entity_area(entity);
     const SDL2pp::Rect destination(area.x - camera.x, area.y - camera.y, area.w, area.h);
-    if (destination.x + destination.w <= 0 || destination.y + destination.h <= 0 || destination.x >= camera.w || destination.y >= camera.h) {
+    if (destination.x + destination.w <= 0 || destination.y + destination.h <= 0 ||
+        destination.x >= camera.w || destination.y >= camera.h) {
         return;
     }
     if (definition->sprite.sheet.empty()) {
@@ -352,10 +353,9 @@ void CameraRenderer::render_entities_in_front(const Zone& zone,
         const SDL2pp::Rect area = map_entity_area(placed);
 
         for (const auto& [id, character]: entities) {
-            const bool is_character = character.type == ENTITY_TYPE_PLAYER ||
-                                      character.type == ENTITY_TYPE_NPC ||
-                                      character.type == ENTITY_TYPE_MONSTER ||
-                                      character.type == ENTITY_TYPE_ANIMAL;
+            const bool is_character =
+                    character.type == ENTITY_TYPE_PLAYER || character.type == ENTITY_TYPE_NPC ||
+                    character.type == ENTITY_TYPE_MONSTER || character.type == ENTITY_TYPE_ANIMAL;
             if (!is_character)
                 continue;
             // Con la misma caja de pies con la que choca en el servidor: pegado a una pared, el
@@ -811,7 +811,7 @@ void CameraRenderer::render() {
 
     if (zone)
         render_map(*zone, camera);
-    
+
     for (const auto& [id, entity]: entities)
         if (entity.type == ENTITY_TYPE_SOIL)
             render_soil(entity, camera);

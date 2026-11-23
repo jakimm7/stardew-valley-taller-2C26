@@ -162,7 +162,8 @@ Cheats_CS::Cheats_CS(Protocol& protocol): ClientSerializer(protocol) {
         this->protocol.send_uint8(operation_dto.sub_action);
     };
 
-    for (uint8_t action: {COMPLETE_ALL_BUNDLES, COMPLETE_DUNGEON_LVL, CARE_ALL_CROPS, CARE_ALL_ANIMALS}) {
+    for (uint8_t action:
+         {COMPLETE_ALL_BUNDLES, COMPLETE_DUNGEON_LVL, CARE_ALL_CROPS, CARE_ALL_ANIMALS}) {
         actionDispatcher[action] = [this](const OperationDTO&) {};
     }
 }

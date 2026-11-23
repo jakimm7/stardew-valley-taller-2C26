@@ -1,8 +1,7 @@
-#include <exception>
-#include <utility>
-
 #include <QApplication>
 #include <QMessageBox>
+#include <exception>
+#include <utility>
 
 #include "editor_window.h"
 

@@ -1,3 +1,5 @@
+#include "../server_src/game/model/house.h"
+
 #include <gtest/gtest.h>
 
 #include "../common_src/map_constants.h"
@@ -5,7 +7,6 @@
 #include "../server_src/game/game_saver.h"
 #include "../server_src/game/model/decorations.h"
 #include "../server_src/game/model/furniture/bed.h"
-#include "../server_src/game/model/house.h"
 #include "../server_src/game/player.h"
 
 using namespace Protocol_constants;

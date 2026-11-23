@@ -10,7 +10,8 @@ const std::string NAME = "Cultivos";
 const std::string SEEDS_REWARD = " semillas de cada cultivo";
 }  // namespace
 
-CropBundle::CropBundle(std::vector<ItemRequirement> req, std::vector<uint16_t> seed_types, uint8_t seeds):
+CropBundle::CropBundle(std::vector<ItemRequirement> req, std::vector<uint16_t> seed_types,
+                       uint8_t seeds):
         ItemBundle(req), reward_seed_types(seed_types), reward_seeds(seeds) {}
 
 void CropBundle::give_reward(RewardContext& context) {

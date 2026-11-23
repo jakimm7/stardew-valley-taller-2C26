@@ -8,7 +8,7 @@
 #include <SDL2/SDL_image.h>  // Si no lo pongo no me corre las flags
 #include <SDL2pp/SDL2pp.hh>
 
-#include "../../client_src/chat/chatParser.h"
+#include "../../client_src/chat/chat_parser.h"
 #include "../../common_src/map_constants.h"
 #include "../../common_src/protocol_constants.h"
 #include "../sdl_constants.h"
@@ -58,7 +58,7 @@ void InputHandler::send_chat_message() {
     }
 
     const auto merchant = game_state.get_merchant_dialog();
-    const auto operation = chatParser::parse(
+    const auto operation = ChatParser::parse(
             chat_text, merchant ? std::optional<uint16_t>(merchant->id) : std::nullopt);
     if (operation)
         outgoing.push(*operation);
@@ -340,7 +340,7 @@ void InputHandler::handle_clicking_npc(const SDL_Event& event) {
                     open_chat(command.substr(0, first_param));
                     return;
                 }
-                const auto operation = chatParser::parse(command, merchant->id);
+                const auto operation = ChatParser::parse(command, merchant->id);
                 if (operation)
                     outgoing.push(*operation);
                 return;
@@ -636,7 +636,7 @@ void InputHandler::place_selected_furniture_item(int world_x, int world_y) {
     if (slot >= inventory.size() || inventory[slot].quantity == 0)
         return;
     const uint16_t item = inventory[slot].item_id;
-    if (item < ITEM_TABLE || item > ITEM_RUG)
+    if (item < ITEM_TABLE || item > ITEM_ARMCHAIR)
         return;
     outgoing.push(OperationDTO{.domain = INTERACT,
                                .action = INVENTORY,

@@ -33,8 +33,7 @@ TEST(MapBackdrop, ElFondoYLaPuertaSeGuardanYSeCargan) {
 
 TEST(MapBackdrop, UnMapaSinFondoNiPuertaSigueIgual) {
     const auto path = std::filesystem::temp_directory_path() / "map_backdrop_test_vacio.toml";
-    WorldMapIO::save(path.string(),
-                     one_zone_world(Zone("house", ZoneKind::Interior, 16, 12, 10)));
+    WorldMapIO::save(path.string(), one_zone_world(Zone("house", ZoneKind::Interior, 16, 12, 10)));
 
     const WorldMap loaded = WorldMapIO::load(path.string());
     std::filesystem::remove(path);

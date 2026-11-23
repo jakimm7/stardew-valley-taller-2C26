@@ -2,53 +2,55 @@
 // Created by lorenzopuchetta on 31/10/26.
 //
 
-#include "SkinRender.h"
+#include "skin_render.h"
 
 #include <QMap>
 #include <QPainter>
 #include <QStringList>
 #include <algorithm>
+
 #include "skin_catalog.h"
 
 using namespace Protocol_constants;
 using namespace SkinCatalog;
 
 namespace {
-    QPixmap recolorSleeves(const QPixmap& arms, const QImage& shirts, int sx, int sy) {
-        QRgb from[3];
-        QRgb to[3];
-        for (int k = 0; k < 3; ++k) {
-            from[k] = qRgb(SLEEVE_COLORS[k][0], SLEEVE_COLORS[k][1], SLEEVE_COLORS[k][2]);
-            to[k] = shirts.pixel(sx, sy + SLEEVE_FIRST_ROW + k);
-        }
+QPixmap recolorSleeves(const QPixmap& arms, const QImage& shirts, int sx, int sy) {
+    QRgb from[3];
+    QRgb to[3];
+    for (int k = 0; k < 3; ++k) {
+        from[k] = qRgb(SLEEVE_COLORS[k][0], SLEEVE_COLORS[k][1], SLEEVE_COLORS[k][2]);
+        to[k] = shirts.pixel(sx, sy + SLEEVE_FIRST_ROW + k);
+    }
 
-        QImage img = arms.toImage().convertToFormat(QImage::Format_ARGB32);
-        for (int y = 0; y < img.height(); ++y) {
-            for (int x = 0; x < img.width(); ++x) {
-                const QRgb px = img.pixel(x, y);
-                if (qAlpha(px) == 0) continue;
-                for (int k = 0; k < 3; ++k) {
-                    if (qRgb(qRed(px), qGreen(px), qBlue(px)) == from[k]) {
-                        img.setPixel(x, y, qRgba(qRed(to[k]), qGreen(to[k]), qBlue(to[k]), qAlpha(px)));
-                        break;
-                    }
+    QImage img = arms.toImage().convertToFormat(QImage::Format_ARGB32);
+    for (int y = 0; y < img.height(); ++y) {
+        for (int x = 0; x < img.width(); ++x) {
+            const QRgb px = img.pixel(x, y);
+            if (qAlpha(px) == 0)
+                continue;
+            for (int k = 0; k < 3; ++k) {
+                if (qRgb(qRed(px), qGreen(px), qBlue(px)) == from[k]) {
+                    img.setPixel(x, y, qRgba(qRed(to[k]), qGreen(to[k]), qBlue(to[k]), qAlpha(px)));
+                    break;
                 }
             }
         }
-        return QPixmap::fromImage(img);
     }
-
-    QPixmap tinted(const QPixmap& src, const uint8_t rgb[3]) {
-        QImage img = src.toImage().convertToFormat(QImage::Format_ARGB32_Premultiplied);
-        QPainter p(&img);
-        p.setCompositionMode(QPainter::CompositionMode_Multiply);
-        p.fillRect(img.rect(), QColor(rgb[0], rgb[1], rgb[2]));
-        p.setCompositionMode(QPainter::CompositionMode_DestinationIn);
-        p.drawPixmap(0, 0, src);
-        p.end();
-        return QPixmap::fromImage(img);
-    }
+    return QPixmap::fromImage(img);
 }
+
+QPixmap tinted(const QPixmap& src, const uint8_t rgb[3]) {
+    QImage img = src.toImage().convertToFormat(QImage::Format_ARGB32_Premultiplied);
+    QPainter p(&img);
+    p.setCompositionMode(QPainter::CompositionMode_Multiply);
+    p.fillRect(img.rect(), QColor(rgb[0], rgb[1], rgb[2]));
+    p.setCompositionMode(QPainter::CompositionMode_DestinationIn);
+    p.drawPixmap(0, 0, src);
+    p.end();
+    return QPixmap::fromImage(img);
+}
+}  // namespace
 
 QPixmap& SkinRender::getSheet(const QString& filename) {
     static QMap<QString, QPixmap> cache;
@@ -57,15 +59,13 @@ QPixmap& SkinRender::getSheet(const QString& filename) {
         return it.value();
     };
 
-    const QStringList base_paths = {
-        "assets/img/Characters/StardewValley/",
-        "../assets/img/Characters/StardewValley/",
-        "../../assets/img/Characters/StardewValley/",
-        "/stardew/assets/img/Characters/StardewValley/"
-    };
+    const QStringList base_paths = {"assets/img/Characters/StardewValley/",
+                                    "../assets/img/Characters/StardewValley/",
+                                    "../../assets/img/Characters/StardewValley/",
+                                    "/stardew/assets/img/Characters/StardewValley/"};
 
     QPixmap loaded;
-    for (const QString& base : base_paths) {
+    for (const QString& base: base_paths) {
         if (loaded.load(base + filename)) {
             break;
         }
@@ -75,7 +75,7 @@ QPixmap& SkinRender::getSheet(const QString& filename) {
 
 QPixmap SkinRender::render(const std::vector<SkinLayerDTO>& skin) {
     LayerArray ids{};
-    for (const auto& layer : skin) {
+    for (const auto& layer: skin) {
         if (layer.layer_id < SKIN_LAYER_COUNT) {
             ids[layer.layer_id] = layer.custo_id;
         }
@@ -106,7 +106,8 @@ QPixmap SkinRender::render(const LayerArray& ids) {
     const int sy = (shirt_idx / SHIRT_COLS) * SHIRT_BLOCK_H;
 
     // 1. Cuerpo (con la cara)
-    if (!base_sheet.isNull() && body.x + 16 <= base_sheet.width() && body.y + 32 <= base_sheet.height()) {
+    if (!base_sheet.isNull() && body.x + 16 <= base_sheet.width() &&
+        body.y + 32 <= base_sheet.height()) {
         painter.drawPixmap(OX, OY, base_sheet.copy(body.x, body.y, 16, 32));
     }
 
@@ -171,12 +172,10 @@ QPixmap SkinRender::render(const LayerArray& ids) {
         const int ty = (hat_idx / HAT_COLS) * HAT_BLOCK_H;
 
         if (tx + 20 <= hat_sheet.width() && ty + 20 <= hat_sheet.height()) {
-            painter.drawPixmap(OX + HAT_X, OY + HAT_Y + dy,
-                               hat_sheet.copy(tx, ty, 20, 20));
+            painter.drawPixmap(OX + HAT_X, OY + HAT_Y + dy, hat_sheet.copy(tx, ty, 20, 20));
         }
     }
 
     painter.end();
     return canvas.scaled(100, 180, Qt::KeepAspectRatio, Qt::FastTransformation);
-
 }

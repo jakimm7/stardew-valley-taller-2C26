@@ -9,10 +9,11 @@
 using namespace Protocol_constants;
 using namespace MapConstants;
 namespace {
-    constexpr std::array<uint16_t, 3> TILLABLE_GROUND = {1, 2, 3};
+constexpr std::array<uint16_t, 3> TILLABLE_GROUND = {1, 2, 3};
 }
 
-Farm::Farm(const GameConfig& config, uint8_t zone, const Zone& land): config(config), zone(zone), land(land) {}
+Farm::Farm(const GameConfig& config, uint8_t zone, const Zone& land):
+        config(config), zone(zone), land(land) {}
 
 std::optional<std::pair<uint16_t, uint16_t>> Farm::tile_in_front(
         const Player& player, ServerResponseDTO& response) const {
@@ -31,9 +32,11 @@ std::optional<std::pair<uint16_t, uint16_t>> Farm::tile_in_front(
 }
 
 bool Farm::can_till(int tile_x, int tile_y) const {
-    if (!land.is_walkable(tile_x, tile_y) || land.object_at(tile_x, tile_y) != 0) return false;
+    if (!land.is_walkable(tile_x, tile_y) || land.object_at(tile_x, tile_y) != 0)
+        return false;
     const uint16_t ground = land.ground_at(tile_x, tile_y);
-    if (std::find(TILLABLE_GROUND.begin(), TILLABLE_GROUND.end(), ground) == TILLABLE_GROUND.end()) return false;
+    if (std::find(TILLABLE_GROUND.begin(), TILLABLE_GROUND.end(), ground) == TILLABLE_GROUND.end())
+        return false;
     const auto& entities = land.get_entities();
     return std::none_of(entities.begin(), entities.end(), [&](const EntityPlacement& e) {
         return tile_x >= e.x && tile_x < e.x + e.w && tile_y >= e.y && tile_y < e.y + e.h;

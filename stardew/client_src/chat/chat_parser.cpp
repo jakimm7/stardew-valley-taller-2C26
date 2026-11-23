@@ -1,4 +1,4 @@
-#include "chatParser.h"
+#include "chat_parser.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -9,7 +9,8 @@
 
 using namespace Protocol_constants;
 
-std::optional<OperationDTO> chatParser::parse(const std::string& raw_line, std::optional<uint16_t> active_merchant_id) {
+std::optional<OperationDTO> ChatParser::parse(const std::string& raw_line,
+                                              std::optional<uint16_t> active_merchant_id) {
     if (raw_line.empty()) {
         return std::nullopt;
     }
@@ -20,12 +21,10 @@ std::optional<OperationDTO> chatParser::parse(const std::string& raw_line, std::
         }
 
         if (active_merchant_id.has_value()) {
-            return OperationDTO{
-                .domain = CHAT,
-                .action = MERCHANT_CHAT,
-                .target_id = active_merchant_id.value(),
-                .message = std::move(content)
-            };
+            return OperationDTO{.domain = CHAT,
+                                .action = MERCHANT_CHAT,
+                                .target_id = active_merchant_id.value(),
+                                .message = std::move(content)};
         }
 
         return parse_cheat(content);
@@ -45,24 +44,22 @@ std::optional<OperationDTO> chatParser::parse(const std::string& raw_line, std::
 
         std::string msg = raw_line.substr(msg_start);
         return OperationDTO{
-            .domain = CHAT,
-            .action = PLAYER_CHAT,
-            .sub_action = PRIVATE_CHAT,
-            .player_name = std::move(target_name),
-            .message = std::move(msg),
+                .domain = CHAT,
+                .action = PLAYER_CHAT,
+                .sub_action = PRIVATE_CHAT,
+                .player_name = std::move(target_name),
+                .message = std::move(msg),
         };
     }
-    return OperationDTO{
-        .domain = CHAT,
-        .action = PLAYER_CHAT,
-        .sub_action = PUBLIC_CHAT,
-        .target_id = NONE_ID,
-        .message = raw_line
-    };
+    return OperationDTO{.domain = CHAT,
+                        .action = PLAYER_CHAT,
+                        .sub_action = PUBLIC_CHAT,
+                        .target_id = NONE_ID,
+                        .message = raw_line};
 }
 
 // /vida N, /energia N, /oro N (negativo quita), /bundle N, /bundles, /nivel, /cultivos, /animales
-std::optional<OperationDTO> chatParser::parse_cheat(const std::string& command) {
+std::optional<OperationDTO> ChatParser::parse_cheat(const std::string& command) {
     static const std::map<std::string, uint8_t> without_amount = {
             {"bundles", COMPLETE_ALL_BUNDLES},
             {"nivel", COMPLETE_DUNGEON_LVL},

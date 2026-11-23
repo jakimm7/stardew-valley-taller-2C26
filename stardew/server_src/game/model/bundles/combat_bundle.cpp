@@ -34,7 +34,8 @@ bool CombatBundle::conditions_met() const {
                        [](const auto& condition) { return condition->is_complete(); });
 }
 
-std::optional<std::string> CombatBundle::with_ready_notice(std::optional<std::string> notice) const {
+std::optional<std::string> CombatBundle::with_ready_notice(
+        std::optional<std::string> notice) const {
     if (notice && conditions_met())
         *notice += ". Set de pelea listo para reclamar en el centro comunitario";
     return notice;
@@ -119,7 +120,6 @@ void CombatBundle::restore(const std::vector<uint32_t>& progress) {
     claimed = progress[0] == BUNDLE_COMPLETED;
     const size_t count = std::min(progress.size() - 1, conditions.size());
     for (size_t i = 0; i < count; i++) conditions[i]->restore(progress[i + 1] == BUNDLE_COMPLETED);
-    started = claimed ||
-              (progress.size() > conditions.size() + 1 &&
-               progress[conditions.size() + 1] == BUNDLE_COMPLETED);
+    started = claimed || (progress.size() > conditions.size() + 1 &&
+                          progress[conditions.size() + 1] == BUNDLE_COMPLETED);
 }

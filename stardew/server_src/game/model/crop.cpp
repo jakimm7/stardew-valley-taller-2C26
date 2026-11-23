@@ -52,9 +52,9 @@ bool Crop::is_mature() const { return days_grown >= days_to_mature; }
 uint8_t Crop::growth_state() const {
     if (withered) {
         return CROP_STATE_WITHERED;
-    } else if (days_grown < sprout_days){
+    } else if (days_grown < sprout_days) {
         return CROP_STATE_SPROUT;
-    } else if (days_grown < days_to_mature){
+    } else if (days_grown < days_to_mature) {
         return CROP_STATE_GROWING;
     } else {
         return CROP_STATE_MATURE;

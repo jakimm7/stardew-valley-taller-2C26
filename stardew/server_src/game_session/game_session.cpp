@@ -4,8 +4,8 @@
 using namespace Protocol_constants;
 
 GameSession::GameSession(uint16_t game_id, const std::string& name, uint8_t map_id,
-                         const ServerMap& map, const std::string& join_code,
-                         bool multiplayer, const GameConfig& cfg):
+                         const ServerMap& map, const std::string& join_code, bool multiplayer,
+                         const GameConfig& cfg):
         game_id(game_id),
         name(name),
         map_id(map_id),
@@ -33,8 +33,8 @@ size_t GameSession::connected_count() const {
     return count;
 }
 
-JoinResult GameSession::add_player(const std::string& player_name, std::vector<SkinLayerDTO> skin, uint8_t action,
-                                   Queue<ServerResponseDTO>& outgoing) {
+JoinResult GameSession::add_player(const std::string& player_name, std::vector<SkinLayerDTO> skin,
+                                   uint8_t action, Queue<ServerResponseDTO>& outgoing) {
     std::lock_guard<std::mutex> lock(mutex);
     if (connected_count() >= max_players)
         return JoinResult{false, 0, "La partida esta llena"};
@@ -144,8 +144,7 @@ SaveHeader GameSession::get_header() {
 std::map<std::string, std::vector<SkinLayerDTO>> GameSession::get_member_skins() {
     std::lock_guard<std::mutex> lock(mutex);
     std::map<std::string, std::vector<SkinLayerDTO>> skins;
-    for (const auto& [player_name, member]: members)
-        skins[player_name] = member.skin;
+    for (const auto& [player_name, member]: members) skins[player_name] = member.skin;
     return skins;
 }
 

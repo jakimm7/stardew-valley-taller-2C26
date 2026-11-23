@@ -35,7 +35,8 @@ std::vector<EntityDTO> FarmLand::to_entity_dtos(uint16_t minute) const {
         if (crop) {
             ent.kind = static_cast<uint8_t>(crop->seed_type());
             ent.state = crop->growth_state();
-            // "regado" = sigue creciendo y no pide agua en esta ventana (el cliente muestra el aviso)
+            // "regado" = sigue creciendo y no pide agua en esta ventana (el cliente muestra el
+            // aviso)
             ent.watered = !crop->is_mature() && !crop->is_withered() && !crop->needs_water(minute);
         } else {
             ent.kind = ITEM_NONE;

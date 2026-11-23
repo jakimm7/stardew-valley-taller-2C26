@@ -7,8 +7,7 @@
 #include "../../common_src/connection_closed.h"
 #include "../../common_src/protocol_error.h"
 
-ClientReceiver::ClientReceiver(ClientProtocol& protocol_client,
-                               Queue<ServerResponseDTO>& incoming):
+ClientReceiver::ClientReceiver(ClientProtocol& protocol_client, Queue<ServerResponseDTO>& incoming):
         incoming(incoming), protocol_client(protocol_client) {}
 
 void ClientReceiver::run() {

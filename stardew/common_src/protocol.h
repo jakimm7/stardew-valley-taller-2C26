@@ -24,7 +24,7 @@ public:
     void send_uint32(const uint32_t& value);
     void send_long_string(const std::string& str);
 
-    void flush(); // manda el msj armado de una
+    void flush();  // manda el msj armado de una
     void discard_pending();
 
     uint8_t receive_uint8();

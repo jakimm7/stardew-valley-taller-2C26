@@ -210,7 +210,7 @@ std::vector<GameInfoDTO> DtoCodec::receive_games() {
     return games;
 }
 
-void DtoCodec::send_locations(const std::vector<PlayerLocationDTO> &locations) {
+void DtoCodec::send_locations(const std::vector<PlayerLocationDTO>& locations) {
     protocol.send_uint16(static_cast<uint16_t>(locations.size()));
     for (const auto& location: locations) {
         protocol.send_uint16(location.player_id);

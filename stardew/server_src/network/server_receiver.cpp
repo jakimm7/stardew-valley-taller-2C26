@@ -8,17 +8,14 @@
 
 ServerReceiver::ServerReceiver(ServerProtocol& protocol, GamesManager& games,
                                Queue<ServerResponseDTO>& outgoing, uint16_t client_id):
-        protocol(protocol),
-        outgoing(outgoing),
-        handler(games, outgoing),
-        client_id(client_id) {}
+        protocol(protocol), outgoing(outgoing), handler(games, outgoing), client_id(client_id) {}
 
 void ServerReceiver::run() {
     try {
         while (should_keep_running() && handler.handle(protocol.receive_operation())) {}
     } catch (const ConnectionClosed&) {
         // El cliente se fue (o cerramos nosotros): salida normal.
-    } catch (const ClosedQueue&){
+    } catch (const ClosedQueue&) {
         // Desconexión por mala conectividad
     } catch (const ProtocolError& e) {
         std::cerr << "Cliente " << client_id << " desconectado: " << e.what() << "\n";

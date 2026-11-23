@@ -210,6 +210,9 @@ constexpr uint16_t ITEM_CHAIR = 51;
 constexpr uint16_t ITEM_LAMP = 52;
 constexpr uint16_t ITEM_PLANT = 53;
 constexpr uint16_t ITEM_RUG = 54;
+constexpr uint16_t ITEM_SOFA = 55;
+constexpr uint16_t ITEM_BOOKSHELF = 56;
+constexpr uint16_t ITEM_ARMCHAIR = 57;
 
 // Calidades de items
 constexpr uint8_t QUALITY_BASE = 0;

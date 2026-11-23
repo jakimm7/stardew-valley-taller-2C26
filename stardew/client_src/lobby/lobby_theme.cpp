@@ -44,8 +44,8 @@ QString LobbyTheme::style_sheet() {
 
         QGroupBox { border: 3px solid %5; border-radius: 4px; padding: 8px; background: %7; }
     )")
-            .arg(QString(UI_DIR), QString(BUTTON_TEXT), QString(TEXT), QString(FIELD), QString(FRAME),
-                 QString(HIGHLIGHT), QString(PARCHMENT));
+            .arg(QString(UI_DIR), QString(BUTTON_TEXT), QString(TEXT), QString(FIELD),
+                 QString(FRAME), QString(HIGHLIGHT), QString(PARCHMENT));
 }
 
 

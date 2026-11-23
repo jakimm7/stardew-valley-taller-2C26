@@ -24,8 +24,8 @@ private:
     uint8_t waterings_today;      // en cuantas ventanas de hoy lo regaron
     int8_t last_watered_window;   // ultima ventana de hoy en la que lo regaron (-1: ninguna)
     // Para la calidad al cosechar:
-    uint32_t water_delay_total;     // suma de los retrasos del riego (min) de los dias que pidio agua
-    uint16_t days_needing_water;    // cuantos dias pidio agua (para sacar el promedio)
+    uint32_t water_delay_total;   // suma de los retrasos del riego (min) de los dias que pidio agua
+    uint16_t days_needing_water;  // cuantos dias pidio agua (para sacar el promedio)
     uint16_t days_waiting_harvest;  // dias que empezaron con el cultivo ya maduro
 
     Crop(uint16_t seed, uint16_t harvest, uint16_t days_to_mature, const CropWatering& watering,
@@ -65,8 +65,7 @@ public:
 
     // Calidad (QUALITY_BASE..QUALITY_PERFECT) si se cosecha ahora, a `minute` minutos del dia:
     // depende de que tan rapido lo regaron, que tan rapido se cosecha y de la suerte.
-    uint8_t harvest_quality(uint16_t minute, const CropQualityConfig& cfg,
-                            std::mt19937& rng) const;
+    uint8_t harvest_quality(uint16_t minute, const CropQualityConfig& cfg, std::mt19937& rng) const;
 
     // Al empezar un dia: si recibio los riegos de ayer (salvo los que puede saltear) crece un
     // dia; si no, no crece y suma un dia seco, y despues de `dry_days_to_wither` seguidos se

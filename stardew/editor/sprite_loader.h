@@ -5,11 +5,10 @@
 #ifndef STARDEW_VALLEY_SPRITE_LOADER_H
 #define STARDEW_VALLEY_SPRITE_LOADER_H
 
-#include <vector>
-
 #include <QMap>
 #include <QPixmap>
 #include <QString>
+#include <vector>
 
 #include "../common_src/catalog_types.h"
 

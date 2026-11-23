@@ -5,9 +5,9 @@
 #include <utility>
 
 #include "../../common_src/protocol_constants.h"
+#include "../../common_src/protocol_error.h"
 #include "../../common_src/socket.h"
 #include "../../common_src/world_map_io.h"
-#include "../../common_src/protocol_error.h"
 
 using namespace Protocol_constants;
 

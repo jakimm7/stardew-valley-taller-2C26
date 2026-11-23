@@ -4,9 +4,6 @@
 
 #include "editor_window.h"
 
-#include <array>
-#include <utility>
-
 #include <QCheckBox>
 #include <QDir>
 #include <QFileDialog>
@@ -17,13 +14,16 @@
 #include <QScrollArea>
 #include <QSignalBlocker>
 #include <QVBoxLayout>
+#include <array>
+#include <utility>
+
+#include "../common_src/collision_calculator.h"
+#include "../common_src/map_validator.h"
+#include "../common_src/world_map_io.h"
 
 #include "footprint_sync.h"
 #include "warp_generator.h"
 #include "world_template.h"
-#include "../common_src/collision_calculator.h"
-#include "../common_src/map_validator.h"
-#include "../common_src/world_map_io.h"
 
 namespace {
 
@@ -34,13 +34,16 @@ constexpr int ITEM_TILE = 0;
 constexpr int ITEM_ENTITY = 1;
 
 QPixmap to_cell(const QPixmap& pixmap) {
-    return pixmap.scaled(MapCanvas::TILE_PX, MapCanvas::TILE_PX, Qt::IgnoreAspectRatio, Qt::FastTransformation);
+    return pixmap.scaled(MapCanvas::TILE_PX, MapCanvas::TILE_PX, Qt::IgnoreAspectRatio,
+                         Qt::FastTransformation);
 }
 
 }  // namespace
 
-EditorWindow::EditorWindow(TileCatalog loaded_catalog, QWidget* parent)
-        : QMainWindow(parent), catalog(std::move(loaded_catalog)), world(WorldTemplate(catalog).build()) {
+EditorWindow::EditorWindow(TileCatalog loaded_catalog, QWidget* parent):
+        QMainWindow(parent),
+        catalog(std::move(loaded_catalog)),
+        world(WorldTemplate(catalog).build()) {
     setupUi();
     canvas->setCatalog(&catalog);
     buildPixmaps();
@@ -140,7 +143,8 @@ void EditorWindow::setupUi() {
     connect(chk_collision, &QCheckBox::toggled, canvas, &MapCanvas::setShowCollision);
 
     connect(zone_list, &QListWidget::currentRowChanged, this, [this](int row) {
-        if (row >= 0) activateZone(static_cast<size_t>(row));
+        if (row >= 0)
+            activateZone(static_cast<size_t>(row));
     });
 
     connect(input_music, &QLineEdit::editingFinished, this, [this] {
@@ -158,15 +162,17 @@ void EditorWindow::setupUi() {
     });
 
     connect(palette_list, &QListWidget::currentItemChanged, this,
-            [this](const QListWidgetItem* current, const QListWidgetItem* /*previous*/) { onPaletteItem(current); });
+            [this](const QListWidgetItem* current, const QListWidgetItem* /*previous*/) {
+                onPaletteItem(current);
+            });
 }
 
-//sprites
+// sprites
 
 void EditorWindow::buildPixmaps() {
     SpriteLoader loader(QStringLiteral(ASSETS_DIR));
 
-    for (const TileDef& def : catalog.tiles()) {
+    for (const TileDef& def: catalog.tiles()) {
         canvas->registerTilePixmap(
                 def.id, to_cell(loader.crop_at(def.sprite, def.sprite.x, def.sprite.y, def.color,
                                                def.recolor)));
@@ -176,41 +182,45 @@ void EditorWindow::buildPixmaps() {
         std::array<QPixmap, FENCE_PIECE_COUNT> pieces;
         for (int i = 0; i < FENCE_PIECE_COUNT; i++) {
             const SheetPoint origin = fence_piece_origin(static_cast<FencePiece>(i));
-            pieces[i] = to_cell(loader.crop_at(fence->sprite, origin.x, origin.y, fence->color, {}));
+            pieces[i] =
+                    to_cell(loader.crop_at(fence->sprite, origin.x, origin.y, fence->color, {}));
         }
         canvas->registerFencePieces(pieces);
     }
-    for (const EntityDef& def : catalog.entities()) {
-        canvas->registerEntityPixmap(QString::fromStdString(def.type), loader.crop(def.sprite, def.color));
+    for (const EntityDef& def: catalog.entities()) {
+        canvas->registerEntityPixmap(QString::fromStdString(def.type),
+                                     loader.crop(def.sprite, def.color));
     }
 }
 
 void EditorWindow::registerAutotiles(SpriteLoader& loader, const TileDef& def) {
     const int w = def.sprite.w;
     const int h = def.sprite.h;
-    for (const AutotileDef& autotile : def.autotiles) {
+    for (const AutotileDef& autotile: def.autotiles) {
         auto piece = [&](int x, int y) {
             return to_cell(loader.crop_at(def.sprite, x, y, def.color, autotile.recolor));
         };
         std::array<QPixmap, 9> block;
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 3; col++) {
-                block[row * 3 + col] = piece(autotile.block_x + col * w, autotile.block_y + row * h);
+                block[row * 3 + col] =
+                        piece(autotile.block_x + col * w, autotile.block_y + row * h);
             }
         }
-        const std::array<QPixmap, 4> inner = {
-                piece(autotile.inner_x, autotile.inner_y), piece(autotile.inner_x + w, autotile.inner_y),
-                piece(autotile.inner_x, autotile.inner_y + h), piece(autotile.inner_x + w, autotile.inner_y + h)};
+        const std::array<QPixmap, 4> inner = {piece(autotile.inner_x, autotile.inner_y),
+                                              piece(autotile.inner_x + w, autotile.inner_y),
+                                              piece(autotile.inner_x, autotile.inner_y + h),
+                                              piece(autotile.inner_x + w, autotile.inner_y + h)};
         canvas->registerAutotile(def.id, autotile.over, block, inner);
     }
 }
 
-//zonas y paleta
+// zonas y paleta
 
 void EditorWindow::rebuildZoneList() {
     const QSignalBlocker block(zone_list);
     zone_list->clear();
-    for (const Zone& z : world.get_zones()) {
+    for (const Zone& z: world.get_zones()) {
         const std::string label = z.get_id() + " (" + ZoneKindNames::to_string(z.get_kind()) + ")";
         zone_list->addItem(QString::fromStdString(label));
     }
@@ -218,7 +228,8 @@ void EditorWindow::rebuildZoneList() {
 }
 
 void EditorWindow::activateZone(size_t index) {
-    if (index >= world.zone_count()) return;
+    if (index >= world.zone_count())
+        return;
     current_zone = index;
     Zone& z = world.get_zone(current_zone);
     const bool is_mine = z.get_kind() == ZoneKind::Mine;
@@ -243,13 +254,15 @@ void EditorWindow::activateZone(size_t index) {
     refreshPalette(z.get_kind());
 }
 
-// La paleta muestra solo lo que el catalogo permite en este tipo de zona: suelos, objetos y entidades.
+// La paleta muestra solo lo que el catalogo permite en este tipo de zona: suelos, objetos y
+// entidades.
 void EditorWindow::refreshPalette(ZoneKind kind) {
     palette_list->clear();
 
-    for (TileLayer layer : {TileLayer::Ground, TileLayer::Objects}) {
-        for (const TileDef& def : catalog.tiles()) {
-            if (def.layer != layer || !def.allowed_in(kind)) continue;
+    for (TileLayer layer: {TileLayer::Ground, TileLayer::Objects}) {
+        for (const TileDef& def: catalog.tiles()) {
+            if (def.layer != layer || !def.allowed_in(kind))
+                continue;
             auto* item = new QListWidgetItem(QIcon(canvas->getTilePixmap(def.id)),
                                              QString::fromStdString(def.name), palette_list);
             item->setData(ROLE_ITEM_KIND, ITEM_TILE);
@@ -257,12 +270,15 @@ void EditorWindow::refreshPalette(ZoneKind kind) {
         }
     }
 
-    for (const EntityDef& def : catalog.entities()) {
-        if (!def.allowed_in(kind)) continue;
+    for (const EntityDef& def: catalog.entities()) {
+        if (!def.allowed_in(kind))
+            continue;
         const QString type = QString::fromStdString(def.type);
-        const QPixmap icon = canvas->getEntityPixmap(type).scaled(
-                MapCanvas::TILE_PX, MapCanvas::TILE_PX, Qt::KeepAspectRatio, Qt::SmoothTransformation);
-        auto* item = new QListWidgetItem(QIcon(icon), QString::fromStdString(def.name), palette_list);
+        const QPixmap icon =
+                canvas->getEntityPixmap(type).scaled(MapCanvas::TILE_PX, MapCanvas::TILE_PX,
+                                                     Qt::KeepAspectRatio, Qt::SmoothTransformation);
+        auto* item =
+                new QListWidgetItem(QIcon(icon), QString::fromStdString(def.name), palette_list);
         item->setData(ROLE_ITEM_KIND, ITEM_ENTITY);
         item->setData(ROLE_ITEM_KEY, type);
     }
@@ -274,18 +290,21 @@ void EditorWindow::refreshPalette(ZoneKind kind) {
 
 void EditorWindow::selectTool(MapCanvas::Tool tool) {
     const int idx = combo_tool->findData(static_cast<int>(tool));
-    if (idx != -1) combo_tool->setCurrentIndex(idx);
+    if (idx != -1)
+        combo_tool->setCurrentIndex(idx);
 }
 
 // Elegir un item de la paleta lo deja listo para pintar y cambia a la herramienta que corresponde.
 void EditorWindow::onPaletteItem(const QListWidgetItem* item) {
-    if (!item) return;
+    if (!item)
+        return;
 
     if (item->data(ROLE_ITEM_KIND).toInt() == ITEM_TILE) {
         const auto tile_id = static_cast<uint16_t>(item->data(ROLE_ITEM_KEY).toUInt());
         if (const TileDef* def = catalog.find_tile(tile_id)) {
             canvas->setCurrentTile(tile_id, def->layer);
-            selectTool(def->layer == TileLayer::Objects ? MapCanvas::Tool::Objects : MapCanvas::Tool::Ground);
+            selectTool(def->layer == TileLayer::Objects ? MapCanvas::Tool::Objects :
+                                                          MapCanvas::Tool::Ground);
         }
     } else {
         const std::string type = item->data(ROLE_ITEM_KEY).toString().toStdString();
@@ -296,20 +315,22 @@ void EditorWindow::onPaletteItem(const QListWidgetItem* item) {
     }
 }
 
-void EditorWindow::showErrors(const QString& title, const QString& intro, const std::vector<std::string>& errors) {
+void EditorWindow::showErrors(const QString& title, const QString& intro,
+                              const std::vector<std::string>& errors) {
     QStringList lines;
-    for (const std::string& err : errors) {
+    for (const std::string& err: errors) {
         lines.append(QString::fromStdString("• " + err));
     }
     QMessageBox::warning(this, title, intro + lines.join("\n"));
 }
 
-//acciones
+// acciones
 
 void EditorWindow::newWorld() {
     const auto reply = QMessageBox::question(this, "Nuevo mundo", "¿Descartar el mapa actual?",
                                              QMessageBox::Yes | QMessageBox::No);
-    if (reply != QMessageBox::Yes) return;
+    if (reply != QMessageBox::Yes)
+        return;
 
     world = WorldTemplate(catalog).build();
     input_map_name->clear();
@@ -320,10 +341,11 @@ void EditorWindow::newWorld() {
 
 void EditorWindow::addInteriorZone() {
     bool ok = false;
-    const QString text = QInputDialog::getText(this, "Nuevo interior", "Id de la zona (ej: house_1):",
-                                               QLineEdit::Normal, "", &ok);
+    const QString text = QInputDialog::getText(
+            this, "Nuevo interior", "Id de la zona (ej: house_1):", QLineEdit::Normal, "", &ok);
     const std::string id = text.trimmed().toStdString();
-    if (!ok || id.empty()) return;
+    if (!ok || id.empty())
+        return;
 
     try {
         world.add_zone(WorldTemplate(catalog).make_interior(id));
@@ -338,17 +360,19 @@ void EditorWindow::addInteriorZone() {
 void EditorWindow::deleteCurrentZone() {
     const Zone& z = world.get_zone(current_zone);
     const std::string id = z.get_id();
-    const bool required = z.get_kind() != ZoneKind::Interior || id == HOME_ZONE_ID || id == MARKET_ZONE_ID ||
-                          id == COMMUNITY_CENTER_ZONE_ID;
+    const bool required = z.get_kind() != ZoneKind::Interior || id == HOME_ZONE_ID ||
+                          id == MARKET_ZONE_ID || id == COMMUNITY_CENTER_ZONE_ID;
     if (required) {
-        QMessageBox::information(this, "Borrar zona", "Esta zona es obligatoria y no se puede borrar.");
+        QMessageBox::information(this, "Borrar zona",
+                                 "Esta zona es obligatoria y no se puede borrar.");
         return;
     }
 
-    const auto reply = QMessageBox::question(this, "Borrar zona",
-                                             QString("¿Borrar la zona '%1'?").arg(QString::fromStdString(id)),
-                                             QMessageBox::Yes | QMessageBox::No);
-    if (reply != QMessageBox::Yes) return;
+    const auto reply = QMessageBox::question(
+            this, "Borrar zona", QString("¿Borrar la zona '%1'?").arg(QString::fromStdString(id)),
+            QMessageBox::Yes | QMessageBox::No);
+    if (reply != QMessageBox::Yes)
+        return;
 
     world.remove_zone(id);
     current_zone = 0;
@@ -388,8 +412,10 @@ void EditorWindow::exportToml() {
     const QString maps_dir = QStringLiteral(MAPS_DIR);
     QDir().mkpath(maps_dir);
     const QString default_path = maps_dir + "/" + QString::fromStdString(map_name) + ".toml";
-    const QString filepath = QFileDialog::getSaveFileName(this, "Guardar mapa", default_path, "TOML (*.toml)");
-    if (filepath.isEmpty()) return;
+    const QString filepath =
+            QFileDialog::getSaveFileName(this, "Guardar mapa", default_path, "TOML (*.toml)");
+    if (filepath.isEmpty())
+        return;
 
     try {
         WorldMapIO::save(filepath.toStdString(), world);
@@ -401,19 +427,23 @@ void EditorWindow::exportToml() {
 
 // Abrir: un mapa que no cumple las reglas igual se abre (con aviso), para poder arreglarlo.
 void EditorWindow::importToml() {
-    const QString filepath = QFileDialog::getOpenFileName(this, "Abrir mapa", QStringLiteral(MAPS_DIR),
-                                                          "TOML (*.toml)");
-    if (filepath.isEmpty()) return;
+    const QString filepath = QFileDialog::getOpenFileName(
+            this, "Abrir mapa", QStringLiteral(MAPS_DIR), "TOML (*.toml)");
+    if (filepath.isEmpty())
+        return;
 
     try {
         WorldMap loaded = WorldMapIO::load(filepath.toStdString());
         // El catalogo define el tamaño de cada entidad: al abrir, las del mapa se ajustan a el
         std::vector<std::string> errors = FootprintSync(catalog).apply(loaded);
-        const std::vector<std::string> invalid = MapValidator(loaded).validate_with_catalog(catalog);
+        const std::vector<std::string> invalid =
+                MapValidator(loaded).validate_with_catalog(catalog);
         errors.insert(errors.end(), invalid.begin(), invalid.end());
         if (!errors.empty()) {
-            showErrors("Mapa con problemas",
-                       "El mapa se abre para que puedas arreglarlo, pero tiene estos problemas:\n\n", errors);
+            showErrors(
+                    "Mapa con problemas",
+                    "El mapa se abre para que puedas arreglarlo, pero tiene estos problemas:\n\n",
+                    errors);
         }
 
         world = std::move(loaded);
@@ -422,6 +452,7 @@ void EditorWindow::importToml() {
         rebuildZoneList();
         activateZone(current_zone);
     } catch (const std::exception& e) {
-        QMessageBox::critical(this, "No se pudo abrir", QString("Archivo TOML inválido: ") + e.what());
+        QMessageBox::critical(this, "No se pudo abrir",
+                              QString("Archivo TOML inválido: ") + e.what());
     }
 }
