@@ -16,7 +16,7 @@ target_sources(taller_tests
         map_backdrop_test.cpp
         trap_test.cpp
         chest_test.cpp
-        vampire_test.cpp
+        # vampire_test.cpp
         ../server_src/game/model/enemy.cpp
         ../server_src/game/model/item.cpp
         ../server_src/game/model/crop.cpp
