@@ -9,6 +9,7 @@
 #include <QPushButton>
 
 #include "SkinRender.h"
+#include "lobby_theme.h"
 #include "skin_catalog.h"
 
 using namespace Protocol_constants;
@@ -46,10 +47,9 @@ CharacterCustomizerWidget::CharacterCustomizerWidget(QWidget* parent)
     auto custom_layout = new QHBoxLayout(this);
 
     lbl_skin_preview = new QLabel();
-    lbl_skin_preview->setFixedSize(150, 220);
+    lbl_skin_preview->setFixedSize(PREVIEW_WIDTH, PREVIEW_HEIGHT);
     lbl_skin_preview->setAlignment(Qt::AlignCenter);
-    lbl_skin_preview->setStyleSheet(
-        "QLabel { background-color: #FFF6DE; border: 3px solid #A0642D; border-radius: 4px; }");
+    lbl_skin_preview->setStyleSheet(LobbyTheme::preview_style());
     custom_layout->addWidget(lbl_skin_preview);
 
     auto selectors_grid = new QGridLayout();
@@ -61,13 +61,13 @@ CharacterCustomizerWidget::CharacterCustomizerWidget(QWidget* parent)
         auto lbl_title = new QLabel(LAYER_CONFIG[i].label);
         auto btn_prev = new QPushButton("<");
         btn_prev->setObjectName("arrowButton");
-        btn_prev->setFixedSize(34, 30);
+        btn_prev->setFixedSize(ARROW_WIDTH, ARROW_HEIGHT);
         auto lbl_val = new QLabel("0");
         lbl_val->setAlignment(Qt::AlignCenter);
-        lbl_val->setMinimumWidth(40);
+        lbl_val->setMinimumWidth(VALUE_MIN_WIDTH);
         auto btn_next = new QPushButton(">");
         btn_next->setObjectName("arrowButton");
-        btn_next->setFixedSize(34, 30);
+        btn_next->setFixedSize(ARROW_WIDTH, ARROW_HEIGHT);
 
         lbl_layer_values[layer_id] = lbl_val;
 
