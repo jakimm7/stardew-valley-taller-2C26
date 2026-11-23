@@ -60,6 +60,8 @@ void DtoCodec::send_entities(const std::vector<EntityDTO>& entities, bool with_s
         if (entity.type == ENTITY_TYPE_ROCK)
             protocol.send_uint16(entity.max_hp);
         protocol.send_uint16(entity.gold);
+        if (entity.type == ENTITY_TYPE_PLAYER)
+            protocol.send_string(entity.name);
         if (with_skin && entity.type == ENTITY_TYPE_PLAYER)
             send_skin(entity.skin);
     }
@@ -98,6 +100,8 @@ std::vector<EntityDTO> DtoCodec::receive_entities(bool with_skin) {
         if (entity.type == ENTITY_TYPE_ROCK)
             entity.max_hp = protocol.receive_uint16();
         entity.gold = protocol.receive_uint16();
+        if (entity.type == ENTITY_TYPE_PLAYER)
+            entity.name = protocol.receive_string();
         if (with_skin && entity.type == ENTITY_TYPE_PLAYER)
             entity.skin = receive_skin();
         entities.push_back(entity);

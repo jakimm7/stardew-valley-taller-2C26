@@ -351,10 +351,10 @@ void GameState::add_chat_message(const std::string& message) {
 }
 
 void GameState::add_chat_message(const std::string& sender, const std::string& message,
-                                 bool is_private) {
+                                 bool is_private, bool is_own) {
     std::lock_guard<std::mutex> lock(m);
     chat_messages.push_back(
-            ChatMessage{sender, message, is_private, std::chrono::steady_clock::now()});
+            ChatMessage{sender, message, is_private, is_own, std::chrono::steady_clock::now()});
     if (chat_messages.size() > CHAT_HISTORY_SIZE)
         chat_messages.erase(chat_messages.begin());
 }
@@ -560,6 +560,7 @@ static EntityRender to_render(const EntityDTO& entity, const std::string& direct
     render.max_hp = static_cast<int>(entity.max_hp);
     render.max_energy = static_cast<int>(entity.max_energy);
     render.gold = static_cast<int>(entity.gold);
+    render.name = entity.name;
     render.direction = direction;
     render.state = entity.state;
     render.watered = entity.watered;

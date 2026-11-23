@@ -26,6 +26,7 @@ private:
     const WorldMap& world_map;
     TileCatalog catalog;
     PlayerSprite player_sprite;  // dibujo del jugador con su skin (compartido con el mapa)
+    SDL2pp::Font player_name_font;
 
     int render_direction(std::string direction) const;
     const char* texture_path_for_entity(const EntityRender& entity) const;
@@ -64,6 +65,7 @@ private:
     int walk_frame_column(const EntityRender& entity) const;
     int foot_y(const EntityRender& entity) const;
     void render_player(const EntityRender& player, const SDL2pp::Rect& camera);
+    void render_player_name(const EntityRender& player, const SDL2pp::Rect& camera);
 
     SDL_Color calc_enemy_health_bar(const float health_ratio);
     EnemySprite sprite_for_enemy(uint8_t kind) const;

@@ -229,7 +229,9 @@ void UIRenderer::render_chat() const {
         }
         SDL2pp::Texture sender = chat_text(
                 message.sender + ": ",
-                message.is_private ? CHAT_PRIVATE_COLOUR : CHAT_SENDER_COLOUR, CHAT_TEXT_WIDTH);
+                message.is_own ? CHAT_OWN_SENDER_COLOUR :
+                                 (message.is_private ? CHAT_PRIVATE_COLOUR : CHAT_SENDER_COLOUR),
+                CHAT_TEXT_WIDTH);
         const int text_width = std::max(1, CHAT_TEXT_WIDTH - sender.GetWidth());
         SDL2pp::Texture text = chat_text(message.text, CHAT_TEXT_COLOUR, text_width);
         lines.push_back({std::move(sender), std::move(text), alpha});

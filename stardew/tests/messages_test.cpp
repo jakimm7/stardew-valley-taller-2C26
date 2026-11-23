@@ -233,10 +233,12 @@ TEST_F(MessagesTest, ChatUpdate) {
     ServerResponseDTO got = server_to_client(ServerResponseDTO{.domain = SERVER_IMPULSE,
                                                                .action = CHAT_UPDATE,
                                                                .sub_action = PRIVATE_CHAT,
+                                                               .actor_id = 17,
                                                                .sender_name = "dipa",
                                                                .message = "vamos a la mina?"});
     EXPECT_EQ(got.action, CHAT_UPDATE);
     EXPECT_EQ(got.sub_action, PRIVATE_CHAT);
+    EXPECT_EQ(got.actor_id, 17);
     EXPECT_EQ(got.sender_name, "dipa");
     EXPECT_EQ(got.message, "vamos a la mina?");
     expect_server_stream_ok();
@@ -337,11 +339,13 @@ TEST_F(MessagesTest, RespuestaAlChatDeJugador) {
                                                                .action = PLAYER_CHAT,
                                                                .status = STATUS_OK,
                                                                .sub_action = PRIVATE_CHAT,
+                                                               .actor_id = 12,
                                                                .receiver_name = "dipa",
                                                                .message = "hola"});
     EXPECT_EQ(got.action, PLAYER_CHAT);
     EXPECT_EQ(got.status, STATUS_OK);
     EXPECT_EQ(got.sub_action, PRIVATE_CHAT);
+    EXPECT_EQ(got.actor_id, 12);
     EXPECT_EQ(got.receiver_name, "dipa");
     EXPECT_EQ(got.message, "hola");
     expect_server_stream_ok();

@@ -21,6 +21,7 @@ struct ChatMessage {
     std::string sender;
     std::string text;
     bool is_private;
+    bool is_own;
     std::chrono::steady_clock::time_point created_at;
 };
 
@@ -53,6 +54,7 @@ struct EntityRender {
     int max_hp;
     int max_energy;
     int gold;
+    std::string name;
     std::string direction;
     uint8_t state;
     bool watered = false;
@@ -117,6 +119,12 @@ struct ZoneView {
 struct PointOfInterest {
     const char* type;
     const char* label;
+};
+
+struct DepthEntry {
+    int foot;
+    int id;
+    const EntityRender* entity;
 };
 
 #endif

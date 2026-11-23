@@ -134,6 +134,7 @@ Chat_SS::Chat_SS(Protocol& protocol): ServerSerializer(protocol) {
     actionDispatcher[PLAYER_CHAT] = [this](const ServerResponseDTO& dto) {
         this->protocol.send_uint8(dto.status);      // OK o ERROR
         this->protocol.send_uint8(dto.sub_action);  // modo: PUBLIC_CHAT o PRIVATE_CHAT
+        this->protocol.send_uint16(dto.actor_id);   // remitente para distinguir el POV local
         this->protocol.send_string(
                 dto.receiver_name);               // destinatario del privado; vacio si es publico
         this->protocol.send_string(dto.message);  // su mensaje (OK) o el texto del error (ERROR)
@@ -178,6 +179,7 @@ ServerImpulse_SS::ServerImpulse_SS(Protocol& protocol): ServerSerializer(protoco
     // Mensaje que le escribieron al jugador (publico o privado).
     actionDispatcher[CHAT_UPDATE] = [this](const ServerResponseDTO& dto) {
         this->protocol.send_uint8(dto.sub_action);    // modo: PUBLIC_CHAT o PRIVATE_CHAT
+        this->protocol.send_uint16(dto.actor_id);     // id del remitente
         this->protocol.send_string(dto.sender_name);  // quien lo escribio
         this->protocol.send_string(dto.message);
     };

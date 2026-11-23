@@ -44,6 +44,34 @@ TEST_F(ProtocolTest, RespuestaDeCatalogoIdentificaAlComerciante) {
     EXPECT_EQ(received.message, sent.message);
 }
 
+TEST_F(ProtocolTest, ActualizacionDeJugadorIncluyeNombre) {
+    EntityDTO player{};
+    player.entity_id = 7;
+    player.type = Protocol_constants::ENTITY_TYPE_PLAYER;
+    player.name = "Luna";
+    ServerResponseDTO sent{};
+    sent.domain = Protocol_constants::SERVER_IMPULSE;
+    sent.action = Protocol_constants::ENTITY_UPDATE;
+    sent.entities.push_back(player);
+
+    const ServerResponseDTO received = server_to_client(sent);
+    ASSERT_EQ(received.entities.size(), 1u);
+    EXPECT_EQ(received.entities[0].name, "Luna");
+}
+
+TEST_F(ProtocolTest, AcuseDeChatIncluyeIdDelRemitente) {
+    ServerResponseDTO sent{};
+    sent.domain = Protocol_constants::CHAT;
+    sent.action = Protocol_constants::PLAYER_CHAT;
+    sent.status = Protocol_constants::STATUS_OK;
+    sent.actor_id = 7;
+    sent.message = "Hola";
+
+    const ServerResponseDTO received = server_to_client(sent);
+    EXPECT_EQ(received.actor_id, 7);
+    EXPECT_EQ(received.message, "Hola");
+}
+
 TEST_F(ProtocolTest, FinalDePartidaIncluyeSetsYParticipantes) {
     ServerResponseDTO progress{};
     progress.domain = Protocol_constants::INTERACT;

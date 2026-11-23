@@ -25,18 +25,20 @@ ChatDelivery ChatRouter::make_confirmation(uint16_t sender_id, uint8_t sub_actio
                                                       .action = PLAYER_CHAT,
                                                       .status = STATUS_OK,
                                                       .sub_action = sub_action,
+                                                      .actor_id = sender_id,
                                                       .receiver_name = receiver_name,
                                                       .message = message}};
 }
 
 // Mensaje que le llega a un receptor (publico o privado).
 ChatDelivery ChatRouter::make_chat_update(uint16_t receive_id, uint8_t sub_action,
-                                          const std::string& sender_name,
+                                          uint16_t sender_id, const std::string& sender_name,
                                           const std::string& message) const {
     return ChatDelivery{.receive_id = receive_id,
                         .response = ServerResponseDTO{.domain = SERVER_IMPULSE,
                                                       .action = CHAT_UPDATE,
                                                       .sub_action = sub_action,
+                                                      .actor_id = sender_id,
                                                       .sender_name = sender_name,
                                                       .message = message}};
 }
@@ -58,7 +60,8 @@ std::vector<ChatDelivery> ChatRouter::route_message(
         deliveries.push_back(make_confirmation(sender_id, PUBLIC_CHAT, "", op.message));
         for (const auto& [name, id]: connected_players) {
             if (id != sender_id)
-                deliveries.push_back(make_chat_update(id, PUBLIC_CHAT, sender_name, op.message));
+                deliveries.push_back(
+                        make_chat_update(id, PUBLIC_CHAT, sender_id, sender_name, op.message));
         }
         return deliveries;
     }
@@ -83,7 +86,7 @@ std::vector<ChatDelivery> ChatRouter::route_message(
 
         uint16_t target_id = it->second;
         return {make_confirmation(sender_id, PRIVATE_CHAT, target_name, op.message),
-                make_chat_update(target_id, PRIVATE_CHAT, sender_name, op.message)};
+                make_chat_update(target_id, PRIVATE_CHAT, sender_id, sender_name, op.message)};
     }
     return {};
 }
