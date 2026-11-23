@@ -156,10 +156,6 @@ Settings_SS::Settings_SS(Protocol& protocol): ServerSerializer(protocol) {
         this->protocol.send_uint8(dto.status);
         this->protocol.send_string(dto.join_code);
     };
-
-    actionDispatcher[EXIT_GAME] = [this](const ServerResponseDTO& dto) {
-        this->protocol.send_uint8(dto.status);
-    };
 }
 
 ServerImpulse_SS::ServerImpulse_SS(Protocol& protocol): ServerSerializer(protocol) {

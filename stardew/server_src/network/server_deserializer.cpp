@@ -198,7 +198,7 @@ Chat_SD::Chat_SD(Protocol& protocol): ServerDeserializer(protocol) {
 }
 
 Settings_SD::Settings_SD(Protocol& protocol): ServerDeserializer(protocol) {
-    for (uint8_t action: {MULTIPLAYER, EXIT_GAME, PAUSE_GAME, RESUME_GAME}) {
+    for (uint8_t action: {MULTIPLAYER, PAUSE_GAME, RESUME_GAME}) {
         this->actionDispatcher[action] = [action]() {
             return OperationDTO{.domain = SETTINGS, .action = action};
         };

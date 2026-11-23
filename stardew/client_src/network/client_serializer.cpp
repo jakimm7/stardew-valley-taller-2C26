@@ -76,15 +76,12 @@ Map_CS::Map_CS(Protocol& protocol): ClientSerializer(protocol) {
 }
 
 Interact_CS::Interact_CS(Protocol& protocol): ClientSerializer(protocol) {
-    // Regalos. GIFT_OFFER: target_id = a quien, sub_target_id = slot a regalar.
-    // GIFT_ACCEPT/GIFT_REJECT: target_id = quien hizo el regalo (sub_target_id se ignora).
     actionDispatcher[PLAYER] = [this](const OperationDTO& operationDTO) {
         send_sub_action_and_id(operationDTO.sub_action, operationDTO.target_id);
         this->protocol.send_uint16(operationDTO.sub_target_id);
     };
 
     actionDispatcher[CHEST] = [this](const OperationDTO& operationDTO) {
-        // CHEST_OPEN/STORE/TAKE, SLOT de origen (inventario si se guarda, cofre si se saca)
         send_sub_action_and_id(operationDTO.sub_action, operationDTO.target_id);
         this->protocol.send_uint16(operationDTO.sub_target_id);  // CHEST_ID
         this->protocol.send_uint8(operationDTO.moved_quantity);  // 0 = todo el slot
@@ -146,7 +143,7 @@ Chat_CS::Chat_CS(Protocol& protocol): ClientSerializer(protocol) {
 }
 
 Settings_CS::Settings_CS(Protocol& protocol): ClientSerializer(protocol) {
-    for (uint8_t action: {MULTIPLAYER, EXIT_GAME, PAUSE_GAME, RESUME_GAME}) {
+    for (uint8_t action: {MULTIPLAYER, PAUSE_GAME, RESUME_GAME}) {
         actionDispatcher[action] = [](const OperationDTO&) {};
     }
 }

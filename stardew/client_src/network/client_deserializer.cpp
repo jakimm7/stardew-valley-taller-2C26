@@ -219,11 +219,6 @@ Settings_CD::Settings_CD(Protocol& protocol): ClientDeserializer(protocol) {
         responseDTO.join_code = this->protocol.receive_string();
         return responseDTO;
     };
-
-    this->actionDispatcher[EXIT_GAME] = [this]() {
-        uint8_t status = this->protocol.receive_uint8();
-        return ServerResponseDTO{.domain = SETTINGS, .action = EXIT_GAME, .status = status};
-    };
 }
 
 ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol): ClientDeserializer(protocol) {
