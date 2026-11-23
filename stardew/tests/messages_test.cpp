@@ -374,12 +374,6 @@ TEST_F(MessagesTest, RespuestasDeSettings) {
     EXPECT_EQ(multi.action, MULTIPLAYER);
     EXPECT_EQ(multi.status, STATUS_OK);
     EXPECT_EQ(multi.join_code, "AB3XYZ");
-
-    ServerResponseDTO exit = server_to_client(
-            ServerResponseDTO{.domain = SETTINGS, .action = EXIT_GAME, .status = STATUS_OK});
-    EXPECT_EQ(exit.action, EXIT_GAME);
-    EXPECT_EQ(exit.status, STATUS_OK);
-    expect_server_stream_ok();
 }
 
 TEST_F(MessagesTest, RespuestaDeMueble) {
@@ -489,7 +483,7 @@ TEST_F(MessagesTest, ChatPublicoPrivadoYConMercader) {
 }
 
 TEST_F(MessagesTest, Settings) {
-    for (uint8_t action: {MULTIPLAYER, EXIT_GAME, PAUSE_GAME, RESUME_GAME}) {
+    for (uint8_t action: {MULTIPLAYER, PAUSE_GAME, RESUME_GAME}) {
         OperationDTO got = client_to_server(OperationDTO{.domain = SETTINGS, .action = action});
         EXPECT_EQ(got.domain, SETTINGS);
         EXPECT_EQ(got.action, action);

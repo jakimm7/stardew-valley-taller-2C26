@@ -13,11 +13,6 @@ ReceiverHandler::ReceiverHandler(GamesManager& games, Queue<ServerResponseDTO>& 
         games(games), outgoing(outgoing), lobby(games, outgoing), session(nullptr), player_id(0) {
     settings_actions[MULTIPLAYER] = [this](const OperationDTO&) { enable_multiplayer(); };
 
-    settings_actions[EXIT_GAME] = [this](const OperationDTO&) {
-        leave_game();
-        send_settings_response(EXIT_GAME);
-    };
-
     for (uint8_t action: {PAUSE_GAME, RESUME_GAME}) {
         settings_actions[action] = [this](const OperationDTO& operation_dto) {
             session->push_command(PlayerOperation{player_id, operation_dto});
@@ -72,14 +67,6 @@ void ReceiverHandler::enable_multiplayer() {
     response.action = MULTIPLAYER;
     response.status = STATUS_OK;
     response.join_code = session->enable_multiplayer();
-    outgoing.push(response);
-}
-
-void ReceiverHandler::send_settings_response(uint8_t action) {
-    ServerResponseDTO response{};
-    response.domain = SETTINGS;
-    response.action = action;
-    response.status = STATUS_OK;
     outgoing.push(response);
 }
 
