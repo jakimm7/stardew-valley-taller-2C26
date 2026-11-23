@@ -168,6 +168,9 @@ constexpr int CHAIR_SRC[] = {0, 0, 16, 32};
 constexpr int LAMP_SRC[] = {50, 733, 13, 34};
 constexpr int PLANT_SRC[] = {0, 688, 15, 32};
 constexpr int RUG_SRC[] = {176, 720, 48, 32};
+constexpr int SOFA_SRC[] = {0, 208, 48, 32};
+constexpr int BOOKSHELF_SRC[] = {80, 640, 32, 48};
+constexpr int ARMCHAIR_SRC[] = {0, 144, 32, 32};
 constexpr int FURNITURE_SELECTED_COLOR[] = {255, 220, 80};
 
 // Ruta del reloj

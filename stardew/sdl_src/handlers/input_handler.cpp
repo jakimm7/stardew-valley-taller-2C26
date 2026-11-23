@@ -636,7 +636,7 @@ void InputHandler::place_selected_furniture_item(int world_x, int world_y) {
     if (slot >= inventory.size() || inventory[slot].quantity == 0)
         return;
     const uint16_t item = inventory[slot].item_id;
-    if (item < ITEM_TABLE || item > ITEM_RUG)
+    if (item < ITEM_TABLE || item > ITEM_ARMCHAIR)
         return;
     outgoing.push(OperationDTO{.domain = INTERACT,
                                .action = INVENTORY,

@@ -130,6 +130,9 @@ constexpr ItemName ITEM_NAMES[] = {
         {ITEM_LAMP, "lampara"},
         {ITEM_PLANT, "planta"},
         {ITEM_RUG, "alfombra"},
+        {ITEM_SOFA, "sofa"},
+        {ITEM_BOOKSHELF, "biblioteca"},
+        {ITEM_ARMCHAIR, "sillon"},
 };
 }  // namespace
 

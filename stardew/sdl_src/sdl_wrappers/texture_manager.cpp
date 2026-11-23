@@ -66,12 +66,18 @@ ItemTexture TextureManager::get_item_texture(uint16_t item_id, uint8_t quality) 
         case ITEM_CHAIR:
         case ITEM_LAMP:
         case ITEM_PLANT:
-        case ITEM_RUG: {
-            const int* src = item_id == ITEM_TABLE ? TABLE_SRC :
-                             item_id == ITEM_CHAIR ? CHAIR_SRC :
-                             item_id == ITEM_LAMP  ? LAMP_SRC :
-                             item_id == ITEM_PLANT ? PLANT_SRC :
-                                                     RUG_SRC;
+        case ITEM_RUG:
+        case ITEM_SOFA:
+        case ITEM_BOOKSHELF:
+        case ITEM_ARMCHAIR: {
+            const int* src = item_id == ITEM_TABLE     ? TABLE_SRC :
+                             item_id == ITEM_CHAIR     ? CHAIR_SRC :
+                             item_id == ITEM_LAMP      ? LAMP_SRC :
+                             item_id == ITEM_PLANT     ? PLANT_SRC :
+                             item_id == ITEM_SOFA      ? SOFA_SRC :
+                             item_id == ITEM_BOOKSHELF ? BOOKSHELF_SRC :
+                             item_id == ITEM_ARMCHAIR  ? ARMCHAIR_SRC :
+                                                         RUG_SRC;
             path = FURNITURE_PATH;
             source = SDL2pp::Rect(src[0], src[1], src[2], src[3]);
             has_source_rect = true;
