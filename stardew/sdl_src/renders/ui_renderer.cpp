@@ -133,7 +133,8 @@ std::string UIRenderer::calc_time_text() const {
 
 std::string UIRenderer::calc_day_text() const {
     GameTime game_time = game_state.get_time();
-    const char* weekday = WEEKDAYS[(game_time.day - 1) % 7];
+    const unsigned int day = std::max<unsigned int>(1, game_time.day);
+    const char* weekday = WEEKDAYS[(day - 1) % 7];
     return std::string(weekday) + " " + std::to_string(game_time.day);
 }
 
@@ -259,8 +260,7 @@ void UIRenderer::render_chat() const {
     for (const ChatLine& line: lines) panel_alpha = std::max(panel_alpha, line.alpha);
 
     const int panel_height = content_height + 2 * CHAT_PANEL_PADDING;
-    const SDL2pp::Rect panel(POS_X_CHAT, POS_Y_CHAT + CHAT_PANEL_MAX_HEIGHT - panel_height,
-                             CHAT_PANEL_WIDTH, panel_height);
+    const SDL2pp::Rect panel(POS_X_CHAT, POS_Y_CHAT - panel_height, CHAT_PANEL_WIDTH, panel_height);
     renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
     renderer.SetDrawColor(CHAT_BORDER_COLOUR.r, CHAT_BORDER_COLOUR.g, CHAT_BORDER_COLOUR.b,
                           panel_alpha * CHAT_BORDER_COLOUR.a / 255);

@@ -30,6 +30,20 @@ public:
 };
 }  // namespace
 
+TEST(GiftSDLTest, RelojToleraDiaCero) {
+    WorkingDirectory assets_directory;
+    SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
+    SDL2pp::SDL sdl(SDL_INIT_VIDEO);
+    SDL2pp::SDLTTF ttf;
+    SDL2pp::Window window("Reloj", 0, 0, 1200, 720, SDL_WINDOW_HIDDEN);
+    SDL2pp::Renderer renderer(window, -1, SDL_RENDERER_SOFTWARE);
+    TextureManager textures(renderer);
+    GameState state;
+    state.update_time(0, 6, 0);
+    UIRenderer ui(1, renderer, textures, state);
+    EXPECT_NO_THROW(ui.render());
+}
+
 TEST(GiftSDLTest, FiltroDeCamaraRespetaHoraYVentanaRedimensionada) {
     WorkingDirectory assets_directory;
     SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);

@@ -214,10 +214,10 @@ constexpr int POS_Y_HAND_CLOCK = 40;
 // Recorte para el chat
 constexpr int CHAT_FONT_SIZE = 20;
 constexpr int POS_X_CHAT = 20;
-constexpr int POS_Y_CHAT = 20;
+constexpr int POS_Y_CHAT = WINDOW_HEIGHT - 20;
 constexpr int CHAT_LINE_GAP = 4;  // separacion entre el mensaje y el borrador
-constexpr int CHAT_PANEL_WIDTH = 480;
 constexpr int CHAT_PANEL_MAX_HEIGHT = 250;
+constexpr int CHAT_PANEL_WIDTH = 360;
 constexpr int CHAT_PANEL_PADDING = 10;
 constexpr int CHAT_PANEL_BORDER = 3;
 constexpr int CHAT_TEXT_WIDTH = CHAT_PANEL_WIDTH - 2 * CHAT_PANEL_PADDING;
@@ -293,6 +293,7 @@ constexpr int SLOT_Y = POS_Y_INVENTORY_BAR + INVENTORY_PADDING_Y - 7;
 constexpr int SLOT_SIZE = INVENTORY_SLOT_SIZE + 3;
 constexpr int BORDER_WIDTH = 3;
 constexpr int INVENTORY_QUANTITY_SIZE = 20;
+
 // Recorte para la ventana de cofre
 constexpr int CHEST_PANEL_WIDTH = 1010;
 constexpr int CHEST_PANEL_HEIGHT = 402;
