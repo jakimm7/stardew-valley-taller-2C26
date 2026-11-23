@@ -236,3 +236,7 @@ skull_room_ticks = 900
 gold = 10000
 market_discount_percent = 50
 sell_multiplier = 2
+
+[traps]
+spikes = { damage = 8, period_ticks = 90, active_ticks = 30 }
+flamethrower = { damage = 12, period_ticks = 120, active_ticks = 45, range_tiles = 1 }

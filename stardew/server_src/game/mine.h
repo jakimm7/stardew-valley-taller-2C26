@@ -17,9 +17,11 @@
 #include "model/kill_info.h"
 #include "model/loot.h"
 #include "model/mineral.h"
+#include "model/trap.h"
 
 #include "level_spawner.h"
 #include "rock_spawner.h"
+#include "trap_spawner.h"
 #include "player.h"
 #include "zone_layout.h"
 
@@ -30,15 +32,18 @@ private:
     const ZoneLayout& zones;
     LevelSpawner spawner;
     RockSpawner rock_spawner;
+    TrapSpawner trap_spawner;
     std::vector<std::unique_ptr<Enemy>> enemies;
     std::vector<std::unique_ptr<Mineral>> rocks;
     uint16_t next_rock_id = 0;
+    std::vector<std::unique_ptr<Trap>> traps;
+    uint16_t next_trap_id = 0;
     std::vector<std::unique_ptr<Enemy>> fallen;
     uint16_t next_enemy_id = 0;
     std::set<uint8_t> populated_levels;
     std::vector<Flame> flames;
     uint16_t next_flame_id = 0;
-    std::set<uint8_t> flame_zones_changed;
+    std::set<uint8_t> hazard_zones_changed;
     std::unordered_set<uint16_t> hurt_players;
     std::unordered_set<uint16_t> hurt_in_room;
     std::map<uint16_t, int> skull_room_ticks;
@@ -56,6 +61,7 @@ private:
                               const std::map<uint16_t, Player>& players) const;
     void shoot_flames(const std::map<uint16_t, Player>& players, std::mt19937& rng);
     void move_flames(int ticks, std::map<uint16_t, Player>& players);
+    void update_traps(int ticks, std::map<uint16_t, Player>& players);
     bool hits_wall(const Flame& flame) const;
     const Player* closest_player(const Enemy& enemy, const std::map<uint16_t, Player>& players,
                                  float range) const;
@@ -80,7 +86,7 @@ public:
     bool can_stand_at(uint8_t zone, int tile_x, int tile_y) const;
 
     bool has_changed() const;
-    std::set<uint8_t> take_flame_zones_changed();
+    std::set<uint8_t> take_hazard_zones_changed();
     void reset_changed();
 };
 

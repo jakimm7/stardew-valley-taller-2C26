@@ -283,7 +283,8 @@ SDL2pp::Rect CameraRenderer::map_entity_area(const EntityPlacement& entity) cons
 }
 
 void CameraRenderer::render_map_entity(const EntityPlacement &entity, const SDL2pp::Rect &camera) {
-    if (entity.type.rfind("npc_", 0) == 0) return;
+    if (entity.type.rfind("npc_", 0) == 0 || entity.type.rfind(MAP_TRAP_PREFIX, 0) == 0)
+        return;
     const EntityDef* definition = catalog.find_entity(entity.type);
     if (!definition) {
         return;
@@ -301,7 +302,10 @@ void CameraRenderer::render_map_entity(const EntityPlacement &entity, const SDL2
     const SpriteRef& sprite = definition->sprite;
     auto texture = texture_manager.get_texture("assets/img/" + sprite.sheet);
     texture->SetColorMod(255, 255, 255);
-    renderer.Copy(*texture, SDL2pp::Rect(sprite.x, sprite.y, sprite.w, sprite.h), destination);
+    const int flip = (sprite.flip_x ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE) |
+                     (sprite.flip_y ? SDL_FLIP_VERTICAL : SDL_FLIP_NONE);
+    renderer.Copy(*texture, SDL2pp::Rect(sprite.x, sprite.y, sprite.w, sprite.h), destination, 0.0,
+                  SDL2pp::NullOpt, flip);
 }
 
 void CameraRenderer::render_map_entities(const Zone& zone, const SDL2pp::Rect& camera) {
@@ -714,6 +718,46 @@ void CameraRenderer::render_flame(const EntityRender& flame, const SDL2pp::Rect&
                                FLAME_DRAW_SIZE));
 }
 
+void CameraRenderer::render_spikes(const EntityRender& trap, const SDL2pp::Rect& camera) {
+    auto texture = texture_manager.get_texture(trap.state == TRAP_ACTIVE ? PATH_SPIKES_ACTIVE :
+                                                                           PATH_SPIKES_IDLE);
+    texture->SetColorMod(255, 255, 255);
+    renderer.Copy(*texture, SDL2pp::NullOpt,
+                  SDL2pp::Rect(trap.x - camera.x, trap.y - camera.y, TILE_SIZE, TILE_SIZE));
+}
+
+void CameraRenderer::render_flamethrower(const EntityRender& trap, const SDL2pp::Rect& camera) {
+    const bool vertical = trap.direction == UP_MOVEMENT_STR || trap.direction == DOWN_MOVEMENT_STR;
+    int frame = FLAMETHROWER_IDLE_FRAME;
+    if (trap.state == TRAP_ACTIVE) {
+        const auto now_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+                                    std::chrono::steady_clock::now().time_since_epoch())
+                                    .count();
+        frame = FLAMETHROWER_FIRST_FIRE_FRAME +
+                static_cast<int>(now_ms / FLAMETHROWER_FRAME_MS % FLAMETHROWER_FIRE_FRAMES);
+    }
+    const std::string path =
+            std::string(vertical ? PATH_FLAMETHROWER_VERTICAL : PATH_FLAMETHROWER_HORIZONTAL) +
+            std::to_string(frame) + ".png";
+    auto texture = texture_manager.get_texture(path);
+    texture->SetColorMod(255, 255, 255);
+
+    const int length = TILE_SIZE + trap.width;
+    SDL2pp::Rect destination = vertical ? SDL2pp::Rect(trap.x, trap.y, TILE_SIZE, length) :
+                                          SDL2pp::Rect(trap.x, trap.y, length, TILE_SIZE);
+    int flip = SDL_FLIP_NONE;
+    if (trap.direction == UP_MOVEMENT_STR) {
+        destination.y = trap.y + TILE_SIZE - length;
+        flip = SDL_FLIP_VERTICAL;
+    } else if (trap.direction == LEFT_MOVEMENT_STR) {
+        destination.x = trap.x + TILE_SIZE - length;
+        flip = SDL_FLIP_HORIZONTAL;
+    }
+    destination.x -= camera.x;
+    destination.y -= camera.y;
+    renderer.Copy(*texture, SDL2pp::NullOpt, destination, 0.0, SDL2pp::NullOpt, flip);
+}
+
 void CameraRenderer::render_rock(const EntityRender& rock, const SDL2pp::Rect& camera) {
     int row = 0;
     switch (rock.kind) {
@@ -781,6 +825,10 @@ void CameraRenderer::render() {
             render_soil(entity, camera);
 
     for (const auto& [id, entity]: entities)
+        if (entity.type == ENTITY_TYPE_TRAP && entity.kind == TRAP_SPIKES)
+            render_spikes(entity, camera);
+
+    for (const auto& [id, entity]: entities)
         if (entity.type == ENTITY_TYPE_FURNITURE && entity.kind == ITEM_RUG)
             render_furniture(entity, camera);
 
@@ -836,6 +884,10 @@ void CameraRenderer::render() {
     }
 
     // Arboles y techos que tienen a alguien detras se dibujan de nuevo, encima de los personajes.
+    for (const auto& [id, entity]: entities)
+        if (entity.type == ENTITY_TYPE_TRAP && entity.kind == TRAP_FLAMETHROWER)
+            render_flamethrower(entity, camera);
+
     if (zone)
         render_entities_in_front(*zone, entities, camera);
 

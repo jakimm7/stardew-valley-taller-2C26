@@ -13,6 +13,7 @@ target_sources(taller_tests
         cheat_test.cpp
         messages_test.cpp
         house_test.cpp
+        trap_test.cpp
         # chest_test.cpp
         # vampire_test.cpp
         ../server_src/game/model/enemy.cpp
@@ -28,6 +29,7 @@ target_sources(taller_tests
         ../server_src/game/gift_exchange.cpp
         ../server_src/game/model/mineral.cpp
         ../server_src/game/rock_spawner.cpp
+        ../server_src/game/trap_spawner.cpp
         ../server_src/game/level_spawner.cpp
         ../server_src/game/model/enemies/orc.cpp
         ../server_src/game/model/enemies/skeleton.cpp
@@ -40,6 +42,9 @@ target_sources(taller_tests
         ../server_src/game/model/enemies/vampire_male.cpp
         ../server_src/game/model/enemies/skull.cpp
         ../server_src/game/model/flame.cpp
+        ../server_src/game/model/trap.cpp
+        ../server_src/game/model/traps/spike_trap.cpp
+        ../server_src/game/model/traps/flamethrower_trap.cpp
         ../server_src/game/model/sets/combat_conditions.cpp
         ../server_src/game/game_saver.cpp
         # Protocolo del servidor

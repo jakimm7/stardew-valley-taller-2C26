@@ -69,6 +69,8 @@ SpriteRef parse_sprite(const toml::table& tbl) {
     const int min_size = sp.sheet.empty() ? 0 : 1;
     sp.w = TomlRead::read_int(tbl, "w", 0, min_size, MAX_PIXELS);
     sp.h = TomlRead::read_int(tbl, "h", 0, min_size, MAX_PIXELS);
+    sp.flip_x = TomlRead::read_bool(tbl, "flip_x", false);
+    sp.flip_y = TomlRead::read_bool(tbl, "flip_y", false);
     if (!sp.sheet.empty() && (sp.w == 0 || sp.h == 0)) {
         throw std::runtime_error("con 'sheet' hacen falta 'w' y 'h'");
     }

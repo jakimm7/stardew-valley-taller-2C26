@@ -86,8 +86,11 @@ TEST_F(MessagesTest, SnapshotDeZonaConTodosLosTiposDeEntidad) {
     EntityDTO chest{.entity_id = 8, .type = ENTITY_TYPE_CHEST, .pos_x = 150, .pos_y = 160};
     EntityDTO table{.entity_id = 9, .type = ENTITY_TYPE_FURNITURE, .pos_x = 64, .pos_y = 96,
                     .width = 64, .height = 64, .kind = ITEM_TABLE};
-    std::vector<EntityDTO> sent_entities = {player, bed,  monster, soil,
-                                            animal, rock, npc,     chest, table};
+    EntityDTO trap{.entity_id = 10, .type = ENTITY_TYPE_TRAP, .pos_x = 32, .pos_y = 64,
+                   .width = 32, .kind = TRAP_FLAMETHROWER, .direction = LEFT,
+                   .state = TRAP_ACTIVE};
+    std::vector<EntityDTO> sent_entities = {player, bed, monster, soil, animal,
+                                            rock,   npc, chest,   table, trap};
 
     ServerResponseDTO got = server_to_client(ServerResponseDTO{.domain = MAP,
                                                                .action = 5,

@@ -32,6 +32,8 @@ struct SpriteRef {
     int y = 0;
     int w = 0;
     int h = 0;
+    bool flip_x = false;
+    bool flip_y = false;
 };
 
 // Reemplaza un color por otro al recortar una pieza de borde.

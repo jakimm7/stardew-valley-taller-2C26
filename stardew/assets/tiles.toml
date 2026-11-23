@@ -1395,3 +1395,80 @@ solid = true
 unique = false
 zones = ["mine"]
 color = [150, 110, 70]
+
+[[entities]]
+type = "trap_spikes"
+name = "Trap Spikes"
+sheet = "Caverns/items and trap_animation/peaks/peaks_1.png"
+x = 0
+y = 0
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = false
+unique = false
+zones = ["mine"]
+color = [150, 40, 40]
+
+[[entities]]
+type = "trap_flamethrower_up"
+name = "Trap Flamethrower Up"
+sheet = "Caverns/items and trap_animation/flamethrower/flamethrower_1_2.png"
+x = 0
+y = 0
+w = 16
+h = 16
+flip_y = true
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["mine"]
+color = [150, 40, 40]
+
+[[entities]]
+type = "trap_flamethrower_down"
+name = "Trap Flamethrower Down"
+sheet = "Caverns/items and trap_animation/flamethrower/flamethrower_1_2.png"
+x = 0
+y = 0
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["mine"]
+color = [150, 40, 40]
+
+[[entities]]
+type = "trap_flamethrower_right"
+name = "Trap Flamethrower Right"
+sheet = "Caverns/items and trap_animation/flamethrower/flamethrower_2_2.png"
+x = 0
+y = 0
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["mine"]
+color = [150, 40, 40]
+
+[[entities]]
+type = "trap_flamethrower_left"
+name = "Trap Flamethrower Left"
+sheet = "Caverns/items and trap_animation/flamethrower/flamethrower_2_2.png"
+x = 0
+y = 0
+w = 16
+h = 16
+flip_x = true
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["mine"]
+color = [150, 40, 40]

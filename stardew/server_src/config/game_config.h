@@ -15,6 +15,7 @@
 #include "prices_config.h"
 #include "server_config.h"
 #include "shop_config.h"
+#include "traps_config.h"
 
 struct GameConfig {
     ServerConfig server;
@@ -33,6 +34,7 @@ struct GameConfig {
     GiftsConfig gifts;
     MineralsConfig minerals;
     CommunityCenterConfig community_center;
+    TrapsConfig traps;
 };
 
 #endif
