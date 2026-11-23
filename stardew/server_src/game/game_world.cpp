@@ -821,6 +821,8 @@ ServerResponseDTO GameWorld::use_item(uint16_t player_id, uint16_t slot) {
     switch (item_category(item.type)) {
         case TOOL:
             use_tool(player, item.type, response);
+            if (response.status == STATUS_OK)
+                player.register_tool_use(item.type);
             break;
         case SEED:
             farm.plant_seed(player, slot, item.type, response);
@@ -1205,7 +1207,6 @@ ServerResponseDTO GameWorld::build_center_completed(bool multiplayer) const {
     dto.multiplayer = multiplayer;
     dto.day = clock.get_day_time().day;
     for (const auto& [id, player]: players) dto.participants.push_back(player.get_name());
-    for (const auto& [name, player]: offline_players) dto.participants.push_back(name);
     return dto;
 }
 

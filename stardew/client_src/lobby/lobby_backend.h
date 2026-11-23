@@ -30,6 +30,7 @@ private:
 
 public:
     lobby_backend() = default;
+    explicit lobby_backend(std::unique_ptr<ClientProtocol> connected);
     ~lobby_backend() = default;
 
     lobby_backend(const lobby_backend&) = delete;

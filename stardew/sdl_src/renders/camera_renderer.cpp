@@ -656,8 +656,13 @@ void CameraRenderer::render_selected_item(const EntityRender& player, const SDL2
     const size_t selected_slot = game_state.get_selected_inventory_slot();
     if (selected_slot >= inventory.size() || inventory[selected_slot].item_id == ITEM_NONE)
         return;
+    render_tool_swing(player, inventory[selected_slot].item_id, game_state.get_tool_swing_start(),
+                      camera);
+}
 
-    const uint16_t item_id = inventory[selected_slot].item_id;
+void CameraRenderer::render_tool_swing(const EntityRender& player, uint16_t item_id,
+                                       std::chrono::steady_clock::time_point swing_start,
+                                       const SDL2pp::Rect& camera) {
     if (item_id != ITEM_PICKAXE && item_id != ITEM_SHOVEL && item_id != ITEM_SWORD)
         return;
 
@@ -704,7 +709,6 @@ void CameraRenderer::render_selected_item(const EntityRender& player, const SDL2
     SDL2pp::Rect dst(static_cast<int>(hand_x - pivot_x), static_cast<int>(hand_y - pivot_y),
                      draw_size, draw_size);
 
-    const auto swing_start = game_state.get_tool_swing_start();
     if (swing_start == std::chrono::steady_clock::time_point{})
         return;
     const auto elapsed = std::chrono::steady_clock::now() - swing_start;
@@ -808,6 +812,23 @@ void CameraRenderer::render_rock(const EntityRender& rock, const SDL2pp::Rect& c
     renderer.Copy(*rock_texture, src, dst);
 }
 
+void CameraRenderer::render_camera_filter() {
+    const GameTime time = game_state.get_time();
+    const int minutes = time.hour * 60 + time.minute;
+    int alpha = 0;
+    if (minutes < DAY_START_MINUTE || minutes >= NIGHT_START_MINUTE)
+        alpha = NIGHT_FILTER_ALPHA;
+    else if (minutes >= SUNSET_START_MINUTE)
+        alpha = NIGHT_FILTER_ALPHA * (minutes - SUNSET_START_MINUTE) /
+                (NIGHT_START_MINUTE - SUNSET_START_MINUTE);
+    if (alpha > 0) {
+        renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
+        renderer.SetDrawColor(NIGHT_FILTER_COLOR.r, NIGHT_FILTER_COLOR.g, NIGHT_FILTER_COLOR.b,
+                              static_cast<Uint8>(alpha));
+        renderer.FillRect(SDL2pp::Rect(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT));
+    }
+}
+
 void CameraRenderer::render() {
     float scale_x = 1.0f;
     float scale_y = 1.0f;
@@ -899,6 +920,8 @@ void CameraRenderer::render() {
             render_player(entity, camera);
             if (id == my_id)
                 render_selected_item(entity, camera);
+            else
+                render_tool_swing(entity, entity.held_tool, entity.tool_swing_start, camera);
         } else if (entity.type == ENTITY_TYPE_MONSTER) {
             render_enemy(entity, camera);
         } else if (entity.type == ENTITY_TYPE_ANIMAL) {
@@ -925,4 +948,5 @@ void CameraRenderer::render() {
             render_player_name(entity, camera);
 
     renderer.SetScale(scale_x, scale_y);
+    render_camera_filter();
 }

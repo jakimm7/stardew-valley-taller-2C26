@@ -403,3 +403,8 @@ void lobby_window::handleConnectionLost(const std::exception& error) {
 std::string lobby_window::playername() const {
     return input_player_name->text().trimmed().toStdString();
 }
+
+void lobby_window::resumeSession(const std::string& player_name) {
+    input_player_name->setText(QString::fromStdString(player_name));
+    showPage(PAGE_MAIN_MENU);
+}

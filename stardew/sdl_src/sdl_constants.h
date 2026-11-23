@@ -127,6 +127,11 @@ constexpr float CAMERA_ZOOM = 1.15f;
 constexpr float CAMERA_ZOOM_BASE = 1.00f;
 constexpr int LOGICAL_WIDTH = WINDOW_WIDTH / CAMERA_ZOOM;
 constexpr int LOGICAL_HEIGHT = WINDOW_HEIGHT / CAMERA_ZOOM;
+constexpr int DAY_START_MINUTE = 6 * 60;
+constexpr int SUNSET_START_MINUTE = 18 * 60;
+constexpr int NIGHT_START_MINUTE = 20 * 60;
+constexpr Uint8 NIGHT_FILTER_ALPHA = 120;
+constexpr SDL_Color NIGHT_FILTER_COLOR = {10, 15, 35, NIGHT_FILTER_ALPHA};
 
 // Ruta de la barras
 constexpr char EMPTY_BARS[] = "assets/img/Health/empty_bars.png";
@@ -212,6 +217,7 @@ constexpr int POS_X_CHAT = 20;
 constexpr int POS_Y_CHAT = 20;
 constexpr int CHAT_LINE_GAP = 4;  // separacion entre el mensaje y el borrador
 constexpr int CHAT_PANEL_WIDTH = 480;
+constexpr int CHAT_PANEL_MAX_HEIGHT = 250;
 constexpr int CHAT_PANEL_PADDING = 10;
 constexpr int CHAT_PANEL_BORDER = 3;
 constexpr int CHAT_TEXT_WIDTH = CHAT_PANEL_WIDTH - 2 * CHAT_PANEL_PADDING;

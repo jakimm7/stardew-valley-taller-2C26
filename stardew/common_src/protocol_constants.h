@@ -62,7 +62,7 @@ constexpr uint8_t MERCHANT_REPLY_CATALOG = 1;
 
 // Opciones para los settings
 constexpr uint8_t MULTIPLAYER = 0;
-constexpr uint8_t EXIT_GAME = 1;  // no viaja por la red: GameSession le avisa al GameLoop
+constexpr uint8_t EXIT_GAME = 1;  // vuelve al lobby sin cerrar la conexion
 constexpr uint8_t PAUSE_GAME = 2;
 constexpr uint8_t RESUME_GAME = 3;
 

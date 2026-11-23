@@ -12,6 +12,9 @@
 using namespace Protocol_constants;
 
 
+lobby_backend::lobby_backend(std::unique_ptr<ClientProtocol> connected):
+        protocol(std::move(connected)) {}
+
 void lobby_backend::connectToServer(const std::string& ip, const std::string& port) {
     disconnect();
     protocol = std::make_unique<ClientProtocol>(Socket(ip.c_str(), port.c_str()));

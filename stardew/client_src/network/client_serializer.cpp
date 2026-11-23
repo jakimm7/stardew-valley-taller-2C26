@@ -143,7 +143,7 @@ Chat_CS::Chat_CS(Protocol& protocol): ClientSerializer(protocol) {
 }
 
 Settings_CS::Settings_CS(Protocol& protocol): ClientSerializer(protocol) {
-    for (uint8_t action: {MULTIPLAYER, PAUSE_GAME, RESUME_GAME}) {
+    for (uint8_t action: {MULTIPLAYER, EXIT_GAME, PAUSE_GAME, RESUME_GAME}) {
         actionDispatcher[action] = [](const OperationDTO&) {};
     }
 }

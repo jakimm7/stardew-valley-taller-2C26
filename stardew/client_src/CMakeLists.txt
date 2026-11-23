@@ -22,6 +22,7 @@ target_sources(taller_client PRIVATE
         ../sdl_src/renders/inventory_renderer.cpp
         ../sdl_src/renders/dialogue_renderer.cpp
         ../sdl_src/renders/map_render.cpp
+        ../sdl_src/renders/bundle_drawer.cpp
         ../sdl_src/renders/bundles_renderer.cpp
         ../sdl_src/renders/endgame_renderer.cpp
         ../sdl_src/renders/player_sprite.cpp
@@ -52,6 +53,7 @@ target_sources(taller_client PRIVATE
         ../sdl_src/sdl_wrappers/texture_manager.h
         ../sdl_src/renders/camera_renderer.h
         ../sdl_src/renders/i_renderer.h
+        ../sdl_src/renders/bundle_drawer.h
         ../sdl_src/renders/bundles_renderer.h
         ../sdl_src/renders/endgame_renderer.h
         ../sdl_src/handlers/input_handler.h

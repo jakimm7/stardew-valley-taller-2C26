@@ -78,6 +78,7 @@ bool CombatBundle::claim() {
 void CombatBundle::force_complete() {
     started = true;
     claimed = true;
+    for (auto& condition: conditions) condition->restore(true);
 }
 
 bool CombatBundle::is_complete() const { return claimed; }

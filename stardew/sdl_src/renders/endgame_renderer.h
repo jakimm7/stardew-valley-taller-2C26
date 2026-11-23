@@ -8,6 +8,7 @@
 #include "../sdl_wrappers/game_state.h"
 #include "../sdl_wrappers/texture_manager.h"
 
+#include "bundle_drawer.h"
 #include "i_renderer.h"
 
 class EndgameRenderer: public IRenderer {
@@ -18,6 +19,7 @@ private:
     SDL2pp::Font title_font;
     SDL2pp::Font heading_font;
     SDL2pp::Font text_font;
+    BundleDrawer bundle_drawer;
 
     int draw_text(SDL2pp::Font& font, const std::string& text, int x, int y, int width,
                   SDL_Color color, bool centered = false);

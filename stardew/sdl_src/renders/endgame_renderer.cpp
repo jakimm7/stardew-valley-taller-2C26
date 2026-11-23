@@ -16,7 +16,8 @@ EndgameRenderer::EndgameRenderer(SDL2pp::Renderer& renderer, TextureManager& tex
         game_state(game_state),
         title_font(SDL_Constants::CHAT_FONT_PATH, 80),
         heading_font(SDL_Constants::CHAT_FONT_PATH, 40),
-        text_font(SDL_Constants::CHAT_FONT_PATH, 30) {}
+        text_font(SDL_Constants::CHAT_FONT_PATH, 30),
+        bundle_drawer(renderer, texture_manager) {}
 
 int EndgameRenderer::draw_text(SDL2pp::Font& font, const std::string& text, int x, int y, int width,
                                SDL_Color color, bool centered) {
@@ -49,7 +50,7 @@ void EndgameRenderer::render() {
     const int x = panel.x + PANEL_PADDING_ENDGAME;
     const int width = panel.w - 2 * PANEL_PADDING_ENDGAME;
     int y = panel.y + 35;
-    y += draw_text(title_font, "Haz completado el juego!", x, y, width, DONE_COLOR, true) + 14;
+    y += draw_text(title_font, "Has completado el juego!", x, y, width, DONE_COLOR, true) + 14;
 
     const int content_top = y;
     const int content_bottom =
@@ -76,15 +77,7 @@ void EndgameRenderer::render() {
     for (const BundleDTO& bundle: details.bundles) {
         if (!bundle.completed)
             continue;
-        y += draw_text(heading_font, bundle.name, x, y, width, DONE_COLOR) + LINE_GAP_ENDGAME;
-        for (const BundleEntryDTO& entry: bundle.entries) {
-            std::string label = entry.label;
-            if (entry.required > 1)
-                label += " " + std::to_string(entry.donated) + "/" + std::to_string(entry.required);
-            y += draw_text(text_font, "- " + label, x + 20, y, width - 20, TEXT_COLOR_ENDGAME) +
-                 LINE_GAP_ENDGAME;
-        }
-        y += 12;
+        y += bundle_drawer.draw(bundle, x, y, width) - BUNDLE_GAP;
     }
     renderer.SetClipRect();
     game_state.set_endgame_scroll_max(y + scroll - content_bottom);

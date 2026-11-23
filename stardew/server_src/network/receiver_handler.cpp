@@ -44,6 +44,12 @@ void ReceiverHandler::handle_game_message(OperationDTO operation) {
         enable_multiplayer();
         return;
     }
+    if (operation.domain == SETTINGS && operation.action == EXIT_GAME) {
+        leave_game();
+        outgoing.push(ServerResponseDTO{
+                .domain = SETTINGS, .action = EXIT_GAME, .status = STATUS_OK});
+        return;
+    }
     session->push_command(PlayerOperation{player_id, std::move(operation)});
 }
 
