@@ -5,79 +5,30 @@
 #include "lobby_window.h"
 
 #include <QFrame>
-#include <QGridLayout>
-#include <QGroupBox>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QIntValidator>
 #include <QLabel>
 #include <QMessageBox>
-#include <QPainter>
 #include <QPushButton>
 #include <QString>
 #include <QVBoxLayout>
-#include <array>
 #include <string>
 #include <vector>
 
 #include "SkinRender.h"
+#include "lobby_theme.h"
 #include "menu_background.h"
 
-
-namespace {
-    // Los textos con la fuente del juego son imagenes ya pintadas (assets/menu/ui/text/).
-    constexpr char TEXT_DIR[] = "assets/menu/ui/text/";
-    constexpr char TITLE_LOGO[] = "assets/menu/ui/title_logo.png";
-    constexpr char LOBBY_STYLE[] = R"(
-        QFrame#lobbyPanel {
-            border-image: url(assets/menu/ui/panel.png) 15 15 15 15 stretch;
-            border-width: 15px;
-        }
-        QPushButton {
-            border-image: url(assets/menu/ui/button.png) 9 15 9 15 stretch;
-            border-width: 9px 15px;
-            color: #A8422D;
-            font-size: 18px;
-            font-weight: bold;
-            min-height: 22px;
-        }
-        QPushButton:hover    { border-image: url(assets/menu/ui/button_hover.png) 9 15 9 15 stretch; }
-        QPushButton:pressed  { border-image: url(assets/menu/ui/button_pressed.png) 9 15 9 15 stretch; padding-top: 3px; }
-        QPushButton:disabled { border-image: url(assets/menu/ui/button_disabled.png) 9 15 9 15 stretch; }
-
-        QLabel { color: #4A1D0D; font-size: 15px; font-weight: bold; background: transparent; }
-        QLineEdit, QComboBox, QTableWidget {
-            background: #FFF2CC;
-            border: 3px solid #C67232;
-            border-radius: 3px;
-            padding: 4px 6px;
-            color: #4A1D0D;
-            selection-background-color: #E69445;
-            selection-color: #FFF2CC;
-        }
-        QHeaderView::section { background: #C67232; color: #FFF2CC; border: none; padding: 4px; font-weight: bold; }
-
-        QLineEdit, QComboBox { min-height: 20px; font-size: 16px; }
-
-        QGroupBox { border: 3px solid #C67232; border-radius: 4px; padding: 8px; background: #FDE09B; }
-
-        QPushButton#arrowButton {
-            border-image: url(assets/menu/ui/button.png) 6 6 6 6 stretch;
-            border-width: 4px;
-            font-size: 16px;
-            min-height: 0px;
-        }
-    )";
-}
 
 lobby_window::lobby_window(lobby_backend& backend, QWidget* parent): QMainWindow(parent), backend(backend) {
     auto* background = new MenuBackground(this);
     setCentralWidget(background);
     setFixedSize(WINDOW_WIDTH, WINDOW_HEIGHT);
-    setStyleSheet(LOBBY_STYLE);
+    setStyleSheet(LobbyTheme::style_sheet());
 
     auto* logo = new QLabel();
-    logo->setPixmap(QPixmap(TITLE_LOGO));
+    logo->setPixmap(QPixmap(LobbyTheme::TITLE_LOGO));
     title_board = logo;
     panel = new QFrame();
     panel->setObjectName("lobbyPanel");
@@ -114,9 +65,9 @@ void lobby_window::setupConnectPage() {
     input_player_name->setPlaceholderText("El nombre de tu personaje");
     input_player_name->setMaxLength(MAX_NAME_LEN);
 
-    input_host = new QLineEdit("127.0.0.1");
-    input_port = new QLineEdit("8080");
-    input_port->setValidator(new QIntValidator(1, 65535, this));
+    input_host = new QLineEdit(DEFAULT_HOST);
+    input_port = new QLineEdit(DEFAULT_PORT);
+    input_port->setValidator(new QIntValidator(MIN_PORT, MAX_PORT, this));
     auto btn_connect = woodButton("conectar");
 
     layout->addWidget(textImage("titulo_conectarse"));
@@ -134,7 +85,7 @@ void lobby_window::setupConnectPage() {
         const std::string ip = input_host->text().trimmed().toStdString();
         const std::string port = input_port->text().trimmed().toStdString();
         if (name.empty() || ip.empty() || port.empty()) {
-            QMessageBox::warning(this, "Error", "Fill in the player name, the server and the port.");
+            QMessageBox::warning(this, "Error", "Completá el nombre, el servidor y el puerto.");
             return;
         }
         try {
@@ -142,8 +93,8 @@ void lobby_window::setupConnectPage() {
             showPage(PAGE_MAIN_MENU);
         } catch (const std::exception& error) {
             QMessageBox::warning(
-                this, "Could not connect",
-                QString("Could not connect to %1:%2\n%3")
+                this, "No se pudo conectar",
+                QString("No se pudo conectar a %1:%2\n%3")
                     .arg(QString::fromStdString(ip),
                          QString::fromStdString(port),
                          QString::fromUtf8(error.what())));
@@ -154,14 +105,14 @@ void lobby_window::setupConnectPage() {
 
 void lobby_window::setupMainMenuPage() {
     auto* bar_layout = new QHBoxLayout(main_menu_bar);
-    bar_layout->setSpacing(18);
+    bar_layout->setSpacing(MAIN_BUTTON_SPACING);
     auto* btn_new_game = woodButton("crear_partida");
     auto* btn_load_game = woodButton("cargar_partida");
     auto* btn_join_code = woodButton("unirse");
     auto* btn_exit = woodButton("salir");
 
     for (QPushButton* btn : {btn_new_game, btn_load_game, btn_join_code, btn_exit}) {
-        btn->setFixedSize(222, 62);
+        btn->setFixedSize(MAIN_BUTTON_WIDTH, MAIN_BUTTON_HEIGHT);
         bar_layout->addWidget(btn);
     }
 
@@ -169,7 +120,7 @@ void lobby_window::setupMainMenuPage() {
         runGuarded([this]() {
             refreshMapList();
             if (combo_maps->count() == 0) {
-                QMessageBox::warning(this, "Error", "The server has no maps available.");
+                QMessageBox::warning(this, "Error", "El servidor no tiene mapas disponibles.");
                 return;
             }
             openRoomSetup(false);
@@ -189,7 +140,6 @@ void lobby_window::setupMainMenuPage() {
     });
 
     connect(btn_exit, &QPushButton::clicked, this, &QWidget::close);
-
 
     stacked_widget->addWidget(new QWidget());
 }
@@ -213,13 +163,11 @@ void lobby_window::setupCreateRoomPage() {
     input_room_name->setMaxLength(MAX_NAME_LEN);
     combo_maps = new QComboBox();
 
-
     farm_layout->addWidget(new QLabel("Nombre de la partida"));
     farm_layout->addWidget(input_room_name);
     farm_layout->addSpacing(8);
     farm_layout->addWidget(new QLabel("Mapa"));
     farm_layout->addWidget(combo_maps);
-
 
     btn_confirm_setup = woodButton("crear");
     auto* btn_back = woodButton("volver");
@@ -252,14 +200,14 @@ void lobby_window::setupCreateRoomPage() {
         if (!is_joining_by_code) {
             const std::string game_name = input_room_name->text().trimmed().toStdString();
             if (game_name.empty()) {
-                QMessageBox::warning(this, "Error", "The game must have a name.");
+                QMessageBox::warning(this, "Error", "La partida tiene que tener un nombre.");
                 return;
             }
             runGuarded([this, game_name, selected_skin]() {
                 const auto map_id = static_cast<uint8_t>(combo_maps->currentData().toUInt());
                 enterGame(backend.createRoom(playername(), game_name, map_id, selected_skin));
             });
-        }else {
+        } else {
             const std::string code = input_join_code->text().trimmed().toStdString();
             runGuarded([this, code, selected_skin]() {
                 enterGame(backend.joinRoom(code, playername(), selected_skin));
@@ -295,7 +243,7 @@ void lobby_window::setupJoinByCodePage() {
 
     connect(btn_join, &QPushButton::clicked, this, [this]() {
         if (input_join_code->text().trimmed().toStdString().empty()) {
-            QMessageBox::warning(this, "Error", "The code cannot be empty.");
+            QMessageBox::warning(this, "Error", "Ingresá el código de invitación.");
             return;
         }
         openRoomSetup(true);
@@ -310,14 +258,13 @@ void lobby_window::setupLoadGamePage() {
     table_rooms = new QTableWidget();
     table_rooms->setColumnCount(4);
     table_rooms->setHorizontalHeaderLabels({"Partida", "Personaje", "Avatar", "Modo"});
-    table_rooms->setIconSize(QSize(32, 32));
     table_rooms->setEditTriggers(QAbstractItemView::NoEditTriggers);
     table_rooms->setSelectionBehavior(QAbstractItemView::SelectRows);
     table_rooms->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
-    table_rooms->setMinimumHeight(300);
+    table_rooms->setMinimumHeight(TABLE_MIN_HEIGHT);
     table_rooms->verticalHeader()->setVisible(false);
-    table_rooms->verticalHeader()->setDefaultSectionSize(56);
-    table_rooms->setIconSize(QSize(48, 48));
+    table_rooms->verticalHeader()->setDefaultSectionSize(TABLE_ROW_HEIGHT);
+    table_rooms->setIconSize(QSize(AVATAR_ICON_SIZE, AVATAR_ICON_SIZE));
     table_rooms->setSelectionMode(QAbstractItemView::SingleSelection);
 
     auto* btn_load = woodButton("cargar");
@@ -349,9 +296,7 @@ void lobby_window::setupLoadGamePage() {
 void lobby_window::openRoomSetup(bool joining_by_code) {
     is_joining_by_code = joining_by_code;
     farm_container->setVisible(!joining_by_code);
-    const QPixmap label(TEXT_DIR + QString(joining_by_code ? "unirse" : "crear") + ".png");
-    btn_confirm_setup->setIcon(label);
-    btn_confirm_setup->setIconSize(label.size());
+    setButtonText(btn_confirm_setup, joining_by_code ? "unirse" : "crear");
     if (!joining_by_code) {
         input_room_name->clear();
     }
@@ -384,27 +329,30 @@ void lobby_window::refreshRoomTable() {
         avatar_item->setIcon(QIcon(SkinRender::render(game.skin)));
         table_rooms->setItem(row, 2, avatar_item);
 
-        QString is_mp = game.is_multiplayer ? "Multiplayer" : "Singleplayer";
+        QString is_mp = game.is_multiplayer ? "Multijugador" : "Un jugador";
         table_rooms->setItem(row, 3, new QTableWidgetItem(is_mp));
     }
 }
 
-// Boton de madera cuyo texto es una imagen de TEXT_DIR.
-QPushButton* lobby_window::woodButton(const QString& text_file) {
-    auto* button = new QPushButton();
-    const QPixmap label(TEXT_DIR + text_file + ".png");
+// El texto de los botones de madera es una imagen de LobbyTheme::TEXT_DIR (la fuente del juego).
+void lobby_window::setButtonText(QPushButton* button, const QString& text_file) {
+    const QPixmap label(QString(LobbyTheme::TEXT_DIR) + text_file + ".png");
     button->setIcon(label);
     button->setIconSize(label.size());
+}
+
+QPushButton* lobby_window::woodButton(const QString& text_file) {
+    auto* button = new QPushButton();
+    setButtonText(button, text_file);
     return button;
 }
 
-// Texto con la fuente del juego (titulo de cada pantalla), como imagen de TEXT_DIR.
+// Texto con la fuente del juego (titulo de cada pantalla), como imagen de LobbyTheme::TEXT_DIR.
 QLabel* lobby_window::textImage(const QString& text_file) {
     auto* label = new QLabel();
-    label->setPixmap(QPixmap(TEXT_DIR + text_file + ".png"));
+    label->setPixmap(QPixmap(QString(LobbyTheme::TEXT_DIR) + text_file + ".png"));
     return label;
 }
-
 
 void lobby_window::showPage(PageIndex page) {
     stacked_widget->setCurrentIndex(page);
@@ -420,7 +368,7 @@ void lobby_window::showPage(PageIndex page) {
 
 void lobby_window::enterGame(const JoinResults& result) {
     if (!result.ok) {
-        QMessageBox::warning(this, "Could not enter the game",
+        QMessageBox::warning(this, "No se pudo entrar a la partida",
                              QString::fromStdString(result.message));
         return;
     }
@@ -436,7 +384,7 @@ void lobby_window::runGuarded(const std::function<void()>& action) {
 }
 
 void lobby_window::handleConnectionLost(const std::exception& error) {
-    QMessageBox::critical(this, "Connection Lost", QString::fromUtf8(error.what()));
+    QMessageBox::critical(this, "Se perdió la conexión", QString::fromUtf8(error.what()));
     backend.disconnect();
     showPage(PAGE_CONNECT);
 }
