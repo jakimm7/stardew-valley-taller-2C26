@@ -812,6 +812,23 @@ void CameraRenderer::render_rock(const EntityRender& rock, const SDL2pp::Rect& c
     renderer.Copy(*rock_texture, src, dst);
 }
 
+void CameraRenderer::render_camera_filter() {
+    const GameTime time = game_state.get_time();
+    const int minutes = time.hour * 60 + time.minute;
+    int alpha = 0;
+    if (minutes < DAY_START_MINUTE || minutes >= NIGHT_START_MINUTE)
+        alpha = NIGHT_FILTER_ALPHA;
+    else if (minutes >= SUNSET_START_MINUTE)
+        alpha = NIGHT_FILTER_ALPHA * (minutes - SUNSET_START_MINUTE) /
+                (NIGHT_START_MINUTE - SUNSET_START_MINUTE);
+    if (alpha > 0) {
+        renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
+        renderer.SetDrawColor(NIGHT_FILTER_COLOR.r, NIGHT_FILTER_COLOR.g, NIGHT_FILTER_COLOR.b,
+                              static_cast<Uint8>(alpha));
+        renderer.FillRect(SDL2pp::Rect(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT));
+    }
+}
+
 void CameraRenderer::render() {
     float scale_x = 1.0f;
     float scale_y = 1.0f;
@@ -931,4 +948,5 @@ void CameraRenderer::render() {
             render_player_name(entity, camera);
 
     renderer.SetScale(scale_x, scale_y);
+    render_camera_filter();
 }

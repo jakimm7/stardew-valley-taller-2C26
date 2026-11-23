@@ -10,6 +10,7 @@
 #include "../sdl_src/handlers/input_handler.h"
 #include "../sdl_src/handlers/output_handler.h"
 #include "../sdl_src/renders/bundles_renderer.h"
+#include "../sdl_src/renders/camera_renderer.h"
 #include "../sdl_src/renders/dialogue_renderer.h"
 #include "../sdl_src/renders/endgame_renderer.h"
 #include "../sdl_src/renders/ui_renderer.h"
@@ -28,6 +29,43 @@ public:
     ~WorkingDirectory() { std::filesystem::current_path(previous); }
 };
 }  // namespace
+
+TEST(GiftSDLTest, FiltroDeCamaraRespetaHoraYVentanaRedimensionada) {
+    WorkingDirectory assets_directory;
+    SDL_setenv("SDL_VIDEODRIVER", "dummy", 1);
+    SDL2pp::SDL sdl(SDL_INIT_VIDEO);
+    SDL2pp::SDLTTF ttf;
+    SDL2pp::Window window("Dia y noche", 0, 0, 1000, 800, SDL_WINDOW_HIDDEN);
+    SDL2pp::Renderer renderer(window, -1, SDL_RENDERER_SOFTWARE);
+    renderer.SetLogicalSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+    TextureManager textures(renderer);
+    GameState state;
+    WorldMap world;
+    CameraRenderer camera(renderer, textures, state, 1, world);
+
+    auto sample = [&](uint8_t hour, uint8_t minute, int x, int y) {
+        state.update_time(1, hour, minute);
+        renderer.SetDrawColor(255, 255, 255, 255);
+        renderer.Clear();
+        camera.render();
+        const SDL_Rect pixel_area{x, y, 1, 1};
+        Uint32 pixel = 0;
+        EXPECT_EQ(SDL_RenderReadPixels(renderer.Get(), &pixel_area, SDL_PIXELFORMAT_ARGB8888,
+                                       &pixel, sizeof(pixel)),
+                  0);
+        return pixel;
+    };
+
+    const Uint32 day = sample(7, 0, 500, 400);
+    EXPECT_EQ(day, sample(18, 0, 500, 400));
+    const Uint32 sunset = sample(19, 0, 500, 400);
+    const Uint32 night = sample(20, 0, 500, 400);
+    EXPECT_NE(day, sunset);
+    EXPECT_NE(sunset, night);
+    EXPECT_EQ(night, sample(0, 0, 500, 400));
+    EXPECT_EQ(night, sample(6, 59, 500, 400));
+    EXPECT_EQ(night, sample(23, 59, 10, 110));
+}
 
 TEST(GiftSDLTest, ChatConservaSoloLosUltimosSieteMensajes) {
     GameState state;
