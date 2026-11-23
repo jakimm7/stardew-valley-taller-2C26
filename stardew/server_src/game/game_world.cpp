@@ -1201,7 +1201,6 @@ ServerResponseDTO GameWorld::build_center_completed(bool multiplayer) const {
     dto.multiplayer = multiplayer;
     dto.day = clock.get_day_time().day;
     for (const auto& [id, player]: players) dto.participants.push_back(player.get_name());
-    for (const auto& [name, player]: offline_players) dto.participants.push_back(name);
     return dto;
 }
 
