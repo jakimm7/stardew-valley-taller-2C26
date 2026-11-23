@@ -7784,55 +7784,19 @@ collision = [
     0,
     0,
     0,
+    1,
+    1,
+    1,
+    1,
     0,
     0,
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
+    1,
+    1,
+    1,
+    1,
     0,
     0,
     0,
@@ -7904,6 +7868,14 @@ collision = [
     1,
     1,
     1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
     1,
     0,
     0,
@@ -7916,6 +7888,34 @@ collision = [
     0,
     0,
     0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     1,
     0,
     0,
@@ -7944,19 +7944,19 @@ collision = [
     1,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
+    1,
+    1,
+    1,
+    1,
     0,
     1,
     1,
     1,
     0,
-    0,
-    0,
-    0,
-    0,
+    1,
+    1,
+    1,
+    1,
     0,
     0,
     1,
@@ -15399,20 +15399,20 @@ spawn_y = 15
     y = 19
 
     [[zones.entities]]
-    h = 3
+    h = 6
     id = 'car_1'
     type = 'car'
     w = 4
     x = 66
-    y = 5
+    y = 2
 
     [[zones.entities]]
-    h = 3
+    h = 6
     id = 'car_2'
     type = 'car'
     w = 4
     x = 57
-    y = 5
+    y = 2
 
     [[zones.warps]]
     to = 'market'
@@ -17031,8 +17031,8 @@ collision = [
     0,
     0,
     0,
-    1,
-    1,
+    0,
+    0,
     0,
     0,
     0,
@@ -17400,7 +17400,7 @@ spawn_y = 10
     h = 2
     id = 'bed_1'
     type = 'bed'
-    w = 2
+    w = 1
     x = 4
     y = 3
 
@@ -21816,8 +21816,8 @@ spawn_y = 10
     y = 0
 
     [[zones.warps]]
-    to = 'mine_1'
-    to_x = 1
+    to = 'town'
+    to_x = 31
     to_y = 2
     x = 23
     y = 18
@@ -23420,8 +23420,8 @@ spawn_y = 10
     y = 18
 
     [[zones.warps]]
-    to = 'mine_2'
-    to_x = 1
+    to = 'town'
+    to_x = 31
     to_y = 2
     x = 23
     y = 18
@@ -25032,8 +25032,8 @@ spawn_y = 10
     y = 0
 
     [[zones.warps]]
-    to = 'mine_3'
-    to_x = 1
+    to = 'town'
+    to_x = 31
     to_y = 2
     x = 23
     y = 18
@@ -26652,8 +26652,8 @@ spawn_y = 10
     y = 0
 
     [[zones.warps]]
-    to = 'mine_4'
-    to_x = 1
+    to = 'town'
+    to_x = 31
     to_y = 2
     x = 23
     y = 18
@@ -28272,8 +28272,8 @@ spawn_y = 10
     y = 19
 
     [[zones.warps]]
-    to = 'mine_5'
-    to_x = 1
+    to = 'town'
+    to_x = 31
     to_y = 2
     x = 23
     y = 18
@@ -29908,8 +29908,8 @@ spawn_y = 10
     y = 0
 
     [[zones.warps]]
-    to = 'mine_6'
-    to_x = 1
+    to = 'town'
+    to_x = 31
     to_y = 2
     x = 23
     y = 18
@@ -31544,8 +31544,8 @@ spawn_y = 10
     y = 0
 
     [[zones.warps]]
-    to = 'mine_7'
-    to_x = 1
+    to = 'town'
+    to_x = 31
     to_y = 2
     x = 23
     y = 18
@@ -33188,8 +33188,8 @@ spawn_y = 10
     y = 0
 
     [[zones.warps]]
-    to = 'mine_8'
-    to_x = 1
+    to = 'town'
+    to_x = 31
     to_y = 2
     x = 23
     y = 18
@@ -34832,8 +34832,8 @@ spawn_y = 10
     y = 19
 
     [[zones.warps]]
-    to = 'mine_9'
-    to_x = 1
+    to = 'town'
+    to_x = 31
     to_y = 2
     x = 1
     y = 1
