@@ -1,7 +1,10 @@
 #include "game_session.h"
 
 #include "../../common_src/protocol_constants.h"
+#include "../../common_src/responses_msg.h"
+
 using namespace Protocol_constants;
+using namespace ResponsesMsg;
 
 GameSession::GameSession(uint16_t game_id, const std::string& name, uint8_t map_id,
                          const ServerMap& map, const std::string& join_code, bool multiplayer,
@@ -45,12 +48,12 @@ JoinResult GameSession::add_player(const std::string& player_name, std::vector<S
 
     if (action == LOAD_GAME) {
         if (it == members.end()) {
-            return {false, 0, "El jugador no pertenece a esta partida"};
+            return {false, 0, PLAYER_NOT_IN_GAME};
         }
         skin = it->second.skin;
     } else {
         if (it != members.end()) {
-            return {false, 0, "Ese nombre ya esta registrado en esta partida"};
+            return {false, 0, NAME_ALREADY_USED};
         }
         it = members.emplace(player_name, Member{skin, std::nullopt}).first;
     }

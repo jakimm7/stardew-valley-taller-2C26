@@ -9,6 +9,8 @@ inline const std::string UNKNOWN_SESSION_ACTION = "Acción de sesión desconocid
 inline const std::string INVALID_MAP = "Mapa inválido";
 inline const std::string INVALID_JOIN_CODE = "Código de partida inválido";
 inline const std::string GAME_NOT_EXISTS = "La partida no existe";
+inline const std::string PLAYER_NOT_IN_GAME = "El jugador no pertenece a esta partida";
+inline const std::string NAME_ALREADY_USED = "Ese nombre ya esta registrado en esta partida";
 }  // namespace ResponsesMsg
 
 #endif

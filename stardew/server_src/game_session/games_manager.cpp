@@ -102,22 +102,19 @@ void GamesManager::index_saved_games() {
     }
 }
 
-GameSession& GamesManager::create_game_locked(uint16_t game_id, const std::string& name,
-                                              uint8_t map_id, const std::string& join_code,
-                                              bool multiplayer) {
-    auto game = std::make_unique<GameSession>(game_id, name, map_id, maps.at(map_id), join_code,
-                                              multiplayer, config);
-    GameSession& created = *game;
-    games.emplace(game_id, std::move(game));
-    return created;
+void GamesManager::create_game_locked(uint16_t game_id, const std::string& name, uint8_t map_id,
+                                      const std::string& join_code, bool multiplayer) {
+    games.emplace(game_id,
+                  std::make_unique<GameSession>(game_id, name, map_id, maps.at(map_id), join_code,
+                                                multiplayer, config));
 }
 
-GameSession& GamesManager::activate_stored_locked(uint16_t game_id) {
+void GamesManager::activate_stored_locked(uint16_t game_id) {
     auto it = stored_games.find(game_id);
     const SaveHeader header = it->second.header;
     const uint8_t map_id = it->second.map_id;
     stored_games.erase(it);
-    return create_game_locked(game_id, header.name, map_id, header.join_code, header.multiplayer);
+    create_game_locked(game_id, header.name, map_id, header.join_code, header.multiplayer);
 }
 
 std::string GamesManager::generate_join_code() {
@@ -152,16 +149,16 @@ bool GamesManager::join_code_in_use_locked(const std::string& join_code) const {
     return false;
 }
 
-GameSession* GamesManager::find_by_join_code_locked(const std::string& join_code) {
-    for (auto& [id, game]: games) {
-        if (game->get_join_code() == join_code)
-            return game.get();
+std::optional<uint16_t> GamesManager::find_joinable_locked(const std::string& join_code) const {
+    for (const auto& [id, game]: games) {
+        if (game->get_join_code() == join_code && game->is_multiplayer())
+            return id;
     }
-    for (auto& [id, stored]: stored_games) {
-        if (stored.header.join_code == join_code)
-            return &activate_stored_locked(id);
+    for (const auto& [id, stored]: stored_games) {
+        if (stored.header.join_code == join_code && stored.header.multiplayer)
+            return id;
     }
-    return nullptr;
+    return std::nullopt;
 }
 
 std::vector<MapInfoDTO> GamesManager::list_maps() {
@@ -171,15 +168,6 @@ std::vector<MapInfoDTO> GamesManager::list_maps() {
     for (size_t i = 0; i < maps.size(); i++)
         infos.push_back(MapInfoDTO{.map_id = static_cast<uint8_t>(i), .name = maps[i].name});
     return infos;
-}
-
-GameSession* GamesManager::find_by_id_locked(uint16_t game_id) {
-    auto it = games.find(game_id);
-    if (it != games.end())
-        return it->second.get();
-    if (stored_games.contains(game_id))
-        return &activate_stored_locked(game_id);
-    return nullptr;
 }
 
 std::vector<GameInfoDTO> GamesManager::list_games(const std::string& player_name) {
@@ -205,14 +193,27 @@ std::vector<GameInfoDTO> GamesManager::list_games(const std::string& player_name
     return infos;
 }
 
-EnterResult GamesManager::enter_locked(GameSession* game, uint8_t action,
+EnterResult GamesManager::enter_locked(uint16_t game_id, uint8_t action,
                                        const std::string& player_name,
                                        const std::vector<SkinLayerDTO>& skin,
                                        Queue<ServerResponseDTO>& outgoing) {
-    JoinResult result = game->add_player(player_name, skin, action, outgoing);
+    auto stored = stored_games.find(game_id);
+    if (stored != stored_games.end()) {
+        const bool belongs = stored->second.players.contains(player_name);
+        if (action == LOAD_GAME && !belongs)
+            return EnterResult{.error = PLAYER_NOT_IN_GAME};
+        if (action == JOIN_GAME && belongs)
+            return EnterResult{.error = NAME_ALREADY_USED};
+        activate_stored_locked(game_id);
+    }
+
+    auto game = games.find(game_id);
+    if (game == games.end())
+        return EnterResult{.error = GAME_NOT_EXISTS};
+    JoinResult result = game->second->add_player(player_name, skin, action, outgoing);
     if (!result.accepted)
         return EnterResult{.error = result.error};
-    return EnterResult{.session = game, .player_id = result.player_id, .error = ""};
+    return EnterResult{.session = game->second.get(), .player_id = result.player_id, .error = ""};
 }
 
 EnterResult GamesManager::create_and_enter(const std::string& game_name, uint8_t map_id,
@@ -220,44 +221,26 @@ EnterResult GamesManager::create_and_enter(const std::string& game_name, uint8_t
                                            const std::vector<SkinLayerDTO>& skin,
                                            Queue<ServerResponseDTO>& outgoing) {
     std::lock_guard<std::mutex> lock(mutex);
-    GameSession& game =
-            create_game_locked(next_game_id++, game_name, map_id, generate_join_code(), false);
-    return enter_locked(&game, CREATE_GAME, player_name, skin, outgoing);
+    const uint16_t game_id = next_game_id++;
+    create_game_locked(game_id, game_name, map_id, generate_join_code(), false);
+    return enter_locked(game_id, CREATE_GAME, player_name, skin, outgoing);
 }
 
 EnterResult GamesManager::join_and_enter(const std::string& join_code,
                                          const std::string& player_name,
                                          const std::vector<SkinLayerDTO>& skin,
                                          Queue<ServerResponseDTO>& outgoing) {
-    EnterResult result{.error = INVALID_JOIN_CODE};
-    uint16_t game_id = 0;
-    {
-        std::lock_guard<std::mutex> lock(mutex);
-        GameSession* game = find_by_join_code_locked(join_code);
-        if (game == nullptr)
-            return result;
-        game_id = game->get_id();
-        if (game->is_multiplayer())
-            result = enter_locked(game, JOIN_GAME, player_name, skin, outgoing);
-    }
-    if (result.session == nullptr)
-        release_if_empty(game_id);
-    return result;
+    std::lock_guard<std::mutex> lock(mutex);
+    const std::optional<uint16_t> game_id = find_joinable_locked(join_code);
+    if (!game_id)
+        return EnterResult{.error = INVALID_JOIN_CODE};
+    return enter_locked(*game_id, JOIN_GAME, player_name, skin, outgoing);
 }
 
 EnterResult GamesManager::load_and_enter(uint16_t game_id, const std::string& player_name,
                                          Queue<ServerResponseDTO>& outgoing) {
-    EnterResult result{.error = GAME_NOT_EXISTS};
-    {
-        std::lock_guard<std::mutex> lock(mutex);
-        GameSession* game = find_by_id_locked(game_id);
-        if (game == nullptr)
-            return result;
-        result = enter_locked(game, LOAD_GAME, player_name, {}, outgoing);
-    }
-    if (result.session == nullptr)
-        release_if_empty(game_id);
-    return result;
+    std::lock_guard<std::mutex> lock(mutex);
+    return enter_locked(game_id, LOAD_GAME, player_name, {}, outgoing);
 }
 
 void GamesManager::release_if_empty(uint16_t game_id) {
