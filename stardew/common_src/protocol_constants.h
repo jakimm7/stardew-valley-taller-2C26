@@ -94,7 +94,6 @@ constexpr uint8_t HINT_COMMUNITY_CENTER = 7;
 constexpr uint8_t SET_HP = 0;
 constexpr uint8_t SET_ENERGY = 1;
 constexpr uint8_t ADD_GOLD = 2;
-constexpr uint8_t REMOVE_GOLD = 3;
 constexpr uint8_t COMPLETE_BUNDLE = 4;
 constexpr uint8_t COMPLETE_ALL_BUNDLES = 5;
 constexpr uint8_t COMPLETE_DUNGEON_LVL = 6;

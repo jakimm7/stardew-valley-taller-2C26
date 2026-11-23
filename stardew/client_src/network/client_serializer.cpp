@@ -152,7 +152,7 @@ Settings_CS::Settings_CS(Protocol& protocol): ClientSerializer(protocol) {
 }
 
 Cheats_CS::Cheats_CS(Protocol& protocol): ClientSerializer(protocol) {
-    for (uint8_t action: {SET_HP, SET_ENERGY, ADD_GOLD, REMOVE_GOLD}) {
+    for (uint8_t action: {SET_HP, SET_ENERGY, ADD_GOLD}) {
         actionDispatcher[action] = [this](const OperationDTO& operation_dto) {
             this->protocol.send_uint16(operation_dto.cheat_amount);
         };

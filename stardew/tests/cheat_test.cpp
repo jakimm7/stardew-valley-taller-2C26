@@ -98,6 +98,7 @@ TEST(PlayerCheats, SetearVidaYEnergia) {
     EXPECT_TRUE(player.is_unconscious());
 }
 
+/*
 TEST(PlayerCheats, QuitarOroNoBajaDeCero) {
     Player player(0, "ana", 0, 0, 0, 100, 100, 50, {});
     player.remove_gold(20);
@@ -105,3 +106,4 @@ TEST(PlayerCheats, QuitarOroNoBajaDeCero) {
     player.remove_gold(100);
     EXPECT_EQ(player.get_gold(), 0);
 }
+*/

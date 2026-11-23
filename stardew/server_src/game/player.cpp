@@ -73,8 +73,6 @@ bool Player::spend_gold(uint16_t amount) {
     return true;
 }
 
-void Player::remove_gold(uint16_t amount) { this->gold = amount >= this->gold ? 0 : this->gold - amount; }
-
 void Player::set_hp(uint16_t value) { this->hp = value; }
 
 void Player::set_energy(uint16_t value) { this->energy = value; }
