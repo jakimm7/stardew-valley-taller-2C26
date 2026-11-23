@@ -54,14 +54,17 @@ std::pair<int, int> WarpGenerator::arrival(const Zone& zone, const EntityPlaceme
     return below;
 }
 
+
+void WarpGenerator::link_one_way(Zone &from, const std::string &type_from, Zone &to, const std::string &type_to) {
+    const EntityPlacement& portal = entity(from, type_from);
+    const auto [to_x, to_y] = arrival(to, entity(to, type_to));
+    from.add_warp(Warp{door_x(portal), door_y(portal), to.get_id(), to_x, to_y});
+}
+
 void WarpGenerator::link_portals(Zone& a, const std::string& type_a, Zone& b,
                                  const std::string& type_b) {
-    const EntityPlacement& pa = entity(a, type_a);
-    const EntityPlacement& pb = entity(b, type_b);
-    const auto [ax, ay] = arrival(a, pa);
-    const auto [bx, by] = arrival(b, pb);
-    a.add_warp(Warp{door_x(pa), door_y(pa), b.get_id(), bx, by});
-    b.add_warp(Warp{door_x(pb), door_y(pb), a.get_id(), ax, ay});
+    link_one_way(a, type_a, b, type_b);
+    link_one_way(b, type_b, a, type_a);
 }
 
 void WarpGenerator::link_building(Zone& outside, const std::string& building_type, Zone& interior) {
@@ -92,6 +95,7 @@ void WarpGenerator::generate() {
     link_portals(farm, TO_TOWN, town, TO_FARM);
     link_portals(town, MINE_ENTRANCE, mine(1), LADDER_UP);
     for (int level = 1; level < MINE_LEVELS; ++level) {
-        link_portals(mine(level), LADDER_DOWN, mine(level + 1), LADDER_UP);
+        link_one_way(mine(level), LADDER_DOWN, mine(level + 1), LADDER_UP);
+        link_one_way(mine(level + 1), LADDER_UP, town, MINE_ENTRANCE);
     }
 }
