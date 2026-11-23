@@ -11,6 +11,7 @@
 #include "../sdl_wrappers/texture_manager.h"
 #include <unordered_map>
 #include "i_renderer.h"
+#include "player_sprite.h"
 
 using namespace Protocol_constants;
 
@@ -22,6 +23,7 @@ private:
     int my_id;
     const WorldMap& world_map;
     TileCatalog catalog;
+    PlayerSprite player_sprite;  // dibujo del jugador con su skin (compartido con el mapa)
 
     int render_direction(std::string direction) const;
     const char* texture_path_for_entity(const EntityRender& entity) const;
@@ -56,7 +58,6 @@ private:
     void render_pj(EntityRender entity, int id, SDL2pp::Texture& texture,
                    const SDL2pp::Rect& camera);
     bool is_damage_flash_active(const EntityRender& entity) const;
-    std::array<uint16_t, SKIN_LAYER_COUNT> skin_ids(const std::vector<SkinLayerDTO>& skin) const;
     void render_player(const EntityRender& player, int id, const SDL2pp::Rect& camera);
 
     SDL_Color calc_enemy_health_bar(const float health_ratio);
