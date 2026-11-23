@@ -23,14 +23,8 @@ constexpr int ROCK_RENDER_ID_OFFSET = 7000;
 constexpr int FURNITURE_RENDER_ID_OFFSET = 8000;
 constexpr int FLAME_RENDER_ID_OFFSET = 9000;
 
-constexpr uint8_t SOIL_COLOR_R = 110;
-constexpr uint8_t SOIL_COLOR_G = 70;
-constexpr uint8_t SOIL_COLOR_B = 40;
-
-// Tierra regada: mas oscura que la seca
-constexpr uint8_t SOIL_WET_COLOR_R = 70;
-constexpr uint8_t SOIL_WET_COLOR_G = 44;
-constexpr uint8_t SOIL_WET_COLOR_B = 28;
+constexpr char SOIL_DRY_PATH[] = "assets/img/Farm/Crops/dry_till_parcel_16x16.png";
+constexpr char SOIL_WET_PATH[] = "assets/img/Farm/Crops/wet_till_parcel_16x16.png";
 
 // Aviso sobre el cultivo que hay que regar (la hoja mide 4x9)
 constexpr char PATH_ALERT_ICON[] = "assets/img/Misc/expression_alerted.png";

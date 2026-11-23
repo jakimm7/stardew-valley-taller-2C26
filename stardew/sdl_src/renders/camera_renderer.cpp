@@ -83,10 +83,8 @@ void CameraRenderer::render_selection(const EntityRender& entity, const SDL2pp::
 void CameraRenderer::render_soil(const EntityRender& soil, const SDL2pp::Rect& camera) {
     const int x = soil.x - camera.x;
     const int y = soil.y - camera.y;
-    renderer.SetDrawColor(soil.watered ? SOIL_WET_COLOR_R : SOIL_COLOR_R,
-                          soil.watered ? SOIL_WET_COLOR_G : SOIL_COLOR_G,
-                          soil.watered ? SOIL_WET_COLOR_B : SOIL_COLOR_B);
-    renderer.FillRect(SDL2pp::Rect(x, y, TILE_SIZE, TILE_SIZE));
+    auto texture = texture_manager.get_texture(soil.watered ? SOIL_WET_PATH : SOIL_DRY_PATH);
+    renderer.Copy(*texture, SDL2pp::NullOpt, SDL2pp::Rect(x, y, TILE_SIZE, TILE_SIZE));
 
     if (soil.kind != ITEM_NONE)  // hay una semilla plantada
         render_crop(soil, x, y);
