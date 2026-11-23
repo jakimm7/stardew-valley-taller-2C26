@@ -113,12 +113,14 @@ std::vector<CatalogEntryDTO> Marnie::other_catalog_entries() const {
                 CatalogEntryDTO{.product = CATALOG_ANIMAL,
                                 .id = kind,
                                 .trade = CATALOG_SELLS,
-                                .price = static_cast<uint16_t>(market.buy_price(price_of(kind)))});
+                                .price = static_cast<uint16_t>(market.buy_price(price_of(kind))),
+                                .name = animal_name(kind, 1)});
         entries.push_back(
                 CatalogEntryDTO{.product = CATALOG_ANIMAL,
                                 .id = kind,
                                 .trade = CATALOG_BUYS,
-                                .price = static_cast<uint16_t>(market.sell_price(price_of(kind)))});
+                                .price = static_cast<uint16_t>(market.sell_price(price_of(kind))),
+                                .name = animal_name(kind, 1)});
     }
     return entries;
 }

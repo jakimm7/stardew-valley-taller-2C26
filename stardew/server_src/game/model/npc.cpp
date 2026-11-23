@@ -109,7 +109,8 @@ std::vector<CatalogEntryDTO> NPC::catalog_entries() const {
                 CatalogEntryDTO{.product = CATALOG_ITEM,
                                 .id = offer.item,
                                 .trade = CATALOG_SELLS,
-                                .price = static_cast<uint16_t>(market.buy_price(offer.price))});
+                                .price = static_cast<uint16_t>(market.buy_price(offer.price)),
+                                .name = item_name(offer.item)});
     for (uint16_t item: shop.buys) {
         std::optional<uint16_t> price =
                 unit_sell_price(Item{.type = item, .quality = QUALITY_BASE, .quantity = 1}, prices);
@@ -117,7 +118,8 @@ std::vector<CatalogEntryDTO> NPC::catalog_entries() const {
                 .product = CATALOG_ITEM,
                 .id = item,
                 .trade = CATALOG_BUYS,
-                .price = static_cast<uint16_t>(market.sell_price(price.value_or(0)))});
+                .price = static_cast<uint16_t>(market.sell_price(price.value_or(0))),
+                .name = item_name(item)});
     }
     const std::vector<CatalogEntryDTO> others = other_catalog_entries();
     entries.insert(entries.end(), others.begin(), others.end());

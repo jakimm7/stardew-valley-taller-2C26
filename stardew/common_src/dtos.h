@@ -93,6 +93,7 @@ struct CatalogEntryDTO {
     uint16_t id = 0;
     uint8_t trade = 0;
     uint16_t price = 0;
+    std::string name;
 };
 
 struct BundleEntryDTO {

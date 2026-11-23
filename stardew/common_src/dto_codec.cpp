@@ -290,6 +290,7 @@ void DtoCodec::send_catalog(const std::vector<CatalogEntryDTO>& catalog) {
         protocol.send_uint16(entry.id);
         protocol.send_uint8(entry.trade);
         protocol.send_uint16(entry.price);
+        protocol.send_string(entry.name);
     }
 }
 
@@ -303,6 +304,7 @@ std::vector<CatalogEntryDTO> DtoCodec::receive_catalog() {
         entry.id = protocol.receive_uint16();
         entry.trade = protocol.receive_uint8();
         entry.price = protocol.receive_uint16();
+        entry.name = protocol.receive_string();
         catalog.push_back(entry);
     }
     return catalog;

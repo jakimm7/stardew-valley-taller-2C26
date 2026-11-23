@@ -391,11 +391,13 @@ std::optional<MerchantDialog> GameState::get_merchant_dialog() {
     return merchant_dialog;
 }
 
-void GameState::set_merchant_catalog(uint16_t merchant_id, const std::string& catalog) {
+void GameState::set_merchant_catalog(uint16_t merchant_id, const std::string& catalog,
+                                     const std::vector<CatalogEntryDTO>& entries) {
     std::lock_guard<std::mutex> lock(m);
     if (!merchant_dialog || merchant_dialog->id != merchant_id)
         return;
     merchant_dialog->catalog = catalog;
+    merchant_dialog->catalog_entries = entries;
     merchant_dialog->catalog_scroll = 0;
     merchant_dialog->catalog_scroll_max = 0;
 }
