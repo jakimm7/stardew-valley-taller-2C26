@@ -32,6 +32,8 @@ private:
     std::string chat_text;
     std::vector<SDL_Keycode> held_movement_keys;
     uint8_t sent_movement = Protocol_constants::STOP;
+    int mouse_x = 0;
+    int mouse_y = 0;
 
     void handle_keydown(const SDL_Event& event);
 
@@ -42,20 +44,33 @@ private:
     bool is_unconscious() const;
     void sync_movement();
 
+    std::optional<size_t> merchant_command_at(const MerchantDialog& merchant, int x, int y) const;
+    std::optional<CatalogHitbox> catalog_entry_at(const MerchantDialog& merchant, int x,
+                                                  int y) const;
     void handle_clicking_npc(const SDL_Event& event);
-    void click_catalog_entry(const SDL_Event& event, const MerchantDialog& merchant);
     int next_catalog_quantity(const std::string& command) const;
 
     void click_option_menu(int option);
+    std::optional<int> menu_option_at(int x, int y) const;
+    bool is_sound_back_at(int x, int y) const;
+    std::optional<std::pair<int, int>> sound_button_at(int x, int y) const;
+    bool is_menu_button_at(int x, int y) const;
+    void adjust_sound_setting(int row, int change);
     void handle_clicking_menu(const SDL_Event& event);
 
+    static bool is_chest_in_reach(const EntityRender& chest, const EntityRender& player,
+                                  int world_x, int world_y);
+    static bool is_over_character(const EntityRender& entity, int world_x, int world_y);
+    bool is_entity_clickable(const EntityRender& entity, const EntityRender& player, int world_x,
+                             int world_y) const;
     void handle_clicking_chest(int world_x, int world_y, const EntityRender& entity,
                                const EntityRender& player);
-    void click_inventory_from_chest(const SDL_Event& event, int inventory_x);
-    void click_chest_slot(const SDL_Event& event);
+    std::optional<size_t> inventory_slot_from_chest_at(int x, int y) const;
+    std::optional<size_t> chest_slot_at(int x, int y) const;
     void handle_clicking_inventory_chest(const SDL_Event& event);
 
     void handle_mouse_click(const SDL_Event& event);
+    bool is_world_clickable_at(int x, int y) const;
     void handle_right_click(const SDL_Event& event);
 
     bool handle_world_map_key(const SDL_Event& event);
@@ -82,4 +97,5 @@ public:
                  bool& chest_open, bool& return_to_lobby);
 
     void poll_events();
+    bool is_pointing_at_clickable() const;
 };

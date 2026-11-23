@@ -29,6 +29,7 @@ target_sources(taller_client PRIVATE
         ../sdl_src/audio/sound_manager.cpp
         ../sdl_src/audio/sound_player.cpp
         ../sdl_src/sdl_wrappers/video_settings.cpp
+        ../sdl_src/sdl_wrappers/game_cursor.cpp
         PUBLIC
         network/client_deserializer.h
         network/client_protocol.h
@@ -60,4 +61,5 @@ target_sources(taller_client PRIVATE
         ../sdl_src/audio/sound_manager.h
         ../sdl_src/audio/sound_player.h
         ../sdl_src/sdl_wrappers/video_settings.h
+        ../sdl_src/sdl_wrappers/game_cursor.h
 )

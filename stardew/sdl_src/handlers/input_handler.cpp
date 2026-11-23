@@ -323,46 +323,55 @@ void InputHandler::sync_movement() {
     outgoing.push(OperationDTO{.domain = MOVEMENT, .action = wanted});
 }
 
-void InputHandler::handle_clicking_npc(const SDL_Event& event) {
-    const auto merchant = game_state.get_merchant_dialog();
-    if (merchant) {
-        for (size_t index = 0; index < merchant->commands.size(); ++index) {
-            const int command_y = MERCHANT_DIALOG_COMMAND_Y +
-                                  static_cast<int>(index) * (MERCHANT_DIALOG_COMMAND_HEIGHT +
-                                                             MERCHANT_DIALOG_COMMAND_GAP);
-            if (event.button.x >= MERCHANT_DIALOG_COMMAND_X &&
-                event.button.x <= MERCHANT_DIALOG_COMMAND_X + MERCHANT_DIALOG_COMMAND_WIDTH &&
-                event.button.y >= command_y &&
-                event.button.y <= command_y + MERCHANT_DIALOG_COMMAND_HEIGHT) {
-                const std::string& command = merchant->commands[index];
-                // Si el comando tiene parametros ("/comprar <producto> <cantidad>"), se abre el
-                // chat con el comando escrito para que el jugador complete el resto.
-                const size_t first_param = command.find('<');
-                if (first_param != std::string::npos) {
-                    open_chat(command.substr(0, first_param));
-                    return;
-                }
-                const auto operation = ChatParser::parse(command, merchant->id);
-                if (operation)
-                    outgoing.push(*operation);
-                return;
-            }
-        }
-        click_catalog_entry(event, *merchant);
-        return;
+std::optional<size_t> InputHandler::merchant_command_at(const MerchantDialog& merchant, int x,
+                                                        int y) const {
+    for (size_t index = 0; index < merchant.commands.size(); ++index) {
+        const int command_y = MERCHANT_DIALOG_COMMAND_Y +
+                              static_cast<int>(index) * (MERCHANT_DIALOG_COMMAND_HEIGHT +
+                                                         MERCHANT_DIALOG_COMMAND_GAP);
+        if (x >= MERCHANT_DIALOG_COMMAND_X &&
+            x <= MERCHANT_DIALOG_COMMAND_X + MERCHANT_DIALOG_COMMAND_WIDTH && y >= command_y &&
+            y <= command_y + MERCHANT_DIALOG_COMMAND_HEIGHT)
+            return index;
     }
+    return std::nullopt;
 }
 
-void InputHandler::click_catalog_entry(const SDL_Event& event, const MerchantDialog& merchant) {
-    const SDL2pp::Point click(event.button.x, event.button.y);
+std::optional<CatalogHitbox> InputHandler::catalog_entry_at(const MerchantDialog& merchant, int x,
+                                                            int y) const {
+    const SDL2pp::Point point(x, y);
     for (const CatalogHitbox& hitbox: merchant.catalog_hitboxes) {
-        if (!hitbox.area.Contains(click))
-            continue;
-        const std::string verb =
-                hitbox.entry.trade == CATALOG_SELLS ? CATALOG_BUY_COMMAND : CATALOG_SELL_COMMAND;
-        const std::string command = verb + " " + hitbox.entry.name + " ";
-        open_chat(command + std::to_string(next_catalog_quantity(command)));
+        if (hitbox.area.Contains(point))
+            return hitbox;
+    }
+    return std::nullopt;
+}
+
+void InputHandler::handle_clicking_npc(const SDL_Event& event) {
+    const auto merchant = game_state.get_merchant_dialog();
+    if (!merchant)
         return;
+
+    if (const auto index = merchant_command_at(*merchant, event.button.x, event.button.y)) {
+        const std::string& command = merchant->commands[*index];
+        // Si el comando tiene parametros ("/comprar <producto> <cantidad>"), se abre el
+        // chat con el comando escrito para que el jugador complete el resto.
+        const size_t first_param = command.find('<');
+        if (first_param != std::string::npos) {
+            open_chat(command.substr(0, first_param));
+            return;
+        }
+        const auto operation = ChatParser::parse(command, merchant->id);
+        if (operation)
+            outgoing.push(*operation);
+        return;
+    }
+
+    if (const auto hitbox = catalog_entry_at(*merchant, event.button.x, event.button.y)) {
+        const std::string verb =
+                hitbox->entry.trade == CATALOG_SELLS ? CATALOG_BUY_COMMAND : CATALOG_SELL_COMMAND;
+        const std::string command = verb + " " + hitbox->entry.name + " ";
+        open_chat(command + std::to_string(next_catalog_quantity(command)));
     }
 }
 
@@ -400,109 +409,141 @@ void InputHandler::click_option_menu(int option) {
     }
 }
 
+std::optional<int> InputHandler::menu_option_at(int x, int y) const {
+    for (int option = 0; option < 5; ++option) {
+        const int option_y = MENU_OPTION_Y + option * (MENU_OPTION_HEIGHT + MENU_OPTION_GAP);
+        if (x >= MENU_OPTION_X && x <= MENU_OPTION_X + MENU_OPTION_WIDTH && y >= option_y &&
+            y <= option_y + MENU_OPTION_HEIGHT)
+            return option;
+    }
+    return std::nullopt;
+}
+
+bool InputHandler::is_sound_back_at(int x, int y) const {
+    return x >= MENU_OPTION_X && x <= MENU_OPTION_X + MENU_OPTION_WIDTH && y >= SOUND_BACK_Y &&
+           y <= SOUND_BACK_Y + MENU_OPTION_HEIGHT;
+}
+
+std::optional<std::pair<int, int>> InputHandler::sound_button_at(int x, int y) const {
+    for (int row = 0; row < 5; ++row) {
+        const int row_y = SOUND_ROW_Y + row * SOUND_ROW_GAP;
+        if (y < row_y || y > row_y + SOUND_BUTTON_HEIGHT)
+            continue;
+        if (x >= SOUND_MINUS_X && x <= SOUND_MINUS_X + SOUND_BUTTON_WIDTH)
+            return std::make_pair(row, -5);
+        if (x >= SOUND_PLUS_X && x <= SOUND_PLUS_X + SOUND_BUTTON_WIDTH)
+            return std::make_pair(row, 5);
+    }
+    return std::nullopt;
+}
+
+bool InputHandler::is_menu_button_at(int x, int y) const {
+    if (sound_settings_open)
+        return is_sound_back_at(x, y) || sound_button_at(x, y).has_value();
+    return menu_option_at(x, y).has_value();
+}
+
+void InputHandler::adjust_sound_setting(int row, int change) {
+    if (row == 0)
+        video_settings.adjust_resolution(change);
+    else if (row == 1)
+        video_settings.set_fullscreen(change > 0);
+    else if (row == 2)
+        sound_manager.adjust_master_volume(change);
+    else if (row == 3)
+        sound_manager.adjust_effects_volume(change);
+    else
+        sound_manager.adjust_music_volume(change);
+}
+
 void InputHandler::handle_clicking_menu(const SDL_Event& event) {
+    const int x = event.button.x;
+    const int y = event.button.y;
     if (sound_settings_open) {
-        if (event.button.x >= MENU_OPTION_X &&
-            event.button.x <= MENU_OPTION_X + MENU_OPTION_WIDTH && event.button.y >= SOUND_BACK_Y &&
-            event.button.y <= SOUND_BACK_Y + MENU_OPTION_HEIGHT) {
+        if (is_sound_back_at(x, y)) {
             sound_settings_open = false;
             return;
         }
-
-        for (int row = 0; row < 5; ++row) {
-            const int row_y = SOUND_ROW_Y + row * SOUND_ROW_GAP;
-            if (event.button.y < row_y || event.button.y > row_y + SOUND_BUTTON_HEIGHT)
-                continue;
-            int change = 0;
-            if (event.button.x >= SOUND_MINUS_X &&
-                event.button.x <= SOUND_MINUS_X + SOUND_BUTTON_WIDTH)
-                change = -5;
-            else if (event.button.x >= SOUND_PLUS_X &&
-                     event.button.x <= SOUND_PLUS_X + SOUND_BUTTON_WIDTH)
-                change = 5;
-            if (change == 0)
-                continue;
-
-            if (row == 0)
-                video_settings.adjust_resolution(change);
-            else if (row == 1)
-                video_settings.set_fullscreen(change > 0);
-            else if (row == 2)
-                sound_manager.adjust_master_volume(change);
-            else if (row == 3)
-                sound_manager.adjust_effects_volume(change);
-            else
-                sound_manager.adjust_music_volume(change);
-            return;
-        }
+        if (const auto button = sound_button_at(x, y))
+            adjust_sound_setting(button->first, button->second);
         return;
     }
 
-    for (int option = 0; option < 5; ++option) {
-        const int option_y = MENU_OPTION_Y + option * (MENU_OPTION_HEIGHT + MENU_OPTION_GAP);
-        if (event.button.x < MENU_OPTION_X || event.button.x > MENU_OPTION_X + MENU_OPTION_WIDTH ||
-            event.button.y < option_y || event.button.y > option_y + MENU_OPTION_HEIGHT)
-            continue;
-        click_option_menu(option);
-        return;
-    }
+    if (const auto option = menu_option_at(x, y))
+        click_option_menu(*option);
+}
+
+bool InputHandler::is_chest_in_reach(const EntityRender& chest, const EntityRender& player,
+                                     int world_x, int world_y) {
+    const bool pointed = world_x >= chest.x && world_x <= chest.x + MapConstants::TILE_SIZE &&
+                         world_y >= chest.y && world_y <= chest.y + MapConstants::TILE_SIZE;
+    const double distance = std::hypot(static_cast<double>(player.x - chest.x),
+                                       static_cast<double>(player.y - chest.y));
+    return pointed && distance <= 48.0;
+}
+
+bool InputHandler::is_over_character(const EntityRender& entity, int world_x, int world_y) {
+    return world_x >= entity.x && world_x <= entity.x + SPRITE_DRAW_WIDTH && world_y >= entity.y &&
+           world_y <= entity.y + SPRITE_DRAW_HEIGHT;
+}
+
+bool InputHandler::is_entity_clickable(const EntityRender& entity, const EntityRender& player,
+                                       int world_x, int world_y) const {
+    if (entity.type == ENTITY_TYPE_CHEST)
+        return is_chest_in_reach(entity, player, world_x, world_y);
+    if (entity.type == ENTITY_TYPE_PLAYER && entity.id != my_id)
+        return is_over_character(entity, world_x, world_y);
+    if (entity.type == ENTITY_TYPE_NPC)
+        return is_over_character(entity, world_x, world_y);
+    return false;
 }
 
 void InputHandler::handle_clicking_chest(int world_x, int world_y, const EntityRender& entity,
                                          const EntityRender& player) {
-    const bool clicked = world_x >= entity.x && world_x <= entity.x + MapConstants::TILE_SIZE &&
-                         world_y >= entity.y && world_y <= entity.y + MapConstants::TILE_SIZE;
-    const double distance = std::hypot(static_cast<double>(player.x - entity.x),
-                                       static_cast<double>(player.y - entity.y));
-    if (clicked && distance <= 48.0) {
-        chest_open = true;
-        game_state.open_chest(static_cast<uint16_t>(entity.id), {});
-        outgoing.push(OperationDTO{.domain = INTERACT,
-                                   .action = CHEST,
-                                   .sub_action = CHEST_OPEN,
-                                   .sub_target_id = static_cast<uint16_t>(entity.id)});
+    if (!is_chest_in_reach(entity, player, world_x, world_y))
         return;
-    }
-}
-
-void InputHandler::click_inventory_from_chest(const SDL_Event& event, int inventory_x) {
-    if (event.button.x >= inventory_x &&
-        event.button.x < inventory_x + static_cast<int>(INVENTORY_SLOT_COUNT) * SLOT_SIZE &&
-        event.button.y >= SLOT_Y && event.button.y < SLOT_Y + SLOT_SIZE) {
-        const size_t slot = static_cast<size_t>((event.button.x - inventory_x) / SLOT_SIZE);
-        outgoing.push(OperationDTO{.domain = INTERACT,
-                                   .action = CHEST,
-                                   .sub_action = CHEST_STORE,
-                                   .target_id = static_cast<uint16_t>(slot),
-                                   .sub_target_id = game_state.get_open_chest_id()});
-        return;
-    }
-}
-
-void InputHandler::click_chest_slot(const SDL_Event& event) {
-    const size_t column = static_cast<size_t>((event.button.x - CHEST_SLOT_X) / CHEST_SLOT_STEP_X);
-    const size_t row = static_cast<size_t>((event.button.y - CHEST_SLOT_Y) / CHEST_SLOT_STEP_Y);
-    const size_t slot = row * CHEST_COLUMNS + column;
+    chest_open = true;
+    game_state.open_chest(static_cast<uint16_t>(entity.id), {});
     outgoing.push(OperationDTO{.domain = INTERACT,
                                .action = CHEST,
-                               .sub_action = CHEST_TAKE,
-                               .target_id = static_cast<uint16_t>(slot),
-                               .sub_target_id = game_state.get_open_chest_id()});
+                               .sub_action = CHEST_OPEN,
+                               .sub_target_id = static_cast<uint16_t>(entity.id)});
+}
+
+std::optional<size_t> InputHandler::inventory_slot_from_chest_at(int x, int y) const {
+    const int inventory_x = POS_X_INVENTORY_BAR + INVENTORY_PADDING_X - 15;
+    if (x < inventory_x || x >= inventory_x + static_cast<int>(INVENTORY_SLOT_COUNT) * SLOT_SIZE ||
+        y < SLOT_Y || y >= SLOT_Y + SLOT_SIZE)
+        return std::nullopt;
+    return static_cast<size_t>((x - inventory_x) / SLOT_SIZE);
+}
+
+std::optional<size_t> InputHandler::chest_slot_at(int x, int y) const {
+    if (x < CHEST_SLOT_X ||
+        x >= CHEST_SLOT_X + static_cast<int>(CHEST_COLUMNS) * CHEST_SLOT_STEP_X ||
+        y < CHEST_SLOT_Y ||
+        y >= CHEST_SLOT_Y + static_cast<int>(CHEST_SLOT_COUNT / CHEST_COLUMNS) * CHEST_SLOT_STEP_Y)
+        return std::nullopt;
+    const size_t column = static_cast<size_t>((x - CHEST_SLOT_X) / CHEST_SLOT_STEP_X);
+    const size_t row = static_cast<size_t>((y - CHEST_SLOT_Y) / CHEST_SLOT_STEP_Y);
+    return row * CHEST_COLUMNS + column;
 }
 
 void InputHandler::handle_clicking_inventory_chest(const SDL_Event& event) {
-    const int inventory_x = POS_X_INVENTORY_BAR + INVENTORY_PADDING_X - 15;
-    click_inventory_from_chest(event, inventory_x);
-
-    // Caso en que se hace click fuera de los slots del cofre, no se hace nada.
-    if (event.button.x < CHEST_SLOT_X ||
-        event.button.x >= CHEST_SLOT_X + static_cast<int>(CHEST_COLUMNS) * CHEST_SLOT_STEP_X ||
-        event.button.y < CHEST_SLOT_Y ||
-        event.button.y >= CHEST_SLOT_Y + static_cast<int>(CHEST_SLOT_COUNT / CHEST_COLUMNS) *
-                                                 CHEST_SLOT_STEP_Y)
+    if (const auto slot = inventory_slot_from_chest_at(event.button.x, event.button.y)) {
+        outgoing.push(OperationDTO{.domain = INTERACT,
+                                   .action = CHEST,
+                                   .sub_action = CHEST_STORE,
+                                   .target_id = static_cast<uint16_t>(*slot),
+                                   .sub_target_id = game_state.get_open_chest_id()});
         return;
-
-    click_chest_slot(event);
+    }
+    if (const auto slot = chest_slot_at(event.button.x, event.button.y))
+        outgoing.push(OperationDTO{.domain = INTERACT,
+                                   .action = CHEST,
+                                   .sub_action = CHEST_TAKE,
+                                   .target_id = static_cast<uint16_t>(*slot),
+                                   .sub_target_id = game_state.get_open_chest_id()});
 }
 
 void InputHandler::handle_mouse_click(const SDL_Event& event) {
@@ -543,9 +584,9 @@ void InputHandler::handle_mouse_click(const SDL_Event& event) {
             handle_clicking_chest(world_x, world_y, entity, player->second);
             continue;
         }
-        if (entity.type == ENTITY_TYPE_PLAYER && entity.id != my_id && world_x >= entity.x &&
-            world_x <= entity.x + SPRITE_DRAW_WIDTH && world_y >= entity.y &&
-            world_y <= entity.y + SPRITE_DRAW_HEIGHT) {
+        if (!is_entity_clickable(entity, player->second, world_x, world_y))
+            continue;
+        if (entity.type == ENTITY_TYPE_PLAYER) {
             outgoing.push(OperationDTO{.domain = INTERACT,
                                        .action = PLAYER,
                                        .sub_action = GIFT_OFFER,
@@ -554,14 +595,10 @@ void InputHandler::handle_mouse_click(const SDL_Event& event) {
                                                game_state.get_selected_inventory_slot())});
             return;
         }
-        if (entity.type == ENTITY_TYPE_NPC && world_x >= entity.x &&
-            world_x <= entity.x + SPRITE_DRAW_WIDTH && world_y >= entity.y &&
-            world_y <= entity.y + SPRITE_DRAW_HEIGHT) {
-            outgoing.push(OperationDTO{.domain = INTERACT,
-                                       .action = MERCHANT,
-                                       .target_id = static_cast<uint16_t>(entity.id)});
-            return;
-        }
+        outgoing.push(OperationDTO{.domain = INTERACT,
+                                   .action = MERCHANT,
+                                   .target_id = static_cast<uint16_t>(entity.id)});
+        return;
     }
     if (chest_open)
         return;
@@ -572,6 +609,35 @@ void InputHandler::handle_mouse_click(const SDL_Event& event) {
         return;
     }
     place_selected_furniture_item(world_x, world_y);
+}
+
+bool InputHandler::is_world_clickable_at(int x, int y) const {
+    const auto entities = game_state.get_copy();
+    const auto player = entities.find(my_id);
+    if (player == entities.end())
+        return false;
+    const auto [world_x, world_y] = to_world(player->second, x, y);
+    for (const auto& [render_id, entity]: entities) {
+        if (is_entity_clickable(entity, player->second, world_x, world_y))
+            return true;
+    }
+    return furniture_at(entities, world_x, world_y, true).has_value();
+}
+
+bool InputHandler::is_pointing_at_clickable() const {
+    if (menu_open)
+        return is_menu_button_at(mouse_x, mouse_y);
+    if (chest_open)
+        return inventory_slot_from_chest_at(mouse_x, mouse_y).has_value() ||
+               chest_slot_at(mouse_x, mouse_y).has_value();
+    if (game_state.is_endgame_open() || is_unconscious())
+        return false;
+    if (const auto merchant = game_state.get_merchant_dialog()) {
+        if (merchant_command_at(*merchant, mouse_x, mouse_y) ||
+            catalog_entry_at(*merchant, mouse_x, mouse_y))
+            return true;
+    }
+    return is_world_clickable_at(mouse_x, mouse_y);
 }
 
 void InputHandler::handle_right_click(const SDL_Event& event) {
@@ -680,6 +746,9 @@ void InputHandler::poll_events() {
     while (SDL_PollEvent(&event)) {
         if (event.type == SDL_QUIT) {
             is_running = false;
+        } else if (event.type == SDL_MOUSEMOTION) {
+            mouse_x = event.motion.x;
+            mouse_y = event.motion.y;
         } else if (game_state.is_endgame_open()) {
             if (event.type == SDL_KEYDOWN)
                 handle_keydown(event);

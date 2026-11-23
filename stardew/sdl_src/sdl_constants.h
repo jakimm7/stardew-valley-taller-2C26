@@ -263,6 +263,11 @@ constexpr SDL_Color TEXT_COLOR = {255, 255, 255, 255};
 
 // Ruta del cursor
 constexpr char NORMAL_CURSOR_PATH[] = "assets/img/Cursor/normal.png";
+constexpr int NORMAL_CURSOR_HOT_X = 0;
+constexpr int NORMAL_CURSOR_HOT_Y = 0;
+constexpr char HAND_CURSOR_PATH[] = "assets/img/Cursor/hand.png";
+constexpr int HAND_CURSOR_HOT_X = 5;
+constexpr int HAND_CURSOR_HOT_Y = 0;
 
 // Recorte para la barra de inventario
 constexpr char INVENTORY_BAR[] = "assets/img/Inventory/inventory_bar.png";
