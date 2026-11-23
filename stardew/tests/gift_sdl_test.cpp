@@ -63,7 +63,7 @@ TEST(GiftSDLTest, FiltroDeCamaraRespetaHoraYVentanaRedimensionada) {
     EXPECT_NE(day, sunset);
     EXPECT_NE(sunset, night);
     EXPECT_EQ(night, sample(0, 0, 500, 400));
-    EXPECT_EQ(night, sample(6, 59, 500, 400));
+    EXPECT_EQ(night, sample((DAY_START_MINUTE - 1) / 60, (DAY_START_MINUTE - 1) % 60, 500, 400));
     EXPECT_EQ(night, sample(23, 59, 10, 110));
 }
 
