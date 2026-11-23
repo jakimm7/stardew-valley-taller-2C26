@@ -11,6 +11,7 @@
 
 #include "../../common_src/catalog_types.h"
 #include "../../common_src/dtos.h"
+#include "../../common_src/tile_catalog.h"
 #include "../sdl_structs.h"
 
 class TextureManager {

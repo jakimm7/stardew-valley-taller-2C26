@@ -25,7 +25,7 @@ private:
 
     int render_direction(std::string direction) const;
     const char* texture_path_for_entity(const EntityRender& entity) const;
-    void set_color_entity(int id, SDL2pp::Texture& texture, EntityRender entity) const;
+    void set_color_entity(SDL2pp::Texture& texture, EntityRender entity) const;
 
     void draw_tile(uint16_t tile_id, const SDL2pp::Rect& destination);
     void draw_fence(const Zone& zone, int tile_x, int tile_y, const SDL2pp::Rect& destination);
@@ -53,11 +53,13 @@ private:
     void render_thirst_marker(int x, int y);
     int crop_row(uint8_t seed) const;
 
-    void render_pj(EntityRender entity, int id, SDL2pp::Texture& texture,
-                   const SDL2pp::Rect& camera);
+    void render_pj(EntityRender entity, SDL2pp::Texture& texture, const SDL2pp::Rect& camera);
     bool is_damage_flash_active(const EntityRender& entity) const;
+    bool is_walking(const EntityRender& entity) const;
+    int walk_frame_column(const EntityRender& entity) const;
+    int foot_y(const EntityRender& entity) const;
     std::array<uint16_t, SKIN_LAYER_COUNT> skin_ids(const std::vector<SkinLayerDTO>& skin) const;
-    void render_player(const EntityRender& player, int id, const SDL2pp::Rect& camera);
+    void render_player(const EntityRender& player, const SDL2pp::Rect& camera);
 
     SDL_Color calc_enemy_health_bar(const float health_ratio);
     EnemySprite sprite_for_enemy(uint8_t kind) const;

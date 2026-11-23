@@ -223,7 +223,8 @@ void OutputHandler::set_server_impulse_handler() {
             game_state.add_chat_message(response.message);
         }
         if (response.action == CHAT_UPDATE) {
-            game_state.add_chat_message(response.sender_name + ": " + response.message);
+            game_state.add_chat_message(response.sender_name, response.message,
+                                        response.sub_action == PRIVATE_CHAT);
         }
         if (response.action == HINT_UPDATE) {
             game_state.set_interaction_hint(response.sub_action);
@@ -248,10 +249,10 @@ void OutputHandler::set_chat_handler() {
         if (response.status != STATUS_OK) {
             game_state.add_chat_message(response.message);
         } else if (response.sub_action == PRIVATE_CHAT) {
-            game_state.add_chat_message("[privado] Vos -> " + response.receiver_name + ": " +
-                                        response.message);
+            game_state.add_chat_message("Vos -> " + response.receiver_name, response.message,
+                                        true);
         } else {
-            game_state.add_chat_message("Vos: " + response.message);
+            game_state.add_chat_message("Vos", response.message, false);
         }
     };
 }

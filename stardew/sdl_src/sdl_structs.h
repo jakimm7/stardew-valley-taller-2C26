@@ -15,7 +15,9 @@ struct ItemTexture {
 };
 
 struct ChatMessage {
+    std::string sender;
     std::string text;
+    bool is_private;
     std::chrono::steady_clock::time_point created_at;
 };
 
@@ -68,8 +70,17 @@ struct SoundChart {
     bool player_discover_mineral = false;
 };
 
+struct EnemyStrip {
+    std::string path;
+    int frames;
+    int frame_width;
+    bool one_file_per_frame = false;
+};
+
 struct EnemySprite {
-    const char* path;
+    EnemyStrip idle;
+    EnemyStrip move;
+    EnemyStrip hurt;
     int x, y, width, height;
 };
 
