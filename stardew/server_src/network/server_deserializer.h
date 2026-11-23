@@ -38,50 +38,36 @@ public:
 class SessionAdmin_SD: public ServerDeserializer {
 public:
     explicit SessionAdmin_SD(Protocol& protocol);
-
-    ~SessionAdmin_SD() override = default;
 };
 
 class Movement_SD: public ServerDeserializer {
 public:
     explicit Movement_SD(Protocol& protocol);
-
-    ~Movement_SD() override = default;
 };
 
 class Map_SD: public ServerDeserializer {
 public:
     explicit Map_SD(Protocol& protocol);
-
-    ~Map_SD() override = default;
 };
 
 class Interact_SD: public ServerDeserializer {
 public:
     explicit Interact_SD(Protocol& protocol);
-
-    ~Interact_SD() override = default;
 };
 
 class Chat_SD: public ServerDeserializer {
 public:
     explicit Chat_SD(Protocol& protocol);
-
-    ~Chat_SD() override = default;
 };
 
 class Settings_SD: public ServerDeserializer {
 public:
     explicit Settings_SD(Protocol& protocol);
-
-    ~Settings_SD() override = default;
 };
 
 class Cheats_SD: public ServerDeserializer {
 public:
     explicit Cheats_SD(Protocol& protocol);
-
-    ~Cheats_SD() override = default;
 };
 
 #endif

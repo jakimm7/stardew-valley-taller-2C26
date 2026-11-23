@@ -10,8 +10,6 @@ struct PlayerConfig {
     uint16_t max_initial_gold;
     uint16_t spawn_x;
     uint16_t spawn_y;
-    uint16_t zone_spawn_x;
-    uint16_t zone_spawn_y;
     uint16_t player_step;
     uint16_t sword_damage;
     uint16_t sword_range;

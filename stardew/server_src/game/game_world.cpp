@@ -282,10 +282,6 @@ void GameWorld::deliver_bundle_rewards(const RewardContext& context) {
         center_completed_pending = true;
 }
 
-void GameWorld::change_zone(uint16_t player_id, uint8_t new_zone) {
-    change_zone(player_id, new_zone, config.player.zone_spawn_x, config.player.zone_spawn_y);
-}
-
 void GameWorld::change_zone(uint16_t player_id, uint8_t new_zone, uint16_t x, uint16_t y) {
     Player& player = players.at(player_id);
     if (mine.survived_room(player)) {
@@ -527,6 +523,16 @@ std::unordered_map<std::string, uint16_t> GameWorld::get_active_players() const 
         active_map[player.get_name()] = id;
     }
     return active_map;
+}
+
+ServerResponseDTO GameWorld::build_chest_notice(const std::string& message) const {
+    ServerResponseDTO notice{};
+    notice.domain = SERVER_IMPULSE;
+    notice.action = CHAT_UPDATE;
+    notice.sub_action = PUBLIC_CHAT;
+    notice.sender_name = "Cofre";
+    notice.message = message;
+    return notice;
 }
 
 ServerResponseDTO GameWorld::build_rest_notice(uint16_t player_id) const {

@@ -2,7 +2,6 @@
 
 #include <iostream>
 #include <stdexcept>
-#include <utility>
 
 #include "../../common_src/connection_closed.h"
 #include "../../common_src/protocol_error.h"
@@ -13,8 +12,7 @@ ClientReceiver::ClientReceiver(ClientProtocol& protocol_client, Queue<ServerResp
 void ClientReceiver::run() {
     try {
         while (should_keep_running()) {
-            ServerResponseDTO server_response_dto = protocol_client.receive_operation_response();
-            incoming.push(std::move(server_response_dto));
+            incoming.push(protocol_client.receive_operation_response());
         }
     } catch (const ConnectionClosed& e) {
     } catch (const ProtocolError& e) {

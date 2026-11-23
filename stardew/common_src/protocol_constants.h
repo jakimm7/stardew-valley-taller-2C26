@@ -35,12 +35,8 @@ constexpr uint8_t LEFT = 3;
 constexpr uint8_t STOP = 4;
 
 // Acciones del dominio de MAP
-constexpr uint8_t GO_FARM = 0;
-constexpr uint8_t GO_MARKET = 1;
-constexpr uint8_t GO_HOME = 2;
-constexpr uint8_t GO_MINE = 3;
-constexpr uint8_t OPEN_WORLD_MAP = 4;
-constexpr uint8_t CLOSE_WORLD_MAP = 5;
+constexpr uint8_t OPEN_WORLD_MAP = 0;
+constexpr uint8_t CLOSE_WORLD_MAP = 1;
 
 // Targets (entidades) del dominio de INTERACT
 constexpr uint8_t PLAYER = 0;
@@ -59,12 +55,14 @@ constexpr uint8_t BED_MOVE = 2;  // mueve la cama propia (target_id no se usa)
 
 // Targets del dominio de CHAT
 constexpr uint8_t MERCHANT_CHAT = 0;
-constexpr uint8_t MERCHANT_REPLY_CATALOG = 1;
 constexpr uint8_t PLAYER_CHAT = 1;
+
+// Sub-accion de la respuesta de CHAT/MERCHANT_CHAT: trae el catalogo del comerciante
+constexpr uint8_t MERCHANT_REPLY_CATALOG = 1;
 
 // Opciones para los settings
 constexpr uint8_t MULTIPLAYER = 0;
-constexpr uint8_t EXIT_GAME = 1;
+constexpr uint8_t EXIT_GAME = 1;  // no viaja por la red: GameSession le avisa al GameLoop
 constexpr uint8_t PAUSE_GAME = 2;
 constexpr uint8_t RESUME_GAME = 3;
 

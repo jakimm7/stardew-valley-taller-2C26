@@ -11,7 +11,7 @@ ServerSender::ServerSender(ServerProtocol& protocol, Queue<ServerResponseDTO>& o
 void ServerSender::run() {
     try {
         while (should_keep_running()) {
-            send_message_handler(outgoing.pop());
+            send_or_discard(outgoing.pop());
         }
     } catch (const ClosedQueue&) {
         protocol.shutdown();
@@ -23,9 +23,9 @@ void ServerSender::run() {
     }
 }
 
-void ServerSender::send_message_handler(const ServerResponseDTO& operation_dto) {
+void ServerSender::send_or_discard(const ServerResponseDTO& response) {
     try {
-        protocol.send_response(operation_dto);
+        protocol.send_response(response);
     } catch (const ProtocolError& e) {
         std::cerr << "Discarded message: " << e.what() << "\n";
     }

@@ -28,9 +28,7 @@ SessionAdmin_CD::SessionAdmin_CD(Protocol& protocol): ClientDeserializer(protoco
             responseDTO.domain = SESSION_ADMIN;
             responseDTO.action = action;
             responseDTO.status = this->protocol.receive_uint8();
-            responseDTO.target_id = this->protocol.receive_uint16();  // game_id
             responseDTO.actor_id = this->protocol.receive_uint16();   // player_id
-            responseDTO.map_id = this->protocol.receive_uint8();
             responseDTO.message = this->protocol.receive_string();
             responseDTO.skin = this->dto_codec.receive_skin();
             responseDTO.map_data = this->protocol.receive_long_string();

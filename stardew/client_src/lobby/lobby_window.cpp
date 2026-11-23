@@ -383,7 +383,7 @@ void lobby_window::enterGame(const JoinResults& result) {
         return;
     }
     ambience.reset();  // libera el audio antes de que el juego abra el suyo
-    emit gameStarted(result.game_id, result.player_id, result.map_id);
+    emit gameStarted(result.player_id);
 }
 
 void lobby_window::runGuarded(const std::function<void()>& action) {

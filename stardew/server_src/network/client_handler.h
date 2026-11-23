@@ -11,7 +11,7 @@
 #include "server_receiver.h"
 #include "server_sender.h"
 
-// Es dueño del protocolo, de la cola de salida y de los dos hilos (sender y receiver.
+// Es dueño del protocolo, de la cola de salida y de los dos hilos (sender y receiver).
 class ClientHandler {
 private:
     ServerProtocol protocol;

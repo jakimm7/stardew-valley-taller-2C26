@@ -4,10 +4,31 @@
 #include <utility>
 
 #include "protocol_constants.h"
+#include "protocol_error.h"
 
 using namespace Protocol_constants;
 
+namespace {
+bool has_size(uint8_t type) {
+    return type == ENTITY_TYPE_BED || type == ENTITY_TYPE_FURNITURE || type == ENTITY_TYPE_TRAP;
+}
+
+bool has_kind(uint8_t type) {
+    return type == ENTITY_TYPE_MONSTER || type == ENTITY_TYPE_SOIL || type == ENTITY_TYPE_ANIMAL ||
+           type == ENTITY_TYPE_ROCK || type == ENTITY_TYPE_FURNITURE || type == ENTITY_TYPE_FLAME ||
+           type == ENTITY_TYPE_TRAP;
+}
+
+bool has_max_hp(uint8_t type) { return type == ENTITY_TYPE_PLAYER || type == ENTITY_TYPE_ROCK; }
+}  // namespace
+
 DtoCodec::DtoCodec(Protocol& protocol): protocol(protocol) {}
+
+void DtoCodec::send_count(size_t count) {
+    if (count > UINT16_MAX)
+        throw ProtocolError("lista de " + std::to_string(count) + " elementos: supera el maximo");
+    protocol.send_uint16(static_cast<uint16_t>(count));
+}
 
 // Siempre SKIN_LAYER_COUNT capas; si faltan, se completa con layer_id = indice y custo_id = 0.
 void DtoCodec::send_skin(const std::vector<SkinLayerDTO>& skin) {
@@ -31,37 +52,31 @@ std::vector<SkinLayerDTO> DtoCodec::receive_skin() {
 }
 
 void DtoCodec::send_entities(const std::vector<EntityDTO>& entities, bool with_skin) {
-    protocol.send_uint16(static_cast<uint16_t>(entities.size()));
+    send_count(entities.size());
     for (const auto& entity: entities) {
         protocol.send_uint16(entity.entity_id);
         protocol.send_uint8(entity.type);
         protocol.send_uint16(entity.pos_x);
         protocol.send_uint16(entity.pos_y);
-        if (entity.type == ENTITY_TYPE_BED || entity.type == ENTITY_TYPE_FURNITURE ||
-            entity.type == ENTITY_TYPE_TRAP) {
+        if (has_size(entity.type)) {
             protocol.send_uint16(entity.width);
             protocol.send_uint16(entity.height);
         }
-        if (entity.type == ENTITY_TYPE_MONSTER || entity.type == ENTITY_TYPE_SOIL ||
-            entity.type == ENTITY_TYPE_ANIMAL || entity.type == ENTITY_TYPE_ROCK ||
-            entity.type == ENTITY_TYPE_FURNITURE || entity.type == ENTITY_TYPE_FLAME ||
-            entity.type == ENTITY_TYPE_TRAP)
+        if (has_kind(entity.type))
             protocol.send_uint8(entity.kind);
         if (entity.type == ENTITY_TYPE_SOIL)
             protocol.send_uint8(entity.watered ? 1 : 0);
         protocol.send_uint8(entity.direction);
         protocol.send_uint8(entity.state);
         protocol.send_uint16(entity.hp);
-        protocol.send_uint16(entity.energy);
+        if (has_max_hp(entity.type))
+            protocol.send_uint16(entity.max_hp);
         if (entity.type == ENTITY_TYPE_PLAYER) {
-            protocol.send_uint16(entity.max_hp);
+            protocol.send_uint16(entity.energy);
             protocol.send_uint16(entity.max_energy);
-        }
-        if (entity.type == ENTITY_TYPE_ROCK)
-            protocol.send_uint16(entity.max_hp);
-        protocol.send_uint16(entity.gold);
-        if (entity.type == ENTITY_TYPE_PLAYER)
+            protocol.send_uint16(entity.gold);
             protocol.send_string(entity.name);
+        }
         if (with_skin && entity.type == ENTITY_TYPE_PLAYER)
             send_skin(entity.skin);
     }
@@ -77,31 +92,25 @@ std::vector<EntityDTO> DtoCodec::receive_entities(bool with_skin) {
         entity.type = protocol.receive_uint8();
         entity.pos_x = protocol.receive_uint16();
         entity.pos_y = protocol.receive_uint16();
-        if (entity.type == ENTITY_TYPE_BED || entity.type == ENTITY_TYPE_FURNITURE ||
-            entity.type == ENTITY_TYPE_TRAP) {
+        if (has_size(entity.type)) {
             entity.width = protocol.receive_uint16();
             entity.height = protocol.receive_uint16();
         }
-        if (entity.type == ENTITY_TYPE_MONSTER || entity.type == ENTITY_TYPE_SOIL ||
-            entity.type == ENTITY_TYPE_ANIMAL || entity.type == ENTITY_TYPE_ROCK ||
-            entity.type == ENTITY_TYPE_FURNITURE || entity.type == ENTITY_TYPE_FLAME ||
-            entity.type == ENTITY_TYPE_TRAP)
+        if (has_kind(entity.type))
             entity.kind = protocol.receive_uint8();
         if (entity.type == ENTITY_TYPE_SOIL)
             entity.watered = protocol.receive_uint8() != 0;
         entity.direction = protocol.receive_uint8();
         entity.state = protocol.receive_uint8();
         entity.hp = protocol.receive_uint16();
-        entity.energy = protocol.receive_uint16();
+        if (has_max_hp(entity.type))
+            entity.max_hp = protocol.receive_uint16();
         if (entity.type == ENTITY_TYPE_PLAYER) {
-            entity.max_hp = protocol.receive_uint16();
+            entity.energy = protocol.receive_uint16();
             entity.max_energy = protocol.receive_uint16();
-        }
-        if (entity.type == ENTITY_TYPE_ROCK)
-            entity.max_hp = protocol.receive_uint16();
-        entity.gold = protocol.receive_uint16();
-        if (entity.type == ENTITY_TYPE_PLAYER)
+            entity.gold = protocol.receive_uint16();
             entity.name = protocol.receive_string();
+        }
         if (with_skin && entity.type == ENTITY_TYPE_PLAYER)
             entity.skin = receive_skin();
         entities.push_back(entity);
@@ -110,7 +119,7 @@ std::vector<EntityDTO> DtoCodec::receive_entities(bool with_skin) {
 }
 
 void DtoCodec::send_items(const std::vector<InventorySlotDTO>& items) {
-    protocol.send_uint16(static_cast<uint16_t>(items.size()));
+    send_count(items.size());
     for (const auto& item: items) {
         protocol.send_uint16(item.item_id);
         protocol.send_uint8(item.quality);
@@ -133,7 +142,7 @@ std::vector<InventorySlotDTO> DtoCodec::receive_items() {
 }
 
 void DtoCodec::send_loot(const std::vector<LootDTO>& loot) {
-    protocol.send_uint16(static_cast<uint16_t>(loot.size()));
+    send_count(loot.size());
     for (const auto& drop: loot) {
         protocol.send_uint16(drop.loot_id);
         protocol.send_uint16(drop.item_id);
@@ -162,7 +171,7 @@ std::vector<LootDTO> DtoCodec::receive_loot() {
 }
 
 void DtoCodec::send_maps(const std::vector<MapInfoDTO>& maps) {
-    protocol.send_uint16(static_cast<uint16_t>(maps.size()));
+    send_count(maps.size());
     for (const auto& map: maps) {
         protocol.send_uint8(map.map_id);
         protocol.send_string(map.name);
@@ -182,11 +191,10 @@ std::vector<MapInfoDTO> DtoCodec::receive_maps() {
 }
 
 void DtoCodec::send_games(const std::vector<GameInfoDTO>& games) {
-    protocol.send_uint16(static_cast<uint16_t>(games.size()));
+    send_count(games.size());
     for (const auto& game: games) {
         protocol.send_uint16(game.game_id);
         protocol.send_string(game.game_name);
-        protocol.send_uint8(game.players_count);
         protocol.send_string(game.char_name);
         send_skin(game.skin);
         protocol.send_uint8(game.is_multiplayer ? 1 : 0);
@@ -200,13 +208,11 @@ std::vector<GameInfoDTO> DtoCodec::receive_games() {
     for (uint16_t i = 0; i < count; i++) {
         uint16_t game_id = protocol.receive_uint16();
         std::string game_name = protocol.receive_string();
-        uint8_t players_count = protocol.receive_uint8();
         std::string char_name = protocol.receive_string();
         std::vector<SkinLayerDTO> skin = receive_skin();
         bool is_multiplayer = protocol.receive_uint8() != 0;
         games.push_back(GameInfoDTO{.game_id = game_id,
                                     .game_name = std::move(game_name),
-                                    .players_count = players_count,
                                     .char_name = std::move(char_name),
                                     .skin = std::move(skin),
                                     .is_multiplayer = is_multiplayer});
@@ -215,7 +221,7 @@ std::vector<GameInfoDTO> DtoCodec::receive_games() {
 }
 
 void DtoCodec::send_locations(const std::vector<PlayerLocationDTO>& locations) {
-    protocol.send_uint16(static_cast<uint16_t>(locations.size()));
+    send_count(locations.size());
     for (const auto& location: locations) {
         protocol.send_uint16(location.player_id);
         protocol.send_uint8(location.zone);
@@ -244,13 +250,13 @@ std::vector<PlayerLocationDTO> DtoCodec::receive_locations() {
 }
 
 void DtoCodec::send_bundles(const std::vector<BundleDTO>& bundles) {
-    protocol.send_uint16(static_cast<uint16_t>(bundles.size()));
+    send_count(bundles.size());
     for (const auto& bundle: bundles) {
         protocol.send_string(bundle.name);
         protocol.send_string(bundle.reward);
         protocol.send_string(bundle.note);
         protocol.send_uint8(bundle.completed ? 1 : 0);
-        protocol.send_uint16(static_cast<uint16_t>(bundle.entries.size()));
+        send_count(bundle.entries.size());
         for (const auto& entry: bundle.entries) {
             protocol.send_uint16(entry.item_id);
             protocol.send_uint8(entry.min_quality);
@@ -288,7 +294,7 @@ std::vector<BundleDTO> DtoCodec::receive_bundles() {
 }
 
 void DtoCodec::send_catalog(const std::vector<CatalogEntryDTO>& catalog) {
-    protocol.send_uint16(static_cast<uint16_t>(catalog.size()));
+    send_count(catalog.size());
     for (const auto& entry: catalog) {
         protocol.send_uint8(entry.product);
         protocol.send_uint16(entry.id);

@@ -51,27 +51,23 @@ JoinResult GameSession::add_player(const std::string& player_name, std::vector<S
             return {false, 0, PLAYER_NOT_IN_GAME};
         }
         skin = it->second.skin;
-    } else {
-        if (it != members.end()) {
-            return {false, 0, NAME_ALREADY_USED};
-        }
-        it = members.emplace(player_name, Member{skin, std::nullopt}).first;
+    } else if (it != members.end()) {
+        return {false, 0, NAME_ALREADY_USED};
     }
 
-    uint16_t player_id = next_player_id++;
-    it->second.connection_id = player_id;
-
+    const uint16_t player_id = next_player_id;
     ServerResponseDTO response{};
     response.domain = SESSION_ADMIN;
     response.action = action;
     response.status = STATUS_OK;
     response.actor_id = player_id;
-    response.target_id = game_id;
-    response.map_id = map_id;
     response.skin = skin;
     response.map_data = map.data;
-    outgoing.push(response);
+    if (!outgoing.try_push(response))
+        return {false, 0, CLIENT_NOT_READING};
 
+    next_player_id++;
+    members[player_name] = Member{skin, player_id};
     clients.add_client_queue(player_id, outgoing);
     incoming.push(PlayerOperation{player_id, OperationDTO{.domain = SESSION_ADMIN,
                                                           .action = action,
@@ -127,7 +123,6 @@ GameInfoDTO GameSession::get_info(const std::string& player_name) {
     return GameInfoDTO{
             .game_id = game_id,
             .game_name = name,
-            .players_count = static_cast<uint8_t>(connected_count()),
             .char_name = player_name,
             .skin = player_skin,
             .is_multiplayer = multiplayer,

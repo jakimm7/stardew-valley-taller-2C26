@@ -1,7 +1,8 @@
 #ifndef GAME_LOOP_H
 #define GAME_LOOP_H
 
-#include <map>
+#include <cstdint>
+#include <set>
 
 #include "../../common_src/queue.h"
 #include "../../common_src/thread.h"
@@ -19,7 +20,6 @@ private:
     Queue<PlayerOperation>& incoming;
     ClientsManager& clients_manager;
     const ZoneLayout& zones;
-    const std::map<uint8_t, uint8_t> zone_shortcuts;
     GameWorld world;
     ChatRouter chat_router;
     int ticks_per_second;
@@ -32,6 +32,8 @@ private:
     void handle_operation(const PlayerOperation& operation);
     void handle_join(uint16_t player_id, const OperationDTO& dto);
     void handle_leave(uint16_t player_id);
+    void handle_settings(uint16_t player_id, const OperationDTO& dto);
+    void handle_chat(uint16_t player_id, const OperationDTO& dto);
     void handle_world_map(uint16_t player_id, uint8_t action);
     void send_players_location();
     void send_gift_notices();

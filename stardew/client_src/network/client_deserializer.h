@@ -33,42 +33,35 @@ public:
 class SessionAdmin_CD: public ClientDeserializer {
 public:
     explicit SessionAdmin_CD(Protocol& protocol);
-    ~SessionAdmin_CD() override = default;
 };
 
 class Movement_CD: public ClientDeserializer {
 public:
     explicit Movement_CD(Protocol& protocol);
-    ~Movement_CD() override = default;
 };
 
 class Interact_CD: public ClientDeserializer {
 public:
     explicit Interact_CD(Protocol& protocol);
-    ~Interact_CD() override = default;
 };
 
 class Map_CD: public ClientDeserializer {
 public:
     explicit Map_CD(Protocol& protocol);
-    ~Map_CD() override = default;
 };
 
 class Chat_CD: public ClientDeserializer {
 public:
     explicit Chat_CD(Protocol& protocol);
-    ~Chat_CD() override = default;
 };
 
 class Settings_CD: public ClientDeserializer {
 public:
     explicit Settings_CD(Protocol& protocol);
-    ~Settings_CD() override = default;
 };
 
 class ServerImpulse_CD: public ClientDeserializer {
 public:
     explicit ServerImpulse_CD(Protocol& protocol);
-    ~ServerImpulse_CD() override = default;
 };
 #endif

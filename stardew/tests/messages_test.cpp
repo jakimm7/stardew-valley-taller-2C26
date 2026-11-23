@@ -404,8 +404,8 @@ TEST_F(MessagesTest, MovimientoEnTodasLasDirecciones) {
     expect_client_stream_ok();
 }
 
-TEST_F(MessagesTest, AtajosDeMapa) {
-    for (uint8_t place: {GO_FARM, GO_MARKET, GO_HOME, GO_MINE}) {
+TEST_F(MessagesTest, AbrirYCerrarElMapa) {
+    for (uint8_t place: {OPEN_WORLD_MAP, CLOSE_WORLD_MAP}) {
         OperationDTO got = client_to_server(OperationDTO{.domain = MAP, .action = place});
         EXPECT_EQ(got.domain, MAP);
         EXPECT_EQ(got.action, place);

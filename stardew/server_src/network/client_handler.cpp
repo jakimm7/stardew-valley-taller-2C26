@@ -35,11 +35,7 @@ void ClientHandler::kill() {
     }
 
     // Aca apagamos el socket por si el receiver estaba colgado esperando mensajes del protocolo
-    try {
-        protocol.shutdown();
-    } catch (const std::exception&) {
-        // El socket ya se había cerrado, el cliente ya se habia ido
-    }
+    protocol.shutdown();
 
     // joineo
     if (started) {

@@ -96,9 +96,7 @@ JoinResults lobby_backend::to_join_results(const ServerResponseDTO& reply) {
     result.ok = (reply.status == STATUS_OK);
     result.message = reply.message;
     if (result.ok) {
-        result.game_id = reply.target_id;
         result.player_id = reply.actor_id;
-        result.map_id = reply.map_id;
         result.skin = reply.skin;
         world_map = WorldMapIO::load_from_string(reply.map_data);
     }

@@ -1,24 +1,14 @@
 #include "receiver_handler.h"
 
 #include <exception>
-#include <optional>
 #include <utility>
 
 #include "../../common_src/protocol_constants.h"
-#include "../../common_src/protocol_error.h"
 
 using namespace Protocol_constants;
 
 ReceiverHandler::ReceiverHandler(GamesManager& games, Queue<ServerResponseDTO>& outgoing):
-        games(games), outgoing(outgoing), lobby(games, outgoing), session(nullptr), player_id(0) {
-    settings_actions[MULTIPLAYER] = [this](const OperationDTO&) { enable_multiplayer(); };
-
-    for (uint8_t action: {PAUSE_GAME, RESUME_GAME}) {
-        settings_actions[action] = [this](const OperationDTO& operation_dto) {
-            session->push_command(PlayerOperation{player_id, operation_dto});
-        };
-    }
-}
+        games(games), outgoing(outgoing), lobby(games, outgoing), session(nullptr), player_id(0) {}
 
 bool ReceiverHandler::handle(OperationDTO operation) {
     if (operation.domain == SESSION_ADMIN && operation.action == EXIT_CLIENT)
@@ -33,10 +23,9 @@ bool ReceiverHandler::handle(OperationDTO operation) {
     if (operation.domain != SESSION_ADMIN)
         return true;  // en el lobby solo se aceptan mensajes de SESSION_ADMIN
 
-    if (std::optional<JoinedGame> joined = lobby.handle(operation)) {
-        session = joined->session;
-        player_id = joined->player_id;
-    }
+    const EnterResult entered = lobby.handle(operation);
+    session = entered.session;
+    player_id = entered.player_id;
     return true;
 }
 
@@ -51,11 +40,8 @@ void ReceiverHandler::disconnect() {
 }
 
 void ReceiverHandler::handle_game_message(OperationDTO operation) {
-    if (operation.domain == SETTINGS) {
-        auto it = settings_actions.find(operation.action);
-        if (it == settings_actions.end())
-            throw ProtocolError::unknown_action(SETTINGS, operation.action);
-        it->second(operation);
+    if (operation.domain == SETTINGS && operation.action == MULTIPLAYER) {
+        enable_multiplayer();
         return;
     }
     session->push_command(PlayerOperation{player_id, std::move(operation)});

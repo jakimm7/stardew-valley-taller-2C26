@@ -184,7 +184,6 @@ std::vector<GameInfoDTO> GamesManager::list_games(const std::string& player_name
         infos.push_back(GameInfoDTO{
                 .game_id = id,
                 .game_name = stored.header.name,
-                .players_count = 0,
                 .char_name = player_name,
                 .skin = player->second,
                 .is_multiplayer = stored.header.multiplayer,
