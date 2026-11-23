@@ -9,6 +9,7 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "../../common_src/catalog_types.h"
 #include "../../common_src/dtos.h"
 #include "../../common_src/tile_catalog.h"
 #include "../sdl_structs.h"
@@ -24,6 +25,7 @@ public:
     ItemTexture get_item_texture(uint16_t item_id, uint8_t quality = 0);
 
     std::shared_ptr<SDL2pp::Texture> get_texture(const std::string& path);
+    // La hoja con los colores `swaps` reemplazados (como el recolor del editor). Se guarda en cache.
     std::shared_ptr<SDL2pp::Texture> get_recolored_texture(const std::string& path,
                                                            const std::vector<ColorSwap>& swaps);
 };

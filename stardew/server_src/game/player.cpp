@@ -148,26 +148,21 @@ void Player::move(uint8_t new_direction, uint16_t step) {
     this->direction = new_direction;
     if (is_exhausted())
         step = step / 2;
-    switch (new_direction) {
-        case UP:
-            if (pos_y >= step)
-                pos_y -= step;
-            break;
-        case DOWN:
-            if (pos_y <= UINT16_MAX - step)
-                pos_y += step;
-            break;
-        case RIGHT:
-            if (pos_x <= UINT16_MAX - step)
-                pos_x += step;
-            break;
-        case LEFT:
-            if (pos_x >= step)
-                pos_x -= step;
-            break;
-        default:
-            break;
+
+    int x = pos_x;
+    int y = pos_y;
+    switch (direction) {
+        case UP: y -= step; break;
+        case DOWN: y += step; break;
+        case RIGHT: x += step; break;
+        case LEFT: x -= step; break;
+        default: break;
     }
+
+    // El mapa arranca en (0,0), entonces un paso que se pasa del borde te deja justo en el borde.
+    // EL borde de abajo y el de la derecha los resulve clamp_position.
+    pos_x = static_cast<uint16_t>(std::max(x,0));
+    pos_y = static_cast<uint16_t>(std::max(y, 0));
 }
 
 void Player::place_at(uint16_t x, uint16_t y) {
@@ -279,7 +274,9 @@ void Player::restore_half() {
 }
 
 bool Player::sleep(const Bed& bed) {
-    if (!bed.contains(pos_x, pos_y))
+    const int feet_x = pos_x + PLAYER_WIDTH / 2;
+    const int feet_y = pos_y + PLAYER_HEIGHT - 1;
+    if (!bed.contains(feet_x, feet_y))
         return false;
     is_sleeping = true;
     return true;

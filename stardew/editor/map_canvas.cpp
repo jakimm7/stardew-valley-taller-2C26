@@ -35,6 +35,10 @@ void MapCanvas::setTool(Tool tool) {
     active_tool = tool;
 }
 
+void MapCanvas::registerFencePieces(const std::array<QPixmap, FENCE_PIECE_COUNT>& pieces) {
+    fence_pieces = pieces;
+}
+
 void MapCanvas::registerTilePixmap(uint16_t tile_id, const QPixmap& pixmap) {
     tile_pixmaps[tile_id] = pixmap;
     update();
@@ -169,7 +173,11 @@ void MapCanvas::paintEvent(QPaintEvent* /*event*/) {
             drawGround(painter, x, y, rect);
 
             const uint16_t obj_id = active_zone->object_at(x, y);
-            if (obj_id != EMPTY_TILE && tile_pixmaps.contains(obj_id)) {
+            const bool fence = obj_id == FENCE_TILE_ID && !fence_pieces[0].isNull();
+            if (fence) {
+                painter.drawPixmap(
+                        rect, fence_pieces[static_cast<size_t>(fence_piece(*active_zone, x, y))]);
+            } else if (obj_id != EMPTY_TILE && tile_pixmaps.contains(obj_id)) {
                 painter.drawPixmap(rect, tile_pixmaps[obj_id]);
             }
             painter.setPen(QPen(QColor(0, 0, 0, 22), 1, Qt::SolidLine));
@@ -311,7 +319,7 @@ void MapCanvas::applyToolAt(int x_pixels, int y_pixels) {
         try {
             active_zone->place_entity(placed);
             if (placed.type == CABIN) {  // la granja arranca delante de la puerta
-                const int sx = std::clamp(grid_x + placed.w / 2, 0, active_zone->get_cols() - 1);
+                const int sx = std::clamp(grid_x + current_entity.door_column(), 0, active_zone->get_cols() - 1);
                 const int sy = std::clamp(grid_y + placed.h, 0, active_zone->get_rows() - 1);
                 active_zone->set_spawn(sx, sy);
             }

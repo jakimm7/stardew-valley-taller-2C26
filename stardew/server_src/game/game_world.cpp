@@ -28,6 +28,17 @@ ServerResponseDTO combat_notice(uint16_t player_id, const std::string& message) 
     notice.message = message;
     return notice;
 }
+
+std::pair<uint16_t, uint16_t> npc_position(const Zone& market, const std::string& type, uint16_t fallback_x, uint16_t fallback_y) {
+    for (const EntityPlacement& e : market.get_entities()) {
+        if (e.type == type) {
+            const int x = e.x * TILE_SIZE + (TILE_SIZE - PLAYER_WIDTH) / 2;
+            const int y = std::max(0, e.y * TILE_SIZE + TILE_SIZE - PLAYER_HEIGHT);
+            return {static_cast<uint16_t>(x), static_cast<uint16_t>(y)};
+        }
+    }
+    return {fallback_x, fallback_y};
+}
 }  // namespace
 
 GameWorld::GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayout& zones):
@@ -48,13 +59,23 @@ GameWorld::GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayou
         gifts(cfg.gifts, cfg.server.ticks_per_second),
         zone_changed(false),
         loot_changed(false) {
-    npcs.push_back(std::make_unique<Marnie>(NPC_MARNIE, cfg.npcs.marnie.x, cfg.npcs.marnie.y,
+    const Zone& market_zone = map.get_zone(zones.get_market());
+    const auto [marnie_x, marnie_y] =
+        npc_position(market_zone, "npc_marnie", cfg.npcs.marnie.x, cfg.npcs.marnie.y);
+    const auto [clint_x, clint_y] =
+            npc_position(market_zone, "npc_clint", cfg.npcs.clint.x, cfg.npcs.clint.y);
+    const auto [pierre_x, pierre_y] =
+            npc_position(market_zone, "npc_pierre", cfg.npcs.pierre.x, cfg.npcs.pierre.y);
+    const auto [robin_x, robin_y] =
+            npc_position(market_zone, "npc_robin", cfg.npcs.robin.x, cfg.npcs.robin.y);
+
+    npcs.push_back(std::make_unique<Marnie>(NPC_MARNIE, marnie_x, marnie_y,
                                             cfg.shop.marnie, cfg.prices, market, animals, rng));
-    npcs.push_back(std::make_unique<Clint>(NPC_CLINT, cfg.npcs.clint.x, cfg.npcs.clint.y,
+    npcs.push_back(std::make_unique<Clint>(NPC_CLINT, clint_x, clint_y,
                                            cfg.shop.clint, cfg.prices, market));
-    npcs.push_back(std::make_unique<Pierre>(NPC_PIERRE, cfg.npcs.pierre.x, cfg.npcs.pierre.y,
+    npcs.push_back(std::make_unique<Pierre>(NPC_PIERRE, pierre_x, pierre_y,
                                             cfg.shop.pierre, cfg.prices, market));
-    npcs.push_back(std::make_unique<Robin>(NPC_ROBIN, cfg.npcs.robin.x, cfg.npcs.robin.y,
+    npcs.push_back(std::make_unique<Robin>(NPC_ROBIN, robin_x, robin_y,
                                            cfg.shop.robin, cfg.prices, market));
     restock_merchants();
     restock_chests();

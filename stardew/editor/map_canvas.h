@@ -13,6 +13,7 @@
 #include <QMap>
 #include <QPixmap>
 
+#include "../common_src/fence_pieces.h"
 #include "../common_src/tile_catalog.h"
 #include "../common_src/zone.h"
 
@@ -44,6 +45,7 @@ public:
     void setTool(Tool tool);
 
     void registerTilePixmap(uint16_t tile_id, const QPixmap& pixmap);
+    void registerFencePieces(const std::array<QPixmap, FENCE_PIECE_COUNT>& pieces);
     void registerEntityPixmap(const QString& type, const QPixmap& pixmap);
     void registerAutotile(uint16_t tile_id, uint16_t over, const std::array<QPixmap, 9>& block,
                           const std::array<QPixmap, 4>& inner);
@@ -77,6 +79,7 @@ private:
     int top_margin = 0;
 
     QMap<uint16_t, QPixmap> tile_pixmaps;
+    std::array<QPixmap, FENCE_PIECE_COUNT> fence_pieces;  // vacio si no se registraron
     QMap<QString, QPixmap> entity_pixmaps;
 
     struct AutotilePieces {

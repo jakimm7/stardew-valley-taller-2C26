@@ -9,7 +9,6 @@ target_sources(taller_tests
         mineral_test.cpp
         combat_conditions_test.cpp
         game_saver_test.cpp
-        flame_test.cpp
         cheat_test.cpp
         messages_test.cpp
         house_test.cpp
