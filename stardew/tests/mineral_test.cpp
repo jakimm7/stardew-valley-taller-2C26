@@ -1,5 +1,6 @@
 #include "../server_src/game/model/mineral.h"
 
+#include <algorithm>
 #include <map>
 #include <memory>
 #include <set>
