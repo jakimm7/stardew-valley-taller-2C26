@@ -809,14 +809,15 @@ void CameraRenderer::render() {
         camera.y = std::clamp(camera.y, 0, std::max(0, zone_height - camera.h));
     }
 
-    if (zone) {
+    if (zone)
         render_map(*zone, camera);
-        render_map_entities(*zone, camera);
-    }
-
+    
     for (const auto& [id, entity]: entities)
         if (entity.type == ENTITY_TYPE_SOIL)
             render_soil(entity, camera);
+
+    if (zone)
+        render_map_entities(*zone, camera);
 
     for (const auto& [id, entity]: entities)
         if (entity.type == ENTITY_TYPE_TRAP && entity.kind == TRAP_SPIKES)
@@ -844,8 +845,6 @@ void CameraRenderer::render() {
         if (entity.type == ENTITY_TYPE_ROCK)
             render_rock(entity, camera);
 
-    // Cofres colocados en la granja: mismo sprite que el cofre del inventario, del tamaño de una
-    // baldosa
     for (const auto& [id, entity]: entities) {
         if (entity.type != ENTITY_TYPE_CHEST)
             continue;
@@ -857,7 +856,7 @@ void CameraRenderer::render() {
                       SDL2pp::Rect(entity.x - camera.x, entity.y - camera.y, TILE_SIZE, TILE_SIZE));
     }
 
-    render_loot(camera);  // arriba del suelo y las camas, abajo de los personajes
+    render_loot(camera);
 
     struct DepthEntry {
         int foot;
