@@ -334,7 +334,9 @@ void CameraRenderer::render_entities_in_front(const Zone& zone,
         const EntityDef* definition = catalog.find_entity(placed.type);
         if (!definition || !definition->solid)
             continue;
-        const int base_y = (placed.y + definition->solid_bottom()) * TILE_SIZE;
+        // La base es donde termina lo solido: un personaje con los pies mas arriba esta detras.
+        const SolidArea solid = definition->solid_area_at(placed.x, placed.y, placed.w, placed.h);
+        const int base_y = (solid.y + solid.h) * TILE_SIZE;
         const SDL2pp::Rect area = map_entity_area(placed);
 
         for (const auto& [id, character]: entities) {
