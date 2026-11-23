@@ -195,6 +195,22 @@ TEST(RockSpawner, LlenaElNivelSinPisarParedesEscalerasNiWarps) {
     }
 }
 
+TEST(RockSpawner, NoTapaLasBaldosasConLoot) {
+    const MineralsConfig cfg = minerals_config();
+    const Zone level = mine_level();
+    RockSpawner spawner(cfg);
+    std::set<std::pair<int, int>> blocked;
+    for (int x = 0; x < 10; x++) blocked.insert({x, 2});  // una fila entera con loot
+    for (int seed = 0; seed < 50; seed++) {
+        std::mt19937 rng(seed);
+        std::vector<std::unique_ptr<Mineral>> rocks;
+        uint16_t next_id = 0;
+        spawner.populate(level, 3, 0, next_id, rng, rocks, blocked);
+        for (const auto& rock: rocks)
+            EXPECT_FALSE(blocked.contains({rock->get_x() / TILE_SIZE, rock->get_y() / TILE_SIZE}));
+    }
+}
+
 TEST(RockSpawner, ElOroApareceDesdeElNivel5) {
     const MineralsConfig cfg = minerals_config();
     const Zone level = mine_level();

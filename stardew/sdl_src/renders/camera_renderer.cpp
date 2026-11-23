@@ -23,7 +23,8 @@ CameraRenderer::CameraRenderer(SDL2pp::Renderer& renderer, TextureManager& textu
         game_state(game_state),
         my_id(id),
         world_map(world_map),
-        catalog(TileCatalog::load("assets/tiles.toml")) {
+        catalog(TileCatalog::load("assets/tiles.toml")),
+        player_sprite(renderer, texture_manager) {
     texture_manager.get_texture(CLINT_PATH);
 }
 
@@ -407,112 +408,21 @@ int CameraRenderer::walk_frame_column(const EntityRender& entity) const {
     return WALK_CYCLE_COLUMNS[(elapsed_ms / WALK_FRAME_MS) % WALK_CYCLE_COLUMNS.size()];
 }
 
-std::array<uint16_t, SKIN_LAYER_COUNT> CameraRenderer::skin_ids(
-        const std::vector<SkinLayerDTO>& skin) const {
-    std::array<uint16_t, SKIN_LAYER_COUNT> ids{};
-    for (const SkinLayerDTO& layer: skin) {
-        if (layer.layer_id < SKIN_LAYER_COUNT)
-            ids[layer.layer_id] = layer.custo_id;
-    }
-    return ids;
-}
-
-// Jugador con su skin del lobby: 6 capas superpuestas, mirando hacia su direccion.
-// Los recortes son los mismos que usa SkinRender en el lobby, pero eligiendo la fila de la
-// direccion en vez de dibujar siempre de frente.
+// Jugador con su skin del lobby, mirando hacia su direccion y con la animacion de caminar.
+// El dibujo de las capas lo hace PlayerSprite (lo comparte con el mapa general); aca solo se
+// decide el tinte, el cuadro de la animacion y donde va.
 void CameraRenderer::render_player(const EntityRender& player, const SDL2pp::Rect& camera) {
-    const std::array<uint16_t, SKIN_LAYER_COUNT> ids = skin_ids(player.skin);
-
-    // Tinte: dormidos o desmayados en gris
-    Uint8 tint_r = 255, tint_g = 255, tint_b = 255;
+    // Tinte: dormidos o desmayados en gris; rojo un instante al recibir daño
+    SDL_Color tint{255, 255, 255, 255};
     if (player.state == ENTITY_STATE_UNCONSCIOUS || player.state == ENTITY_STATE_SLEEPING)
-        tint_r = tint_g = tint_b = 150;
+        tint.r = tint.g = tint.b = 150;
     if (is_damage_flash_active(player)) {
-        tint_r = 255;
-        tint_g = tint_b = 30;
+        tint.r = 255;
+        tint.g = tint.b = 30;
     }
-
-    const bool up = player.direction == UP_MOVEMENT_STR;
-    const bool left = player.direction == LEFT_MOVEMENT_STR;
-    const bool side = left || player.direction == RIGHT_MOVEMENT_STR;
-    // Filas segun la capa: las de 3 direcciones (abajo, derecha, arriba) y las de 4 (+ izquierda)
-    const int row3 = up ? 2 : (side ? 1 : 0);
-    const int row4 = up ? 3 : (left ? 2 : (side ? 1 : 0));
-
-    // Los recortes estan en pixeles de la hoja (16x32 el cuerpo); se escalan al tamano del jugador
-    const double scale_x = static_cast<double>(SPRITE_DRAW_WIDTH) / SPRITE_SOURCE_WIDTH;
-    const double scale_y = static_cast<double>(SPRITE_DRAW_HEIGHT) / SPRITE_SOURCE_HEIGHT;
-    const int base_x = player.x - camera.x;
-    const int base_y = player.y + SPRITE_DRAW_OFFSET_Y - camera.y;
-
-    // Dibuja una capa: `offset` es donde va dentro del cuadro de 16x32; `mirror` la espeja
-    // (y espeja tambien su posicion dentro del cuadro).
-    auto draw_layer = [&](const char* path, const SDL2pp::Rect& src, int offset_x, int offset_y,
-                          bool mirror) {
-        auto textura = texture_manager.get_texture(path);
-        textura->SetColorMod(tint_r, tint_g, tint_b);
-        const int x = mirror ? SPRITE_SOURCE_WIDTH - offset_x - src.w : offset_x;
-        SDL2pp::Rect dst(base_x + static_cast<int>(std::lround(x * scale_x)),
-                         base_y + static_cast<int>(std::lround(offset_y * scale_y)),
-                         static_cast<int>(std::lround(src.w * scale_x)),
-                         static_cast<int>(std::lround(src.h * scale_y)));
-        renderer.Copy(*textura, src, dst, 0.0, SDL2pp::NullOpt,
-                      mirror ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
-    };
-
-    const int walk_column = walk_frame_column(player);
-    const int frame_x = walk_column * SPRITE_SOURCE_WIDTH;
-    const int head_y = WALK_HEAD_OFFSET_Y[walk_column];
-
-    // 1. Cuerpo (tono de piel)
-    const int body = ids[LAYER_BODY] % 8;
-    const int body_x = (body % SKIN_BODY_COLS) * SKIN_BODY_BLOCK_W + frame_x;
-    const int body_y = (body / SKIN_BODY_COLS) * SKIN_BODY_BLOCK_H + row3 * SPRITE_FRAME_HEIGHT;
-    draw_layer(FARMER_BASE_PATH, SDL2pp::Rect(body_x, body_y, 16, 32), 0, 0, left);
-
-    // 2. Pantalon
-    const int pants = ids[LAYER_PANTS];
-    draw_layer(SKIN_PANTS_PATH,
-               SDL2pp::Rect((pants % SKIN_PANTS_COLS) * SKIN_PANTS_BLOCK_W + frame_x,
-                            (pants / SKIN_PANTS_COLS) * SKIN_PANTS_BLOCK_H + row3 * 32, 16, 32),
-               0, 0, left);
-
-    // 3. Remera (tiene su propia fila para la izquierda)
-    const int shirt = ids[LAYER_SHIRT];
-    draw_layer(SKIN_SHIRTS_PATH,
-               SDL2pp::Rect((shirt % SKIN_SHIRT_COLS) * 8,
-                            (shirt / SKIN_SHIRT_COLS) * 32 + row4 * 8, 8, 8),
-               4, 15 + head_y, false);
-
-    // 4. Brazos (van arriba de la remera)
-    draw_layer(FARMER_BASE_PATH, SDL2pp::Rect(body_x + FARMER_ARMS_OFFSET_X, body_y, 16, 32), 0, 0,
-               left);
-
-    // 5. Accesorio (0 = ninguno; de espaldas no se ve)
-    if (ids[LAYER_ACCESSORY] > 0 && !up) {
-        const int accessory = ids[LAYER_ACCESSORY] - 1;
-        draw_layer(SKIN_ACCESSORIES_PATH,
-                   SDL2pp::Rect((accessory % SKIN_ACCESSORY_COLS) * 16,
-                                (accessory / SKIN_ACCESSORY_COLS) * 32 + (side ? 16 : 0), 16, 16),
-                   0, 2 + head_y, left);
-    }
-
-    // 6. Pelo
-    const int hair = ids[LAYER_HAIR];
-    draw_layer(SKIN_HAIR_PATH,
-               SDL2pp::Rect((hair % SKIN_HAIR_COLS) * 16, (hair / SKIN_HAIR_COLS) * 96 + row3 * 32,
-                            16, 32),
-               0, head_y, left);
-
-    // 7. Sombrero (0 = ninguno; mide 20x20, sobresale 2 px a cada lado y va 8 px arriba
-    //    para no tapar los ojos)
-    if (ids[LAYER_HAT] > 0) {
-        const int hat = ids[LAYER_HAT] - 1;
-        draw_layer(SKIN_HATS_PATH,
-                   SDL2pp::Rect((hat % SKIN_HAT_COLS) * 20, (hat / SKIN_HAT_COLS) * 80 + row4 * 20,
-                                20, 20),
-                   -2, -8 + head_y, false);
-    }
+    const SDL2pp::Rect dst(player.x - camera.x, player.y + SPRITE_DRAW_OFFSET_Y - camera.y,
+                           SPRITE_DRAW_WIDTH, SPRITE_DRAW_HEIGHT);
+    player_sprite.draw(player.skin, player.direction, dst, tint, walk_frame_column(player));
 }
 
 SDL_Color CameraRenderer::calc_enemy_health_bar(const float health_ratio) {

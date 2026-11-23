@@ -17,6 +17,7 @@
 #include "../renders/camera_renderer.h"
 #include "../renders/dialogue_renderer.h"
 #include "../renders/inventory_renderer.h"
+#include "../renders/map_render.h"
 #include "../renders/ui_renderer.h"
 
 #include "game_state.h"
@@ -48,6 +49,7 @@ private:
     std::vector<IRenderer*> renderers;
 
     UIRenderer ui_renderer;
+    MapRender map_render;
     ClientProtocol& protocol;
     Queue<OperationDTO> outgoing;
     Queue<ServerResponseDTO> incoming;

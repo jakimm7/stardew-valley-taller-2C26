@@ -71,7 +71,9 @@ private:
 public:
     Mine(const GameConfig& config, const WorldMap& map, const ZoneLayout& zones);
 
-    void refresh_levels(const std::map<uint16_t, Player>& players, std::mt19937& rng);
+    // `loot`: lo tirado en el piso, para que las piedras nuevas no lo tapen.
+    void refresh_levels(const std::map<uint16_t, Player>& players, std::mt19937& rng,
+                        const std::vector<LootDrop>& loot);
     void update(int ticks, std::map<uint16_t, Player>& players, std::mt19937& rng);
     std::vector<PendingDrop> attack(Player& player, std::mt19937& rng, ServerResponseDTO& response,
                                     std::vector<KillInfo>& kills);

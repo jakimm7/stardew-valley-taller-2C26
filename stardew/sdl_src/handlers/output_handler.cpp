@@ -215,6 +215,9 @@ void OutputHandler::set_server_impulse_handler() {
         if (response.action == LOOT_UPDATE) {
             game_state.set_loot(response.loot);
         }
+        if (response.action == PLAYERS_LOCATION) {
+            game_state.set_player_locations(response.locations);
+        }
         if (response.action == INVENTORY_UPDATE) {
             game_state.update_inventory(my_id, response.items);
         }

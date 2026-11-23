@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <set>
+#include <utility>
 
 #include "../../common_src/map_constants.h"
 #include "../../common_src/protocol_constants.h"
@@ -11,10 +13,13 @@
 #include "model/npcs/marnie.h"
 #include "model/npcs/pierre.h"
 #include "model/npcs/robin.h"
+#include "rock_spawner.h"
 using namespace Protocol_constants;
 using namespace MapConstants;
 
 namespace {
+constexpr int MAX_CHEST_TILE_TRIES = 50;
+
 ServerResponseDTO combat_notice(uint16_t player_id, const std::string& message) {
     ServerResponseDTO notice{};
     notice.domain = SERVER_IMPULSE;
@@ -259,7 +264,7 @@ void GameWorld::change_zone(uint16_t player_id, uint8_t new_zone, uint16_t x, ui
     refresh_mine_levels();
 }
 
-void GameWorld::refresh_mine_levels() { mine.refresh_levels(players, rng); }
+void GameWorld::refresh_mine_levels() { mine.refresh_levels(players, rng, loot); }
 
 ServerResponseDTO GameWorld::player_sleep(uint16_t player_id) {
     Player& player = players.at(player_id);
@@ -535,14 +540,29 @@ ServerResponseDTO GameWorld::build_loot_update(uint8_t zone) const {
 }
 
 void GameWorld::restock_chests() {
-    std::erase_if(loot, [this](const LootDrop& d) {
-        return d.zone == zones.get_mine_levels().front() && d.item.type == ITEM_CHEST;
+    const uint8_t first_level = zones.get_mine_levels().front();
+    std::erase_if(loot, [first_level](const LootDrop& d) {
+        return d.zone == first_level && d.item.type == ITEM_CHEST;
     });
-    std::uniform_int_distribution<uint16_t> x(config.chests.min_x, config.chests.max_x);
-    std::uniform_int_distribution<uint16_t> y(config.chests.min_y, config.chests.max_y);
-    for (uint16_t i = 0; i < config.chests.per_day; i++)
-        drop_item(zones.get_mine_levels().front(), x(rng), y(rng),
-                  Item{.type = ITEM_CHEST, .quality = QUALITY_BASE, .quantity = 1});
+    const Zone& level = map.get_zone(first_level);
+    std::uniform_int_distribution<int> col(0, level.get_cols() - 1);
+    std::uniform_int_distribution<int> row(0, level.get_rows() - 1);
+    std::set<std::pair<int, int>> used;
+    for (uint16_t i = 0; i < config.chests.per_day; i++) {
+        for (int tries = 0; tries < MAX_CHEST_TILE_TRIES; tries++) {
+            const int tile_x = col(rng);
+            const int tile_y = row(rng);
+            if (!level.is_walkable(tile_x, tile_y) ||
+                RockSpawner::is_reserved(level, tile_x, tile_y) ||
+                mine.has_rock_at(first_level, tile_x, tile_y) ||
+                !used.insert({tile_x, tile_y}).second)
+                continue;
+            drop_item(first_level, static_cast<uint16_t>(tile_x * TILE_SIZE),
+                      static_cast<uint16_t>(tile_y * TILE_SIZE),
+                      Item{.type = ITEM_CHEST, .quality = QUALITY_BASE, .quantity = 1});
+            break;
+        }
+    }
     loot_changed = true;
 }
 
@@ -615,6 +635,21 @@ bool GameWorld::give_loot(Player& player, LootDrop& drop) {
 
 ServerResponseDTO GameWorld::build_enemy_update(uint8_t zone) {
     return mine.build_enemy_update(zone);
+}
+
+ServerResponseDTO GameWorld::build_players_location() const {
+    ServerResponseDTO dto{};
+    dto.domain = SERVER_IMPULSE;
+    dto.action = PLAYERS_LOCATION;
+    for (const auto& [id, player]: players) {
+        dto.locations.push_back(PlayerLocationDTO{.player_id = id,
+                                                  .zone = player.get_zone(),
+                                                  .pos_x = player.get_x(),
+                                                  .pos_y = player.get_y(),
+                                                  .name = player.get_name(),
+                                                  .skin = player.get_skin()});
+    }
+    return dto;
 }
 
 std::set<uint8_t> GameWorld::take_hazard_zones_changed() { return mine.take_hazard_zones_changed(); }

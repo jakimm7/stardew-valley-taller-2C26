@@ -416,51 +416,11 @@ collision = [
     1,
     1,
     0,
-    1,
-    1,
-    1,
-    1,
-    1,
-    0,
-    1,
-    1,
     0,
     0,
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    1,
-    1,
-    1,
-    0,
-    1,
-    1,
-    1,
-    1,
-    1,
     0,
     1,
     1,
@@ -494,13 +454,13 @@ collision = [
     0,
     1,
     1,
+    1,
     0,
     0,
-    1,
-    1,
-    1,
-    1,
-    1,
+    0,
+    0,
+    0,
+    0,
     0,
     1,
     1,
@@ -536,11 +496,51 @@ collision = [
     1,
     0,
     0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     1,
     1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     1,
     1,
-    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0,
     1,
     1,
@@ -3619,8 +3619,8 @@ objects = [
     0
 ]
 rows = 30
-spawn_x = 12
-spawn_y = 16
+spawn_x = 11
+spawn_y = 19
 
     [[zones.entities]]
     h = 6
@@ -3651,7 +3651,7 @@ spawn_y = 16
     id = 'to_town'
     type = 'to_town'
     w = 1
-    x = 39
+    x = 38
     y = 22
 
     [[zones.warps]]
@@ -3665,7 +3665,7 @@ spawn_y = 16
     to = 'town'
     to_x = 0
     to_y = 23
-    x = 39
+    x = 38
     y = 22
 
 [[zones]]
@@ -4360,31 +4360,18 @@ collision = [
     0,
     0,
     0,
-    1,
-    0,
-    0,
-    1,
-    0,
-    0,
-    1,
-    0,
-    0,
-    1,
     0,
     0,
     0,
     0,
-    1,
     0,
     0,
     0,
     0,
     0,
     0,
-    1,
     0,
     0,
-    1,
     0,
     0,
     1,
@@ -4394,20 +4381,13 @@ collision = [
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
+    1,
     0,
     0,
+    1,
     0,
     0,
+    1,
     0,
     0,
     0,
@@ -4593,6 +4573,16 @@ collision = [
     0,
     0,
     0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
     0,
     0,
     0,
@@ -4643,6 +4633,16 @@ collision = [
     0,
     0,
     0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
     0,
     0,
     0,
@@ -4879,7 +4879,7 @@ collision = [
     1,
     1,
     0,
-    1,
+    0,
     1,
     1,
     1,
@@ -4902,7 +4902,7 @@ collision = [
     1,
     1,
     1,
-    1,
+    0,
     0,
     1,
     1,
@@ -4936,7 +4936,7 @@ collision = [
     0,
     0,
     0,
-    1,
+    0,
     0,
     0,
     0,
@@ -9087,22 +9087,6 @@ spawn_x = 20
 spawn_y = 15
 
     [[zones.entities]]
-    h = 4
-    id = 'market'
-    type = 'market'
-    w = 10
-    x = 2
-    y = 17
-
-    [[zones.entities]]
-    h = 5
-    id = 'community_center'
-    type = 'community_center'
-    w = 12
-    x = 26
-    y = 16
-
-    [[zones.entities]]
     h = 3
     id = 'blacksmith_1'
     type = 'blacksmith'
@@ -9176,14 +9160,6 @@ spawn_y = 15
 
     [[zones.entities]]
     h = 1
-    id = 'tree_7'
-    type = 'tree'
-    w = 1
-    x = 29
-    y = 11
-
-    [[zones.entities]]
-    h = 1
     id = 'tree_8'
     type = 'tree'
     w = 1
@@ -9192,35 +9168,11 @@ spawn_y = 15
 
     [[zones.entities]]
     h = 1
-    id = 'tree_10'
-    type = 'tree'
-    w = 1
-    x = 32
-    y = 11
-
-    [[zones.entities]]
-    h = 1
-    id = 'tree_11'
-    type = 'tree'
-    w = 1
-    x = 35
-    y = 11
-
-    [[zones.entities]]
-    h = 1
     id = 'tree_13'
     type = 'tree'
     w = 1
     x = 38
     y = 8
-
-    [[zones.entities]]
-    h = 1
-    id = 'tree_14'
-    type = 'tree'
-    w = 1
-    x = 38
-    y = 11
 
     [[zones.entities]]
     h = 1
@@ -9357,14 +9309,6 @@ spawn_y = 15
     w = 2
     x = 37
     y = 27
-
-    [[zones.entities]]
-    h = 1
-    id = 'mailbox_1'
-    type = 'mailbox'
-    w = 1
-    x = 5
-    y = 21
 
     [[zones.entities]]
     h = 1
@@ -9558,11 +9502,41 @@ spawn_y = 15
     x = 43
     y = 26
 
+    [[zones.entities]]
+    h = 10
+    id = 'market'
+    type = 'market'
+    w = 10
+    x = 2
+    y = 11
+
+    [[zones.entities]]
+    h = 10
+    id = 'community_center'
+    type = 'community_center'
+    w = 12
+    x = 26
+    y = 11
+
     [[zones.warps]]
     to = 'market'
     to_x = 8
     to_y = 10
     x = 7
+    y = 20
+
+    [[zones.warps]]
+    to = 'market'
+    to_x = 8
+    to_y = 10
+    x = 8
+    y = 20
+
+    [[zones.warps]]
+    to = 'community_center'
+    to_x = 8
+    to_y = 10
+    x = 31
     y = 20
 
     [[zones.warps]]
@@ -9574,7 +9548,7 @@ spawn_y = 15
 
     [[zones.warps]]
     to = 'farm'
-    to_x = 39
+    to_x = 38
     to_y = 23
     x = 0
     y = 22
@@ -11449,7 +11423,7 @@ spawn_y = 6
 
     [[zones.warps]]
     to = 'town'
-    to_x = 32
+    to_x = 31
     to_y = 21
     x = 8
     y = 11

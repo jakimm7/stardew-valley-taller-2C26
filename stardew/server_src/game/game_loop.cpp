@@ -7,6 +7,11 @@
 #include "../../common_src/protocol_constants.h"
 using namespace Protocol_constants;
 
+namespace {
+    constexpr int LOCATION_EVERY_TIKS = 6;
+}
+
+
 GameLoop::GameLoop(Queue<PlayerOperation>& incoming, ClientsManager& monitor, const GameConfig& cfg,
                    GameSaver& saver, const WorldMap& map, const ZoneLayout& zones):
         incoming(incoming),
@@ -107,6 +112,10 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
             world.set_player_movement(player_id, dto.action);
             break;
         case MAP: {
+            if (dto.action == OPEN_WORLD_MAP || dto.action == CLOSE_WORLD_MAP) {
+                handle_world_map(player_id, dto.action);
+                break;
+            }
             auto shortcut = zone_shortcuts.find(dto.action);
             if (shortcut == zone_shortcuts.end())
                 break;
@@ -274,12 +283,30 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
 }
 
 void GameLoop::handle_leave(uint16_t player_id) {
+    world_map_viewers.erase(player_id);
     paused = false;
     uint8_t zone = world.get_player_zone(player_id);
     world.remove_player(player_id);
     saver.save(world.build_save());
     send_zone_snapshots(zone);
     send_gift_notices();  // al otro jugador de un regalo pendiente: se cancelo
+}
+
+void GameLoop::handle_world_map(uint16_t player_id, uint8_t action) {
+    if (action == CLOSE_WORLD_MAP) {
+        world_map_viewers.erase(player_id);
+        return;
+    }
+    world_map_viewers.insert(player_id);
+    clients_manager.send_to(player_id, world.build_players_location());
+}
+
+void GameLoop::send_players_location() {
+    if (world_map_viewers.empty()) return;
+    const ServerResponseDTO locations = world.build_players_location();
+    for (uint16_t viewer : world_map_viewers) {
+        clients_manager.send_to(viewer, locations);
+    }
 }
 
 void GameLoop::send_combat_notices() {
@@ -338,6 +365,12 @@ void GameLoop::update_game_state(int ticks_to_advance) {
 
     if (world.is_minute_10_multiple() || world.is_new_day())
         clients_manager.broadcast(world.build_time_change());
+
+    tick_since_locations += ticks_to_advance;
+    if (tick_since_locations >= LOCATION_EVERY_TIKS) {
+        tick_since_locations = 0;
+        send_players_location();
+    }
 
     if (world.is_new_day())
         handle_new_day();
