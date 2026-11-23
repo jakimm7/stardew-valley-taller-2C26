@@ -1,5 +1,5 @@
-#ifndef __COMBAT_SET_H__
-#define __COMBAT_SET_H__
+#ifndef __COMBAT_BUNDLE_H__
+#define __COMBAT_BUNDLE_H__
 
 #include <cstdint>
 #include <memory>
@@ -8,11 +8,11 @@
 #include <vector>
 
 #include "../../../config/community_center_config.h"
-#include "../set.h"
+#include "../bundle.h"
 
 #include "combat_conditions.h"
 
-class CombatSet: public Set {
+class CombatBundle: public Bundle {
 private:
     std::vector<std::unique_ptr<CombatCondition>> conditions;
     uint8_t stats_bonus_percent;
@@ -23,7 +23,7 @@ private:
     std::optional<std::string> with_ready_notice(std::optional<std::string> notice) const;
 
 public:
-    explicit CombatSet(const CombatSetConfig& config);
+    explicit CombatBundle(const CombatBundleConfig& config);
 
     std::optional<std::string> record_kill(const KillInfo& kill) override;
     std::optional<std::string> record_room_survived(uint16_t player_id) override;

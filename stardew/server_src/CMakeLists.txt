@@ -52,13 +52,13 @@ target_sources(taller_server PRIVATE
         game/community_center.cpp
         game/model/reward_context.cpp
         game/model/market_modifiers.cpp
-        game/model/sets/item_set.cpp
-        game/model/sets/metal_set.cpp
-        game/model/sets/crop_set.cpp
-        game/model/sets/animal_product_set.cpp
-        game/model/sets/money_set.cpp
-        game/model/sets/combat_conditions.cpp
-        game/model/sets/combat_set.cpp
+        game/model/bundles/item_bundle.cpp
+        game/model/bundles/metal_bundle.cpp
+        game/model/bundles/crop_bundle.cpp
+        game/model/bundles/animal_product_bundle.cpp
+        game/model/bundles/money_bundle.cpp
+        game/model/bundles/combat_conditions.cpp
+        game/model/bundles/combat_bundle.cpp
         game_session/clients_manager.cpp
         game_session/game_session.cpp
         game_session/games_manager.cpp

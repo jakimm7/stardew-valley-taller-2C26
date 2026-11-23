@@ -208,9 +208,9 @@ bool GameWorld::apply_cheat(uint16_t player_id, const OperationDTO& dto) {
             player.remove_gold(dto.cheat_amount);
             return true;
         case COMPLETE_BUNDLE:
-            return cheat_complete_set(dto.sub_action);
+            return cheat_complete_bundle(dto.sub_action);
         case COMPLETE_ALL_BUNDLES:
-            return cheat_complete_all_sets();
+            return cheat_complete_all_bundles();
         case CARE_ALL_CROPS:
             return farm.water_all();
         case CARE_ALL_ANIMALS:
@@ -220,30 +220,30 @@ bool GameWorld::apply_cheat(uint16_t player_id, const OperationDTO& dto) {
     }
 }
 
-bool GameWorld::cheat_complete_set(uint8_t set_number) {
+bool GameWorld::cheat_complete_bundle(uint8_t set_number) {
     if (set_number == 0)
         return false;
     RewardContext context(players, animals, market, rng);
     if (!community_center.force_complete(set_number - 1, context))
         return false;
-    deliver_set_rewards(context);
+    deliver_bundle_rewards(context);
     return true;
 }
 
-bool GameWorld::cheat_complete_all_sets() {
+bool GameWorld::cheat_complete_all_bundles() {
     RewardContext context(players, animals, market, rng);
     if (!community_center.force_complete_all(context))
         return false;
-    deliver_set_rewards(context);
+    deliver_bundle_rewards(context);
     return true;
 }
 
-void GameWorld::deliver_set_rewards(const RewardContext& context) {
+void GameWorld::deliver_bundle_rewards(const RewardContext& context) {
     for (const PendingDrop& drop: context.get_drops()) {
         drop_item(drop.zone, drop.pos_x, drop.pos_y, drop.item);
         loot_changed = true;
     }
-    set_completed_pending = true;
+    bundle_completed_pending = true;
     if (community_center.is_complete())
         center_completed_pending = true;
 }
@@ -1098,8 +1098,8 @@ ServerResponseDTO GameWorld::community_center_action(uint16_t player_id, const O
             response.status = STATUS_OK;
             response.message =
                     "Donaste " + std::to_string(result.accepted) + " " + item_name(item->type);
-            if (result.set_completed)
-                set_completed_pending = true;
+            if (result.bundle_completed)
+                bundle_completed_pending = true;
 
             for (const PendingDrop& drop: context.get_drops()) {
                 drop_item(drop.zone, drop.pos_x, drop.pos_y, drop.item);
@@ -1112,7 +1112,7 @@ ServerResponseDTO GameWorld::community_center_action(uint16_t player_id, const O
         if (community_center.claim(context)) {
             response.status = STATUS_OK;
             response.message = "Reclamaste el set de pelea";
-            set_completed_pending = true;
+            bundle_completed_pending = true;
         } else {
             response.message = "No hay ningun set listo para reclamar";
         }
@@ -1128,13 +1128,13 @@ ServerResponseDTO GameWorld::community_center_action(uint16_t player_id, const O
         if (community_center.donate_gold(player, context)) {
             response.status = STATUS_OK;
             response.message = "Completaste el set de dinero";
-            set_completed_pending = true;
+            bundle_completed_pending = true;
         } else {
             response.message = "No te alcanza el oro para el set de dinero";
         }
     }
 
-    if (set_completed_pending && community_center.is_complete())
+    if (bundle_completed_pending && community_center.is_complete())
         center_completed_pending = true;
 
     response.items = player.inventory_to_dto();
@@ -1142,9 +1142,9 @@ ServerResponseDTO GameWorld::community_center_action(uint16_t player_id, const O
     return response;
 }
 
-bool GameWorld::take_set_completed() {
-    const bool completed = set_completed_pending;
-    set_completed_pending = false;
+bool GameWorld::take_bundle_completed() {
+    const bool completed = bundle_completed_pending;
+    bundle_completed_pending = false;
     return completed;
 }
 

@@ -3,7 +3,7 @@
 
 #include <cstdint>
 
-struct MetalSetConfig {
+struct MetalBundleConfig {
     uint8_t coal;
     uint8_t lapislazuli;
     uint8_t silver;
@@ -11,7 +11,7 @@ struct MetalSetConfig {
     uint16_t reward_gold;
 };
 
-struct CropSetConfig {
+struct CropBundleConfig {
     uint8_t strawberry;
     uint8_t spring_onion;
     uint8_t potato;
@@ -19,32 +19,32 @@ struct CropSetConfig {
     uint8_t reward_seeds;
 };
 
-struct AnimalProductSetConfig {
+struct AnimalProductBundleConfig {
     uint8_t milk;
     uint8_t eggs;
     uint8_t reward_cows;
     uint8_t reward_chickens;
 };
 
-struct CombatSetConfig {
+struct CombatBundleConfig {
     uint8_t skeletons;
     uint8_t orcs;
     uint8_t stats_bonus_percent;
     int skull_room_ticks;
 };
 
-struct MoneySetConfig {
+struct MoneyBundleConfig {
     uint16_t gold;
     uint8_t market_discount_percent;
     uint8_t sell_multiplier;
 };
 
 struct CommunityCenterConfig {
-    MetalSetConfig metals;
-    CropSetConfig crops;
-    AnimalProductSetConfig animal_products;
-    CombatSetConfig combat;
-    MoneySetConfig money;
+    MetalBundleConfig metals;
+    CropBundleConfig crops;
+    AnimalProductBundleConfig animal_products;
+    CombatBundleConfig combat;
+    MoneyBundleConfig money;
 };
 
 #endif

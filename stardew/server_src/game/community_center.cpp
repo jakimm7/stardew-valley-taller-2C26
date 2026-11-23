@@ -4,26 +4,26 @@
 #include <optional>
 
 #include "../../common_src/protocol_constants.h"
-#include "model/sets/animal_product_set.h"
-#include "model/sets/combat_set.h"
-#include "model/sets/crop_set.h"
-#include "model/sets/item_set.h"
-#include "model/sets/metal_set.h"
-#include "model/sets/money_set.h"
+#include "model/bundles/animal_product_bundle.h"
+#include "model/bundles/combat_bundle.h"
+#include "model/bundles/crop_bundle.h"
+#include "model/bundles/item_bundle.h"
+#include "model/bundles/metal_bundle.h"
+#include "model/bundles/money_bundle.h"
 
 using namespace Protocol_constants;
 
 CommunityCenter::CommunityCenter(const CommunityCenterConfig& config, const PricesConfig& prices) {
-    const MetalSetConfig& metals = config.metals;
-    sets.push_back(std::make_unique<MetalSet>(
+    const MetalBundleConfig& metals = config.metals;
+    bundles.push_back(std::make_unique<MetalBundle>(
             std::vector<ItemRequirement>{{ITEM_COAL, QUALITY_BASE, metals.coal},
                                          {ITEM_LAPISLAZULI, QUALITY_BASE, metals.lapislazuli},
                                          {ITEM_SILVER, QUALITY_BASE, metals.silver},
                                          {ITEM_GOLD_ORE, QUALITY_BASE, metals.gold}},
             metals.reward_gold));
 
-    const CropSetConfig& crops = config.crops;
-    sets.push_back(std::make_unique<CropSet>(
+    const CropBundleConfig& crops = config.crops;
+    bundles.push_back(std::make_unique<CropBundle>(
             std::vector<ItemRequirement>{
                     {ITEM_STRAWBERRY, QUALITY_INCREDIBLE, crops.strawberry},
                     {ITEM_SPRING_ONION, QUALITY_INCREDIBLE, crops.spring_onion},
@@ -33,15 +33,15 @@ CommunityCenter::CommunityCenter(const CommunityCenterConfig& config, const Pric
                                   ITEM_PUMPKIN_SEED},
             crops.reward_seeds));
 
-    const AnimalProductSetConfig& animal_products = config.animal_products;
-    sets.push_back(std::make_unique<AnimalProductSet>(
+    const AnimalProductBundleConfig& animal_products = config.animal_products;
+    bundles.push_back(std::make_unique<AnimalProductBundle>(
             std::vector<ItemRequirement>{{ITEM_MILK, QUALITY_BASE, animal_products.milk},
                                          {ITEM_EGG, QUALITY_BASE, animal_products.eggs}},
             animal_products.reward_cows, animal_products.reward_chickens, prices.cow,
             prices.chicken));
 
-    sets.push_back(std::make_unique<MoneySet>(config.money.gold));
-    sets.push_back(std::make_unique<CombatSet>(config.combat));
+    bundles.push_back(std::make_unique<MoneyBundle>(config.money.gold));
+    bundles.push_back(std::make_unique<CombatBundle>(config.combat));
 }
 
 DonationResult CommunityCenter::donate_item(Player& player, size_t slot, RewardContext& context) {
@@ -51,18 +51,18 @@ DonationResult CommunityCenter::donate_item(Player& player, size_t slot, RewardC
         return DonationResult{NOTHING_ACCEPTED, false};
     }
 
-    for (auto& set: sets) {
-        if (set->is_complete()) {
+    for (auto& bundle: bundles) {
+        if (bundle->is_complete()) {
             continue;
         }
 
-        uint8_t accepted = set->accept_item(*item);
+        uint8_t accepted = bundle->accept_item(*item);
         if (accepted != NOTHING_ACCEPTED) {
             player.remove_item(slot, accepted);
 
-            bool completed_now = set->is_complete();
+            bool completed_now = bundle->is_complete();
             if (completed_now)
-                set->give_reward(context);
+                bundle->give_reward(context);
 
             return DonationResult{accepted, completed_now};
         }
@@ -71,9 +71,9 @@ DonationResult CommunityCenter::donate_item(Player& player, size_t slot, RewardC
 }
 
 bool CommunityCenter::donate_gold(Player& player, RewardContext& context) {
-    for (auto& set: sets) {
-        if (set->accept_gold(player)) {
-            set->give_reward(context);
+    for (auto& bundle: bundles) {
+        if (bundle->accept_gold(player)) {
+            bundle->give_reward(context);
             return true;
         }
     }
@@ -81,17 +81,17 @@ bool CommunityCenter::donate_gold(Player& player, RewardContext& context) {
 }
 
 bool CommunityCenter::start_combat() {
-    for (auto& set: sets) {
-        if (set->start())
+    for (auto& bundle: bundles) {
+        if (bundle->start())
             return true;
     }
     return false;
 }
 
 bool CommunityCenter::claim(RewardContext& context) {
-    for (auto& set: sets) {
-        if (set->claim()) {
-            set->give_reward(context);
+    for (auto& bundle: bundles) {
+        if (bundle->claim()) {
+            bundle->give_reward(context);
             return true;
         }
     }
@@ -99,38 +99,38 @@ bool CommunityCenter::claim(RewardContext& context) {
 }
 
 std::optional<std::string> CommunityCenter::record_kill(const KillInfo& kill) {
-    for (auto& set: sets) {
-        if (std::optional<std::string> notice = set->record_kill(kill))
+    for (auto& bundle: bundles) {
+        if (std::optional<std::string> notice = bundle->record_kill(kill))
             return notice;
     }
     return std::nullopt;
 }
 
 std::optional<std::string> CommunityCenter::record_room_survived(uint16_t player_id) {
-    for (auto& set: sets) {
-        if (std::optional<std::string> notice = set->record_room_survived(player_id))
+    for (auto& bundle: bundles) {
+        if (std::optional<std::string> notice = bundle->record_room_survived(player_id))
             return notice;
     }
     return std::nullopt;
 }
 
 bool CommunityCenter::force_complete(size_t index, RewardContext& context) {
-    if (index >= sets.size() || sets[index]->is_complete())
+    if (index >= bundles.size() || bundles[index]->is_complete())
         return false;
-    sets[index]->force_complete();
-    sets[index]->give_reward(context);
+    bundles[index]->force_complete();
+    bundles[index]->give_reward(context);
     return true;
 }
 
 bool CommunityCenter::force_complete_all(RewardContext& context) {
     bool any = false;
-    for (size_t i = 0; i < sets.size(); i++) any |= force_complete(i, context);
+    for (size_t i = 0; i < bundles.size(); i++) any |= force_complete(i, context);
     return any;
 }
 
 bool CommunityCenter::is_complete() const {
-    for (const auto& set: sets) {
-        if (!set->is_complete()) {
+    for (const auto& bundle: bundles) {
+        if (!bundle->is_complete()) {
             return false;
         }
     }
@@ -139,22 +139,22 @@ bool CommunityCenter::is_complete() const {
 
 std::string CommunityCenter::progress_text() const {
     std::string text;
-    for (const auto& set: sets) {
+    for (const auto& bundle: bundles) {
         if (!text.empty()) {
             text += "\n";
         }
-        text += set->progress_text();
+        text += bundle->progress_text();
     }
     return text;
 }
 
 std::vector<std::vector<uint32_t>> CommunityCenter::progress() const {
     std::vector<std::vector<uint32_t>> saved;
-    for (const auto& set: sets) saved.push_back(set->progress());
+    for (const auto& bundle: bundles) saved.push_back(bundle->progress());
     return saved;
 }
 
 void CommunityCenter::restore(const std::vector<std::vector<uint32_t>>& progress) {
-    const size_t count = std::min(progress.size(), sets.size());
-    for (size_t i = 0; i < count; i++) sets[i]->restore(progress[i]);
+    const size_t count = std::min(progress.size(), bundles.size());
+    for (size_t i = 0; i < count; i++) bundles[i]->restore(progress[i]);
 }

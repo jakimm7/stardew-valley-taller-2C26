@@ -1,4 +1,4 @@
-#include "combat_set.h"
+#include "combat_bundle.h"
 
 #include <algorithm>
 
@@ -9,7 +9,7 @@ using namespace Protocol_constants;
 
 constexpr uint8_t VAMPIRES_PER_PAIR = 2;
 
-CombatSet::CombatSet(const CombatSetConfig& config):
+CombatBundle::CombatBundle(const CombatBundleConfig& config):
         stats_bonus_percent(config.stats_bonus_percent) {
     conditions.push_back(std::make_unique<ConsecutiveRoomsKills>(
             "Esqueletos en niveles seguidos", MONSTER_SKELETON, config.skeletons));
@@ -21,18 +21,18 @@ CombatSet::CombatSet(const CombatSetConfig& config):
     conditions.push_back(std::make_unique<SurviveRoom>("Cuarto de calavera sin dano"));
 }
 
-bool CombatSet::conditions_met() const {
+bool CombatBundle::conditions_met() const {
     return std::all_of(conditions.begin(), conditions.end(),
                        [](const auto& condition) { return condition->is_complete(); });
 }
 
-std::optional<std::string> CombatSet::with_ready_notice(std::optional<std::string> notice) const {
+std::optional<std::string> CombatBundle::with_ready_notice(std::optional<std::string> notice) const {
     if (notice && conditions_met())
         *notice += ". Set de pelea listo para reclamar en el centro comunitario";
     return notice;
 }
 
-std::optional<std::string> CombatSet::record_kill(const KillInfo& kill) {
+std::optional<std::string> CombatBundle::record_kill(const KillInfo& kill) {
     if (!started)
         return std::nullopt;
     for (auto& condition: conditions) {
@@ -42,7 +42,7 @@ std::optional<std::string> CombatSet::record_kill(const KillInfo& kill) {
     return std::nullopt;
 }
 
-std::optional<std::string> CombatSet::record_room_survived(uint16_t player_id) {
+std::optional<std::string> CombatBundle::record_room_survived(uint16_t player_id) {
     if (!started)
         return std::nullopt;
     for (auto& condition: conditions) {
@@ -52,32 +52,32 @@ std::optional<std::string> CombatSet::record_room_survived(uint16_t player_id) {
     return std::nullopt;
 }
 
-bool CombatSet::start() {
+bool CombatBundle::start() {
     if (started)
         return false;
     started = true;
     return started;
 }
 
-bool CombatSet::claim() {
+bool CombatBundle::claim() {
     if (!started || claimed || !conditions_met())
         return false;
     claimed = true;
     return true;
 }
 
-void CombatSet::force_complete() {
+void CombatBundle::force_complete() {
     started = true;
     claimed = true;
 }
 
-bool CombatSet::is_complete() const { return claimed; }
+bool CombatBundle::is_complete() const { return claimed; }
 
-void CombatSet::give_reward(RewardContext& context) {
+void CombatBundle::give_reward(RewardContext& context) {
     context.boost_stats_to_all(stats_bonus_percent);
 }
 
-std::string CombatSet::progress_text() const {
+std::string CombatBundle::progress_text() const {
     std::string text;
     for (const auto& condition: conditions) {
         if (!text.empty())
@@ -91,21 +91,21 @@ std::string CombatSet::progress_text() const {
     return text;
 }
 
-std::vector<uint32_t> CombatSet::progress() const {
-    std::vector<uint32_t> saved{claimed ? SET_COMPLETED : SET_PENDING};
+std::vector<uint32_t> CombatBundle::progress() const {
+    std::vector<uint32_t> saved{claimed ? BUNDLE_COMPLETED : BUNDLE_PENDING};
     for (const auto& condition: conditions)
-        saved.push_back(condition->is_complete() ? SET_COMPLETED : SET_PENDING);
-    saved.push_back(started ? SET_COMPLETED : SET_PENDING);
+        saved.push_back(condition->is_complete() ? BUNDLE_COMPLETED : BUNDLE_PENDING);
+    saved.push_back(started ? BUNDLE_COMPLETED : BUNDLE_PENDING);
     return saved;
 }
 
-void CombatSet::restore(const std::vector<uint32_t>& progress) {
+void CombatBundle::restore(const std::vector<uint32_t>& progress) {
     if (progress.empty())
         return;
-    claimed = progress[0] == SET_COMPLETED;
+    claimed = progress[0] == BUNDLE_COMPLETED;
     const size_t count = std::min(progress.size() - 1, conditions.size());
-    for (size_t i = 0; i < count; i++) conditions[i]->restore(progress[i + 1] == SET_COMPLETED);
+    for (size_t i = 0; i < count; i++) conditions[i]->restore(progress[i + 1] == BUNDLE_COMPLETED);
     started = claimed ||
               (progress.size() > conditions.size() + 1 &&
-               progress[conditions.size() + 1] == SET_COMPLETED);
+               progress[conditions.size() + 1] == BUNDLE_COMPLETED);
 }

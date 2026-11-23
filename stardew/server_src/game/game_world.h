@@ -55,7 +55,7 @@ private:
     std::vector<std::string> fainted_at_night;
     Farm farm;
     CommunityCenter community_center;
-    bool set_completed_pending = false;
+    bool bundle_completed_pending = false;
     bool center_completed_pending = false;
     AnimalFarm animals;                 // vacas y gallinas de la granja
     uint16_t cows_ready_today = 0;      // para avisar por el chat al empezar el dia
@@ -101,9 +101,9 @@ private:
     bool can_gift(const Player& player) const;
     bool is_in_community_center(const Player& player) const;
     // set_number arranca en 1, en el orden de progress_text
-    bool cheat_complete_set(uint8_t set_number);
-    bool cheat_complete_all_sets();
-    void deliver_set_rewards(const RewardContext& context);
+    bool cheat_complete_bundle(uint8_t set_number);
+    bool cheat_complete_all_bundles();
+    void deliver_bundle_rewards(const RewardContext& context);
 
 public:
     GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayout& zones);
@@ -197,7 +197,7 @@ public:
     // INTERACT/CHEST: ver, guardar o sacar items de un cofre que el jugador tiene cerca.
     ServerResponseDTO chest_action(uint16_t player_id, const OperationDTO& dto);
     ServerResponseDTO community_center_action(uint16_t player_id, const OperationDTO& dto);
-    bool take_set_completed();
+    bool take_bundle_completed();
     bool take_center_completed();
     bool is_center_complete() const;
     ServerResponseDTO build_center_completed() const;

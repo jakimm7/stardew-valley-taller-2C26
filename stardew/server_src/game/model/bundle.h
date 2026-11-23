@@ -1,5 +1,5 @@
-#ifndef __SET_H__
-#define __SET_H__
+#ifndef __BUNDLE_H__
+#define __BUNDLE_H__
 
 #include <cstdint>
 #include <optional>
@@ -13,12 +13,12 @@ class Player;
 class RewardContext;
 
 constexpr uint8_t NOTHING_ACCEPTED = 0;
-constexpr uint32_t SET_PENDING = 0;
-constexpr uint32_t SET_COMPLETED = 1;
+constexpr uint32_t BUNDLE_PENDING = 0;
+constexpr uint32_t BUNDLE_COMPLETED = 1;
 
-class Set {
+class Bundle {
 public:
-    virtual ~Set() = default;
+    virtual ~Bundle() = default;
 
     virtual uint8_t accept_item(const Item&) { return NOTHING_ACCEPTED; }
     virtual bool accept_gold(Player&) { return false; }

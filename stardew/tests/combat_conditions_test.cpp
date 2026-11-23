@@ -1,4 +1,4 @@
-#include "../server_src/game/model/sets/combat_conditions.h"
+#include "../server_src/game/model/bundles/combat_conditions.h"
 
 #include <gtest/gtest.h>
 

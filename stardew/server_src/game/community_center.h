@@ -10,20 +10,20 @@
 
 #include "../config/community_center_config.h"
 #include "../config/prices_config.h"
+#include "model/bundle.h"
 #include "model/kill_info.h"
 #include "model/reward_context.h"
-#include "model/set.h"
 
 #include "player.h"
 
 struct DonationResult {
     uint8_t accepted;
-    bool set_completed;
+    bool bundle_completed;
 };
 
 class CommunityCenter {
 private:
-    std::vector<std::unique_ptr<Set>> sets;
+    std::vector<std::unique_ptr<Bundle>> bundles;
 
 public:
     CommunityCenter(const CommunityCenterConfig& config, const PricesConfig& prices);

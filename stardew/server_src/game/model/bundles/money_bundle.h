@@ -1,19 +1,19 @@
-#ifndef __MONEY_SET_H__
-#define __MONEY_SET_H__
+#ifndef __MONEY_BUNDLE_H__
+#define __MONEY_BUNDLE_H__
 
 #include <cstdint>
 #include <string>
 #include <vector>
 
-#include "../set.h"
+#include "../bundle.h"
 
-class MoneySet: public Set {
+class MoneyBundle: public Bundle {
 private:
     uint16_t required;
     bool completed = false;
 
 public:
-    explicit MoneySet(uint16_t gold);
+    explicit MoneyBundle(uint16_t gold);
 
     bool accept_gold(Player& player) override;
     void force_complete() override;
