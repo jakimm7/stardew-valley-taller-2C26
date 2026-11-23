@@ -1,5 +1,5 @@
-#ifndef STARDEW_VALLEY_CHATROUTER_H
-#define STARDEW_VALLEY_CHATROUTER_H
+#ifndef STARDEW_VALLEY_CHAT_ROUTER_H
+#define STARDEW_VALLEY_CHAT_ROUTER_H
 #include <cstdint>
 #include <string>
 #include <unordered_map>
@@ -33,4 +33,4 @@ private:
                                   const std::string& message) const;
 };
 
-#endif //STARDEW_VALLEY_CHATROUTER_H
+#endif //STARDEW_VALLEY_CHAT_ROUTER_H

@@ -4,10 +4,10 @@ target_sources(taller_client PRIVATE
         network/client_receiver.cpp
         network/client_sender.cpp
         network/client_serializer.cpp
-        chat/chatParser.cpp
+        chat/chat_parser.cpp
         lobby/lobby_backend.cpp
         lobby/lobby_window.cpp
-        lobby/SkinRender.cpp
+        lobby/skin_render.cpp
         lobby/character_customizer_widget.cpp
         lobby/menu_background.cpp
         lobby/lobby_theme.cpp
@@ -35,10 +35,10 @@ target_sources(taller_client PRIVATE
         network/client_receiver.h
         network/client_sender.h
         network/client_serializer.h
-        chat/chatParser.h
+        chat/chat_parser.h
         lobby/lobby_window.h
         lobby/lobby_backend.h
-        lobby/SkinRender.h
+        lobby/skin_render.h
         lobby/character_customizer_widget.h
         lobby/menu_background.h
         lobby/lobby_theme.h

@@ -9,7 +9,7 @@
 #include "../config/game_config.h"
 #include "../game_session/clients_manager.h"
 
-#include "ChatRouter.h"
+#include "chat_router.h"
 #include "game_saver.h"
 #include "game_world.h"
 #include "zone_layout.h"

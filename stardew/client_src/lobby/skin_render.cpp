@@ -2,7 +2,7 @@
 // Created by lorenzopuchetta on 31/10/26.
 //
 
-#include "SkinRender.h"
+#include "skin_render.h"
 
 #include <QMap>
 #include <QPainter>

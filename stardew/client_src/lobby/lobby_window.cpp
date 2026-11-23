@@ -16,7 +16,7 @@
 #include <string>
 #include <vector>
 
-#include "SkinRender.h"
+#include "skin_render.h"
 #include "lobby_theme.h"
 #include "menu_background.h"
 

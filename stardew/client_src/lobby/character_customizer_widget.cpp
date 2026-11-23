@@ -8,7 +8,7 @@
 #include <QHBoxLayout>
 #include <QPushButton>
 
-#include "SkinRender.h"
+#include "skin_render.h"
 #include "lobby_theme.h"
 #include "skin_catalog.h"
 

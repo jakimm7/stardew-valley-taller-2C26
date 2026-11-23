@@ -1,4 +1,4 @@
-#include "chatParser.h"
+#include "chat_parser.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -9,7 +9,7 @@
 
 using namespace Protocol_constants;
 
-std::optional<OperationDTO> chatParser::parse(const std::string& raw_line, std::optional<uint16_t> active_merchant_id) {
+std::optional<OperationDTO> ChatParser::parse(const std::string& raw_line, std::optional<uint16_t> active_merchant_id) {
     if (raw_line.empty()) {
         return std::nullopt;
     }
@@ -62,7 +62,7 @@ std::optional<OperationDTO> chatParser::parse(const std::string& raw_line, std::
 }
 
 // /vida N, /energia N, /oro N (negativo quita), /bundle N, /bundles, /nivel, /cultivos, /animales
-std::optional<OperationDTO> chatParser::parse_cheat(const std::string& command) {
+std::optional<OperationDTO> ChatParser::parse_cheat(const std::string& command) {
     static const std::map<std::string, uint8_t> without_amount = {
             {"bundles", COMPLETE_ALL_BUNDLES},
             {"nivel", COMPLETE_DUNGEON_LVL},

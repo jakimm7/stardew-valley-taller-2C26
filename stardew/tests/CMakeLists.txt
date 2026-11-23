@@ -56,7 +56,7 @@ target_sources(taller_tests
         ../client_src/network/client_deserializer.cpp
         ../client_src/network/client_protocol.cpp
         ../client_src/network/client_serializer.cpp
-        ../client_src/chat/chatParser.cpp
+        ../client_src/chat/chat_parser.cpp
         PUBLIC
         test_connection.h
         ../server_src/network/server_deserializer.h
@@ -71,7 +71,7 @@ if(TALLER_CLIENT)
         target_compile_definitions(taller_tests PRIVATE SDL_TEST_PROJECT_DIR="${PROJECT_SOURCE_DIR}")
     target_sources(taller_tests PRIVATE
             gift_sdl_test.cpp
-            ../client_src/chat/chatParser.cpp
+            ../client_src/chat/chat_parser.cpp
             ../sdl_src/sdl_wrappers/game_state.cpp
             ../sdl_src/handlers/input_handler.cpp
             ../sdl_src/handlers/output_handler.cpp
