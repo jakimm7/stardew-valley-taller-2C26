@@ -39,6 +39,7 @@ private:
     void press_movement_key(SDL_Keycode key);
     void release_movement_key(SDL_Keycode key);
     bool is_movement_blocked() const;
+    bool is_unconscious() const;
     void sync_movement();
 
     void handle_clicking_npc(const SDL_Event& event);

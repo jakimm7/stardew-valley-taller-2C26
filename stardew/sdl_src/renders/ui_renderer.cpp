@@ -27,6 +27,7 @@ const std::map<uint8_t, std::string> HINT_TEXTS = {
         {Protocol_constants::HINT_COMMUNITY_CENTER,
          "[C] Ver sets   [F] Donar ítem   [G] Donar oro   [I] Empezar pelea   [R] Reclamar"},
 };
+const std::string UNCONSCIOUS_NOTICE = "Te desmayaste: esperá al día siguiente";
 }  // namespace
 
 UIRenderer::UIRenderer(int id, SDL2pp::Renderer& renderer, TextureManager& texture_manager,
@@ -286,11 +287,14 @@ void UIRenderer::render_chat() const {
 }
 
 void UIRenderer::render_interaction_hint() const {
-    auto text = HINT_TEXTS.find(game_state.get_interaction_hint());
-    if (text == HINT_TEXTS.end())
-        return;
-    SDL2pp::Texture text_texture(renderer,
-                                 chat_font.RenderUTF8_Blended(text->second, HINT_TEXT_COLOR));
+    std::string text = UNCONSCIOUS_NOTICE;
+    if (!game_state.is_unconscious(my_id)) {
+        auto hint = HINT_TEXTS.find(game_state.get_interaction_hint());
+        if (hint == HINT_TEXTS.end())
+            return;
+        text = hint->second;
+    }
+    SDL2pp::Texture text_texture(renderer, chat_font.RenderUTF8_Blended(text, HINT_TEXT_COLOR));
     const int width = text_texture.GetWidth();
     const int height = text_texture.GetHeight();
     const SDL2pp::Rect dst_rect((WINDOW_WIDTH - width) / 2,

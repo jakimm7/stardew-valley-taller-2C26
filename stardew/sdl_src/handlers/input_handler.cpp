@@ -124,7 +124,7 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
     };
 
     const auto offer = game_state.get_gift_offer();
-    if (event.type == SDL_KEYDOWN && event.key.repeat == 0 && offer &&
+    if (event.type == SDL_KEYDOWN && event.key.repeat == 0 && offer && !is_unconscious() &&
         (event.key.keysym.sym == SDLK_s || event.key.keysym.sym == SDLK_n)) {
         outgoing.push(OperationDTO{
                 .domain = INTERACT,
@@ -189,6 +189,9 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
         open_chat("");
         return;
     }
+
+    if (is_unconscious())
+        return;
 
     // Logica para seleccionar un slot del inventario con las teclas 1-9
     if (event.key.keysym.sym >= SDLK_1 && event.key.keysym.sym <= SDLK_9) {
@@ -278,8 +281,10 @@ void InputHandler::release_movement_key(SDL_Keycode key) {
 
 bool InputHandler::is_movement_blocked() const {
     return writing_chat || menu_open || chest_open || game_state.is_waiting_for_day() ||
-           game_state.get_merchant_dialog().has_value();
+           game_state.get_merchant_dialog().has_value() || is_unconscious();
 }
+
+bool InputHandler::is_unconscious() const { return game_state.is_unconscious(my_id); }
 
 void InputHandler::sync_movement() {
     uint8_t wanted = STOP;
@@ -460,6 +465,9 @@ void InputHandler::handle_mouse_click(const SDL_Event& event) {
         return;
     }
 
+    if (is_unconscious())
+        return;
+
     handle_clicking_npc(event);
 
     auto entities = game_state.get_copy();
@@ -514,7 +522,7 @@ void InputHandler::handle_mouse_click(const SDL_Event& event) {
 }
 
 void InputHandler::handle_right_click(const SDL_Event& event) {
-    if (menu_open || chest_open)
+    if (menu_open || chest_open || is_unconscious())
         return;
     if (game_state.get_selected_furniture()) {
         game_state.set_selected_furniture(std::nullopt);

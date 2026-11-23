@@ -246,6 +246,12 @@ bool GameState::is_waiting_for_day() {
     return waiting_for_day;
 }
 
+bool GameState::is_unconscious(int id) {
+    std::lock_guard<std::mutex> lock(m);
+    auto entity = entities.find(id);
+    return entity != entities.end() && entity->second.state == ENTITY_STATE_UNCONSCIOUS;
+}
+
 GameTime GameState::get_time() {
     std::lock_guard<std::mutex> lock(m);
     return time;
@@ -560,7 +566,7 @@ std::chrono::steady_clock::time_point GameState::get_tool_swing_start() const {
     return tool_swing_start;
 }
 
-void GameState::set_player_locations(const std::vector<PlayerLocationDTO> &locations) {
+void GameState::set_player_locations(const std::vector<PlayerLocationDTO>& locations) {
     std::lock_guard<std::mutex> lock(m);
     player_locations = locations;
 }

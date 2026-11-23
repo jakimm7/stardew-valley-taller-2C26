@@ -99,6 +99,7 @@ public:
 
     void set_waiting_for_day(bool waiting);
     bool is_waiting_for_day();
+    bool is_unconscious(int id);
     GameTime get_time();
 
     void set_current_zone(uint8_t zone);
