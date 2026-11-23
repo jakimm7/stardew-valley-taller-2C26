@@ -1,6 +1,7 @@
 #ifndef DTO_CODEC_H
 #define DTO_CODEC_H
 
+#include <cstddef>
 #include <cstdint>
 #include <vector>
 
@@ -12,6 +13,8 @@
 class DtoCodec {
 private:
     Protocol& protocol;
+
+    void send_count(size_t count);
 
 public:
     explicit DtoCodec(Protocol& protocol);

@@ -2,8 +2,6 @@
 #define RECEIVER_HANDLER_H
 
 #include <cstdint>
-#include <functional>
-#include <unordered_map>
 
 #include "../../common_src/dtos.h"
 #include "../../common_src/queue.h"
@@ -17,8 +15,6 @@
 // Lo usa solo el receiver de esa conexion, desde su hilo.
 class ReceiverHandler {
 private:
-    using SettingsHandler = std::function<void(const OperationDTO&)>;
-
     GamesManager& games;
 
     Queue<ServerResponseDTO>& outgoing;  // esto lo lee el sender
@@ -27,12 +23,8 @@ private:
     GameSession* session;  // nullptr quiere decir que el cliente esta en el lobby
     uint16_t player_id;    // se asigna en GameSession
 
-    // Acciones de SETTINGS que resuelve la conexion, sin pasar por la partida.
-    std::unordered_map<uint8_t, SettingsHandler> settings_actions;
-
     void handle_game_message(OperationDTO operation);
     void enable_multiplayer();
-    void send_settings_response(uint8_t action);
     void leave_game();
 
 public:

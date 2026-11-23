@@ -20,7 +20,7 @@ int Client::run() {
         uint16_t player_id = 0;
 
         QObject::connect(window.get(), &lobby_window::gameStarted, window.get(),
-                         [&](uint16_t, uint16_t id, uint8_t) {
+                         [&](uint16_t id) {
                              entered_game = true;
                              player_id = id;
                              window->close();

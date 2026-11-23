@@ -45,16 +45,15 @@ private:
 
     std::string generate_join_code();
     bool join_code_in_use_locked(const std::string& join_code) const;
-    GameSession* find_by_join_code_locked(const std::string& join_code);
-    GameSession* find_by_id_locked(uint16_t game_id);
-    GameSession& create_game_locked(uint16_t game_id, const std::string& name, uint8_t map_id,
-                                    const std::string& join_code, bool multiplayer);
-    GameSession& activate_stored_locked(uint16_t game_id);
+    std::optional<uint16_t> find_joinable_locked(const std::string& join_code) const;
+    void create_game_locked(uint16_t game_id, const std::string& name, uint8_t map_id,
+                            const std::string& join_code, bool multiplayer);
+    void activate_stored_locked(uint16_t game_id);
     void index_saved_games();
     void load_maps();
     std::optional<uint8_t> find_map(const std::string& map_file) const;
-    // Mete al jugador en la partida. Se llama con el mutex tomado.
-    EnterResult enter_locked(GameSession* game, uint8_t action, const std::string& player_name,
+    // Mete al jugador en la partida. Si esta guardada, la activa solo si puede entrar.
+    EnterResult enter_locked(uint16_t game_id, uint8_t action, const std::string& player_name,
                              const std::vector<SkinLayerDTO>& skin,
                              Queue<ServerResponseDTO>& outgoing);
 

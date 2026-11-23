@@ -1,7 +1,8 @@
 #ifndef GAME_LOOP_H
 #define GAME_LOOP_H
 
-#include <map>
+#include <cstdint>
+#include <set>
 
 #include "../../common_src/queue.h"
 #include "../../common_src/thread.h"
@@ -19,7 +20,6 @@ private:
     Queue<PlayerOperation>& incoming;
     ClientsManager& clients_manager;
     const ZoneLayout& zones;
-    const std::map<uint8_t, uint8_t> zone_shortcuts;
     GameWorld world;
     ChatRouter chat_router;
     int ticks_per_second;
@@ -32,14 +32,14 @@ private:
     void handle_operation(const PlayerOperation& operation);
     void handle_join(uint16_t player_id, const OperationDTO& dto);
     void handle_leave(uint16_t player_id);
+    void handle_settings(uint16_t player_id, const OperationDTO& dto);
+    void handle_chat(uint16_t player_id, const OperationDTO& dto);
     void handle_world_map(uint16_t player_id, uint8_t action);
     void send_players_location();
-    // Manda los avisos de regalos que vencieron o se cancelaron.
     void send_gift_notices();
     void send_combat_notices();
     void handle_interact(uint16_t player_id, const OperationDTO& dto);
     void handle_cheat(uint16_t player_id, const OperationDTO& dto);
-    // Premios de un bundle recien completado (son para todos) y aviso si se completo el centro.
     void send_bundle_rewards();
     void handle_faint(uint16_t player_id);
     void update_game_state(int ticks_to_advance);

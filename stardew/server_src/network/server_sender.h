@@ -13,7 +13,7 @@ private:
     ServerProtocol& protocol;
     Queue<ServerResponseDTO>& outgoing;
 
-    void send_message_handler(const ServerResponseDTO& operation_dto);
+    void send_or_discard(const ServerResponseDTO& response);
 
 public:
     ServerSender(ServerProtocol& protocol, Queue<ServerResponseDTO>& outgoing);

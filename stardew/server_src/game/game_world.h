@@ -121,7 +121,6 @@ public:
     ServerResponseDTO move_player(uint16_t player_id, uint8_t direction);
     // Devuelve false si el cheat todavia no esta implementado.
     bool apply_cheat(uint16_t player_id, const OperationDTO& dto);
-    void change_zone(uint16_t player_id, uint8_t new_zone);
     void change_zone(uint16_t player_id, uint8_t new_zone, uint16_t x, uint16_t y);
     ServerResponseDTO player_sleep(uint16_t player_id);
     // Cada comerciante sortea lo que ofrece hoy.
@@ -158,6 +157,7 @@ public:
     bool has_loot_changed() const;
     const std::unordered_set<uint16_t>& get_hurt_players() const;
     ServerResponseDTO build_rest_notice(uint16_t player_id) const;
+    ServerResponseDTO build_chest_notice(const std::string& message) const;
     std::vector<ServerResponseDTO> build_night_faint_notices() const;
     // Avisos de la granja al empezar el dia: vacas listas y cultivos resecos.
     std::vector<ServerResponseDTO> build_farm_notices() const;

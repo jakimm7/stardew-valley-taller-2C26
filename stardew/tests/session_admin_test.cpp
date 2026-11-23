@@ -101,9 +101,7 @@ TEST_F(ProtocolTest, CreateGameOkLlegaConIdsSkinYMapa) {
     ServerResponseDTO sent{.domain = SESSION_ADMIN,
                            .action = CREATE_GAME,
                            .status = STATUS_OK,
-                           .target_id = 5,  // game_id
                            .actor_id = 2,   // player_id
-                           .map_id = 1,
                            .message = "",
                            .skin = sample_skin(),
                            .map_data = "[world]\nname = \"granja\"\n"};
@@ -113,9 +111,7 @@ TEST_F(ProtocolTest, CreateGameOkLlegaConIdsSkinYMapa) {
     EXPECT_EQ(got.domain, SESSION_ADMIN);
     EXPECT_EQ(got.action, CREATE_GAME);
     EXPECT_EQ(got.status, STATUS_OK);
-    EXPECT_EQ(got.target_id, 5);
     EXPECT_EQ(got.actor_id, 2);
-    EXPECT_EQ(got.map_id, 1);
     expect_same_skin(sent.skin, got.skin);
     EXPECT_EQ(got.map_data, sent.map_data);
 }
@@ -170,7 +166,6 @@ TEST_F(ProtocolTest, ListMapsVacioLlegaVacio) {
 TEST_F(ProtocolTest, ListGamesLlegaConDatosDeCadaPartida) {
     GameInfoDTO game{.game_id = 300,
                      .game_name = "casa",
-                     .players_count = 2,
                      .char_name = "santi",
                      .skin = sample_skin(),
                      .is_multiplayer = true};
@@ -181,7 +176,6 @@ TEST_F(ProtocolTest, ListGamesLlegaConDatosDeCadaPartida) {
     ASSERT_EQ(got.games.size(), 1u);
     EXPECT_EQ(got.games[0].game_id, 300);
     EXPECT_EQ(got.games[0].game_name, "casa");
-    EXPECT_EQ(got.games[0].players_count, 2);
     EXPECT_EQ(got.games[0].char_name, "santi");
     expect_same_skin(game.skin, got.games[0].skin);
     EXPECT_TRUE(got.games[0].is_multiplayer);

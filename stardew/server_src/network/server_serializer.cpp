@@ -22,9 +22,7 @@ SessionAdmin_SS::SessionAdmin_SS(Protocol& protocol): ServerSerializer(protocol)
     for (uint8_t action: {CREATE_GAME, JOIN_GAME, LOAD_GAME}) {
         actionDispatcher[action] = [this](const ServerResponseDTO& dto) {
             this->protocol.send_uint8(dto.status);
-            this->protocol.send_uint16(dto.target_id);
-            this->protocol.send_uint16(dto.actor_id);
-            this->protocol.send_uint8(dto.map_id);
+            this->protocol.send_uint16(dto.actor_id);  // player_id
             this->protocol.send_string(dto.message);
             this->dto_codec.send_skin(dto.skin);
             this->protocol.send_long_string(dto.map_data);

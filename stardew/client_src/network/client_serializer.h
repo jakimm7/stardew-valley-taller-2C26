@@ -38,50 +38,36 @@ public:
 class SessionAdmin_CS: public ClientSerializer {
 public:
     explicit SessionAdmin_CS(Protocol& protocol);
-
-    ~SessionAdmin_CS() override = default;
 };
 
 class Movement_CS: public ClientSerializer {
 public:
     explicit Movement_CS(Protocol& protocol);
-
-    ~Movement_CS() override = default;
 };
 
 class Map_CS: public ClientSerializer {
 public:
     explicit Map_CS(Protocol& protocol);
-
-    ~Map_CS() override = default;
 };
 
 class Interact_CS: public ClientSerializer {
 public:
     explicit Interact_CS(Protocol& protocol);
-
-    ~Interact_CS() override = default;
 };
 
 class Chat_CS: public ClientSerializer {
 public:
     explicit Chat_CS(Protocol& protocol);
-
-    ~Chat_CS() override = default;
 };
 
 class Settings_CS: public ClientSerializer {
 public:
     explicit Settings_CS(Protocol& protocol);
-
-    ~Settings_CS() override = default;
 };
 
 class Cheats_CS: public ClientSerializer {
 public:
     explicit Cheats_CS(Protocol& protocol);
-
-    ~Cheats_CS() override = default;
 };
 
 #endif

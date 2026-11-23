@@ -82,7 +82,7 @@ Movement_SD::Movement_SD(Protocol& protocol): ServerDeserializer(protocol) {
 }
 
 Map_SD::Map_SD(Protocol& protocol): ServerDeserializer(protocol) {
-    for (uint8_t place: {GO_FARM, GO_MARKET, GO_HOME, GO_MINE, OPEN_WORLD_MAP, CLOSE_WORLD_MAP}) {
+    for (uint8_t place: {OPEN_WORLD_MAP, CLOSE_WORLD_MAP}) {
         this->actionDispatcher[place] = [place]() {
             return OperationDTO{.domain = MAP, .action = place};
         };

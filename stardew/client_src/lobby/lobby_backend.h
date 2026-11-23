@@ -15,9 +15,7 @@
 struct JoinResults {
     bool ok = false;
     std::string message;
-    uint16_t game_id;
-    uint16_t player_id;
-    uint8_t map_id;
+    uint16_t player_id = 0;
     std::vector<SkinLayerDTO> skin;
 };
 

@@ -2,11 +2,12 @@
 
 #include <iostream>
 #include <stdexcept>
-#include <utility>
 
 #include "../../common_src/connection_closed.h"
 #include "../../common_src/protocol_constants.h"
 #include "../../common_src/protocol_error.h"
+
+using namespace Protocol_constants;
 
 ClientReceiver::ClientReceiver(ClientProtocol& protocol_client, Queue<ServerResponseDTO>& incoming):
         incoming(incoming), protocol_client(protocol_client) {}
@@ -14,12 +15,10 @@ ClientReceiver::ClientReceiver(ClientProtocol& protocol_client, Queue<ServerResp
 void ClientReceiver::run() {
     try {
         while (should_keep_running()) {
-            ServerResponseDTO server_response_dto = protocol_client.receive_operation_response();
-            const bool left_game = server_response_dto.domain == Protocol_constants::SETTINGS &&
-                                   server_response_dto.action == Protocol_constants::EXIT_GAME;
-            incoming.push(std::move(server_response_dto));
-            if (left_game)
-                break;
+            const ServerResponseDTO response = protocol_client.receive_operation_response();
+            incoming.push(response);
+            if (response.domain == SETTINGS && response.action == EXIT_GAME)
+                break;  // vuelve al lobby con la misma conexion: lo que sigue lo lee el lobby
         }
     } catch (const ConnectionClosed& e) {
     } catch (const ProtocolError& e) {

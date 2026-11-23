@@ -8,7 +8,7 @@
 using namespace Protocol_constants;
 
 namespace {
-constexpr int LOCATION_EVERY_TIKS = 6;
+constexpr int LOCATION_EVERY_TICKS = 6;
 }
 
 
@@ -17,10 +17,6 @@ GameLoop::GameLoop(Queue<PlayerOperation>& incoming, ClientsManager& monitor, co
         incoming(incoming),
         clients_manager(monitor),
         zones(zones),
-        zone_shortcuts({{GO_FARM, zones.get_farm()},
-                        {GO_MARKET, zones.get_market()},
-                        {GO_HOME, zones.get_home()},
-                        {GO_MINE, zones.get_mine_levels().front()}}),
         world(cfg, map, zones),
         ticks_per_second(cfg.server.ticks_per_second),
         saver(saver) {}
@@ -59,6 +55,8 @@ void GameLoop::run() {
         }
     } catch (const ClosedQueue&) {
         // La partida se cerró
+    } catch (const std::exception& e) {
+        std::cerr << "Game loop: " << e.what() << "\n";
     }
 
     WorldSave final_save = world.build_save();
@@ -82,49 +80,25 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
         return;
     }
 
-    if (dto.domain == SETTINGS && dto.action == MULTIPLAYER) {
-        saver.set_multiplayer(true);
-        saver.save(world.build_save());
-        return;
-    }
-
-    if (dto.domain == SETTINGS && dto.action == PAUSE_GAME) {
-        if (!has_several_players())
-            paused = true;
-        return;
-    }
-
-    if (dto.domain == SETTINGS && dto.action == RESUME_GAME) {
-        paused = false;
+    if (dto.domain == SETTINGS) {
+        handle_settings(player_id, dto);
         return;
     }
 
     if (!world.has_player(player_id))
         return;
 
-    if (world.is_player_unconscious(player_id) && dto.domain != SETTINGS && dto.domain != CHAT && dto.domain != CHEAT)
+    const bool was_unconscious = world.is_player_unconscious(player_id);
+    if (was_unconscious && dto.domain != CHAT && dto.domain != CHEAT)
         return;
-
-    bool was_unconscious = world.is_player_unconscious(player_id);
 
     switch (dto.domain) {
         case MOVEMENT:
             world.set_player_movement(player_id, dto.action);
             break;
-        case MAP: {
-            if (dto.action == OPEN_WORLD_MAP || dto.action == CLOSE_WORLD_MAP) {
-                handle_world_map(player_id, dto.action);
-                break;
-            }
-            auto shortcut = zone_shortcuts.find(dto.action);
-            if (shortcut == zone_shortcuts.end())
-                break;
-            uint8_t old_zone = world.get_player_zone(player_id);
-            world.change_zone(player_id, shortcut->second);
-            send_zone_snapshots(old_zone);
-            send_zone_snapshots(shortcut->second);
+        case MAP:
+            handle_world_map(player_id, dto.action);
             break;
-        }
         case INTERACT:
             handle_interact(player_id, dto);
             break;
@@ -132,38 +106,52 @@ void GameLoop::handle_operation(const PlayerOperation& cmd) {
             handle_cheat(player_id, dto);
             break;
         case CHAT:
-            if (dto.action == PLAYER_CHAT) {
-                std::string sender_name = world.get_player_name(player_id);
-                if (sender_name.empty()) {
-                    break;
-                }
-                auto connected_players = world.get_active_players();
-
-                auto deliveries =
-                        chat_router.route_message(player_id, sender_name, dto, connected_players);
-                for (const auto& delivery: deliveries) {
-                    clients_manager.send_to(delivery.receive_id, delivery.response);
-                }
-            } else if (dto.action == MERCHANT_CHAT) {
-                clients_manager.send_to(player_id, world.send_npc_command(player_id, dto));
-                if (world.take_animals_changed())  // compro o vendio animales a Marnie
-                    send_zone_snapshots(world.get_farm_zone());
-            }
-            break;
-        case SETTINGS:
-            if (dto.action == EXIT_GAME)
-                handle_leave(player_id);
+            handle_chat(player_id, dto);
             break;
         default:
             std::cerr << "GameLoop: dominio desconocido " << int(dto.domain) << "\n";
     }
 
-    if (world.has_player(player_id) && !was_unconscious &&
-        world.is_player_unconscious(
-                player_id)) {  // le mando a todos q un jugador esta inconsciente
+    if (!was_unconscious && world.is_player_unconscious(player_id))
         handle_faint(player_id);
-    }
     send_combat_notices();
+}
+
+void GameLoop::handle_settings(uint16_t player_id, const OperationDTO& dto) {
+    switch (dto.action) {
+        case MULTIPLAYER:
+            saver.set_multiplayer(true);
+            saver.save(world.build_save());
+            break;
+        case PAUSE_GAME:
+            if (!has_several_players())
+                paused = true;
+            break;
+        case RESUME_GAME:
+            paused = false;
+            break;
+        case EXIT_GAME:
+            if (world.has_player(player_id))
+                handle_leave(player_id);
+            break;
+        default:
+            break;
+    }
+}
+
+void GameLoop::handle_chat(uint16_t player_id, const OperationDTO& dto) {
+    if (dto.action == MERCHANT_CHAT) {
+        clients_manager.send_to(player_id, world.send_npc_command(player_id, dto));
+        if (world.take_animals_changed())  // compro o vendio animales a Marnie
+            send_zone_snapshots(world.get_farm_zone());
+        return;
+    }
+    const std::string sender_name = world.get_player_name(player_id);
+    if (sender_name.empty())
+        return;
+    for (const auto& delivery: chat_router.route_message(player_id, sender_name, dto,
+                                                         world.get_active_players()))
+        clients_manager.send_to(delivery.receive_id, delivery.response);
 }
 
 void GameLoop::step_player(uint16_t player_id) {
@@ -204,6 +192,7 @@ void GameLoop::handle_join(uint16_t player_id, const OperationDTO& dto) {
 
 void GameLoop::handle_cheat(uint16_t player_id, const OperationDTO& dto) {
     const uint8_t old_zone = world.get_player_zone(player_id);
+    const bool was_unconscious = world.is_player_unconscious(player_id);
     if (!world.apply_cheat(player_id, dto))
         return;
     clients_manager.send_to(player_id, world.build_stats_update(player_id));
@@ -213,6 +202,8 @@ void GameLoop::handle_cheat(uint16_t player_id, const OperationDTO& dto) {
         send_zone_snapshots(old_zone);
         send_zone_snapshots(new_zone);
     }
+    if (was_unconscious && !world.is_player_unconscious(player_id))
+        send_zone_snapshots(new_zone);  // para que los demas no lo sigan viendo desmayado
     if (dto.action == CARE_ALL_CROPS)
         send_zone_snapshots(world.get_farm_zone());
     send_bundle_rewards();
@@ -221,11 +212,10 @@ void GameLoop::handle_cheat(uint16_t player_id, const OperationDTO& dto) {
 void GameLoop::send_bundle_rewards() {
     if (world.take_bundle_completed()) {
         for (const ServerResponseDTO& stats: world.build_stats_updates()) {
-            clients_manager.send_to(stats.actor_id, stats);
-            clients_manager.send_to(stats.actor_id, world.build_inventory_update(stats.actor_id));
-            const uint8_t zone = world.get_player_zone(stats.actor_id);
-            clients_manager.send_to(stats.actor_id, world.build_zone_snapshot(stats.actor_id));
-            clients_manager.send_to(stats.actor_id, world.build_loot_update(zone));
+            const uint16_t id = stats.actor_id;
+            clients_manager.send_to(id, stats);
+            clients_manager.send_to(id, world.build_zone_snapshot(id));
+            clients_manager.send_to(id, world.build_loot_update(world.get_player_zone(id)));
         }
         world.take_animals_changed();
     }
@@ -272,11 +262,7 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
             }
             if (!response.message.empty()) {
                 clients_manager.send_to(player_id, world.build_stats_update(player_id));
-                clients_manager.send_to(player_id, ServerResponseDTO{.domain = SERVER_IMPULSE,
-                                                                     .action = CHAT_UPDATE,
-                                                                     .sub_action = PUBLIC_CHAT,
-                                                                     .sender_name = "Cofre",
-                                                                     .message = response.message});
+                clients_manager.send_to(player_id, world.build_chest_notice(response.message));
             }
             break;
         }
@@ -385,7 +371,7 @@ void GameLoop::update_game_state(int ticks_to_advance) {
         clients_manager.broadcast(world.build_time_change());
 
     tick_since_locations += ticks_to_advance;
-    if (tick_since_locations >= LOCATION_EVERY_TIKS) {
+    if (tick_since_locations >= LOCATION_EVERY_TICKS) {
         tick_since_locations = 0;
         send_players_location();
     }

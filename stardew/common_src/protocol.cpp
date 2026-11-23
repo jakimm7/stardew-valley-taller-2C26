@@ -14,9 +14,9 @@ using namespace Protocol_constants;
 
 Protocol::Protocol(Socket&& socket): socket(std::move(socket)) {}
 
-void Protocol::send_uint8(const uint8_t& value) { send_buffer.push_back(value); }
+void Protocol::send_uint8(uint8_t value) { send_buffer.push_back(value); }
 
-void Protocol::send_uint16(const uint16_t& value) {
+void Protocol::send_uint16(uint16_t value) {
     uint16_t bytes_be = htons(value);
     const uint8_t* bytes = reinterpret_cast<const uint8_t*>(&bytes_be);
     send_buffer.insert(send_buffer.end(), bytes, bytes + sizeof(bytes_be));
@@ -30,13 +30,15 @@ void Protocol::send_string(const std::string& str) {
     send_buffer.insert(send_buffer.end(), str.begin(), str.end());
 }
 
-void Protocol::send_uint32(const uint32_t& value) {
+void Protocol::send_uint32(uint32_t value) {
     uint32_t bytes_be = htonl(value);
     const uint8_t* bytes = reinterpret_cast<const uint8_t*>(&bytes_be);
     send_buffer.insert(send_buffer.end(), bytes, bytes + sizeof(bytes_be));
 }
 
 void Protocol::send_long_string(const std::string& str) {
+    if (str.size() > MAX_LONG_STRING)
+        throw ProtocolError("string de " + std::to_string(str.size()) + " bytes supera el maximo");
     send_uint32(static_cast<uint32_t>(str.size()));
     send_buffer.insert(send_buffer.end(), str.begin(), str.end());
 }
@@ -102,5 +104,3 @@ void Protocol::shutdown() {
         // El otro lado ya habia cerrado la conexion
     }
 }
-
-Protocol::~Protocol() {}

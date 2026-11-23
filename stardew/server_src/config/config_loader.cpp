@@ -68,8 +68,6 @@ PlayerConfig ConfigLoader::load_player() const {
     cfg.max_initial_gold = require<uint16_t>(section, "max_initial_gold");
     cfg.spawn_x = require<uint16_t>(section, "spawn_x");
     cfg.spawn_y = require<uint16_t>(section, "spawn_y");
-    cfg.zone_spawn_x = require<uint16_t>(section, "zone_spawn_x");
-    cfg.zone_spawn_y = require<uint16_t>(section, "zone_spawn_y");
     cfg.player_step = require<uint16_t>(section, "player_step");
     cfg.sword_damage = require<uint16_t>(section, "sword_damage");
     cfg.sword_range = require<uint16_t>(section, "sword_range");

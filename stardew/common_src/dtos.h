@@ -1,9 +1,7 @@
 #ifndef DTOS_H
 #define DTOS_H
 
-#include <chrono>
 #include <cstdint>
-#include <functional>
 #include <string>
 #include <vector>
 
@@ -38,7 +36,6 @@ struct MapInfoDTO {
 struct GameInfoDTO {
     uint16_t game_id = 0;
     std::string game_name;
-    uint8_t players_count = 0;
     std::string char_name;
     std::vector<SkinLayerDTO> skin = {};  // muchas capas (layer) de skin hacen a la skin
     bool is_multiplayer = false;
@@ -49,10 +46,10 @@ struct EntityDTO {
     uint8_t type = 0;
     uint16_t pos_x = 0;
     uint16_t pos_y = 0;
-    uint16_t width = 0;    // SOLO PARA ENTITY_TYPE = BED
-    uint16_t height = 0;   // SOLO PARA ENTITY_TYPE = BED
-    uint8_t kind = 0;      // SOLO PARA ENTITY_TYPE = MONSTER: que monstruo es (MONSTER_*)
-    bool watered = false;  // SOLO PARA ENTITY_TYPE = SOIL: el cultivo ya se rego hoy
+    uint16_t width = 0;    // BED, FURNITURE y TRAP
+    uint16_t height = 0;   // BED, FURNITURE y TRAP
+    uint8_t kind = 0;      // subtipo, segun el tipo (ver has_kind en dto_codec.cpp)
+    bool watered = false;  // SOIL: el cultivo ya se rego hoy
     uint8_t direction = 0;
     uint16_t hp = 0;
     uint16_t energy = 0;
@@ -122,7 +119,6 @@ struct ServerResponseDTO {
     uint8_t sub_action = 0;
     uint16_t target_id = 0;
     uint16_t actor_id = 0;
-    uint8_t map_id = 0;
     uint16_t pos_x = 0;
     uint16_t pos_y = 0;
     uint16_t hp = 0;
@@ -132,7 +128,7 @@ struct ServerResponseDTO {
     uint8_t hour = 0;
     uint8_t minute = 0;
     bool unconscious = false;
-    std::string join_code = "";  // Este solo se usa en SETTINGS -> MULTUPLAYER
+    std::string join_code = "";  // Este solo se usa en SETTINGS -> MULTIPLAYER
     std::string sender_name = "";
     std::string receiver_name =
             "";  // CHAT/PLAYER_CHAT: destinatario del privado (vacío si es público)

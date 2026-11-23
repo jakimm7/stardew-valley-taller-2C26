@@ -12,7 +12,7 @@ ClientSender::ClientSender(ClientProtocol& protocol_client, Queue<OperationDTO>&
 void ClientSender::run() {
     try {
         while (should_keep_running()) {
-            send_message_handler(outgoing.pop());
+            send_or_discard(outgoing.pop());
         }
     } catch (const ClosedQueue&) {
     } catch (const ConnectionClosed&) {
@@ -21,7 +21,7 @@ void ClientSender::run() {
     }
 }
 
-void ClientSender::send_message_handler(const OperationDTO& operation_dto) {
+void ClientSender::send_or_discard(const OperationDTO& operation_dto) {
     try {
         protocol_client.send_operation(operation_dto);
     } catch (const ProtocolError& e) {

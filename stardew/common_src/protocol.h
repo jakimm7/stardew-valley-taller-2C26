@@ -18,10 +18,10 @@ public:
     Protocol(const Protocol& other) = delete;
     Protocol& operator=(const Protocol& other) = delete;
 
-    void send_uint8(const uint8_t& value);
-    void send_uint16(const uint16_t& value);
+    void send_uint8(uint8_t value);
+    void send_uint16(uint16_t value);
     void send_string(const std::string& str);
-    void send_uint32(const uint32_t& value);
+    void send_uint32(uint32_t value);
     void send_long_string(const std::string& str);
 
     void flush();  // manda el msj armado de una
@@ -34,8 +34,6 @@ public:
     std::string receive_long_string();
 
     void shutdown();
-
-    ~Protocol();
 };
 
 #endif

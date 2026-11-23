@@ -20,8 +20,9 @@ void ClientsManager::try_send(uint16_t player_id, Queue<ServerResponseDTO>& outg
             return;
         std::cerr << "Jugador " << player_id << " no lee sus mensajes: se lo desconecta\n";
         outgoing.close();
-    } catch (const ClosedQueue&) {
-    } catch (const std::runtime_error&) {}
+    } catch (const std::runtime_error&) {
+        // La cola ya estaba cerrada
+    }
 }
 
 void ClientsManager::broadcast(const ServerResponseDTO& dto) {
