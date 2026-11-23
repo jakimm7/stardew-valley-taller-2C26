@@ -102,7 +102,8 @@ public:
     void update_entity_stats(int id, uint16_t hp, uint16_t energy, uint16_t gold, bool unconscious);
 
     void add_chat_message(const std::string& message);
-    std::vector<std::string> get_chat_messages();
+    void add_chat_message(const std::string& sender, const std::string& message, bool is_private);
+    std::vector<ChatMessage> get_chat_messages();
 
     // Texto que el jugador esta escribiendo, para dibujarlo mientras tipea
     void set_chat_draft(std::optional<std::string> draft);

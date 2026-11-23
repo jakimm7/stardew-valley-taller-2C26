@@ -34,7 +34,8 @@ private:
     void render_ui_clock() const;
 
     void render_chat() const;
-    int render_chat_box(const std::string& text, int bottom_y) const;
+    SDL2pp::Texture chat_text(const std::string& text, SDL_Color colour, int wrap_width) const;
+    Uint8 chat_alpha(const ChatMessage& message, bool chat_open) const;
 
 public:
     UIRenderer(int id, SDL2pp::Renderer& renderer, TextureManager& texture_manager,
