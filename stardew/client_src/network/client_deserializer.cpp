@@ -289,6 +289,14 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol): ClientDeserializer(proto
         return responseDTO;
     };
 
+    this->actionDispatcher[HINT_UPDATE] = [this]() {
+        ServerResponseDTO responseDTO;
+        responseDTO.domain = SERVER_IMPULSE;
+        responseDTO.action = HINT_UPDATE;
+        responseDTO.sub_action = this->protocol.receive_uint8();
+        return responseDTO;
+    };
+
     // Alguien le ofrece un regalo a este cliente
     this->actionDispatcher[GIFT_OFFERED] = [this]() {
         ServerResponseDTO responseDTO;

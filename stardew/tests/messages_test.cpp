@@ -154,6 +154,15 @@ TEST_F(MessagesTest, TimeUpdate) {
     expect_server_stream_ok();
 }
 
+TEST_F(MessagesTest, HintUpdate) {
+    ServerResponseDTO got = server_to_client(ServerResponseDTO{
+            .domain = SERVER_IMPULSE, .action = HINT_UPDATE, .sub_action = HINT_OPEN_GOLD_CHEST});
+    EXPECT_EQ(got.domain, SERVER_IMPULSE);
+    EXPECT_EQ(got.action, HINT_UPDATE);
+    EXPECT_EQ(got.sub_action, HINT_OPEN_GOLD_CHEST);
+    expect_server_stream_ok();
+}
+
 TEST_F(MessagesTest, StatsUpdate) {
     ServerResponseDTO got = server_to_client(ServerResponseDTO{.domain = SERVER_IMPULSE,
                                                                .action = STATS_UPDATE,

@@ -75,6 +75,16 @@ constexpr uint8_t GIFT_OFFERED = 5;  // a quien recibe: alguien le ofrece un reg
 constexpr uint8_t GIFT_RESULT = 6;   // como termino un regalo (aceptado, rechazado, vencido...)
 constexpr uint8_t INVENTORY_UPDATE = 7;
 constexpr uint8_t CENTER_COMPLETED = 8;
+constexpr uint8_t HINT_UPDATE = 9;
+
+constexpr uint8_t HINT_NONE = 0;
+constexpr uint8_t HINT_TALK = 1;
+constexpr uint8_t HINT_OPEN_CHEST = 2;
+constexpr uint8_t HINT_OPEN_GOLD_CHEST = 3;
+constexpr uint8_t HINT_SLEEP = 4;
+constexpr uint8_t HINT_MILK = 5;
+constexpr uint8_t HINT_GIFT = 6;
+constexpr uint8_t HINT_COMMUNITY_CENTER = 7;
 
 // Tipos de cheats
 constexpr uint8_t SET_HP = 0;
