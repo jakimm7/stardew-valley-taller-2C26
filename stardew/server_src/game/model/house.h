@@ -18,7 +18,8 @@ private:
     std::map<uint16_t, Bed> beds;
 
 public:
-    House(uint8_t zone, const HouseConfig& config);
+    // `map_beds`: las camas puestas con el editor, en px. Se usan antes que las del config.
+    House(uint8_t zone, const HouseConfig& config, std::vector<BedPosition> map_beds = {});
 
     // Le da una cama al jugador: en `preferred` (donde la dejo la ultima vez) si esta libre, o
     // si no en la primera posicion del config que no choque con otra cama.

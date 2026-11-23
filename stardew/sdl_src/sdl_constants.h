@@ -157,10 +157,10 @@ constexpr int FRAME_SOURCE_HEIGHT_HP = 119;
 
 // Recorte para la cama
 constexpr char FURNITURE_PATH[] = "assets/img/Farm/Environment/Tilesets_Furniture.png";
-constexpr int BED_SRC_X = 0;
-constexpr int BED_SRC_Y = 1024;
-constexpr int BED_SRC_W = 32;
-constexpr int BED_SRC_H = 64;
+constexpr int BED_SRC_X = 87;
+constexpr int BED_SRC_Y = 8;
+constexpr int BED_SRC_W = 18;
+constexpr int BED_SRC_H = 34;
 
 // Recortes de los muebles de decoracion en Tilesets_Furniture.png (x, y, ancho, alto)
 constexpr int TABLE_SRC[] = {0, 569, 32, 39};
@@ -334,7 +334,7 @@ constexpr int ORC_DEATH_DRAW_SCALE = 2;
 
 // Rutas de los items
 constexpr char PATH_TOOL[] = "assets/img/Tools/item_";
-constexpr char PATH_BED[] = "assets/img/Farm/Environment/Tilesets_Furniture.png";
+constexpr char PATH_BED[] = "assets/img/Farm/Environment/Interior.png";
 constexpr char PATH_CHEST[] = "assets/img/Misc/chest.png";
 constexpr char PATH_CROPS[] = "assets/img/Farm/Crops/Spring Crops.png";
 constexpr int CROP_SPRITE_WIDTH = 16;

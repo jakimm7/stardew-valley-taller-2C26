@@ -1,10 +1,14 @@
 #include "house.h"
 
-House::House(uint8_t zone, const HouseConfig& config):
+#include <utility>
+
+House::House(uint8_t zone, const HouseConfig& config, std::vector<BedPosition> map_beds):
         zone(zone),
-        bed_positions(config.beds),
+        bed_positions(std::move(map_beds)),
         bed_width(config.bed_width),
-        bed_height(config.bed_height) {}
+        bed_height(config.bed_height) {
+    bed_positions.insert(bed_positions.end(), config.beds.begin(), config.beds.end());
+}
 
 bool House::overlaps_bed(int x, int y, int w, int h, std::optional<uint16_t> ignore_owner) const {
     for (const auto& [owner, bed]: beds) {

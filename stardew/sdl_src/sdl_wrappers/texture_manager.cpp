@@ -57,7 +57,7 @@ ItemTexture TextureManager::get_item_texture(uint16_t item_id, uint8_t quality) 
         // Obtener cama
         case ITEM_BED:
             path = PATH_BED;
-            source = SDL2pp::Rect(0, 1024, 32, 64);
+            source = SDL2pp::Rect(BED_SRC_X, BED_SRC_Y, BED_SRC_W, BED_SRC_H);
             has_source_rect = true;
             break;
 

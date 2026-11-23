@@ -1323,15 +1323,15 @@ color = [70, 110, 180]
 
 [[entities]]
 type = "bed"
-name = "Bed"
+name = "Bed (players sleep here)"
 sheet = "Farm/Environment/Interior.png"
-x = 80
-y = 0
-w = 32
-h = 48
-foot_w = 2
+x = 87
+y = 8
+w = 18
+h = 34
+foot_w = 1
 foot_h = 2
-solid = true
+solid = false
 unique = false
 zones = ["interior"]
 color = [60, 110, 200]

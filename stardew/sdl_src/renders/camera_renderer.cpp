@@ -54,10 +54,13 @@ int CameraRenderer::render_direction(std::string direction) const {
 }
 
 void CameraRenderer::render_bed(const EntityRender& bed, const SDL2pp::Rect& camera) {
-    auto textura = texture_manager.get_texture(FURNITURE_PATH);
+    auto textura = texture_manager.get_texture(PATH_BED);
     textura->SetColorMod(255, 255, 255);
     SDL2pp::Rect src_rect(BED_SRC_X, BED_SRC_Y, BED_SRC_W, BED_SRC_H);
-    SDL2pp::Rect dst_rect(bed.x - camera.x, bed.y - camera.y, bed.width, bed.height);
+    const int width = std::max<int>(bed.width, BED_SRC_W * 2);
+    const int height = std::max<int>(bed.height, BED_SRC_H * 2);
+    SDL2pp::Rect dst_rect(bed.x + (bed.width - width) / 2 - camera.x,
+                          bed.y + bed.height - height - camera.y, width, height);
     renderer.Copy(*textura, src_rect, dst_rect);
 }
 
@@ -289,7 +292,9 @@ SDL2pp::Rect CameraRenderer::map_entity_area(const EntityPlacement& entity) cons
 }
 
 void CameraRenderer::render_map_entity(const EntityPlacement &entity, const SDL2pp::Rect &camera) {
-    if (entity.type.rfind("npc_", 0) == 0 || entity.type.rfind(MAP_TRAP_PREFIX, 0) == 0)
+    // Los NPC, las trampas y las camas las manda el servidor como entidades: no se dibujan dos veces
+    if (entity.type.rfind("npc_", 0) == 0 || entity.type.rfind(MAP_TRAP_PREFIX, 0) == 0 ||
+        entity.type == BED_ENTITY)
         return;
     const EntityDef* definition = catalog.find_entity(entity.type);
     if (!definition) {

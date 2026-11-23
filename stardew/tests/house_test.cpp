@@ -85,6 +85,15 @@ TEST(Decorations, SeGuardanYSeCarganIgnorandoMueblesQueYaNoExisten) {
     EXPECT_EQ(loaded.to_entity_dtos(FARM).size(), 1u);
 }
 
+TEST(HouseBeds, LasCamasDelEditorSeUsanAntesQueLasDelConfig) {
+    House house(HOME, sample_house(), {BedPosition{.x = 320, .y = 96}});
+    house.assign_bed(1);
+    house.assign_bed(2);
+    EXPECT_EQ(house.get_bed(1).get_x(), 320);
+    EXPECT_EQ(house.get_bed(1).get_y(), 96);
+    EXPECT_EQ(house.get_bed(2).get_x(), 0) << "si faltan, siguen las del config";
+}
+
 TEST(HouseBeds, LaCamaVuelveDondeLaDejo) {
     House house(HOME, sample_house());
     house.assign_bed(1, BedPosition{.x = 200, .y = 100});

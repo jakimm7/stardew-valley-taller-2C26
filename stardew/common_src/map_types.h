@@ -26,6 +26,8 @@ constexpr char COMMUNITY_CENTER_ZONE_ID[] = "community_center";
 
 // Tipos de entidad con significado para el juego
 constexpr char CABIN[] = "cabin";
+// En la casa son las camas donde duermen los jugadores (las dibuja el servidor, no el mapa)
+constexpr char BED_ENTITY[] = "bed";
 constexpr char MARKET_BUILDING[] = "market";
 constexpr char COMMUNITY_CENTER_BUILDING[] = "community_center";
 constexpr char TO_TOWN[] = "to_town";

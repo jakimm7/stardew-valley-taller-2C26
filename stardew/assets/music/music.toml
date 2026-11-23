@@ -5,6 +5,6 @@ endgame = "spring_day.wav"
 
 [music.zones]
 farm = ["background_music.wav", "spring_day.wav"]
-market = ["background_music_market.wav"]
+market = ["revolver_8bits.wav"]
 mine = ["background_music_mine.wav"]
 home = ["background_music_home.wav", "spring_day.wav"]

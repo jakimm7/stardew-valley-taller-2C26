@@ -43,6 +43,17 @@ std::pair<uint16_t, uint16_t> npc_position(const Zone& market, const std::string
     }
     return {fallback_x, fallback_y};
 }
+
+// Si no se puede pisar (mapas guardados cuando la cama bloqueaba), no se podria dormir en ella
+std::vector<BedPosition> beds_from_map(const Zone& home) {
+    std::vector<BedPosition> beds;
+    for (const EntityPlacement& e: home.get_entities()) {
+        if (e.type == BED_ENTITY && home.is_walkable(e.x, e.y + 1))
+            beds.push_back(BedPosition{.x = static_cast<uint16_t>(e.x * TILE_SIZE),
+                                       .y = static_cast<uint16_t>(e.y * TILE_SIZE)});
+    }
+    return beds;
+}
 }  // namespace
 
 GameWorld::GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayout& zones):
@@ -50,7 +61,7 @@ GameWorld::GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayou
         map(map),
         zones(zones),
         rng(std::random_device{}()),
-        house(zones.get_home(), cfg.house),
+        house(zones.get_home(), cfg.house, beds_from_map(map.get_zone(zones.get_home()))),
         market(cfg.community_center.money),
         decorations(cfg.house.furniture),
         mine(cfg, map, zones),
