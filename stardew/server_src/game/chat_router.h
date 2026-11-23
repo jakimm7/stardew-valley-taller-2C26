@@ -30,7 +30,7 @@ private:
     ChatDelivery make_confirmation(uint16_t sender_id, uint8_t sub_action,
                                    const std::string& receiver_name,
                                    const std::string& message) const;
-    ChatDelivery make_chat_update(uint16_t receive_id, uint8_t sub_action,
+    ChatDelivery make_chat_update(uint16_t receive_id, uint8_t sub_action, uint16_t sender_id,
                                   const std::string& sender_name, const std::string& message) const;
 };
 

@@ -60,6 +60,7 @@ struct EntityDTO {
     uint16_t max_energy = 0;
     uint8_t state = 0;
     uint16_t gold = 0;
+    std::string name;                     // solo para ENTITY_TYPE_PLAYER
     std::vector<SkinLayerDTO> skin = {};  // solo para entidades de tipo jugador
 };
 

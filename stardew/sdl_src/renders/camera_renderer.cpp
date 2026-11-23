@@ -24,7 +24,8 @@ CameraRenderer::CameraRenderer(SDL2pp::Renderer& renderer, TextureManager& textu
         my_id(id),
         world_map(world_map),
         catalog(TileCatalog::load("assets/tiles.toml")),
-        player_sprite(renderer, texture_manager) {
+        player_sprite(renderer, texture_manager),
+        player_name_font(CHAT_FONT_PATH, PLAYER_NAME_FONT_SIZE) {
     texture_manager.get_texture(CLINT_PATH);
 }
 
@@ -292,7 +293,8 @@ SDL2pp::Rect CameraRenderer::map_entity_area(const EntityPlacement& entity) cons
 }
 
 void CameraRenderer::render_map_entity(const EntityPlacement& entity, const SDL2pp::Rect& camera) {
-    // Los NPC, las trampas y las camas las manda el servidor como entidades: no se dibujan dos veces
+    // Los NPC, las trampas y las camas las manda el servidor como entidades: no se dibujan dos
+    // veces
     if (entity.type.rfind("npc_", 0) == 0 || entity.type.rfind(MAP_TRAP_PREFIX, 0) == 0 ||
         entity.type == BED_ENTITY)
         return;
@@ -442,6 +444,26 @@ void CameraRenderer::render_player(const EntityRender& player, const SDL2pp::Rec
     const SDL2pp::Rect dst(player.x - camera.x, player.y + SPRITE_DRAW_OFFSET_Y - camera.y,
                            SPRITE_DRAW_WIDTH, SPRITE_DRAW_HEIGHT);
     player_sprite.draw(player.skin, player.direction, dst, tint, walk_frame_column(player));
+}
+
+void CameraRenderer::render_player_name(const EntityRender& player, const SDL2pp::Rect& camera) {
+    if (!player.name.empty()) {
+        const int sprite_x = player.x - camera.x;
+        const int sprite_y = player.y + SPRITE_DRAW_OFFSET_Y - camera.y;
+        SDL2pp::Texture name(renderer,
+                             player_name_font.RenderUTF8_Blended(player.name, PLAYER_NAME_COLOR));
+        const int label_width = name.GetWidth() + 2 * PLAYER_NAME_PADDING_X;
+        const int label_height = name.GetHeight() + 2 * PLAYER_NAME_PADDING_Y;
+        const int label_x = sprite_x + (SPRITE_DRAW_WIDTH - label_width) / 2;
+        const int label_y = sprite_y - label_height - PLAYER_NAME_OFFSET_Y;
+        renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
+        renderer.SetDrawColor(PLAYER_NAME_BACKGROUND.r, PLAYER_NAME_BACKGROUND.g,
+                              PLAYER_NAME_BACKGROUND.b, PLAYER_NAME_BACKGROUND.a);
+        renderer.FillRect(SDL2pp::Rect(label_x, label_y, label_width, label_height));
+        renderer.Copy(name, SDL2pp::NullOpt,
+                      SDL2pp::Rect(label_x + PLAYER_NAME_PADDING_X, label_y + PLAYER_NAME_PADDING_Y,
+                                   name.GetWidth(), name.GetHeight()));
+    }
 }
 
 SDL_Color CameraRenderer::calc_enemy_health_bar(const float health_ratio) {
@@ -863,11 +885,6 @@ void CameraRenderer::render() {
 
     render_loot(camera);
 
-    struct DepthEntry {
-        int foot;
-        int id;
-        const EntityRender* entity;
-    };
     std::vector<DepthEntry> by_depth;
     for (const auto& [id, entity]: entities) by_depth.push_back({foot_y(entity), id, &entity});
     std::stable_sort(by_depth.begin(), by_depth.end(),
@@ -902,6 +919,10 @@ void CameraRenderer::render() {
 
     if (zone)
         render_entities_in_front(*zone, entities, camera);
+
+    for (const auto& [id, entity]: entities)
+        if (entity.type == ENTITY_TYPE_PLAYER)
+            render_player_name(entity, camera);
 
     renderer.SetScale(scale_x, scale_y);
 }
