@@ -34,6 +34,7 @@ target_sources(taller_common
         map_constants.h
         map_types.h
         catalog_types.h
+        skin_catalog.h
         toml_read.h
         tile_catalog.h
         zone.h

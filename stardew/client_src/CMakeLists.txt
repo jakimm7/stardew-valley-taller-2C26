@@ -9,6 +9,8 @@ target_sources(taller_client PRIVATE
         lobby/lobby_window.cpp
         lobby/SkinRender.cpp
         lobby/character_customizer_widget.cpp
+        lobby/menu_background.cpp
+        lobby/lobby_theme.cpp
         main.cpp
         client.cpp
         ../sdl_src/sdl_wrappers/game.cpp
@@ -37,6 +39,8 @@ target_sources(taller_client PRIVATE
         lobby/lobby_backend.h
         lobby/SkinRender.h
         lobby/character_customizer_widget.h
+        lobby/menu_background.h
+        lobby/lobby_theme.h
         client.h
         ../sdl_src/renders/ui_renderer.h
         ../sdl_src/sdl_wrappers/game.h

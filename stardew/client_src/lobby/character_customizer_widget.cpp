@@ -9,8 +9,11 @@
 #include <QPushButton>
 
 #include "SkinRender.h"
+#include "lobby_theme.h"
+#include "skin_catalog.h"
 
 using namespace Protocol_constants;
+using namespace SkinCatalog;
 
 namespace {
     struct LayerMeta {
@@ -18,38 +21,53 @@ namespace {
         const char* label;
         uint16_t max_options;
     };
+
     constexpr std::array<LayerMeta, SKIN_LAYER_COUNT> LAYER_CONFIG = {{
-        {LAYER_BODY, "Body / Skin Tone", 8},
-        {LAYER_PANTS, "Pants / Bottom", 8},
-        {LAYER_SHIRT, "Shirt / Top", 16},
-        {LAYER_ACCESSORY, "Accessory", 29},
-        {LAYER_HAIR, "Hairstyle", 16},
-        {LAYER_HAT, "Hat", 13},
+        {LAYER_BODY,      "Cuerpo",    static_cast<uint16_t>(BODIES.size())},
+        {LAYER_PANTS,     "Pantalón",  static_cast<uint16_t>(PANTS.size())},
+        {LAYER_SHIRT,     "Remera",    static_cast<uint16_t>(SHIRTS.size())},
+        {LAYER_ACCESSORY, "Accesorio", static_cast<uint16_t>(ACCESSORIES.size() + 1)},
+        {LAYER_HAIR,      "Peinado",   static_cast<uint16_t>(HAIRS.size())},
+        {LAYER_HAT,       "Sombrero",  static_cast<uint16_t>(HATS.size() + 1)},
     }};
+
+    QString formatLayerValue(uint8_t layer_id, uint16_t val) {
+        if (layer_id == LAYER_BODY && val < BODIES.size()) {
+            return BODIES[val].female ? "Mujer" : "Hombre";
+        }
+        if ((layer_id == LAYER_ACCESSORY || layer_id == LAYER_HAT) && val == 0) {
+            return "Nada";
+        }
+        return QString::number(val);
+    }
 }
 
 CharacterCustomizerWidget::CharacterCustomizerWidget(QWidget* parent)
-    : QGroupBox("Customize Character", parent) {
+    : QGroupBox(parent) {  // el titulo lo pone el lobby como imagen
     auto custom_layout = new QHBoxLayout(this);
 
     lbl_skin_preview = new QLabel();
-    lbl_skin_preview->setFixedSize(120, 180);
+    lbl_skin_preview->setFixedSize(PREVIEW_WIDTH, PREVIEW_HEIGHT);
     lbl_skin_preview->setAlignment(Qt::AlignCenter);
-    lbl_skin_preview->setStyleSheet(
-        "QLabel { background-color: #1e1e2e; border: 1px solid #555; border-radius: 6px; }");
+    lbl_skin_preview->setStyleSheet(LobbyTheme::preview_style());
     custom_layout->addWidget(lbl_skin_preview);
 
     auto selectors_grid = new QGridLayout();
+    selectors_grid->setVerticalSpacing(8);
+    selectors_grid->setHorizontalSpacing(6);
+    selectors_grid->setColumnStretch(0, 1);
     for (size_t i = 0; i < SKIN_LAYER_COUNT; ++i) {
         const uint8_t layer_id = LAYER_CONFIG[i].layer_id;
         auto lbl_title = new QLabel(LAYER_CONFIG[i].label);
         auto btn_prev = new QPushButton("<");
-        btn_prev->setFixedWidth(32);
+        btn_prev->setObjectName("arrowButton");
+        btn_prev->setFixedSize(ARROW_WIDTH, ARROW_HEIGHT);
         auto lbl_val = new QLabel("0");
         lbl_val->setAlignment(Qt::AlignCenter);
-        lbl_val->setMinimumWidth(40);
+        lbl_val->setMinimumWidth(VALUE_MIN_WIDTH);
         auto btn_next = new QPushButton(">");
-        btn_next->setFixedWidth(32);
+        btn_next->setObjectName("arrowButton");
+        btn_next->setFixedSize(ARROW_WIDTH, ARROW_HEIGHT);
 
         lbl_layer_values[layer_id] = lbl_val;
 
@@ -96,10 +114,12 @@ std::vector<SkinLayerDTO> CharacterCustomizerWidget::buildSelectedSkin() const {
 void CharacterCustomizerWidget::updatePreview() {
     for (size_t i = 0; i < SKIN_LAYER_COUNT; ++i) {
         if (lbl_layer_values[i]) {
-            lbl_layer_values[i]->setText(QString::number(current_custo_ids[i]));
+            const auto layer_id = static_cast<uint8_t>(i);
+            lbl_layer_values[i]->setText(formatLayerValue(layer_id, current_custo_ids[layer_id]));
         }
     }
     if (lbl_skin_preview) {
-        lbl_skin_preview->setPixmap(SkinRender::render(current_custo_ids));
+        lbl_skin_preview->setPixmap(SkinRender::render(current_custo_ids)
+        .scaled(lbl_skin_preview->size() - QSize(12, 12), Qt::KeepAspectRatio, Qt::FastTransformation));
     }
 }

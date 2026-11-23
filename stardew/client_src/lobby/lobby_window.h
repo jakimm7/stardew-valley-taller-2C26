@@ -6,6 +6,7 @@
 #define TPF_LOBBY_WINDOW_H
 
 #include <QComboBox>
+#include <QLabel>
 #include <QLineEdit>
 #include <QMainWindow>
 #include <QPushButton>
@@ -37,9 +38,27 @@ private:
     };
 
     static constexpr int MAX_NAME_LEN = 32;
+    static constexpr int WINDOW_WIDTH = 1152;
+    static constexpr int WINDOW_HEIGHT = 648;
+    static constexpr int PANEL_WIDTH = 460;
+    static constexpr int PANEL_CREATE_WIDTH = 860;
+    static constexpr int PANEL_LOAD_WIDTH = 760;
+    static constexpr int MAIN_BUTTON_WIDTH = 222;  // botones del menu principal
+    static constexpr int MAIN_BUTTON_HEIGHT = 62;
+    static constexpr int MAIN_BUTTON_SPACING = 18;
+    static constexpr int TABLE_MIN_HEIGHT = 300;   // tabla de partidas guardadas
+    static constexpr int TABLE_ROW_HEIGHT = 56;
+    static constexpr int AVATAR_ICON_SIZE = 48;
+    static constexpr int MIN_PORT = 1;
+    static constexpr int MAX_PORT = 65535;
+    static constexpr char DEFAULT_HOST[] = "127.0.0.1";
+    static constexpr char DEFAULT_PORT[] = "8080";
 
     lobby_backend& backend;
     QStackedWidget* stacked_widget = nullptr;
+    QFrame* panel = nullptr;
+    QWidget* main_menu_bar = nullptr;
+    QWidget* title_board = nullptr;
 
     QLineEdit* input_player_name = nullptr;
     QLineEdit* input_host = nullptr;
@@ -66,6 +85,10 @@ private:
     void openRoomSetup(bool joining_by_code);
     void refreshMapList();
     void refreshRoomTable();
+    void showPage(PageIndex page);
+    static void setButtonText(QPushButton* button, const QString& text_file);
+    QPushButton* woodButton(const QString& text_file);
+    QLabel* textImage(const QString& text_file);
 
     void enterGame(const JoinResults& result);
     void runGuarded(const std::function<void()>& action);

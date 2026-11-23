@@ -58,11 +58,7 @@ if(TALLER_CLIENT OR TALLER_EDITOR)
 endif()
 
 if(TALLER_CLIENT)
-    add_executable(taller_client
-            client_src/lobby/SkinRender.cpp
-            client_src/lobby/SkinRender.h
-            client_src/lobby/character_customizer_widget.cpp
-            client_src/lobby/character_customizer_widget.h)
+    add_executable(taller_client)  # los archivos se listan en client_src/CMakeLists.txt
     add_dependencies(taller_client taller_common SDL2pp::SDL2pp)
     add_subdirectory(client_src)
     set_project_warnings(taller_client ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
