@@ -30,6 +30,20 @@ public:
     int get_darkness() const { return darkness; }
     void set_darkness(int new_darkness);
 
+    // Imagen (relativa a assets/img) que se dibuja estirada sobre toda la zona, arriba del suelo.
+    // Las colisiones siguen saliendo del suelo. Vacio: sin fondo.
+    const std::string& get_backdrop() const { return backdrop; }
+    void set_backdrop(std::string new_backdrop) { backdrop = std::move(new_backdrop); }
+
+    // Puerta de salida de un interior. Sin definir (-1), va abajo al centro.
+    bool has_door() const { return door_x >= 0 && door_y >= 0; }
+    int get_door_x() const { return door_x; }
+    int get_door_y() const { return door_y; }
+    void set_door(int x, int y) {
+        door_x = x;
+        door_y = y;
+    }
+
     //Dimensiones
     int get_cols() const { return cols; }
     int get_rows() const { return rows; }
@@ -92,6 +106,9 @@ private:
     std::string music;
     std::string ambient;
     int darkness = 0;
+    std::string backdrop;
+    int door_x = -1;
+    int door_y = -1;
 
     std::vector<uint16_t> ground;
     std::vector<uint16_t> objects;

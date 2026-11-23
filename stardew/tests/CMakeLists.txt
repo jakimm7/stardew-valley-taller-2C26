@@ -13,6 +13,7 @@ target_sources(taller_tests
         cheat_test.cpp
         messages_test.cpp
         house_test.cpp
+        map_backdrop_test.cpp
         # trap_test.cpp
         # chest_test.cpp
         # vampire_test.cpp

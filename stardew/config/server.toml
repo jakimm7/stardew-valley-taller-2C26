@@ -23,11 +23,12 @@ loot_pickup_range = 48
 [house]
 bed_width = 32
 bed_height = 64
+# Posiciones en px, dentro del piso de la casa (house_map.png: x de 32 a 320, y de 128 a 320)
 beds = [
-    { x = 40, y = 100 },
-    { x = 160, y = 100 },
-    { x = 320, y = 100 },
-    { x = 480, y = 100 },
+    { x = 48, y = 128 },
+    { x = 112, y = 128 },
+    { x = 208, y = 128 },
+    { x = 272, y = 128 },
 ]
 # Muebles de decoracion: tamaño en baldosas. Se compran a Robin y se colocan en la casa
 furniture = { mesa = { w = 2, h = 2 }, silla = { w = 1, h = 1 }, lampara = { w = 1, h = 1 }, planta = { w = 1, h = 1 }, alfombra = { w = 3, h = 2 } }

@@ -249,10 +249,22 @@ void CameraRenderer::render_map(const Zone& zone, const SDL2pp::Rect& camera) {
     const int last_x = std::min(zone.get_cols() - 1, (camera.x + camera.w) / TILE_SIZE);
     const int last_y = std::min(zone.get_rows() - 1, (camera.y + camera.h) / TILE_SIZE);
     for (int tile_y = first_y; tile_y <= last_y; ++tile_y) {
+        for (int tile_x = first_x; tile_x <= last_x; ++tile_x)
+            draw_ground(zone, tile_x, tile_y,
+                        SDL2pp::Rect(tile_x * TILE_SIZE - camera.x, tile_y * TILE_SIZE - camera.y,
+                                     TILE_SIZE, TILE_SIZE));
+    }
+    if (!zone.get_backdrop().empty()) {
+        auto backdrop = texture_manager.get_texture("assets/img/" + zone.get_backdrop());
+        backdrop->SetColorMod(255, 255, 255);
+        renderer.Copy(*backdrop, SDL2pp::NullOpt,
+                      SDL2pp::Rect(-camera.x, -camera.y, zone.get_cols() * TILE_SIZE,
+                                   zone.get_rows() * TILE_SIZE));
+    }
+    for (int tile_y = first_y; tile_y <= last_y; ++tile_y) {
         for (int tile_x = first_x; tile_x <= last_x; ++tile_x) {
             const SDL2pp::Rect destination(tile_x * TILE_SIZE - camera.x,
                                            tile_y * TILE_SIZE - camera.y, TILE_SIZE, TILE_SIZE);
-            draw_ground(zone, tile_x, tile_y, destination);
             const uint16_t object = zone.object_at(tile_x, tile_y);
             if (object == FENCE_TILE_ID)
                 draw_fence(zone, tile_x, tile_y, destination);
@@ -573,8 +585,12 @@ void CameraRenderer::render_animal(const EntityRender& animal, const SDL2pp::Rec
                                static_cast<int>((elapsed_ms / ANIMAL_FRAME_MS) % ANIMAL_FRAMES) :
                                0;
     const SDL2pp::Rect source(column * frame_size, row * frame_size, frame_size, frame_size);
-    const SDL2pp::Rect destination(animal.x - camera.x, animal.y - camera.y,
-                                   frame_size * ANIMAL_DRAW_SCALE, frame_size * ANIMAL_DRAW_SCALE);
+    // Crece hacia arriba y a los costados desde la base de siempre, para no moverse de su lugar
+    const int base_size = frame_size * ANIMAL_DRAW_SCALE;
+    const int draw_size = frame_size * (cow ? COW_DRAW_SCALE : ANIMAL_DRAW_SCALE);
+    const SDL2pp::Rect destination(animal.x - camera.x - (draw_size - base_size) / 2,
+                                   animal.y - camera.y - (draw_size - base_size), draw_size,
+                                   draw_size);
     renderer.Copy(
             *texture, source, destination, 0.0, SDL2pp::NullOpt,
             cow && animal.direction == RIGHT_MOVEMENT_STR ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
