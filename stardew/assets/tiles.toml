@@ -1128,7 +1128,9 @@ y = 520
 w = 64
 h = 100
 foot_w = 4
-foot_h = 3
+# Se ve desde arriba (no tiene "detras"): la huella cubre todo el dibujo, asi no se puede caminar
+# por encima y quedar tapado.
+foot_h = 6
 solid = true
 unique = false
 zones = ["town"]

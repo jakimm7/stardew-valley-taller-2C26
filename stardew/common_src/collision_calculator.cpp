@@ -32,10 +32,8 @@ std::vector<uint8_t> CollisionCalculator::compute(const Zone& zone) const {
 
 SolidArea CollisionCalculator::blocked_area(const EntityPlacement& e) const {
     const EntityDef* def = catalog.find_entity(e.type);
-    if (!def) return {e.x, e.y, e.w, e.h};
-    if (!def->solid) return {};
-    const SolidArea local = def->solid_area.value_or(SolidArea{0, 0, e.w, e.h});
-    return {e.x + local.x, e.y + local.y, local.w, local.h};
+    if (!def) return {e.x, e.y, e.w, e.h};  // sin definicion: bloquea toda la huella
+    return def->solid_area_at(e.x, e.y, e.w, e.h);
 }
 
 void CollisionCalculator::fill(std::vector<uint8_t>& grid, int cols, const SolidArea& area, uint8_t value) {

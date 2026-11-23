@@ -18,6 +18,7 @@
 #include <QSignalBlocker>
 #include <QVBoxLayout>
 
+#include "footprint_sync.h"
 #include "warp_generator.h"
 #include "world_template.h"
 #include "../common_src/collision_calculator.h"
@@ -406,7 +407,10 @@ void EditorWindow::importToml() {
 
     try {
         WorldMap loaded = WorldMapIO::load(filepath.toStdString());
-        const std::vector<std::string> errors = MapValidator(loaded).validate_with_catalog(catalog);
+        // El catalogo define el tamaño de cada entidad: al abrir, las del mapa se ajustan a el
+        std::vector<std::string> errors = FootprintSync(catalog).apply(loaded);
+        const std::vector<std::string> invalid = MapValidator(loaded).validate_with_catalog(catalog);
+        errors.insert(errors.end(), invalid.begin(), invalid.end());
         if (!errors.empty()) {
             showErrors("Mapa con problemas",
                        "El mapa se abre para que puedas arreglarlo, pero tiene estos problemas:\n\n", errors);

@@ -92,9 +92,20 @@ struct EntityDef {
     // (arboles, cercas...).
     std::optional<SolidArea> solid_area;
 
-    // Fila (relativa a la huella) donde termina lo solido: un personaje con los pies mas arriba
-    // esta detras de la entidad.
-    int solid_bottom() const { return solid_area ? solid_area->y + solid_area->h : foot_h; }
+    // Parte solida de una entidad colocada en (x, y) con huella w x h, en celdas de la zona.
+    // Se mide desde la BASE de la huella (donde se apoya el dibujo) y nunca se sale de ella: asi un
+    // mapa guardado con otro tamaño de huella no corre lo solido afuera del edificio.
+    SolidArea solid_area_at(int x, int y, int w, int h) const {
+        if (!solid)
+            return {};
+        if (!solid_area)
+            return {x, y, w, h};
+        const int bottom = y + h - (foot_h - solid_area->y - solid_area->h);  // primera fila libre
+        const int top = std::max(y, bottom - solid_area->h);
+        const int left = x + std::min(solid_area->x, w);
+        const int right = std::min(x + w, left + solid_area->w);
+        return {left, top, std::max(0, right - left), std::max(0, bottom - top)};
+    }
     std::vector<ZoneKind> zones;
     Rgb color;
 
