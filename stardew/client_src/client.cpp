@@ -1,8 +1,9 @@
 #include "client.h"
 
 #include "../sdl_src/sdl_wrappers/game.h"
+#include "lobby/lobby_theme.h"
 
-Client::Client(int argc, char* argv[]): qt_app(argc, argv) {}
+Client::Client(int argc, char* argv[]): qt_app(argc, argv) { LobbyTheme::apply_to_app(); }
 
 
 int Client::run() {

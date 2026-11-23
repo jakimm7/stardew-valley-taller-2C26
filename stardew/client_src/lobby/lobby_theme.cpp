@@ -4,6 +4,10 @@
 
 #include "lobby_theme.h"
 
+#include <QApplication>
+#include <QColor>
+#include <QStyleFactory>
+
 QString LobbyTheme::style_sheet() {
     // %1 UI_DIR, %2 BUTTON_TEXT, %3 TEXT, %4 FIELD, %5 FRAME, %6 HIGHLIGHT, %7 PARCHMENT
     return QString(R"(
@@ -52,4 +56,29 @@ QString LobbyTheme::style_sheet() {
 QString LobbyTheme::preview_style() {
     return QString("QLabel { background-color: %1; border: 3px solid %2; border-radius: 4px; }")
             .arg(QString(FIELD), QString(FRAME));
+}
+
+QPalette LobbyTheme::palette() {
+    const QColor text(TEXT);
+    const QColor field(FIELD);
+    const QColor parchment(PARCHMENT);
+    QPalette palette;
+    palette.setColor(QPalette::Window, parchment);
+    palette.setColor(QPalette::WindowText, text);
+    palette.setColor(QPalette::Base, field);
+    palette.setColor(QPalette::AlternateBase, parchment);
+    palette.setColor(QPalette::Text, text);
+    palette.setColor(QPalette::PlaceholderText, QColor(FRAME));
+    palette.setColor(QPalette::Button, parchment);
+    palette.setColor(QPalette::ButtonText, text);
+    palette.setColor(QPalette::Highlight, QColor(HIGHLIGHT));
+    palette.setColor(QPalette::HighlightedText, field);
+    palette.setColor(QPalette::ToolTipBase, field);
+    palette.setColor(QPalette::ToolTipText, text);
+    return palette;
+}
+
+void LobbyTheme::apply_to_app() {
+    QApplication::setStyle(QStyleFactory::create("Fusion"));
+    QApplication::setPalette(palette());
 }
