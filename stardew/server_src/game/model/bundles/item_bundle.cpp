@@ -48,14 +48,14 @@ void ItemBundle::restore(const std::vector<uint32_t>& progress) {
     }
 }
 
-std::string ItemBundle::progress_text() const {
-    std::string text;
+std::vector<BundleEntryDTO> ItemBundle::entries() const {
+    std::vector<BundleEntryDTO> entries;
     for (const ItemRequirement& req: requirements) {
-        if (!text.empty()) {
-            text += ", ";
-        }
-        text += item_name(req.type) + " " + std::to_string(req.donated) + "/" +
-                std::to_string(req.required);
+        entries.push_back(BundleEntryDTO{.item_id = req.type,
+                                         .min_quality = req.min_quality,
+                                         .label = item_name(req.type),
+                                         .donated = req.donated,
+                                         .required = req.required});
     }
-    return text;
+    return entries;
 }

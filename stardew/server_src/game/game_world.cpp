@@ -1087,7 +1087,6 @@ ServerResponseDTO GameWorld::community_center_action(uint16_t player_id, const O
         response.message = "Tenes que estar en el centro comunitario";
     } else if (dto.sub_action == CC_STATUS) {
         response.status = STATUS_OK;
-        response.message = community_center.progress_text();
     } else if (dto.sub_action == CC_DONATE_ITEM) {
         std::optional<Item> item = player.get_item(dto.target_id);
         RewardContext context(players, animals, market, rng);
@@ -1139,6 +1138,7 @@ ServerResponseDTO GameWorld::community_center_action(uint16_t player_id, const O
 
     response.items = player.inventory_to_dto();
     response.gold = player.get_gold();
+    response.bundles = community_center.to_dto();
     return response;
 }
 

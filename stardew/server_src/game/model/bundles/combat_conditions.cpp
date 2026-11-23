@@ -3,6 +3,15 @@
 #include <algorithm>
 #include <utility>
 
+#include "../../../../common_src/protocol_constants.h"
+
+using namespace Protocol_constants;
+
+namespace {
+constexpr uint16_t CONDITION_STEPS = 1;
+constexpr uint16_t NO_STEPS = 0;
+}  // namespace
+
 CombatCondition::CombatCondition(std::string name): name(std::move(name)) {}
 
 std::string CombatCondition::progress_notice(size_t done, size_t required) const {
@@ -12,8 +21,12 @@ std::string CombatCondition::progress_notice(size_t done, size_t required) const
     return notice;
 }
 
-std::string CombatCondition::progress_text() const {
-    return name + ": " + (completed ? "cumplido" : "pendiente");
+BundleEntryDTO CombatCondition::to_entry() const {
+    return BundleEntryDTO{.item_id = ITEM_NONE,
+                          .min_quality = QUALITY_BASE,
+                          .label = name,
+                          .donated = completed ? CONDITION_STEPS : NO_STEPS,
+                          .required = CONDITION_STEPS};
 }
 
 ConsecutiveRoomsKills::ConsecutiveRoomsKills(std::string name, uint8_t kind, uint8_t required):

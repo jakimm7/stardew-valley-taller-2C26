@@ -9,6 +9,14 @@ using namespace Protocol_constants;
 
 constexpr uint8_t VAMPIRES_PER_PAIR = 2;
 
+namespace {
+const std::string NAME = "Pelea";
+const std::string STATS_REWARD_PREFIX = "+";
+const std::string STATS_REWARD_SUFFIX = "% de vida y energía máximas";
+const std::string NOT_STARTED_NOTE = "Sin empezar";
+const std::string READY_NOTE = "Listo para reclamar";
+}  // namespace
+
 CombatBundle::CombatBundle(const CombatBundleConfig& config):
         stats_bonus_percent(config.stats_bonus_percent) {
     conditions.push_back(std::make_unique<ConsecutiveRoomsKills>(
@@ -18,7 +26,7 @@ CombatBundle::CombatBundle(const CombatBundleConfig& config):
             std::vector<uint8_t>{MONSTER_VAMPIRE_FEMALE, MONSTER_VAMPIRE_MALE}, VAMPIRES_PER_PAIR));
     conditions.push_back(std::make_unique<SameGroupKills>(
             "Orcos de la misma manada", std::vector<uint8_t>{MONSTER_ORC}, config.orcs));
-    conditions.push_back(std::make_unique<SurviveRoom>("Cuarto de calavera sin dano"));
+    conditions.push_back(std::make_unique<SurviveRoom>("Cuarto de calavera sin daño"));
 }
 
 bool CombatBundle::conditions_met() const {
@@ -77,18 +85,24 @@ void CombatBundle::give_reward(RewardContext& context) {
     context.boost_stats_to_all(stats_bonus_percent);
 }
 
-std::string CombatBundle::progress_text() const {
-    std::string text;
-    for (const auto& condition: conditions) {
-        if (!text.empty())
-            text += ", ";
-        text += condition->progress_text();
-    }
+std::string CombatBundle::name() const { return NAME; }
+
+std::string CombatBundle::reward_text() const {
+    return STATS_REWARD_PREFIX + std::to_string(stats_bonus_percent) + STATS_REWARD_SUFFIX;
+}
+
+std::string CombatBundle::note() const {
     if (!started)
-        text += " (sin empezar)";
-    else if (!claimed && conditions_met())
-        text += " (listo para reclamar)";
-    return text;
+        return NOT_STARTED_NOTE;
+    if (!claimed && conditions_met())
+        return READY_NOTE;
+    return "";
+}
+
+std::vector<BundleEntryDTO> CombatBundle::entries() const {
+    std::vector<BundleEntryDTO> entries;
+    for (const auto& condition: conditions) entries.push_back(condition->to_entry());
+    return entries;
 }
 
 std::vector<uint32_t> CombatBundle::progress() const {

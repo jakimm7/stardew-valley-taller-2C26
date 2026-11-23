@@ -13,6 +13,10 @@ private:
     uint16_t cow_price;
     uint16_t chicken_price;
 
+protected:
+    std::string name() const override;
+    std::string reward_text() const override;
+
 public:
     AnimalProductBundle(std::vector<ItemRequirement> req, uint8_t cows, uint8_t chickens,
                         uint16_t cow_price, uint16_t chicken_price);

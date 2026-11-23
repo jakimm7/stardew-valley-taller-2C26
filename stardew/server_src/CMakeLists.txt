@@ -52,6 +52,7 @@ target_sources(taller_server PRIVATE
         game/community_center.cpp
         game/model/reward_context.cpp
         game/model/market_modifiers.cpp
+        game/model/bundle.cpp
         game/model/bundles/item_bundle.cpp
         game/model/bundles/metal_bundle.cpp
         game/model/bundles/crop_bundle.cpp

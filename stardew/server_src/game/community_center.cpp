@@ -40,7 +40,8 @@ CommunityCenter::CommunityCenter(const CommunityCenterConfig& config, const Pric
             animal_products.reward_cows, animal_products.reward_chickens, prices.cow,
             prices.chicken));
 
-    bundles.push_back(std::make_unique<MoneyBundle>(config.money.gold));
+    bundles.push_back(std::make_unique<MoneyBundle>(
+            config.money.gold, config.money.market_discount_percent, config.money.sell_multiplier));
     bundles.push_back(std::make_unique<CombatBundle>(config.combat));
 }
 
@@ -137,15 +138,10 @@ bool CommunityCenter::is_complete() const {
     return true;
 }
 
-std::string CommunityCenter::progress_text() const {
-    std::string text;
-    for (const auto& bundle: bundles) {
-        if (!text.empty()) {
-            text += "\n";
-        }
-        text += bundle->progress_text();
-    }
-    return text;
+std::vector<BundleDTO> CommunityCenter::to_dto() const {
+    std::vector<BundleDTO> dtos;
+    for (const auto& bundle: bundles) dtos.push_back(bundle->to_dto());
+    return dtos;
 }
 
 std::vector<std::vector<uint32_t>> CommunityCenter::progress() const {

@@ -100,7 +100,7 @@ private:
     bool can_milk(const Player& player) const;
     bool can_gift(const Player& player) const;
     bool is_in_community_center(const Player& player) const;
-    // set_number arranca en 1, en el orden de progress_text
+    // set_number arranca en 1, en el orden de CommunityCenter::to_dto
     bool cheat_complete_bundle(uint8_t set_number);
     bool cheat_complete_all_bundles();
     void deliver_bundle_rewards(const RewardContext& context);

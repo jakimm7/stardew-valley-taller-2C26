@@ -20,13 +20,15 @@ private:
 
     bool is_quantity_finished(const ItemRequirement& req) const;
 
+protected:
+    std::vector<BundleEntryDTO> entries() const override;
+
 public:
     explicit ItemBundle(std::vector<ItemRequirement> requirements);
 
     uint8_t accept_item(const Item& item) override;
     void force_complete() override;
     bool is_complete() const override;
-    std::string progress_text() const override;
     std::vector<uint32_t> progress() const override;
     void restore(const std::vector<uint32_t>& progress) override;
 };

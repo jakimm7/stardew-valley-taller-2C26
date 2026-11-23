@@ -22,6 +22,12 @@ private:
     bool conditions_met() const;
     std::optional<std::string> with_ready_notice(std::optional<std::string> notice) const;
 
+protected:
+    std::string name() const override;
+    std::string reward_text() const override;
+    std::string note() const override;
+    std::vector<BundleEntryDTO> entries() const override;
+
 public:
     explicit CombatBundle(const CombatBundleConfig& config);
 
@@ -32,7 +38,6 @@ public:
     void force_complete() override;
     bool is_complete() const override;
     void give_reward(RewardContext& context) override;
-    std::string progress_text() const override;
     std::vector<uint32_t> progress() const override;
     void restore(const std::vector<uint32_t>& progress) override;
 };

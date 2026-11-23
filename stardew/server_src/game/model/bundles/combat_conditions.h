@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "../../../../common_src/dtos.h"
 #include "../kill_info.h"
 
 class CombatCondition {
@@ -27,7 +28,7 @@ public:
     }
 
     bool is_complete() const { return completed; }
-    std::string progress_text() const;
+    BundleEntryDTO to_entry() const;
     void restore(bool done) { completed = done; }
 };
 

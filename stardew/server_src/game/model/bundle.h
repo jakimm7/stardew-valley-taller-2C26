@@ -6,6 +6,8 @@
 #include <string>
 #include <vector>
 
+#include "../../../common_src/dtos.h"
+
 #include "item.h"
 
 struct KillInfo;
@@ -17,6 +19,12 @@ constexpr uint32_t BUNDLE_PENDING = 0;
 constexpr uint32_t BUNDLE_COMPLETED = 1;
 
 class Bundle {
+protected:
+    virtual std::string name() const = 0;
+    virtual std::string reward_text() const = 0;
+    virtual std::string note() const;
+    virtual std::vector<BundleEntryDTO> entries() const = 0;
+
 public:
     virtual ~Bundle() = default;
 
@@ -32,9 +40,10 @@ public:
 
     virtual bool is_complete() const = 0;
     virtual void give_reward(RewardContext&) = 0;
-    virtual std::string progress_text() const = 0;
     virtual std::vector<uint32_t> progress() const = 0;
     virtual void restore(const std::vector<uint32_t>& progress) = 0;
+
+    BundleDTO to_dto() const;
 };
 
 #endif

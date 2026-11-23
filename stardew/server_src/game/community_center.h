@@ -37,7 +37,7 @@ public:
     bool force_complete(size_t index, RewardContext& context);
     bool force_complete_all(RewardContext& context);
     bool is_complete() const;
-    std::string progress_text() const;
+    std::vector<BundleDTO> to_dto() const;
     std::vector<std::vector<uint32_t>> progress() const;
     void restore(const std::vector<std::vector<uint32_t>>& progress);
 };
