@@ -225,6 +225,9 @@ void OutputHandler::set_server_impulse_handler() {
         if (response.action == CHAT_UPDATE) {
             game_state.add_chat_message(response.sender_name + ": " + response.message);
         }
+        if (response.action == HINT_UPDATE) {
+            game_state.set_interaction_hint(response.sub_action);
+        }
 
         set_server_impulse_gift_handler(response);
     };

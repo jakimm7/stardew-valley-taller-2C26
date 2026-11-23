@@ -214,6 +214,11 @@ constexpr int CHAT_BOTTOM_Y =
 constexpr int CHAT_LINE_GAP = 4;  // separacion entre el mensaje y el borrador
 constexpr int CHAT_MAX_WIDTH = WINDOW_WIDTH - 2 * POS_X_CHAT;  // ancho maximo antes de cortar
 
+constexpr int HINT_MARGIN_Y = 10;
+constexpr int HINT_BACKGROUND_PADDING = 6;
+constexpr SDL_Color HINT_TEXT_COLOR = {255, 255, 255, 255};
+constexpr SDL_Color HINT_BACKGROUND_COLOR = {0, 0, 0, 170};
+
 // Ventana de interacción con comerciantes
 constexpr int MERCHANT_DIALOG_X = 170;
 constexpr int MERCHANT_DIALOG_Y = 150;

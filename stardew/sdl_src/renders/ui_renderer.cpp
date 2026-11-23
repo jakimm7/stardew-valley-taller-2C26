@@ -2,15 +2,30 @@
 
 #include <algorithm>
 #include <array>
+#include <map>
 #include <optional>
 #include <string>
 
 #include <SDL2/SDL_ttf.h>
 
+#include "../../common_src/protocol_constants.h"
 #include "../sdl_constants.h"
 #include "../sdl_structs.h"
 
 using namespace SDL_Constants;
+
+namespace {
+const std::map<uint8_t, std::string> HINT_TEXTS = {
+        {Protocol_constants::HINT_TALK, "[Clic] Hablar"},
+        {Protocol_constants::HINT_OPEN_CHEST, "[Clic] Abrir cofre"},
+        {Protocol_constants::HINT_OPEN_GOLD_CHEST, "[E] Abrir cofre"},
+        {Protocol_constants::HINT_SLEEP, "[Q] Dormir"},
+        {Protocol_constants::HINT_MILK, "[Espacio] Ordeñar"},
+        {Protocol_constants::HINT_GIFT, "[Clic] Regalar el ítem seleccionado"},
+        {Protocol_constants::HINT_COMMUNITY_CENTER,
+         "[C] Ver sets   [F] Donar ítem   [G] Donar oro   [I] Empezar pelea   [R] Reclamar"},
+};
+}  // namespace
 
 UIRenderer::UIRenderer(int id, SDL2pp::Renderer& renderer, TextureManager& texture_manager,
                        GameState& game_state):
@@ -200,6 +215,26 @@ int UIRenderer::render_chat_box(const std::string& text, int bottom_y) const {
     return bg_rect.y;
 }
 
+void UIRenderer::render_interaction_hint() const {
+    auto text = HINT_TEXTS.find(game_state.get_interaction_hint());
+    if (text == HINT_TEXTS.end())
+        return;
+    SDL2pp::Texture text_texture(renderer,
+                                 chat_font.RenderUTF8_Blended(text->second, HINT_TEXT_COLOR));
+    const int width = text_texture.GetWidth();
+    const int height = text_texture.GetHeight();
+    const SDL2pp::Rect dst_rect((WINDOW_WIDTH - width) / 2,
+                                POS_Y_INVENTORY_BAR - HINT_MARGIN_Y - height, width, height);
+
+    renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
+    renderer.SetDrawColor(HINT_BACKGROUND_COLOR.r, HINT_BACKGROUND_COLOR.g, HINT_BACKGROUND_COLOR.b,
+                          HINT_BACKGROUND_COLOR.a);
+    renderer.FillRect(SDL2pp::Rect(
+            dst_rect.x - HINT_BACKGROUND_PADDING, dst_rect.y - HINT_BACKGROUND_PADDING,
+            width + 2 * HINT_BACKGROUND_PADDING, height + 2 * HINT_BACKGROUND_PADDING));
+    renderer.Copy(text_texture, SDL2pp::NullOpt, dst_rect);
+}
+
 void UIRenderer::render() {
     render_ui_bar();
     render_ui_clock();
@@ -207,4 +242,5 @@ void UIRenderer::render() {
     render_ui_health_bar();
     render_entity_gold();
     render_chat();
+    render_interaction_hint();
 }

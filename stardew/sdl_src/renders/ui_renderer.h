@@ -36,6 +36,8 @@ private:
     void render_chat() const;
     int render_chat_box(const std::string& text, int bottom_y) const;
 
+    void render_interaction_hint() const;
+
 public:
     UIRenderer(int id, SDL2pp::Renderer& renderer, TextureManager& texture_manager,
                GameState& game_state);

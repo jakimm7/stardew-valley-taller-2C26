@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "../../common_src/dtos.h"
+#include "../../common_src/protocol_constants.h"
 #include "../../sdl_src/sdl_constants.h"
 #include "../sdl_structs.h"
 
@@ -21,6 +22,7 @@ private:
     uint8_t current_zone = 0;
     bool waiting_for_day = false;
     bool center_completed = false;
+    uint8_t interaction_hint = Protocol_constants::HINT_NONE;
 
     std::vector<ChatMessage> chat_messages;
     std::optional<std::string> chat_draft;
@@ -64,6 +66,8 @@ public:
     void set_water_flag();
     void set_center_completed();
     bool is_center_completed();
+    void set_interaction_hint(uint8_t hint);
+    uint8_t get_interaction_hint();
     void set_menu_open_flag();
     void set_click_flag();
     void set_pickup_item_flag();

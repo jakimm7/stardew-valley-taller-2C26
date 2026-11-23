@@ -90,6 +90,16 @@ bool GameState::is_center_completed() {
     return center_completed;
 }
 
+void GameState::set_interaction_hint(uint8_t hint) {
+    std::lock_guard<std::mutex> lock(m);
+    interaction_hint = hint;
+}
+
+uint8_t GameState::get_interaction_hint() {
+    std::lock_guard<std::mutex> lock(m);
+    return interaction_hint;
+}
+
 void GameState::set_water_flag() {
     std::lock_guard<std::mutex> lock(m);
     sound_chart.player_water_flag = true;
