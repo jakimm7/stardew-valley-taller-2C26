@@ -4,15 +4,14 @@
 
 #include "sprite_loader.h"
 
-#include <algorithm>
-#include <utility>
-
 #include <QColor>
 #include <QDebug>
 #include <QImage>
 #include <QTransform>
+#include <algorithm>
+#include <utility>
 
-SpriteLoader::SpriteLoader(QString assets_dir) : assets_dir(std::move(assets_dir)) {}
+SpriteLoader::SpriteLoader(QString assets_dir): assets_dir(std::move(assets_dir)) {}
 
 const QPixmap& SpriteLoader::sheet(const std::string& relative_path) {
     const QString full_path = assets_dir + "/" + QString::fromStdString(relative_path);
@@ -54,7 +53,7 @@ QPixmap SpriteLoader::crop_at(const SpriteRef& sprite, int x, int y, const Rgb& 
     }
 
     QImage image = crop(piece, fallback).toImage();
-    for (const ColorSwap& swap : swaps) {
+    for (const ColorSwap& swap: swaps) {
         const QRgb from = qRgb(swap.from.r, swap.from.g, swap.from.b) & 0xFFFFFF;
         const QRgb to = qRgb(swap.to.r, swap.to.g, swap.to.b) & 0xFFFFFF;
         for (int iy = 0; iy < image.height(); iy++) {

@@ -3,6 +3,7 @@
 //
 
 #include "world_map.h"
+
 #include <stdexcept>
 
 void WorldMap::set_name(std::string new_name) {
@@ -31,7 +32,8 @@ void WorldMap::add_zone(Zone zone) {
 
 void WorldMap::remove_zone(const std::string& zone_id) {
     if (zone_id == start_zone) {
-        throw std::invalid_argument("No se puede eliminar la zona inicial (start_zone): " + zone_id);
+        throw std::invalid_argument("No se puede eliminar la zona inicial (start_zone): " +
+                                    zone_id);
     }
     const int idx = zone_index(zone_id);
     if (idx == -1) {
@@ -49,7 +51,7 @@ int WorldMap::zone_index(const std::string& zone_id) const {
     return -1;
 }
 
-const Zone *WorldMap::find_zone(const std::string &zone_id) const{
+const Zone* WorldMap::find_zone(const std::string& zone_id) const {
     const int idx = zone_index(zone_id);
     return (idx != -1) ? &zones[static_cast<size_t>(idx)] : nullptr;
 }

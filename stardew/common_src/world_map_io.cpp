@@ -25,7 +25,8 @@ constexpr int64_t MAX_COLLISION = 1;
 // Lee una grilla de cols*rows enteros en [0, max_val]. Es template porque hay grillas de
 // uint16_t (ground, objects) y de uint8_t (collision).
 template <typename T>
-std::vector<T> read_cells(const toml::table& tbl, std::string_view key, size_t total, int64_t max_val) {
+std::vector<T> read_cells(const toml::table& tbl, std::string_view key, size_t total,
+                          int64_t max_val) {
     const std::string field = "campo '" + std::string(key) + "'";
     const toml::array* arr = tbl[key].as_array();
     if (!arr) {
@@ -52,7 +53,7 @@ template <typename T>
 toml::array write_cells(const std::vector<T>& cells) {
     toml::array arr;
     arr.reserve(cells.size());
-    for (T val : cells) {
+    for (T val: cells) {
         arr.push_back(static_cast<int64_t>(val));
     }
     return arr;
@@ -86,7 +87,8 @@ Zone parse_zone(const toml::table& tbl, size_t index) {
         const std::string id = TomlRead::read_required_string(tbl, "id");
         ctx = "zona '" + id + "'";
 
-        const ZoneKind kind = ZoneKindNames::from_string(TomlRead::read_required_string(tbl, "kind"));
+        const ZoneKind kind =
+                ZoneKindNames::from_string(TomlRead::read_required_string(tbl, "kind"));
         const int cols = TomlRead::read_required_int(tbl, "cols", 1, MAX_COORD);
         const int rows = TomlRead::read_required_int(tbl, "rows", 1, MAX_COORD);
 
@@ -94,7 +96,8 @@ Zone parse_zone(const toml::table& tbl, size_t index) {
 
         const int default_level = (kind == ZoneKind::Mine) ? 1 : 0;
         zone.set_level(TomlRead::read_int(tbl, "level", default_level, 0, MAX_COORD));
-        zone.set_spawn(TomlRead::read_int(tbl, "spawn_x", 0, 0, MAX_COORD), TomlRead::read_int(tbl, "spawn_y", 0, 0, MAX_COORD));
+        zone.set_spawn(TomlRead::read_int(tbl, "spawn_x", 0, 0, MAX_COORD),
+                       TomlRead::read_int(tbl, "spawn_y", 0, 0, MAX_COORD));
         zone.set_music(TomlRead::read_string(tbl, "music", ""));
         zone.set_ambient(TomlRead::read_string(tbl, "ambient", ""));
         zone.set_darkness(TomlRead::read_int(tbl, "darkness", 0, 0, MAX_DARKNESS));
@@ -107,9 +110,11 @@ Zone parse_zone(const toml::table& tbl, size_t index) {
                        read_cells<uint16_t>(tbl, "objects", total, MAX_TILE_ID),
                        read_cells<uint8_t>(tbl, "collision", total, MAX_COLLISION));
 
-        TomlRead::for_each_table(tbl, "entities", "entidad",
-                       [&zone](const toml::table& t) { zone.place_entity(parse_entity(t)); });
-        TomlRead::for_each_table(tbl, "warps", "warp", [&zone](const toml::table& t) { zone.add_warp(parse_warp(t)); });
+        TomlRead::for_each_table(tbl, "entities", "entidad", [&zone](const toml::table& t) {
+            zone.place_entity(parse_entity(t));
+        });
+        TomlRead::for_each_table(tbl, "warps", "warp",
+                                 [&zone](const toml::table& t) { zone.add_warp(parse_warp(t)); });
 
         return zone;
     } catch (const std::exception& e) {
@@ -162,13 +167,13 @@ toml::table zone_to_table(const Zone& z) {
     tbl.insert("collision", write_cells(z.get_collision()));
 
     toml::array entities;
-    for (const auto& e : z.get_entities()) {
+    for (const auto& e: z.get_entities()) {
         entities.push_back(entity_to_table(e));
     }
     tbl.insert("entities", std::move(entities));
 
     toml::array warps;
-    for (const auto& w : z.get_warps()) {
+    for (const auto& w: z.get_warps()) {
         warps.push_back(warp_to_table(w));
     }
     tbl.insert("warps", std::move(warps));
@@ -186,17 +191,19 @@ void check_structure(const WorldMap& world) {
     if (!world.find_zone(world.get_start_zone())) {
         throw std::runtime_error("start_zone '" + world.get_start_zone() + "' no existe");
     }
-    for (const auto& z : world.get_zones()) {
-        for (const auto& w : z.get_warps()) {
-            const std::string where = "zona '" + z.get_id() + "', warp en (" + std::to_string(w.x) + ", " +
-                                      std::to_string(w.y) + ")";
+    for (const auto& z: world.get_zones()) {
+        for (const auto& w: z.get_warps()) {
+            const std::string where = "zona '" + z.get_id() + "', warp en (" + std::to_string(w.x) +
+                                      ", " + std::to_string(w.y) + ")";
             const Zone* target = world.find_zone(w.to_zone);
             if (!target) {
-                throw std::runtime_error(where + ": apunta a la zona inexistente '" + w.to_zone + "'");
+                throw std::runtime_error(where + ": apunta a la zona inexistente '" + w.to_zone +
+                                         "'");
             }
             if (!target->in_bounds(w.to_x, w.to_y)) {
                 throw std::runtime_error(where + ": el destino (" + std::to_string(w.to_x) + ", " +
-                                         std::to_string(w.to_y) + ") esta fuera de '" + w.to_zone + "'");
+                                         std::to_string(w.to_y) + ") esta fuera de '" + w.to_zone +
+                                         "'");
             }
         }
     }
@@ -205,8 +212,9 @@ void check_structure(const WorldMap& world) {
 WorldMap world_from_table(const toml::table& data) {
     const int version = TomlRead::read_required_int(data, "version", 1, MAX_COORD);
     if (version != MAP_FORMAT_VERSION) {
-        throw std::runtime_error("version de formato de mapa no soportada: " + std::to_string(version) +
-                                 " (se esperaba " + std::to_string(MAP_FORMAT_VERSION) + ")");
+        throw std::runtime_error(
+                "version de formato de mapa no soportada: " + std::to_string(version) +
+                " (se esperaba " + std::to_string(MAP_FORMAT_VERSION) + ")");
     }
 
     WorldMap world;
@@ -261,7 +269,8 @@ WorldMap WorldMapIO::load(const std::string& filepath) {
     try {
         return world_from_table(toml::parse_file(filepath));
     } catch (const toml::parse_error& e) {
-        throw std::runtime_error("error de sintaxis TOML en '" + filepath + "': " + std::string(e.description()));
+        throw std::runtime_error("error de sintaxis TOML en '" + filepath +
+                                 "': " + std::string(e.description()));
     }
 }
 
@@ -269,7 +278,8 @@ WorldMap WorldMapIO::load_from_string(const std::string& text) {
     try {
         return world_from_table(toml::parse(text));
     } catch (const toml::parse_error& e) {
-        throw std::runtime_error("error de sintaxis TOML en el mapa recibido: " + std::string(e.description()));
+        throw std::runtime_error("error de sintaxis TOML en el mapa recibido: " +
+                                 std::string(e.description()));
     }
 }
 
@@ -284,11 +294,10 @@ void WorldMapIO::save(const std::string& filepath, const WorldMap& world) {
     root.insert("start_zone", world.get_start_zone());
 
     toml::array zones;
-    for (const auto& z : world.get_zones()) {
+    for (const auto& z: world.get_zones()) {
         zones.push_back(zone_to_table(z));
     }
     root.insert("zones", std::move(zones));
 
     write_atomically(filepath, root);
 }
-

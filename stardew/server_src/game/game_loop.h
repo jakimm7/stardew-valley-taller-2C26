@@ -3,11 +3,11 @@
 
 #include <map>
 
-#include "../game_session/player_operation.h"
 #include "../../common_src/queue.h"
 #include "../../common_src/thread.h"
 #include "../config/game_config.h"
 #include "../game_session/clients_manager.h"
+#include "../game_session/player_operation.h"
 
 #include "chat_router.h"
 #include "game_saver.h"

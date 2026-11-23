@@ -20,9 +20,8 @@ std::string GiftExchange::describe(const Item& item) {
     return text;
 }
 
-GiftDelivery GiftExchange::reply(uint16_t player_id, uint8_t sub_action, bool ok,
-                                 uint16_t other_id, const Player& player,
-                                 const std::string& message) {
+GiftDelivery GiftExchange::reply(uint16_t player_id, uint8_t sub_action, bool ok, uint16_t other_id,
+                                 const Player& player, const std::string& message) {
     ServerResponseDTO dto{};
     dto.domain = INTERACT;
     dto.action = PLAYER;
@@ -65,8 +64,7 @@ std::vector<GiftDelivery> GiftExchange::handle(uint16_t actor_id, const Operatio
 }
 
 std::vector<GiftDelivery> GiftExchange::offer(uint16_t giver_id, uint16_t receiver_id,
-                                              uint16_t slot,
-                                              std::map<uint16_t, Player>& players) {
+                                              uint16_t slot, std::map<uint16_t, Player>& players) {
     Player& giver = players.at(giver_id);
     auto fail = [&](const std::string& message) {
         return std::vector<GiftDelivery>{
@@ -117,8 +115,8 @@ std::vector<GiftDelivery> GiftExchange::offer(uint16_t giver_id, uint16_t receiv
             GiftDelivery{receiver_id, offered}};
 }
 
-std::vector<GiftDelivery> GiftExchange::answer(uint16_t receiver_id, uint16_t giver_id,
-                                               bool accept, std::map<uint16_t, Player>& players) {
+std::vector<GiftDelivery> GiftExchange::answer(uint16_t receiver_id, uint16_t giver_id, bool accept,
+                                               std::map<uint16_t, Player>& players) {
     Player& receiver = players.at(receiver_id);
     const uint8_t sub_action = accept ? GIFT_ACCEPT : GIFT_REJECT;
     auto gift = std::find_if(pending.begin(), pending.end(), [&](const PendingGift& g) {
@@ -187,8 +185,7 @@ std::vector<GiftDelivery> GiftExchange::update(int ticks,
         if (giver != players.end() && receiver != players.end()) {
             deliveries.push_back(result(it->giver_id, GIFT_EXPIRED, false, giver->second,
                                         receiver->second.get_name(),
-                                        receiver->second.get_name() +
-                                                " no respondio a tu regalo"));
+                                        receiver->second.get_name() + " no respondio a tu regalo"));
             deliveries.push_back(result(it->receiver_id, GIFT_EXPIRED, false, receiver->second,
                                         giver->second.get_name(),
                                         "Vencio el regalo de " + giver->second.get_name()));
@@ -220,7 +217,8 @@ std::vector<GiftDelivery> GiftExchange::cancel_for(uint16_t player_id,
 
 bool GiftExchange::can_reach(const Player& giver, const Player& receiver) const {
     // Cerca: misma zona y los centros a `range` px o menos en cada eje
-    const int dx = std::abs((giver.get_x() + PLAYER_WIDTH / 2) - (receiver.get_x() + PLAYER_WIDTH / 2));
+    const int dx =
+            std::abs((giver.get_x() + PLAYER_WIDTH / 2) - (receiver.get_x() + PLAYER_WIDTH / 2));
     const int dy = std::abs(giver.get_y() - receiver.get_y());
     return giver.get_zone() == receiver.get_zone() && dx <= config.range && dy <= config.range;
 }

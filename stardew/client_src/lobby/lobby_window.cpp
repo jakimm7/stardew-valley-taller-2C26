@@ -16,12 +16,13 @@
 #include <string>
 #include <vector>
 
-#include "skin_render.h"
 #include "lobby_theme.h"
 #include "menu_background.h"
+#include "skin_render.h"
 
 
-lobby_window::lobby_window(lobby_backend& backend, QWidget* parent): QMainWindow(parent), backend(backend) {
+lobby_window::lobby_window(lobby_backend& backend, QWidget* parent):
+        QMainWindow(parent), backend(backend) {
     auto* background = new MenuBackground(this);
     setCentralWidget(background);
     setFixedSize(WINDOW_WIDTH, WINDOW_HEIGHT);
@@ -93,11 +94,10 @@ void lobby_window::setupConnectPage() {
             showPage(PAGE_MAIN_MENU);
         } catch (const std::exception& error) {
             QMessageBox::warning(
-                this, "No se pudo conectar",
-                QString("No se pudo conectar a %1:%2\n%3")
-                    .arg(QString::fromStdString(ip),
-                         QString::fromStdString(port),
-                         QString::fromUtf8(error.what())));
+                    this, "No se pudo conectar",
+                    QString("No se pudo conectar a %1:%2\n%3")
+                            .arg(QString::fromStdString(ip), QString::fromStdString(port),
+                                 QString::fromUtf8(error.what())));
         }
     });
     stacked_widget->addWidget(page);
@@ -111,7 +111,7 @@ void lobby_window::setupMainMenuPage() {
     auto* btn_join_code = woodButton("unirse");
     auto* btn_exit = woodButton("salir");
 
-    for (QPushButton* btn : {btn_new_game, btn_load_game, btn_join_code, btn_exit}) {
+    for (QPushButton* btn: {btn_new_game, btn_load_game, btn_join_code, btn_exit}) {
         btn->setFixedSize(MAIN_BUTTON_WIDTH, MAIN_BUTTON_HEIGHT);
         bar_layout->addWidget(btn);
     }
@@ -191,9 +191,8 @@ void lobby_window::setupCreateRoomPage() {
     columns->addLayout(right, 3);
     layout->addLayout(columns);
 
-    connect(btn_back, &QPushButton::clicked, this, [this]() {
-        showPage(is_joining_by_code ? PAGE_JOIN_BY_CODE : PAGE_MAIN_MENU);
-    });
+    connect(btn_back, &QPushButton::clicked, this,
+            [this]() { showPage(is_joining_by_code ? PAGE_JOIN_BY_CODE : PAGE_MAIN_MENU); });
     connect(btn_confirm_setup, &QPushButton::clicked, this, [this]() {
         const auto selected_skin = customizer->buildSelectedSkin();
 
@@ -237,9 +236,7 @@ void lobby_window::setupJoinByCodePage() {
     layout->addSpacing(8);
     layout->addLayout(buttons);
 
-    connect(btn_back, &QPushButton::clicked, this, [this]() {
-        showPage(PAGE_MAIN_MENU);
-    });
+    connect(btn_back, &QPushButton::clicked, this, [this]() { showPage(PAGE_MAIN_MENU); });
 
     connect(btn_join, &QPushButton::clicked, this, [this]() {
         if (input_join_code->text().trimmed().toStdString().empty()) {
@@ -279,15 +276,14 @@ void lobby_window::setupLoadGamePage() {
     layout->addWidget(table_rooms);
     layout->addLayout(buttons);
 
-    connect(btn_back, &QPushButton::clicked, this, [this]() {
-        showPage(PAGE_MAIN_MENU);
-    });
+    connect(btn_back, &QPushButton::clicked, this, [this]() { showPage(PAGE_MAIN_MENU); });
 
     connect(btn_load, &QPushButton::clicked, this, [this]() {
         const int row = table_rooms->currentRow();
-        if (row < 0) return;
+        if (row < 0)
+            return;
         const auto game_id =
-            static_cast<uint16_t>(table_rooms->item(row, 0)->data(Qt::UserRole).toUInt());
+                static_cast<uint16_t>(table_rooms->item(row, 0)->data(Qt::UserRole).toUInt());
         runGuarded([this, game_id]() { enterGame(backend.loadRoom(game_id)); });
     });
     stacked_widget->addWidget(page);
@@ -306,7 +302,7 @@ void lobby_window::openRoomSetup(bool joining_by_code) {
 
 void lobby_window::refreshMapList() {
     combo_maps->clear();
-    for (const MapInfoDTO& map : backend.getMapList()) {
+    for (const MapInfoDTO& map: backend.getMapList()) {
         combo_maps->addItem(QString::fromStdString(map.name), (map.map_id));
     }
 }
@@ -315,7 +311,7 @@ void lobby_window::refreshRoomTable() {
     const std::vector<GameInfoDTO> games = backend.getRoomList(playername());
     table_rooms->setRowCount(0);
 
-    for (const auto& game : games) {
+    for (const auto& game: games) {
         const int row = table_rooms->rowCount();
         table_rooms->insertRow(row);
 
@@ -358,8 +354,10 @@ void lobby_window::showPage(PageIndex page) {
     stacked_widget->setCurrentIndex(page);
     const bool main_menu = page == PAGE_MAIN_MENU;
     int panel_width = PANEL_WIDTH;
-    if (page == PAGE_CREATE_ROOM) panel_width = PANEL_CREATE_WIDTH;
-    if (page == PAGE_LOAD_GAME) panel_width = PANEL_LOAD_WIDTH;
+    if (page == PAGE_CREATE_ROOM)
+        panel_width = PANEL_CREATE_WIDTH;
+    if (page == PAGE_LOAD_GAME)
+        panel_width = PANEL_LOAD_WIDTH;
     panel->setFixedWidth(panel_width);
     panel->setVisible(!main_menu);
     title_board->setVisible(main_menu);

@@ -25,9 +25,7 @@ bool MoneyBundle::accept_gold(Player& player) {
     return completed;
 }
 
-void MoneyBundle::force_complete() {
-    completed = true;
-}
+void MoneyBundle::force_complete() { completed = true; }
 
 bool MoneyBundle::is_complete() const { return completed; }
 

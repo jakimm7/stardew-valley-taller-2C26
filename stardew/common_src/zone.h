@@ -4,10 +4,10 @@
 
 #ifndef STARDEW_VALLEY_ZONE_H
 #define STARDEW_VALLEY_ZONE_H
+#include <cstddef>
 #include <string>
 #include <utility>
 #include <vector>
-#include <cstddef>
 
 #include "map_types.h"
 
@@ -15,7 +15,7 @@ class Zone {
 public:
     Zone(std::string id, ZoneKind kind, int cols, int rows, uint16_t ground_fill);
 
-    //Metadatos
+    // Metadatos
     const std::string& get_id() const { return id; }
     ZoneKind get_kind() const { return kind; }
     int get_level() const { return level; }
@@ -44,34 +44,27 @@ public:
         door_y = y;
     }
 
-    //Dimensiones
+    // Dimensiones
     int get_cols() const { return cols; }
     int get_rows() const { return rows; }
     void resize(int new_cols, int new_rows, uint16_t ground_fill);
 
-    bool in_bounds(int x, int y) const {
-        return x >= 0 && x < cols && y >= 0 && y < rows;
-    }
+    bool in_bounds(int x, int y) const { return x >= 0 && x < cols && y >= 0 && y < rows; }
 
-    bool is_walkable(int x, int y) const {
-        return in_bounds(x, y) && collision[index(x, y)] == 0;
-    }
+    bool is_walkable(int x, int y) const { return in_bounds(x, y) && collision[index(x, y)] == 0; }
 
     // Precondicion: in_bounds(x, y).
-    uint16_t ground_at(int x, int y) const {
-        return ground[index(x, y)];
-    }
+    uint16_t ground_at(int x, int y) const { return ground[index(x, y)]; }
 
-    uint16_t object_at(int x, int y) const {
-        return objects[index(x, y)];
-    }
+    uint16_t object_at(int x, int y) const { return objects[index(x, y)]; }
 
     // Edición
     void set_ground(int x, int y, uint16_t tile_id);
     void set_object(int x, int y, uint16_t tile_id);
     void clear_cell(int x, int y);
 
-    void set_cells(std::vector<uint16_t> new_ground, std::vector<uint16_t> new_objects, std::vector<uint8_t> new_collision);
+    void set_cells(std::vector<uint16_t> new_ground, std::vector<uint16_t> new_objects,
+                   std::vector<uint8_t> new_collision);
     void set_collision(std::vector<uint8_t> new_collision);
 
     // Spawn
@@ -118,10 +111,8 @@ private:
 
     void check_size(size_t size, const char* what) const;  // tira si size != cols * rows
 
-    size_t index(int x, int y) const {
-        return static_cast<size_t>(y * cols + x);
-    }
+    size_t index(int x, int y) const { return static_cast<size_t>(y * cols + x); }
 };
 
 
-#endif //STARDEW_VALLEY_ZONE_H
+#endif  // STARDEW_VALLEY_ZONE_H

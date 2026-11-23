@@ -18,7 +18,7 @@
 // Lo que paso con los animales al empezar un dia.
 struct AnimalsDayResult {
     std::vector<std::pair<uint16_t, uint16_t>> eggs;  // donde puso un huevo cada gallina (px)
-    uint16_t cows_ready = 0;                           // vacas que quedaron listas hoy
+    uint16_t cows_ready = 0;                          // vacas que quedaron listas hoy
 };
 
 // Todos los animales de la granja. Compartidos por todos los jugadores de la partida.

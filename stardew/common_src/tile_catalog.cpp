@@ -18,8 +18,10 @@ constexpr int MAX_PIXELS = 100000;
 constexpr int MAX_FOOTPRINT = 1000;
 
 TileLayer parse_layer(const std::string& str) {
-    if (str == "ground") return TileLayer::Ground;
-    if (str == "objects") return TileLayer::Objects;
+    if (str == "ground")
+        return TileLayer::Ground;
+    if (str == "objects")
+        return TileLayer::Objects;
     throw std::runtime_error("layer invalido '" + str + "' (debe ser 'ground' u 'objects')");
 }
 
@@ -30,7 +32,7 @@ std::vector<ZoneKind> parse_zones(const toml::table& tbl) {
     }
     std::vector<ZoneKind> result;
     result.reserve(arr->size());
-    for (const auto& elem : *arr) {
+    for (const auto& elem: *arr) {
         const auto str = elem.value<std::string>();
         if (!elem.is_string() || !str) {
             throw std::runtime_error("'zones' solo puede contener textos");
@@ -114,7 +116,8 @@ TileDef parse_tile(const toml::table& tbl) {
 
 std::optional<SolidArea> parse_solid_area(const toml::table& tbl, int foot_w, int foot_h) {
     const toml::table* area = tbl["solid_area"].as_table();
-    if (!area) return std::nullopt;
+    if (!area)
+        return std::nullopt;
     SolidArea a;
     a.x = TomlRead::read_required_int(*area, "x", 0, foot_w - 1);
     a.y = TomlRead::read_required_int(*area, "y", 0, foot_h - 1);
@@ -163,20 +166,22 @@ TileCatalog TileCatalog::load(const std::string& path) {
         if (!data["tiles"].as_array() || data["tiles"].as_array()->empty()) {
             throw std::runtime_error("no contiene [[tiles]]");
         }
-        TomlRead::for_each_table(data, "tiles", "tile",
-                                 [&catalog](const toml::table& t) { catalog.add_tile(parse_tile(t)); });
-        TomlRead::for_each_table(data, "entities", "entidad",
-                                 [&catalog](const toml::table& t) { catalog.add_entity(parse_entity(t)); });
+        TomlRead::for_each_table(data, "tiles", "tile", [&catalog](const toml::table& t) {
+            catalog.add_tile(parse_tile(t));
+        });
+        TomlRead::for_each_table(data, "entities", "entidad", [&catalog](const toml::table& t) {
+            catalog.add_entity(parse_entity(t));
+        });
 
         const toml::table* ground = data["default_ground"].as_table();
         if (!ground) {
             throw std::runtime_error("falta la seccion [default_ground]");
         }
-        for (ZoneKind kind : {ZoneKind::Farm, ZoneKind::Town, ZoneKind::Mine, ZoneKind::Interior}) {
+        for (ZoneKind kind: {ZoneKind::Farm, ZoneKind::Town, ZoneKind::Mine, ZoneKind::Interior}) {
             const std::string key = ZoneKindNames::to_string(kind);
             try {
-                catalog.set_default_ground(
-                        kind, static_cast<uint16_t>(TomlRead::read_required_int(*ground, key, 1, MAX_TILE_ID)));
+                catalog.set_default_ground(kind, static_cast<uint16_t>(TomlRead::read_required_int(
+                                                         *ground, key, 1, MAX_TILE_ID)));
             } catch (const std::exception& e) {
                 throw std::runtime_error("[default_ground]." + key + ": " + e.what());
             }
@@ -213,7 +218,8 @@ void TileCatalog::set_default_ground(ZoneKind kind, uint16_t tile_id) {
         throw std::runtime_error(which + " no es de capa 'ground'");
     }
     if (!tile->allowed_in(kind)) {
-        throw std::runtime_error(which + " no esta permitido en zonas '" + ZoneKindNames::to_string(kind) + "'");
+        throw std::runtime_error(which + " no esta permitido en zonas '" +
+                                 ZoneKindNames::to_string(kind) + "'");
     }
     default_ground[static_cast<size_t>(kind)] = tile_id;
 }
@@ -229,7 +235,8 @@ const EntityDef* TileCatalog::find_entity(const std::string& type) const {
 }
 
 bool TileCatalog::is_walkable(uint16_t id) const {
-    if (id == EMPTY_TILE) return true;
+    if (id == EMPTY_TILE)
+        return true;
     const TileDef* tile = find_tile(id);
     return tile ? tile->walkable : false;
 }

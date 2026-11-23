@@ -20,7 +20,8 @@ class PlayerSprite {
 private:
     SDL2pp::Renderer& renderer;
     TextureManager& texture_manager;
-    std::unique_ptr<SDL2pp::Surface> shirts;  // la hoja de remeras, para leer el color de las mangas
+    std::unique_ptr<SDL2pp::Surface>
+            shirts;  // la hoja de remeras, para leer el color de las mangas
     std::unordered_map<uint16_t, std::vector<ColorSwap>> sleeve_swaps;  // por remera, ya calculados
 
     const std::vector<ColorSwap>& sleeves_for(uint16_t shirt);
@@ -33,8 +34,7 @@ public:
     // `walk_column`: cuadro de la animacion de caminar (0 = quieto).
     void draw(const std::vector<SkinLayerDTO>& skin, const std::string& direction,
               const SDL2pp::Rect& dst, SDL_Color tint, int walk_column = 0);
-
 };
 
 
-#endif //STARDEW_VALLEY_PLAYER_SPRITE_H
+#endif  // STARDEW_VALLEY_PLAYER_SPRITE_H

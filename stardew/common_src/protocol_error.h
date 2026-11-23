@@ -8,7 +8,7 @@
 class ProtocolError: public std::runtime_error {
 public:
     explicit ProtocolError(const std::string& message):
-        std::runtime_error("Protocol Error: " + message) {}
+            std::runtime_error("Protocol Error: " + message) {}
 
     static ProtocolError unknown_domain(uint8_t domain) {
         return ProtocolError("dominio desconocido " + std::to_string(domain));

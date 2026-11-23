@@ -20,9 +20,9 @@
 #include "model/trap.h"
 
 #include "level_spawner.h"
+#include "player.h"
 #include "rock_spawner.h"
 #include "trap_spawner.h"
-#include "player.h"
 #include "zone_layout.h"
 
 class Mine {
@@ -57,16 +57,14 @@ private:
     void revive_fallen(int ticks, const std::map<uint16_t, Player>& players);
     void count_skull_room_time(int ticks, const std::map<uint16_t, Player>& players);
     bool has_skull(uint8_t zone) const;
-    bool has_hurt_player_near(const Enemy& enemy,
-                              const std::map<uint16_t, Player>& players) const;
+    bool has_hurt_player_near(const Enemy& enemy, const std::map<uint16_t, Player>& players) const;
     void shoot_flames(const std::map<uint16_t, Player>& players, std::mt19937& rng);
     void move_flames(int ticks, std::map<uint16_t, Player>& players);
     void update_traps(int ticks, std::map<uint16_t, Player>& players);
     bool hits_wall(const Flame& flame) const;
     const Player* closest_player(const Enemy& enemy, const std::map<uint16_t, Player>& players,
                                  float range) const;
-    const Player* chase_target(const Enemy& enemy,
-                               const std::map<uint16_t, Player>& players) const;
+    const Player* chase_target(const Enemy& enemy, const std::map<uint16_t, Player>& players) const;
 
 public:
     Mine(const GameConfig& config, const WorldMap& map, const ZoneLayout& zones);
@@ -77,7 +75,8 @@ public:
     void update(int ticks, std::map<uint16_t, Player>& players, std::mt19937& rng);
     std::vector<PendingDrop> attack(Player& player, std::mt19937& rng, ServerResponseDTO& response,
                                     std::vector<KillInfo>& kills);
-    std::vector<PendingDrop> mine_rock(Player& player, std::mt19937& rng, ServerResponseDTO& response);
+    std::vector<PendingDrop> mine_rock(Player& player, std::mt19937& rng,
+                                       ServerResponseDTO& response);
 
     std::vector<EntityDTO> to_entity_dtos(uint8_t zone) const;
     ServerResponseDTO build_enemy_update(uint8_t zone);

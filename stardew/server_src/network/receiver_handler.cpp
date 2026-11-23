@@ -10,11 +10,7 @@
 using namespace Protocol_constants;
 
 ReceiverHandler::ReceiverHandler(GamesManager& games, Queue<ServerResponseDTO>& outgoing):
-        games(games),
-        outgoing(outgoing),
-        lobby(games, outgoing),
-        session(nullptr),
-        player_id(0) {
+        games(games), outgoing(outgoing), lobby(games, outgoing), session(nullptr), player_id(0) {
     settings_actions[MULTIPLAYER] = [this](const OperationDTO&) { enable_multiplayer(); };
 
     settings_actions[EXIT_GAME] = [this](const OperationDTO&) {

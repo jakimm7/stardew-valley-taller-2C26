@@ -1,13 +1,14 @@
 #ifndef __ENEMY_H__
 #define __ENEMY_H__
 
-#include "../../../common_src/dtos.h"
 #include <cstdint>
 #include <functional>
 #include <optional>
 #include <random>
 
+#include "../../../common_src/dtos.h"
 #include "../../config/enemies_config.h"
+
 #include "flame.h"
 #include "item.h"
 
@@ -17,10 +18,10 @@ private:
     uint16_t group_id;
     uint8_t kind;  // MONSTER_*: que monstruo es
     uint8_t zone;
-    float x, y; // posicion exacta
-    uint16_t spawn_x, spawn_y; // spawn
-    float target_x, target_y; // objetivo al que moverse
-    int wait_ticks; // cuanto le falta para moverse;
+    float x, y;                 // posicion exacta
+    uint16_t spawn_x, spawn_y;  // spawn
+    float target_x, target_y;   // objetivo al que moverse
+    int wait_ticks;             // cuanto le falta para moverse;
     uint8_t direction;
     uint16_t hp;
     uint16_t max_hp;
@@ -37,8 +38,7 @@ protected:
     virtual void on_death();
 
 public:
-    Enemy(uint16_t id, uint8_t kind, uint8_t zone, uint16_t x, uint16_t y,
-          const EnemyStats& stats);
+    Enemy(uint16_t id, uint8_t kind, uint8_t zone, uint16_t x, uint16_t y, const EnemyStats& stats);
     virtual ~Enemy() = default;
 
     EntityDTO to_entity_dto() const;

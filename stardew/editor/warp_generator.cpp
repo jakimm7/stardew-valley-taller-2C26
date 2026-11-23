@@ -6,25 +6,29 @@
 
 #include <stdexcept>
 
-WarpGenerator::WarpGenerator(WorldMap& world, const TileCatalog& catalog) : world(world), catalog(catalog) {}
+WarpGenerator::WarpGenerator(WorldMap& world, const TileCatalog& catalog):
+        world(world), catalog(catalog) {}
 
 Zone& WarpGenerator::zone(const std::string& id) {
     Zone* z = world.find_zone(id);
-    if (!z) throw std::logic_error("WarpGenerator: falta la zona '" + id + "'");
+    if (!z)
+        throw std::logic_error("WarpGenerator: falta la zona '" + id + "'");
     return *z;
 }
 
 Zone& WarpGenerator::mine(int level) {
     for (size_t i = 0; i < world.zone_count(); ++i) {
         Zone& z = world.get_zone(i);
-        if (z.get_kind() == ZoneKind::Mine && z.get_level() == level) return z;
+        if (z.get_kind() == ZoneKind::Mine && z.get_level() == level)
+            return z;
     }
     throw std::logic_error("WarpGenerator: falta la mina " + std::to_string(level));
 }
 
 const EntityPlacement& WarpGenerator::entity(const Zone& zone, const std::string& type) {
-    for (const EntityPlacement& e : zone.get_entities()) {
-        if (e.type == type) return e;
+    for (const EntityPlacement& e: zone.get_entities()) {
+        if (e.type == type)
+            return e;
     }
     throw std::logic_error("WarpGenerator: falta '" + type + "' en '" + zone.get_id() + "'");
 }
@@ -39,18 +43,19 @@ int WarpGenerator::door_w(const EntityPlacement& e) const {
     return def ? def->door_w : 1;
 }
 
-std::pair<int, int> WarpGenerator::arrival(const Zone& zone, const EntityPlacement& e) const{
+std::pair<int, int> WarpGenerator::arrival(const Zone& zone, const EntityPlacement& e) const {
     const std::pair<int, int> below{door_x(e), e.y + e.h};
     const std::pair<int, int> candidates[] = {
             below, {door_x(e), e.y - 1}, {e.x - 1, door_y(e)}, {e.x + e.w, door_y(e)}};
-    for (const auto& [x, y] : candidates) {
-        if (zone.is_walkable(x, y)) return {x, y};
+    for (const auto& [x, y]: candidates) {
+        if (zone.is_walkable(x, y))
+            return {x, y};
     }
     return below;
 }
 
-void WarpGenerator::link_portals(Zone& a, const std::string& type_a,
-                                 Zone& b, const std::string& type_b) {
+void WarpGenerator::link_portals(Zone& a, const std::string& type_a, Zone& b,
+                                 const std::string& type_b) {
     const EntityPlacement& pa = entity(a, type_a);
     const EntityPlacement& pb = entity(b, type_b);
     const auto [ax, ay] = arrival(a, pa);

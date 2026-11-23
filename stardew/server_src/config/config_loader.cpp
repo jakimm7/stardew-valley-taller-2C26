@@ -497,7 +497,8 @@ CommunityCenterConfig ConfigLoader::load_community_center() const {
     cfg.combat.stats_bonus_percent = require<uint8_t>(combat, "stats_bonus_percent");
     cfg.combat.skull_room_ticks = require<int>(combat, "skull_room_ticks");
     if (cfg.combat.skull_room_ticks <= 0)
-        throw std::runtime_error("config: community_center.combat.skull_room_ticks debe ser positivo");
+        throw std::runtime_error(
+                "config: community_center.combat.skull_room_ticks debe ser positivo");
 
     auto money = section["money"];
     cfg.money.gold = require<uint16_t>(money, "gold");
@@ -506,7 +507,8 @@ CommunityCenterConfig ConfigLoader::load_community_center() const {
     if (cfg.money.gold == 0)
         throw std::runtime_error("config: community_center.money.gold debe ser mayor a 0");
     if (cfg.money.sell_multiplier == 0)
-        throw std::runtime_error("config: community_center.money.sell_multiplier debe ser mayor a 0");
+        throw std::runtime_error(
+                "config: community_center.money.sell_multiplier debe ser mayor a 0");
     if (cfg.money.market_discount_percent > 100)
         throw std::runtime_error(
                 "config: community_center.money.market_discount_percent debe ser <= 100");
@@ -526,10 +528,10 @@ TrapStats load_trap_stats(const toml::node_view<const toml::node>& section, cons
 
 TrapsConfig ConfigLoader::load_traps() const {
     auto section = data["traps"];
-    TrapsConfig cfg{.spikes = load_trap_stats(section, "spikes"),
-                    .flamethrower = load_trap_stats(section, "flamethrower"),
-                    .flamethrower_range_tiles =
-                            require<uint16_t>(section["flamethrower"], "range_tiles")};
+    TrapsConfig cfg{
+            .spikes = load_trap_stats(section, "spikes"),
+            .flamethrower = load_trap_stats(section, "flamethrower"),
+            .flamethrower_range_tiles = require<uint16_t>(section["flamethrower"], "range_tiles")};
     if (cfg.flamethrower_range_tiles == 0)
         throw std::runtime_error("config: traps.flamethrower.range_tiles debe ser mayor a 0");
     return cfg;

@@ -69,14 +69,14 @@ TEST_F(ProtocolTest, OfertaDeRegaloLlegaConQuienYQueItem) {
 }
 
 TEST_F(ProtocolTest, ResultadoDelRegaloLlegaAlOtroJugador) {
-    ServerResponseDTO got = server_to_client(
-            ServerResponseDTO{.domain = SERVER_IMPULSE,
-                              .action = GIFT_RESULT,
-                              .status = STATUS_ERROR,
-                              .sub_action = GIFT_REJECT,
-                              .sender_name = "beto",
-                              .message = "beto rechazo tu regalo",
-                              .items = std::vector<InventorySlotDTO>(9)});
+    ServerResponseDTO got =
+            server_to_client(ServerResponseDTO{.domain = SERVER_IMPULSE,
+                                               .action = GIFT_RESULT,
+                                               .status = STATUS_ERROR,
+                                               .sub_action = GIFT_REJECT,
+                                               .sender_name = "beto",
+                                               .message = "beto rechazo tu regalo",
+                                               .items = std::vector<InventorySlotDTO>(9)});
     EXPECT_EQ(got.action, GIFT_RESULT);
     EXPECT_EQ(got.status, STATUS_ERROR);
     EXPECT_EQ(got.sub_action, GIFT_REJECT);

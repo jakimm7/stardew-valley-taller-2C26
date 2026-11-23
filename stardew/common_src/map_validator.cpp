@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-MapValidator::MapValidator(const WorldMap& world) : world(world) {}
+MapValidator::MapValidator(const WorldMap& world): world(world) {}
 
 std::vector<std::string> MapValidator::validate_rules() {
     errors.clear();
@@ -24,7 +24,7 @@ std::vector<std::string> MapValidator::validate_rules() {
 
 std::vector<std::string> MapValidator::validate_with_catalog(const TileCatalog& catalog) {
     validate_rules();
-    for (const Zone& zone : world.get_zones()) {
+    for (const Zone& zone: world.get_zones()) {
         check_catalog_ids(zone, catalog);
     }
     check_walkable_points();
@@ -33,11 +33,13 @@ std::vector<std::string> MapValidator::validate_with_catalog(const TileCatalog& 
 
 int MapValidator::count_by_type(const Zone& zone, const std::string& type) {
     const auto& ents = zone.get_entities();
-    return static_cast<int>(std::count_if(
-            ents.begin(), ents.end(), [&type](const EntityPlacement& e) { return e.type == type; }));
+    return static_cast<int>(
+            std::count_if(ents.begin(), ents.end(),
+                          [&type](const EntityPlacement& e) { return e.type == type; }));
 }
 
-void MapValidator::check_exactly_one(const Zone& zone, const std::string& type, const std::string& what) {
+void MapValidator::check_exactly_one(const Zone& zone, const std::string& type,
+                                     const std::string& what) {
     const int n = count_by_type(zone, type);
     if (n == 0) {
         errors.push_back("zona '" + zone.get_id() + "': falta " + what + " ('" + type + "')");
@@ -53,9 +55,9 @@ void MapValidator::check_required_zones() {
         errors.push_back("Falta la zona '" + start_id + "'");
     }
 
-    constexpr std::array<const char*, 4> required = {
-            TOWN_ZONE_ID, HOME_ZONE_ID, MARKET_ZONE_ID, COMMUNITY_CENTER_ZONE_ID};
-    for (const char* id : required) {
+    constexpr std::array<const char*, 4> required = {TOWN_ZONE_ID, HOME_ZONE_ID, MARKET_ZONE_ID,
+                                                     COMMUNITY_CENTER_ZONE_ID};
+    for (const char* id: required) {
         if (start_id != id && !world.find_zone(id)) {
             errors.push_back("Falta la zona '" + std::string(id) + "'");
         }
@@ -69,9 +71,10 @@ void MapValidator::check_start_zone_kind() {
     }
 }
 
-// Si falta la zona no se revisa su contenido: ya hay un error por la zona (evita errores en cascada).
+// Si falta la zona no se revisa su contenido: ya hay un error por la zona (evita errores en
+// cascada).
 void MapValidator::check_required_entities() {
-    for (const RequiredEntity& req : REQUIRED_ENTITIES) {
+    for (const RequiredEntity& req: REQUIRED_ENTITIES) {
         if (const Zone* zone = world.find_zone(req.zone)) {
             check_exactly_one(*zone, req.type, req.what);
         }
@@ -80,8 +83,9 @@ void MapValidator::check_required_entities() {
 
 void MapValidator::check_mines() {
     std::set<int> seen_levels;
-    for (const Zone& zone : world.get_zones()) {
-        if (zone.get_kind() != ZoneKind::Mine) continue;
+    for (const Zone& zone: world.get_zones()) {
+        if (zone.get_kind() != ZoneKind::Mine)
+            continue;
 
         const int level = zone.get_level();
         if (!seen_levels.insert(level).second) {
@@ -103,37 +107,41 @@ void MapValidator::check_mines() {
 
 void MapValidator::check_catalog_ids(const Zone& zone, const TileCatalog& catalog) {
     std::map<uint16_t, int> unknown_tiles;
-    for (uint16_t id : zone.get_ground()) {
-        if (!catalog.find_tile(id)) ++unknown_tiles[id];
+    for (uint16_t id: zone.get_ground()) {
+        if (!catalog.find_tile(id))
+            ++unknown_tiles[id];
     }
-    for (uint16_t id : zone.get_objects()) {
-        if (id != EMPTY_TILE && !catalog.find_tile(id)) ++unknown_tiles[id];
+    for (uint16_t id: zone.get_objects()) {
+        if (id != EMPTY_TILE && !catalog.find_tile(id))
+            ++unknown_tiles[id];
     }
-    for (const auto& [id, count] : unknown_tiles) {
+    for (const auto& [id, count]: unknown_tiles) {
         errors.push_back("zona '" + zone.get_id() + "': tile " + std::to_string(id) +
                          " no existe en el catalogo (" + std::to_string(count) + " celdas)");
     }
 
     std::set<std::string> unknown_entities;
-    for (const EntityPlacement& e : zone.get_entities()) {
-        if (!catalog.find_entity(e.type)) unknown_entities.insert(e.type);
+    for (const EntityPlacement& e: zone.get_entities()) {
+        if (!catalog.find_entity(e.type))
+            unknown_entities.insert(e.type);
     }
-    for (const std::string& type : unknown_entities) {
-        errors.push_back("zona '" + zone.get_id() + "': entidad '" + type + "' no existe en el catalogo");
+    for (const std::string& type: unknown_entities) {
+        errors.push_back("zona '" + zone.get_id() + "': entidad '" + type +
+                         "' no existe en el catalogo");
     }
 }
 
 // Necesita la colision ya calculada. Que el destino de cada warp exista ya lo garantiza
 // WorldMapIO (check_structure); aca solo se mira que se pueda caminar donde se aparece.
 void MapValidator::check_walkable_points() {
-    for (const Zone& zone : world.get_zones()) {
+    for (const Zone& zone: world.get_zones()) {
         if (!zone.is_walkable(zone.get_spawn_x(), zone.get_spawn_y())) {
             errors.push_back("zona '" + zone.get_id() + "': el spawn (" +
                              std::to_string(zone.get_spawn_x()) + ", " +
                              std::to_string(zone.get_spawn_y()) + ") no es caminable");
         }
 
-        for (const Warp& w : zone.get_warps()) {
+        for (const Warp& w: zone.get_warps()) {
             const Zone* target = world.find_zone(w.to_zone);
             if (target && !target->is_walkable(w.to_x, w.to_y)) {
                 errors.push_back("zona '" + zone.get_id() + "': la llegada del warp hacia '" +

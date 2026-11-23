@@ -101,8 +101,8 @@ TEST_F(ProtocolTest, CreateGameOkLlegaConIdsSkinYMapa) {
     ServerResponseDTO sent{.domain = SESSION_ADMIN,
                            .action = CREATE_GAME,
                            .status = STATUS_OK,
-                           .target_id = 5,    // game_id
-                           .actor_id = 2,     // player_id
+                           .target_id = 5,  // game_id
+                           .actor_id = 2,   // player_id
                            .map_id = 1,
                            .message = "",
                            .skin = sample_skin(),
@@ -147,11 +147,11 @@ TEST_F(ProtocolTest, MapaGrandeViajaEnteroComoLongString) {
 }
 
 TEST_F(ProtocolTest, ListMapsLlegaConTodosLosMapas) {
-    ServerResponseDTO got = server_to_client(
-            ServerResponseDTO{.domain = SESSION_ADMIN,
-                              .action = LIST_MAPS,
-                              .maps = {{.map_id = 0, .name = "granja del sur"},
-                                       {.map_id = 1, .name = "pelican_town"}}});
+    ServerResponseDTO got =
+            server_to_client(ServerResponseDTO{.domain = SESSION_ADMIN,
+                                               .action = LIST_MAPS,
+                                               .maps = {{.map_id = 0, .name = "granja del sur"},
+                                                        {.map_id = 1, .name = "pelican_town"}}});
 
     ASSERT_EQ(got.maps.size(), 2u);
     EXPECT_EQ(got.maps[0].map_id, 0);
@@ -205,4 +205,3 @@ TEST_F(ProtocolTest, NormalFlowAfterProtocolExcepption) {
     EXPECT_EQ(got.action, LOOT);
     EXPECT_EQ(got.target_id, 42);
 }
-

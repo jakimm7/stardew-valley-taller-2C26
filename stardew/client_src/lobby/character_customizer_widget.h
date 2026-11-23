@@ -14,7 +14,7 @@
 #include "../../common_src/dtos.h"
 #include "../../common_src/protocol_constants.h"
 
-class CharacterCustomizerWidget : public QGroupBox {
+class CharacterCustomizerWidget: public QGroupBox {
     Q_OBJECT
 private:
     static constexpr int PREVIEW_WIDTH = 150;
@@ -24,10 +24,11 @@ private:
     static constexpr int VALUE_MIN_WIDTH = 40;
 
     QLabel* lbl_skin_preview = nullptr;
-    std::array<uint16_t, Protocol_constants::SKIN_LAYER_COUNT> current_custo_ids {};
-    std::array<QLabel*, Protocol_constants::SKIN_LAYER_COUNT> lbl_layer_values {};
+    std::array<uint16_t, Protocol_constants::SKIN_LAYER_COUNT> current_custo_ids{};
+    std::array<QLabel*, Protocol_constants::SKIN_LAYER_COUNT> lbl_layer_values{};
 
     void updatePreview();
+
 public:
     explicit CharacterCustomizerWidget(QWidget* parent = nullptr);
 
@@ -37,4 +38,4 @@ public:
 };
 
 
-#endif //STARDEW_VALLEY_CHARACTER_CUSTOMIZER_WIDGET_H
+#endif  // STARDEW_VALLEY_CHARACTER_CUSTOMIZER_WIDGET_H

@@ -31,8 +31,8 @@ std::optional<JoinedGame> LobbyHandler::create_game(const OperationDTO& operatio
         return fail_response(CREATE_GAME, INVALID_MAP);
 
     return joined_or_fail(CREATE_GAME,
-                          games.create_and_enter(operation.game_name, operation.map_id,
-                                                 player_name, operation.skin, outgoing));
+                          games.create_and_enter(operation.game_name, operation.map_id, player_name,
+                                                 operation.skin, outgoing));
 }
 
 std::optional<JoinedGame> LobbyHandler::join_game(const OperationDTO& operation) {

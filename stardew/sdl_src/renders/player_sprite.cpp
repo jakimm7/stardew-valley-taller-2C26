@@ -6,6 +6,7 @@
 
 #include <array>
 #include <cmath>
+
 #include <SDL2/SDL_image.h>
 
 #include "../../common_src/protocol_constants.h"
@@ -15,7 +16,8 @@
 using namespace Protocol_constants;
 using namespace SDL_Constants;
 
-PlayerSprite::PlayerSprite(SDL2pp::Renderer& renderer, TextureManager& texture_manager): renderer(renderer), texture_manager(texture_manager){}
+PlayerSprite::PlayerSprite(SDL2pp::Renderer& renderer, TextureManager& texture_manager):
+        renderer(renderer), texture_manager(texture_manager) {}
 
 
 namespace {
@@ -83,14 +85,17 @@ void PlayerSprite::draw(const std::vector<SkinLayerDTO>& skin, const std::string
         renderer.Copy(texture, src, layer_dst, 0.0, SDL2pp::NullOpt,
                       mirror ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
     };
-    auto sheet = [&](const char* path) -> SDL2pp::Texture& { return *texture_manager.get_texture(path); };
+    auto sheet = [&](const char* path) -> SDL2pp::Texture& {
+        return *texture_manager.get_texture(path);
+    };
 
     // Cada numero de capa es una posicion en el catalogo (igual que en el lobby)
     const BodyOption& body = pick(BODIES, ids[LAYER_BODY]);
     const PantsOption& pants = pick(PANTS, ids[LAYER_PANTS]);
     const uint16_t shirt = pick(SHIRTS, ids[LAYER_SHIRT]);
     const uint16_t hair = pick(HAIRS, ids[LAYER_HAIR]);
-    const int dy = body.female ? FEMALE_DY : 0;  // en la mujer, de la remera para arriba va 1 px mas abajo
+    const int dy =
+            body.female ? FEMALE_DY : 0;  // en la mujer, de la remera para arriba va 1 px mas abajo
 
     // Animacion de caminar: el cuerpo y el pantalon toman otra columna de la hoja, y la cabeza
     // (remera, accesorio, pelo y sombrero) baja un pixel en los pasos.
@@ -111,8 +116,8 @@ void PlayerSprite::draw(const std::vector<SkinLayerDTO>& skin, const std::string
 
     // 3. Remera (tiene su propia fila para la izquierda)
     draw_layer(sheet(SKIN_SHIRTS_PATH),
-               SDL2pp::Rect((shirt % SHIRT_COLS) * 8, (shirt / SHIRT_COLS) * SHIRT_BLOCK_H + row4 * 8,
-                            8, 8),
+               SDL2pp::Rect((shirt % SHIRT_COLS) * 8,
+                            (shirt / SHIRT_COLS) * SHIRT_BLOCK_H + row4 * 8, 8, 8),
                SHIRT_X, SHIRT_Y + dy + head_y, false, tint);
 
     // 4. Brazos (arriba de la remera), con las mangas del color de la remera
@@ -140,8 +145,8 @@ void PlayerSprite::draw(const std::vector<SkinLayerDTO>& skin, const std::string
     if (ids[LAYER_HAT] > 0) {
         const uint16_t hat = pick(HATS, ids[LAYER_HAT] - 1);
         draw_layer(sheet(SKIN_HATS_PATH),
-                   SDL2pp::Rect((hat % HAT_COLS) * 20, (hat / HAT_COLS) * HAT_BLOCK_H + row4 * 20, 20,
-                                20),
+                   SDL2pp::Rect((hat % HAT_COLS) * 20, (hat / HAT_COLS) * HAT_BLOCK_H + row4 * 20,
+                                20, 20),
                    HAT_X, HAT_Y + dy + head_y, false, tint);
     }
 }

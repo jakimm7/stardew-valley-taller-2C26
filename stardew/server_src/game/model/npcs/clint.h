@@ -7,8 +7,8 @@
 
 class Clint: public NPC {
 public:
-    Clint(uint16_t id, uint16_t x, uint16_t y, const MerchantShop& shop,
-           const PricesConfig& prices, const MarketModifiers& market);
+    Clint(uint16_t id, uint16_t x, uint16_t y, const MerchantShop& shop, const PricesConfig& prices,
+          const MarketModifiers& market);
 };
 
 #endif

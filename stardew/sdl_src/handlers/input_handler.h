@@ -1,7 +1,7 @@
 #include <atomic>
-#include <unordered_map>
 #include <optional>
 #include <string>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -61,8 +61,8 @@ private:
     // Punto del mundo (px) bajo el click, con la misma camara que dibuja CameraRenderer.
     std::pair<int, int> to_world(const EntityRender& player, int screen_x, int screen_y) const;
     // Clave en `entities` del mueble (o de la cama propia, si include_bed) bajo el punto.
-    std::optional<int> furniture_at(const std::unordered_map<int, EntityRender>& entities, int world_x,
-                                    int world_y, bool include_bed) const;
+    std::optional<int> furniture_at(const std::unordered_map<int, EntityRender>& entities,
+                                    int world_x, int world_y, bool include_bed) const;
     void move_selected_furniture(const EntityRender& selected, int world_x, int world_y);
     void place_selected_furniture_item(int world_x, int world_y);
 

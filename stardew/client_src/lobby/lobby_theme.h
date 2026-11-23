@@ -31,4 +31,4 @@ public:
 };
 
 
-#endif //STARDEW_VALLEY_LOBBY_THEME_H
+#endif  // STARDEW_VALLEY_LOBBY_THEME_H

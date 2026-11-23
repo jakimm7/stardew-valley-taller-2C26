@@ -9,11 +9,10 @@
 
 namespace {
 
-std::string field(std::string_view key) {
-    return "campo '" + std::string(key) + "'";
-}
+std::string field(std::string_view key) { return "campo '" + std::string(key) + "'"; }
 
-int checked_int(const toml::node_view<const toml::node>& node, std::string_view key, int min_val, int max_val) {
+int checked_int(const toml::node_view<const toml::node>& node, std::string_view key, int min_val,
+                int max_val) {
     if (!node.is_integer()) {
         throw std::runtime_error(field(key) + " debe ser un entero");
     }
@@ -27,7 +26,8 @@ int checked_int(const toml::node_view<const toml::node>& node, std::string_view 
 
 }  // namespace
 
-int TomlRead::read_int(const toml::table& tbl, std::string_view key, int def, int min_val, int max_val) {
+int TomlRead::read_int(const toml::table& tbl, std::string_view key, int def, int min_val,
+                       int max_val) {
     const auto node = tbl[key];
     if (!node) {
         return def;
@@ -35,7 +35,8 @@ int TomlRead::read_int(const toml::table& tbl, std::string_view key, int def, in
     return checked_int(node, key, min_val, max_val);
 }
 
-int TomlRead::read_required_int(const toml::table& tbl, std::string_view key, int min_val, int max_val) {
+int TomlRead::read_required_int(const toml::table& tbl, std::string_view key, int min_val,
+                                int max_val) {
     const auto node = tbl[key];
     if (!node) {
         throw std::runtime_error("falta el " + field(key));
@@ -54,7 +55,8 @@ bool TomlRead::read_bool(const toml::table& tbl, std::string_view key, bool def)
     return *node.value<bool>();
 }
 
-std::string TomlRead::read_string(const toml::table& tbl, std::string_view key, std::string_view def) {
+std::string TomlRead::read_string(const toml::table& tbl, std::string_view key,
+                                  std::string_view def) {
     const auto node = tbl[key];
     if (!node) {
         return std::string(def);
@@ -74,7 +76,8 @@ std::string TomlRead::read_required_string(const toml::table& tbl, std::string_v
 }
 
 
-void TomlRead::for_each_table(const toml::table& tbl, std::string_view key, std::string_view item_name,
+void TomlRead::for_each_table(const toml::table& tbl, std::string_view key,
+                              std::string_view item_name,
                               const std::function<void(const toml::table&)>& fn) {
     const toml::array* arr = tbl[key].as_array();
     if (!arr) {

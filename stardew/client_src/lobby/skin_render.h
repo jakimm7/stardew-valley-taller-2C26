@@ -21,9 +21,10 @@ public:
 
     static QPixmap render(const LayerArray& custo_ids);
     static QPixmap render(const std::vector<SkinLayerDTO>& skin);
+
 private:
     static QPixmap& getSheet(const QString& filename);
 };
 
 
-#endif //STARDEW_VALLEY_SKIN_RENDER_H
+#endif  // STARDEW_VALLEY_SKIN_RENDER_H

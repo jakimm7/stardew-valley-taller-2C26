@@ -1,6 +1,8 @@
 #ifndef CAMERA_RENDERER_H
 #define CAMERA_RENDERER_H
 
+#include <unordered_map>
+
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../../common_src/dtos.h"
@@ -9,7 +11,7 @@
 #include "../../common_src/world_map.h"
 #include "../sdl_wrappers/game_state.h"
 #include "../sdl_wrappers/texture_manager.h"
-#include <unordered_map>
+
 #include "i_renderer.h"
 #include "player_sprite.h"
 
@@ -37,7 +39,8 @@ private:
     void render_map(const Zone& zone, const SDL2pp::Rect& camera);
     void render_map_entities(const Zone& zone, const SDL2pp::Rect& camera);
 
-    // Rectangulo a donde se dibuja una entidad del mapa: apoyada en la base de su huella y centrada en ancho.
+    // Rectangulo a donde se dibuja una entidad del mapa: apoyada en la base de su huella y centrada
+    // en ancho.
     SDL2pp::Rect map_entity_area(const EntityPlacement& entity) const;
     void render_map_entity(const EntityPlacement& entity, const SDL2pp::Rect& camera);
 

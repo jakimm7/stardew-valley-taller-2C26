@@ -13,15 +13,15 @@ void ClientsManager::remove_client_queue(uint16_t player_id) {
     outgoing_queues.erase(player_id);
 }
 
-void ClientsManager::try_send(uint16_t player_id, Queue<ServerResponseDTO>& outgoing, const ServerResponseDTO& dto) {
+void ClientsManager::try_send(uint16_t player_id, Queue<ServerResponseDTO>& outgoing,
+                              const ServerResponseDTO& dto) {
     try {
         if (outgoing.try_push(dto))
             return;
         std::cerr << "Jugador " << player_id << " no lee sus mensajes: se lo desconecta\n";
         outgoing.close();
     } catch (const ClosedQueue&) {
-    } catch (const std::runtime_error&) {
-    }
+    } catch (const std::runtime_error&) {}
 }
 
 void ClientsManager::broadcast(const ServerResponseDTO& dto) {

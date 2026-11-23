@@ -54,8 +54,10 @@ std::vector<EntityDTO> Decorations::to_entity_dtos(uint8_t zone) const {
 std::vector<FurnitureSave> Decorations::to_save() const {
     std::vector<FurnitureSave> saved;
     for (const Decoration& d: placed)
-        saved.push_back(FurnitureSave{
-                .zone = d.get_zone(), .item_type = d.get_item_type(), .x = d.get_x(), .y = d.get_y()});
+        saved.push_back(FurnitureSave{.zone = d.get_zone(),
+                                      .item_type = d.get_item_type(),
+                                      .x = d.get_x(),
+                                      .y = d.get_y()});
     return saved;
 }
 

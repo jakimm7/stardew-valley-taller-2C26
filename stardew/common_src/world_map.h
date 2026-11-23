@@ -2,6 +2,7 @@
 #define STARDEW_VALLEY_WORLD_MAP_H
 #include <string>
 #include <vector>
+
 #include "zone.h"
 
 class WorldMap {
@@ -25,7 +26,7 @@ public:
     size_t zone_count() const { return zones.size(); }
     const std::vector<Zone>& get_zones() const { return zones; }
     Zone& get_zone(size_t i) { return zones.at(i); }
-    const Zone& get_zone(size_t i) const {return zones.at(i); }
+    const Zone& get_zone(size_t i) const { return zones.at(i); }
 
     int zone_index(const std::string& zone_id) const;
     const Zone* find_zone(const std::string& zone_id) const;
