@@ -207,8 +207,11 @@ void GameState::clear_discover_mineral_flag() {
 
 void GameState::update_entity_position(int id, int x, int y, uint8_t direction) {
     EntityRender& entity = entities[id];
-    if (entity.x != x || entity.y != y)
+    if (entity.x != x || entity.y != y) {
         entity.moving_since = std::chrono::steady_clock::now();
+        if (entity.state == ENTITY_STATE_SLEEPING)
+            entity.state = ENTITY_STATE_IDLE;
+    }
     entity.x = x;
     entity.y = y;
     entity.direction = direction_to_state(direction);
@@ -234,17 +237,7 @@ void GameState::update_entity_gold(int id, uint16_t gold) {
 }
 
 void GameState::update_time(uint16_t day, uint8_t hour, uint8_t minute) {
-    if (day != time.day)
-        waiting_for_day = false;
     time = {day, hour, minute};
-}
-
-void GameState::set_waiting_for_day(bool waiting) {
-    waiting_for_day = waiting;
-}
-
-bool GameState::is_waiting_for_day() {
-    return waiting_for_day;
 }
 
 bool GameState::is_unconscious(int id) {

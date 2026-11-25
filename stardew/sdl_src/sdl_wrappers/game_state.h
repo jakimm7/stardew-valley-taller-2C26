@@ -18,7 +18,6 @@ private:
 
     GameTime time;
     uint8_t current_zone = 0;
-    bool waiting_for_day = false;
     bool center_completed = false;
     uint8_t interaction_hint = Protocol_constants::HINT_NONE;
 
@@ -111,8 +110,6 @@ public:
     void update_entity_gold(int id, uint16_t gold);
     void update_time(uint16_t day, uint8_t hour, uint8_t minute);
 
-    void set_waiting_for_day(bool waiting);
-    bool is_waiting_for_day();
     bool is_unconscious(int id);
     GameTime get_time();
 

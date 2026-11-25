@@ -306,7 +306,7 @@ void InputHandler::release_movement_key(SDL_Keycode key) {
 }
 
 bool InputHandler::is_movement_blocked() const {
-    return writing_chat || menu_open || chest_open || game_state.is_waiting_for_day() ||
+    return writing_chat || menu_open || chest_open ||
            game_state.get_merchant_dialog().has_value() || game_state.is_bundles_panel_open() ||
            game_state.is_endgame_open() || is_unconscious();
 }
