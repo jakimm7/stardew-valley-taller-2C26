@@ -2,7 +2,6 @@
 #define GAME_STATE_H
 
 #include <chrono>
-#include <mutex>
 #include <optional>
 #include <string>
 #include <unordered_map>
@@ -15,7 +14,6 @@
 
 class GameState {
 private:
-    mutable std::mutex m;
     std::unordered_map<int, EntityRender> entities;
 
     GameTime time;
