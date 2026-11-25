@@ -27,6 +27,11 @@ CameraRenderer::CameraRenderer(SDL2pp::Renderer& renderer, TextureManager& textu
         player_sprite(renderer, texture_manager),
         player_name_font(CHAT_FONT_PATH, PLAYER_NAME_FONT_SIZE) {
     texture_manager.get_texture(CLINT_PATH);
+    SDL_RendererInfo info;
+    renderer.GetInfo(info);
+    can_cache_backgrounds = (info.flags & SDL_RENDERER_TARGETTEXTURE) != 0;
+    max_texture_width = info.max_texture_width;
+    max_texture_height = info.max_texture_height;
 }
 
 const char* CameraRenderer::texture_path_for_entity(const EntityRender& entity) const {
@@ -276,6 +281,45 @@ void CameraRenderer::render_map(const Zone& zone, const SDL2pp::Rect& camera) {
                 draw_tile(object, destination);
         }
     }
+}
+
+SDL2pp::Texture* CameraRenderer::zone_background(size_t zone_index, const Zone& zone) {
+    auto cached = zone_backgrounds.find(zone_index);
+    if (cached != zone_backgrounds.end())
+        return &cached->second;
+
+    const int width = zone.get_cols() * TILE_SIZE;
+    const int height = zone.get_rows() * TILE_SIZE;
+    const bool fits = (max_texture_width == 0 || width <= max_texture_width) &&
+                      (max_texture_height == 0 || height <= max_texture_height);
+    if (!can_cache_backgrounds || !fits || width <= 0 || height <= 0)
+        return nullptr;
+
+    SDL2pp::Texture background(renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, width,
+                               height);
+    renderer.SetTarget(background);
+    renderer.SetDrawColor(0, 0, 0, 255);
+    renderer.Clear();
+    render_map(zone, SDL2pp::Rect(0, 0, width, height));
+    renderer.SetTarget();
+
+    return &zone_backgrounds.emplace(zone_index, std::move(background)).first->second;
+}
+
+void CameraRenderer::render_background(size_t zone_index, const Zone& zone,
+                                       const SDL2pp::Rect& camera) {
+    SDL2pp::Texture* background = zone_background(zone_index, zone);
+    if (!background) {
+        render_map(zone, camera);
+        return;
+    }
+    const SDL2pp::Rect bounds(0, 0, zone.get_cols() * TILE_SIZE, zone.get_rows() * TILE_SIZE);
+    const SDL2pp::Optional<SDL2pp::Rect> visible = camera.GetIntersection(bounds);
+    if (!visible)
+        return;
+    renderer.Copy(*background, *visible,
+                  SDL2pp::Rect(visible->x - camera.x, visible->y - camera.y, visible->w,
+                               visible->h));
 }
 
 SDL2pp::Rect CameraRenderer::map_entity_area(const EntityPlacement& entity) const {
@@ -834,7 +878,7 @@ void CameraRenderer::render() {
     float scale_y = 1.0f;
     renderer.GetScale(scale_x, scale_y);
     renderer.SetScale(scale_x * CAMERA_ZOOM, scale_y * CAMERA_ZOOM);
-    auto entities = game_state.get_copy();
+    const auto& entities = game_state.get_entities();
     const size_t zone_index = game_state.get_current_zone();
     const Zone* zone =
             zone_index < world_map.zone_count() ? &world_map.get_zone(zone_index) : nullptr;
@@ -858,7 +902,7 @@ void CameraRenderer::render() {
     }
 
     if (zone)
-        render_map(*zone, camera);
+        render_background(zone_index, *zone, camera);
 
     for (const auto& [id, entity]: entities)
         if (entity.type == ENTITY_TYPE_SOIL)

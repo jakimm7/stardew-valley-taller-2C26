@@ -27,6 +27,10 @@ private:
     TileCatalog catalog;
     PlayerSprite player_sprite;  // dibujo del jugador con su skin (compartido con el mapa)
     SDL2pp::Font player_name_font;
+    std::unordered_map<size_t, SDL2pp::Texture> zone_backgrounds;
+    bool can_cache_backgrounds = false;
+    int max_texture_width = 0;
+    int max_texture_height = 0;
 
     int render_direction(std::string direction) const;
     const char* texture_path_for_entity(const EntityRender& entity) const;
@@ -38,6 +42,8 @@ private:
     // que le corresponde segun sus vecinos, igual que MapCanvas::drawGround en el editor.
     void draw_ground(const Zone& zone, int tile_x, int tile_y, const SDL2pp::Rect& destination);
     void render_map(const Zone& zone, const SDL2pp::Rect& camera);
+    SDL2pp::Texture* zone_background(size_t zone_index, const Zone& zone);
+    void render_background(size_t zone_index, const Zone& zone, const SDL2pp::Rect& camera);
     void render_map_entities(const Zone& zone, const SDL2pp::Rect& camera);
 
     // Rectangulo a donde se dibuja una entidad del mapa: apoyada en la base de su huella y centrada
