@@ -1,7 +1,9 @@
 #include "game.h"
 
+#include <chrono>
 #include <fstream>
 #include <iostream>
+#include <thread>
 
 #include <SDL2/SDL_image.h>  // Si no lo pongo no me corre las flags
 #include <SDL2pp/SDL2pp.hh>
@@ -73,8 +75,14 @@ void Game::render_game() {
 }
 
 bool Game::execute() {
+    using namespace std::chrono;
+
     sender.start();
     receiver.start();
+
+    const auto rate =
+            duration_cast<steady_clock::duration>(duration<double>(1.0 / FRAMES_PER_SECOND));
+    auto actual_time = steady_clock::now();
 
     while (running) {
         input_handler.poll_events();
@@ -82,6 +90,18 @@ bool Game::execute() {
         output_handler.process_messages();
         render_game();
         sound_player.update();
+
+        auto elapsed = steady_clock::now() - actual_time;
+        auto rest = rate - elapsed;
+
+        if (rest < steady_clock::duration::zero()) {
+            auto behind = -rest;
+            rest = rate - (behind % rate);
+            actual_time += behind + rest;
+        }
+
+        std::this_thread::sleep_for(rest);
+        actual_time += rate;
     }
 
     close_everything();
