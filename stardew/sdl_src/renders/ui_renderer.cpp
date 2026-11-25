@@ -74,7 +74,7 @@ void UIRenderer::render_ui_bar() const {
 }
 
 void UIRenderer::render_ui_energy_bar() const {
-    auto entities = game_state.get_copy();
+    const auto& entities = game_state.get_entities();
     auto player = entities.find(my_id);
     if (player == entities.end())
         return;
@@ -84,7 +84,7 @@ void UIRenderer::render_ui_energy_bar() const {
 }
 
 void UIRenderer::render_ui_health_bar() const {
-    auto entities = game_state.get_copy();
+    const auto& entities = game_state.get_entities();
     auto player = entities.find(my_id);
     if (player == entities.end())
         return;
@@ -93,7 +93,7 @@ void UIRenderer::render_ui_health_bar() const {
 }
 
 void UIRenderer::render_entity_gold() const {
-    auto entities = game_state.get_copy();
+    const auto& entities = game_state.get_entities();
     auto player = entities.find(my_id);
     if (player == entities.end())
         return;

@@ -88,7 +88,7 @@ void InputHandler::handle_chat_typing(const SDL_Event& event) {
 
 // Pide levantar el drop mas cercano; el servidor valida que estes en rango.
 void InputHandler::pick_up_nearest_loot() {
-    const auto entities = game_state.get_copy();
+    const auto& entities = game_state.get_entities();
     auto me = entities.find(my_id);
     if (me == entities.end())
         return;
@@ -564,7 +564,7 @@ void InputHandler::handle_mouse_click(const SDL_Event& event) {
 
     handle_clicking_npc(event);
 
-    auto entities = game_state.get_copy();
+    const auto& entities = game_state.get_entities();
     const auto player = entities.find(my_id);
     if (player == entities.end())
         return;
@@ -612,7 +612,7 @@ void InputHandler::handle_mouse_click(const SDL_Event& event) {
 }
 
 bool InputHandler::is_world_clickable_at(int x, int y) const {
-    const auto entities = game_state.get_copy();
+    const auto& entities = game_state.get_entities();
     const auto player = entities.find(my_id);
     if (player == entities.end())
         return false;
@@ -647,7 +647,7 @@ void InputHandler::handle_right_click(const SDL_Event& event) {
         game_state.set_selected_furniture(std::nullopt);
         return;
     }
-    auto entities = game_state.get_copy();
+    const auto& entities = game_state.get_entities();
     const auto player = entities.find(my_id);
     if (player == entities.end())
         return;

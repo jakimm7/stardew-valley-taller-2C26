@@ -142,7 +142,7 @@ public:
     void set_merchant_catalog_scroll_max(uint16_t merchant_id, int maximum);
     void set_merchant_catalog_hitboxes(uint16_t merchant_id, std::vector<CatalogHitbox> hitboxes);
 
-    std::unordered_map<int, EntityRender> get_copy();
+    const std::unordered_map<int, EntityRender>& get_entities() const;
 
     std::vector<InventorySlotDTO> get_player_inventory(int player_id);
     void update_inventory(int player_id, const std::vector<InventorySlotDTO>& new_inventory);

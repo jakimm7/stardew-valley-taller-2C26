@@ -361,7 +361,7 @@ void GameState::set_merchant_catalog_hitboxes(uint16_t merchant_id,
     merchant_dialog->catalog_hitboxes = std::move(hitboxes);
 }
 
-std::unordered_map<int, EntityRender> GameState::get_copy() {
+const std::unordered_map<int, EntityRender>& GameState::get_entities() const {
     return entities;
 }
 
