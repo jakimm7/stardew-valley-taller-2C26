@@ -82,7 +82,6 @@ buys = ["frutilla", "cebolla", "papa", "calabaza"]
 [shop.robin]
 offers_per_day = 7
 sells = [
-    { item = "cama", price = 200 },
     { item = "cofre", price = 100 },
     { item = "mesa", price = 150 },
     { item = "silla", price = 60 },

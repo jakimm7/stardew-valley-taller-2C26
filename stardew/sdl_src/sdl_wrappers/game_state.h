@@ -2,7 +2,6 @@
 #define GAME_STATE_H
 
 #include <chrono>
-#include <mutex>
 #include <optional>
 #include <string>
 #include <unordered_map>
@@ -15,12 +14,10 @@
 
 class GameState {
 private:
-    mutable std::mutex m;
     std::unordered_map<int, EntityRender> entities;
 
     GameTime time;
     uint8_t current_zone = 0;
-    bool waiting_for_day = false;
     bool center_completed = false;
     uint8_t interaction_hint = Protocol_constants::HINT_NONE;
 
@@ -113,8 +110,6 @@ public:
     void update_entity_gold(int id, uint16_t gold);
     void update_time(uint16_t day, uint8_t hour, uint8_t minute);
 
-    void set_waiting_for_day(bool waiting);
-    bool is_waiting_for_day();
     bool is_unconscious(int id);
     GameTime get_time();
 
@@ -144,7 +139,7 @@ public:
     void set_merchant_catalog_scroll_max(uint16_t merchant_id, int maximum);
     void set_merchant_catalog_hitboxes(uint16_t merchant_id, std::vector<CatalogHitbox> hitboxes);
 
-    std::unordered_map<int, EntityRender> get_copy();
+    const std::unordered_map<int, EntityRender>& get_entities() const;
 
     std::vector<InventorySlotDTO> get_player_inventory(int player_id);
     void update_inventory(int player_id, const std::vector<InventorySlotDTO>& new_inventory);

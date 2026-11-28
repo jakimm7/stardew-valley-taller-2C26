@@ -114,9 +114,8 @@ void OutputHandler::set_interact_inventory_handler(const ServerResponseDTO& resp
 
 void OutputHandler::set_interact_bed_handler(const ServerResponseDTO& response) {
     if (response.action == BED) {
-        const bool slept = response.status == STATUS_OK;
-        game_state.set_waiting_for_day(slept);
-        game_state.add_chat_message(slept ? "Durmiendo... esperando a los demas" :
+        game_state.add_chat_message(response.status == STATUS_OK ?
+                                            "Durmiendo... esperando a los demas" :
                                             response.message);
         return;
     }

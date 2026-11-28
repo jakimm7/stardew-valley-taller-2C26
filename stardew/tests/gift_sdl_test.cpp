@@ -110,7 +110,7 @@ TEST(GiftSDLTest, ChatPropioUsaElIdLocalYLaEntidadConservaElNombre) {
     player.type = ENTITY_TYPE_PLAYER;
     player.name = "Luna";
     state.update_world({player});
-    ASSERT_EQ(state.get_copy().at(7).name, "Luna");
+    ASSERT_EQ(state.get_entities().at(7).name, "Luna");
 
     ServerResponseDTO own{};
     own.domain = CHAT;
