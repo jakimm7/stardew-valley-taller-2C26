@@ -98,8 +98,9 @@ void MapRender::draw_point_labels(const ZoneView& view) {
 }
 
 void MapRender::draw_player_by_zone(const Zone& zone, const ZoneView& farm, const ZoneView& town,
-                                    const ZoneView* view, std::string inside,
-                                    const std::string& name, const PlayerLocationDTO& player) {
+                                    const ZoneView* view, int& tile_x, int& tile_y,
+                                    std::string inside, const std::string& name,
+                                    const PlayerLocationDTO& player) {
     if (&zone == farm.zone || &zone == town.zone) {
         view = &zone == farm.zone ? &farm : &town;
         tile_x = (player.pos_x + PLAYER_WIDTH / 2) / TILE_SIZE;
