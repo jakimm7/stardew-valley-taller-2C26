@@ -33,13 +33,6 @@ void Zone::set_level(int new_level) {
     level = new_level;
 }
 
-void Zone::set_darkness(int new_darkness) {
-    if (new_darkness < 0 || new_darkness > MAX_DARKNESS) {
-        throw std::invalid_argument("La oscuridad debe estar entre 0 y MAX_DARKNESS");
-    }
-    darkness = new_darkness;
-}
-
 void Zone::resize(int new_cols, int new_rows, uint16_t ground_fill) {
     if (new_cols <= 0 || new_rows <= 0) {
         throw std::invalid_argument("Las dimensiones de la zona deben ser mayores a 0");

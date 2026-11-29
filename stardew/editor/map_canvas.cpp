@@ -240,14 +240,15 @@ void MapCanvas::paintEvent(QPaintEvent* /*event*/) {
         painter.drawText(w_rect, Qt::AlignCenter, "W");
     }
 
-    const QRect s_rect(active_zone->get_spawn_x() * TILE_PX, active_zone->get_spawn_y() * TILE_PX,
+    if (show_spawn) {
+        const QRect s_rect(active_zone->get_spawn_x() * TILE_PX, active_zone->get_spawn_y() * TILE_PX,
                        TILE_PX, TILE_PX);
-    painter.setBrush(QColor(255, 215, 0, 200));
-    painter.setPen(QPen(Qt::black, 1));
-    painter.drawEllipse(s_rect.adjusted(4, 4, -4, -4));
-    painter.setBrush(Qt::NoBrush);
-    painter.drawText(s_rect, Qt::AlignCenter, "S");
-
+        painter.setBrush(QColor(255, 215, 0, 200));
+        painter.setPen(QPen(Qt::black, 1));
+        painter.drawEllipse(s_rect.adjusted(4, 4, -4, -4));
+        painter.setBrush(Qt::NoBrush);
+        painter.drawText(s_rect, Qt::AlignCenter, "S");
+    }
     if (active_zone->in_bounds(hover_x, hover_y)) {
         const int hw = (active_tool == Tool::Entity) ? current_entity.foot_w : 1;
         const int hh = (active_tool == Tool::Entity) ? current_entity.foot_h : 1;
@@ -347,7 +348,7 @@ void MapCanvas::applyToolAt(int x_pixels, int y_pixels) {
                 active_zone->place_entity(*backup);
             }
         }
-    } else if (active_tool == Tool::Spawn) {
+    } else if (active_tool == Tool::Spawn && show_spawn) {
         active_zone->set_spawn(grid_x, grid_y);
     } else if (active_tool == Tool::Eraser) {
         eraseAt(grid_x, grid_y);

@@ -10,7 +10,6 @@ constexpr int MAX_TILE_ID = 65535;
 constexpr int MAP_FORMAT_VERSION = 1;
 constexpr int MINE_LEVELS = 10;
 constexpr int MAX_ZONES = 255;
-constexpr int MAX_DARKNESS = 100;
 
 constexpr char FARM_ZONE_ID[] = "farm";
 constexpr char TOWN_ZONE_ID[] = "town";

@@ -126,7 +126,6 @@ Zone WorldTemplate::make_mine(int level) const {
     Zone mine("mine_" + std::to_string(level), ZoneKind::Mine, 25, 20,
               catalog.default_ground_for(ZoneKind::Mine));
     mine.set_level(level);
-    mine.set_darkness(level * 8);
     mine.set_spawn(mine.get_cols() / 2, mine.get_rows() / 2);
     return mine;
 }

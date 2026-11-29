@@ -24,6 +24,7 @@ target_sources(taller_editor PRIVATE
 target_compile_definitions(taller_editor PRIVATE
         ASSETS_DIR="assets/img"
         MAPS_DIR="maps"
+        MUSIC_DIR="assets/music"
         TILES_TOML_PATH="assets/tiles.toml")
 
 target_link_libraries(taller_editor
