@@ -28,6 +28,7 @@ constexpr int ROCK_RENDER_ID_OFFSET = 7000;
 constexpr int FURNITURE_RENDER_ID_OFFSET = 8000;
 constexpr int FLAME_RENDER_ID_OFFSET = 9000;
 constexpr int TRAP_RENDER_ID_OFFSET = 10000;
+constexpr int WARP_RENDER_ID_OFFSET = 11000;
 
 constexpr char SOIL_DRY_PATH[] = "assets/img/Farm/Crops/dry_till_parcel_16x16.png";
 constexpr char SOIL_WET_PATH[] = "assets/img/Farm/Crops/wet_till_parcel_16x16.png";

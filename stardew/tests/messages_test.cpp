@@ -520,3 +520,32 @@ TEST_F(MessagesTest, RetirarMoverMuebleYMoverCama) {
     }
     expect_client_stream_ok();
 }
+
+TEST_F(ProtocolTest, ClickEnUnWarpViajaConSuId) {
+    OperationDTO got =
+            client_to_server(OperationDTO{.domain = INTERACT, .action = WARP, .target_id = 3});
+    EXPECT_EQ(got.domain, INTERACT);
+    EXPECT_EQ(got.action, WARP);
+    EXPECT_EQ(got.target_id, 3);
+}
+
+TEST_F(ProtocolTest, LasSalidasViajanComoEntidadesDelSnapshot) {
+    EntityDTO warp{.entity_id = 2, .type = ENTITY_TYPE_WARP, .pos_x = 64, .pos_y = 96};
+    ServerResponseDTO got =
+            server_to_client(ServerResponseDTO{.domain = MAP, .action = 0, .entities = {warp}});
+    ASSERT_EQ(got.entities.size(), 1u);
+    EXPECT_EQ(got.entities[0].type, ENTITY_TYPE_WARP);
+    EXPECT_EQ(got.entities[0].entity_id, 2);
+    EXPECT_EQ(got.entities[0].pos_x, 64);
+    EXPECT_EQ(got.entities[0].pos_y, 96);
+}
+
+TEST_F(ProtocolTest, RespuestaDeWarpTraeEstadoYMensaje) {
+    ServerResponseDTO got = server_to_client(ServerResponseDTO{.domain = INTERACT,
+                                                               .action = WARP,
+                                                               .status = STATUS_ERROR,
+                                                               .message = "Tenes que acercarte"});
+    EXPECT_EQ(got.action, WARP);
+    EXPECT_EQ(got.status, STATUS_ERROR);
+    EXPECT_EQ(got.message, "Tenes que acercarte");
+}

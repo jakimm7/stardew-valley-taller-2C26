@@ -71,7 +71,6 @@ private:
     bool zone_changed;
     bool loot_changed;
     void refresh_mine_levels();
-    void take_warp(uint16_t player_id, int previous_tile_x, int previous_tile_y);
     bool feet_blocked(const Player& player) const;
 
     void use_tool(Player& player, uint16_t tool_type, ServerResponseDTO& response);
@@ -122,6 +121,7 @@ public:
     // Devuelve false si el cheat todavia no esta implementado.
     bool apply_cheat(uint16_t player_id, const OperationDTO& dto);
     void change_zone(uint16_t player_id, uint8_t new_zone, uint16_t x, uint16_t y);
+    ServerResponseDTO use_warp(uint16_t player_id, uint16_t warp_id);
     ServerResponseDTO player_sleep(uint16_t player_id);
     // Cada comerciante sortea lo que ofrece hoy.
     void restock_merchants();

@@ -113,6 +113,10 @@ void OutputHandler::set_interact_inventory_handler(const ServerResponseDTO& resp
 }
 
 void OutputHandler::set_interact_bed_handler(const ServerResponseDTO& response) {
+    if (response.action == WARP && response.status != STATUS_OK) {
+        game_state.add_chat_message(response.message);
+        return;
+    }
     if (response.action == BED) {
         game_state.add_chat_message(response.status == STATUS_OK ?
                                             "Durmiendo... esperando a los demas" :

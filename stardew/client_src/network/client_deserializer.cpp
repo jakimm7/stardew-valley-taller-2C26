@@ -158,14 +158,16 @@ Interact_CD::Interact_CD(Protocol& protocol): ClientDeserializer(protocol) {
         return responseDTO;
     };
 
-    this->actionDispatcher[BED] = [this]() {
-        ServerResponseDTO responseDTO;
-        responseDTO.domain = INTERACT;
-        responseDTO.action = BED;
-        responseDTO.status = this->protocol.receive_uint8();
-        responseDTO.message = this->protocol.receive_string();
-        return responseDTO;
-    };
+    for (uint8_t action: {BED, WARP}) {
+        this->actionDispatcher[action] = [this, action]() {
+            ServerResponseDTO responseDTO;
+            responseDTO.domain = INTERACT;
+            responseDTO.action = action;
+            responseDTO.status = this->protocol.receive_uint8();
+            responseDTO.message = this->protocol.receive_string();
+            return responseDTO;
+        };
+    }
 
     this->actionDispatcher[LOOT] = [this]() {
         ServerResponseDTO responseDTO;

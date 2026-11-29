@@ -495,6 +495,9 @@ bool InputHandler::is_entity_clickable(const EntityRender& entity, const EntityR
         return is_over_character(entity, world_x, world_y);
     if (entity.type == ENTITY_TYPE_NPC)
         return is_over_character(entity, world_x, world_y);
+    if (entity.type == ENTITY_TYPE_WARP)
+        return world_x >= entity.x && world_x < entity.x + MapConstants::TILE_SIZE &&
+               world_y >= entity.y && world_y < entity.y + MapConstants::TILE_SIZE;
     return false;
 }
 
@@ -595,8 +598,9 @@ void InputHandler::handle_mouse_click(const SDL_Event& event) {
                                                game_state.get_selected_inventory_slot())});
             return;
         }
+        const uint8_t action = entity.type == ENTITY_TYPE_WARP ? WARP : MERCHANT;
         outgoing.push(OperationDTO{.domain = INTERACT,
-                                   .action = MERCHANT,
+                                   .action = action,
                                    .target_id = static_cast<uint16_t>(entity.id)});
         return;
     }

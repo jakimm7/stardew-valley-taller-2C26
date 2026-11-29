@@ -141,6 +141,14 @@ Interact_SD::Interact_SD(Protocol& protocol): ServerDeserializer(protocol) {
 
     this->actionDispatcher[BED] = []() { return OperationDTO{.domain = INTERACT, .action = BED}; };
 
+    this->actionDispatcher[WARP] = [this]() {
+        OperationDTO operationDTO;
+        operationDTO.domain = INTERACT;
+        operationDTO.action = WARP;
+        operationDTO.target_id = this->protocol.receive_uint16();
+        return operationDTO;
+    };
+
     this->actionDispatcher[LOOT] = [this]() {
         OperationDTO operationDTO;
         operationDTO.domain = INTERACT;
