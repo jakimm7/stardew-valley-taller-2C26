@@ -319,7 +319,7 @@ void DialogueRenderer::render_config_plus_minus(int x, int y, const std::string&
                                button.GetWidth(), button.GetHeight()));
 }
 
-void DialogueRenderer::render_config_labels(auto draw_text) const {
+void DialogueRenderer::render_subconfig(auto draw_text) const {
     const SDL_Point resolution = video_settings.windowed_size();
     const std::array<std::string, 5> labels = {
             "Resolucion ventana: " + std::to_string(resolution.x) + " x " +
@@ -356,7 +356,7 @@ void DialogueRenderer::render_config_settings() const {
     };
 
     render_config_title();
-    render_config_labels(draw_text);
+    render_subconfig(draw_text);
     render_config_escape();
 }
 

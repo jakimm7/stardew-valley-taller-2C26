@@ -49,7 +49,7 @@ private:
 
     void render_config_title() const;
     void render_config_plus_minus(int x, int y, const std::string& label) const;
-    void render_config_labels(auto draw_text) const;
+    void render_subconfig(auto draw_text) const;
     void render_config_escape() const;
     void render_config_settings() const;
 

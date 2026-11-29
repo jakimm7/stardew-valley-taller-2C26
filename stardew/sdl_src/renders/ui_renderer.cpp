@@ -37,13 +37,13 @@ void UIRenderer::cutting_calc(int current_value, int max_value, int source_heigh
     int empty_pixels = source_height - current_fill;
     SDL2pp::Rect src_rect(source_x, source_y + empty_pixels, source_width, current_fill);
     // Calculo de la posición y tamaño del rectángulo de destino para la barra
-    int fill_x = FRAME_X + (source_x * BAR_WIDTH) / frame_source_width - 2;
+    int fill_x = FRAME_X + (source_x * BAR_WIDTH) / frame_source_width;
     int fill_width = (source_width * BAR_WIDTH) / frame_source_width;
     int fill_height = (current_fill * BAR_HEIGHT) / frame_source_height;
     int fill_bottom = FRAME_Y + (source_y + source_height) * BAR_HEIGHT / frame_source_height;
     int fill_y = fill_bottom - fill_height;
 
-    SDL2pp::Rect dst_rect(fill_x, fill_y, fill_width, fill_height);
+    SDL2pp::Rect dst_rect(fill_x - 1, fill_y - 2, fill_width + 2, fill_height + 2);
     renderer.Copy(*fill_texture, src_rect, dst_rect);
 }
 
@@ -68,8 +68,9 @@ void UIRenderer::render_ui_health_bar() const {
     auto player = entities.find(my_id);
     if (player == entities.end())
         return;
-    cutting_calc(player->second.hp, player->second.max_hp, SOURCE_HEIGHT_HP, SOURCE_X_HP,
-                 SOURCE_Y_HP, FRAME_SOURCE_WIDTH_HP, SOURCE_WIDTH_HP, FRAME_SOURCE_HEIGHT_HP);
+    cutting_calc(player->second.hp, player->second.max_hp, SOURCE_HEIGHT_ENERGY, SOURCE_X_HP,
+                 SOURCE_Y_ENERGY, FRAME_SOURCE_WIDTH_ENERGY, SOURCE_WIDTH_ENERGY,
+                 FRAME_SOURCE_HEIGHT_ENERGY);
 }
 
 void UIRenderer::render_entity_gold() const {
