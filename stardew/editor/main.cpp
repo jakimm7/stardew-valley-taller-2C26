@@ -3,6 +3,8 @@
 #include <exception>
 #include <utility>
 
+#include "../common_src/data_dir.h"
+
 #include "editor_window.h"
 
 int main(int argc, char* argv[]) {
@@ -10,6 +12,7 @@ int main(int argc, char* argv[]) {
 
     TileCatalog catalog;
     try {
+        DataDir::enter();
         catalog = TileCatalog::load(TILES_TOML_PATH);
     } catch (const std::exception& e) {
         QMessageBox::critical(nullptr, "No se pudo cargar el catálogo", e.what());

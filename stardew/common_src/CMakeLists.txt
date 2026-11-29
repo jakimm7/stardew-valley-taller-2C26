@@ -17,9 +17,11 @@ target_sources(taller_common
         map_validator.cpp
         collision_calculator.cpp
         fence_pieces.cpp
+        data_dir.cpp
     PUBLIC
 
         liberror.h
+        data_dir.h
         resolver.h
         resolvererror.h
         socket.h

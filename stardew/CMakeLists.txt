@@ -31,6 +31,9 @@ FetchContent_MakeAvailable(tomlplusplus)
 add_library(taller_common STATIC)
 add_subdirectory(common_src)
 
+set(TALLER_DATA_DIR "${PROJECT_SOURCE_DIR}" CACHE PATH "Carpeta con assets, maps y saves")
+target_compile_definitions(taller_common PUBLIC TALLER_DATA_DIR="${TALLER_DATA_DIR}")
+
 include(cmake/CompilerWarnings.cmake)
 set_project_warnings(taller_common ${TALLER_MAKE_WARNINGS_AS_ERRORS} FALSE)
 target_include_directories(taller_common PUBLIC common_src)
