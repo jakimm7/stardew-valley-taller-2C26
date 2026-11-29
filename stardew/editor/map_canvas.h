@@ -51,6 +51,14 @@ public:
         update();
     }
 
+
+    bool show_spawn = true;
+
+    void setShowSpawn(bool show) {
+        show_spawn = show;
+        update();
+    }
+
 protected:
     void paintEvent(QPaintEvent* event) override;
     void mousePressEvent(QMouseEvent* event) override;

@@ -4,7 +4,6 @@
 #include <QDir>
 #include <QFileDialog>
 #include <QHBoxLayout>
-#include <QInputDialog>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QScrollArea>
@@ -62,19 +61,14 @@ void EditorWindow::setupUi() {
     zone_list = new QListWidget();
     zone_list->setFixedHeight(180);
 
-    auto* zone_btns_layout = new QHBoxLayout();
-    auto* btn_add_interior = new QPushButton("+ Interior");
-    auto* btn_del_zone = new QPushButton("Borrar zona");
-    zone_btns_layout->addWidget(btn_add_interior);
-    zone_btns_layout->addWidget(btn_del_zone);
-
     label_level = new QLabel("Nivel: -");
 
-    input_music = new QLineEdit();
-    input_music->setPlaceholderText("Ej: town_theme.ogg");
-
-    spin_darkness = new QSpinBox();
-    spin_darkness->setRange(0, MAX_DARKNESS);
+    combo_music = new QComboBox();
+    combo_music->addItem("(por defecto)", QString());
+    const QStringList tracks = QDir(QStringLiteral(MUSIC_DIR))
+                                       .entryList({"*.wav", "*.mp3", "*.ogg"}, QDir::Files,
+                                                  QDir::Name);
+    for (const QString& track: tracks) combo_music->addItem(track, track);
 
     spin_cols = new QSpinBox();
     spin_cols->setRange(5, 100);
@@ -107,11 +101,9 @@ void EditorWindow::setupUi() {
     side_layout->addWidget(input_map_name);
     side_layout->addWidget(new QLabel("Zonas:"));
     side_layout->addWidget(zone_list);
-    side_layout->addLayout(zone_btns_layout);
     side_layout->addWidget(label_level);
-    side_layout->addWidget(new QLabel("Música / Oscuridad:"));
-    side_layout->addWidget(input_music);
-    side_layout->addWidget(spin_darkness);
+    side_layout->addWidget(new QLabel("Música:"));
+    side_layout->addWidget(combo_music);
     side_layout->addWidget(new QLabel("Columnas / Filas:"));
     side_layout->addLayout(dims_layout);
     side_layout->addWidget(btn_resize);
@@ -131,8 +123,6 @@ void EditorWindow::setupUi() {
     setCentralWidget(central);
 
     connect(btn_new_world, &QPushButton::clicked, this, &EditorWindow::newWorld);
-    connect(btn_add_interior, &QPushButton::clicked, this, &EditorWindow::addInteriorZone);
-    connect(btn_del_zone, &QPushButton::clicked, this, &EditorWindow::deleteCurrentZone);
     connect(btn_save, &QPushButton::clicked, this, &EditorWindow::exportToml);
     connect(btn_load, &QPushButton::clicked, this, &EditorWindow::importToml);
     connect(chk_collision, &QCheckBox::toggled, canvas, &MapCanvas::setShowCollision);
@@ -142,18 +132,16 @@ void EditorWindow::setupUi() {
             activateZone(static_cast<size_t>(row));
     });
 
-    connect(input_music, &QLineEdit::editingFinished, this, [this] {
-        world.get_zone(current_zone).set_music(input_music->text().trimmed().toStdString());
+    connect(combo_music, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int) {
+        world.get_zone(current_zone).set_music(combo_music->currentData().toString().toStdString());
     });
-
-    connect(spin_darkness, QOverload<int>::of(&QSpinBox::valueChanged), this,
-            [this](int value) { world.get_zone(current_zone).set_darkness(value); });
 
     connect(btn_resize, &QPushButton::clicked, this,
             [this] { canvas->resizeMap(spin_cols->value(), spin_rows->value()); });
 
     connect(combo_tool, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int idx) {
         canvas->setTool(static_cast<MapCanvas::Tool>(combo_tool->itemData(idx).toInt()));
+        refreshPalette();
     });
 
     connect(palette_list, &QListWidget::currentItemChanged, this,
@@ -231,28 +219,31 @@ void EditorWindow::activateZone(size_t index) {
 
     {
         const QSignalBlocker b1(zone_list);
-        const QSignalBlocker b2(input_music);
-        const QSignalBlocker b3(spin_darkness);
-        const QSignalBlocker b4(spin_cols);
-        const QSignalBlocker b5(spin_rows);
+        const QSignalBlocker b2(combo_music);
+        const QSignalBlocker b3(spin_cols);
+        const QSignalBlocker b4(spin_rows);
         zone_list->setCurrentRow(static_cast<int>(current_zone));
-        input_music->setText(QString::fromStdString(z.get_music()));
-        spin_darkness->setValue(z.get_darkness());
-        spin_darkness->setEnabled(is_mine);
+        const int music_idx = combo_music->findData(QString::fromStdString(z.get_music()));
+        combo_music->setCurrentIndex(music_idx == -1 ? 0 : music_idx);
         spin_cols->setValue(z.get_cols());
         spin_rows->setValue(z.get_rows());
     }
     label_level->setText(is_mine ? QString("Nivel: %1").arg(z.get_level()) : QString("Nivel: -"));
 
     canvas->setDefaultGround(catalog.default_ground_for(z.get_kind()));
+    canvas->setShowSpawn(z.get_id() == world.get_start_zone());
     canvas->setZone(&z);
-    refreshPalette(z.get_kind());
+    refreshPalette();
 }
 
-void EditorWindow::refreshPalette(ZoneKind kind) {
+void EditorWindow::refreshPalette() {
     palette_list->clear();
+    const ZoneKind kind = world.get_zone(current_zone).get_kind();
+    const auto tool = static_cast<MapCanvas::Tool>(combo_tool->currentData().toInt());
 
-    for (TileLayer layer: {TileLayer::Ground, TileLayer::Objects}) {
+    if (tool == MapCanvas::Tool::Ground || tool == MapCanvas::Tool::Objects) {
+        const TileLayer layer =
+                tool == MapCanvas::Tool::Objects ? TileLayer::Objects : TileLayer::Ground;
         for (const TileDef& def: catalog.tiles()) {
             if (def.layer != layer || !def.allowed_in(kind))
                 continue;
@@ -261,30 +252,24 @@ void EditorWindow::refreshPalette(ZoneKind kind) {
             item->setData(ROLE_ITEM_KIND, ITEM_TILE);
             item->setData(ROLE_ITEM_KEY, def.id);
         }
+    } else if (tool == MapCanvas::Tool::Entity) {
+        for (const EntityDef& def: catalog.entities()) {
+            if (!def.allowed_in(kind))
+                continue;
+            const QString type = QString::fromStdString(def.type);
+            const QPixmap icon = canvas->getEntityPixmap(type).scaled(
+                    MapCanvas::TILE_PX, MapCanvas::TILE_PX, Qt::KeepAspectRatio,
+                    Qt::SmoothTransformation);
+            auto* item = new QListWidgetItem(QIcon(icon), QString::fromStdString(def.name),
+                                             palette_list);
+            item->setData(ROLE_ITEM_KIND, ITEM_ENTITY);
+            item->setData(ROLE_ITEM_KEY, type);
+        }
     }
+    // Spawn y Borrar no usan la paleta: queda vacia.
 
-    for (const EntityDef& def: catalog.entities()) {
-        if (!def.allowed_in(kind))
-            continue;
-        const QString type = QString::fromStdString(def.type);
-        const QPixmap icon =
-                canvas->getEntityPixmap(type).scaled(MapCanvas::TILE_PX, MapCanvas::TILE_PX,
-                                                     Qt::KeepAspectRatio, Qt::SmoothTransformation);
-        auto* item =
-                new QListWidgetItem(QIcon(icon), QString::fromStdString(def.name), palette_list);
-        item->setData(ROLE_ITEM_KIND, ITEM_ENTITY);
-        item->setData(ROLE_ITEM_KEY, type);
-    }
-
-    if (palette_list->count() > 0) {
+    if (palette_list->count() > 0)
         palette_list->setCurrentRow(0);
-    }
-}
-
-void EditorWindow::selectTool(MapCanvas::Tool tool) {
-    const int idx = combo_tool->findData(static_cast<int>(tool));
-    if (idx != -1)
-        combo_tool->setCurrentIndex(idx);
 }
 
 void EditorWindow::onPaletteItem(const QListWidgetItem* item) {
@@ -293,17 +278,12 @@ void EditorWindow::onPaletteItem(const QListWidgetItem* item) {
 
     if (item->data(ROLE_ITEM_KIND).toInt() == ITEM_TILE) {
         const auto tile_id = static_cast<uint16_t>(item->data(ROLE_ITEM_KEY).toUInt());
-        if (const TileDef* def = catalog.find_tile(tile_id)) {
+        if (const TileDef* def = catalog.find_tile(tile_id))
             canvas->setCurrentTile(tile_id, def->layer);
-            selectTool(def->layer == TileLayer::Objects ? MapCanvas::Tool::Objects :
-                                                          MapCanvas::Tool::Ground);
-        }
     } else {
         const std::string type = item->data(ROLE_ITEM_KEY).toString().toStdString();
-        if (const EntityDef* def = catalog.find_entity(type)) {
+        if (const EntityDef* def = catalog.find_entity(type))
             canvas->setCurrentEntity(*def);
-            selectTool(MapCanvas::Tool::Entity);
-        }
     }
 }
 
@@ -324,47 +304,6 @@ void EditorWindow::newWorld() {
 
     world = WorldTemplate(catalog).build();
     input_map_name->clear();
-    current_zone = 0;
-    rebuildZoneList();
-    activateZone(0);
-}
-
-void EditorWindow::addInteriorZone() {
-    bool ok = false;
-    const QString text = QInputDialog::getText(
-            this, "Nuevo interior", "Id de la zona (ej: house_1):", QLineEdit::Normal, "", &ok);
-    const std::string id = text.trimmed().toStdString();
-    if (!ok || id.empty())
-        return;
-
-    try {
-        world.add_zone(WorldTemplate(catalog).make_interior(id));
-        rebuildZoneList();
-        activateZone(world.zone_count() - 1);
-    } catch (const std::exception& e) {
-        canvas->setZone(&world.get_zone(current_zone));
-        QMessageBox::warning(this, "No se pudo crear la zona", e.what());
-    }
-}
-
-void EditorWindow::deleteCurrentZone() {
-    const Zone& z = world.get_zone(current_zone);
-    const std::string id = z.get_id();
-    const bool required = z.get_kind() != ZoneKind::Interior || id == HOME_ZONE_ID ||
-                          id == MARKET_ZONE_ID || id == COMMUNITY_CENTER_ZONE_ID;
-    if (required) {
-        QMessageBox::information(this, "Borrar zona",
-                                 "Esta zona es obligatoria y no se puede borrar.");
-        return;
-    }
-
-    const auto reply = QMessageBox::question(
-            this, "Borrar zona", QString("¿Borrar la zona '%1'?").arg(QString::fromStdString(id)),
-            QMessageBox::Yes | QMessageBox::No);
-    if (reply != QMessageBox::Yes)
-        return;
-
-    world.remove_zone(id);
     current_zone = 0;
     rebuildZoneList();
     activateZone(0);
