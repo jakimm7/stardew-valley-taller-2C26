@@ -29,6 +29,7 @@ public:
     // Hay algun mueble de la zona en el rectangulo (px)? `ignore` no cuenta (el que se mueve).
     bool overlaps(uint8_t zone, int x, int y, int w, int h,
                   std::optional<uint16_t> ignore = std::nullopt) const;
+    bool blocks_walking(uint8_t zone, int x, int y, int w, int h) const;
     void add(uint8_t zone, uint16_t item_type, uint16_t x, uint16_t y);
     Decoration* find(uint16_t id);
     // Lo saca del mundo y devuelve que item era.

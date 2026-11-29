@@ -173,7 +173,8 @@ bool GameWorld::feet_blocked(const Player& player) const {
         for (int tile_x = left; tile_x <= right; tile_x++) {
             if (!zone.is_walkable(tile_x, tile_y) ||
                 mine.has_rock_at(player.get_zone(), tile_x, tile_y) ||
-                decoration_at_tile(player.get_zone(), tile_x, tile_y))
+                decorations.blocks_walking(player.get_zone(), tile_x * TILE_SIZE,
+                                           tile_y * TILE_SIZE, TILE_SIZE, TILE_SIZE))
                 return true;
         }
     }
