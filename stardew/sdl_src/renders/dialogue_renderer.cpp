@@ -17,7 +17,7 @@ using namespace SDL_Constants;
 DialogueRenderer::DialogueRenderer(SDL2pp::Renderer& renderer, GameState& game_state,
                                    TextureManager& texture_manager, SoundManager& sound_manager,
                                    VideoSettings& video_settings, bool& menu_open,
-                                   bool& sound_settings_open):
+                                   bool& sub_settings_open):
         renderer(renderer),
         game_state(game_state),
         texture_manager(texture_manager),
@@ -26,7 +26,7 @@ DialogueRenderer::DialogueRenderer(SDL2pp::Renderer& renderer, GameState& game_s
         font(CHAT_FONT_PATH, CHAT_FONT_SIZE),
         catalog_font(CHAT_FONT_PATH, CHAT_FONT_SIZE),
         menu_open(menu_open),
-        sound_settings_open(sound_settings_open) {
+        sub_settings_open(sub_settings_open) {
     catalog_font.SetStyle(TTF_STYLE_BOLD);
 }
 
@@ -52,6 +52,7 @@ void DialogueRenderer::render_npc_name_and_greeting(auto merchant) const {
                   SDL2pp::Rect(MERCHANT_DIALOG_X + MERCHANT_DIALOG_PADDING, MERCHANT_DIALOG_Y + 70,
                                greeting.GetWidth(), greeting.GetHeight()));
 }
+
 void DialogueRenderer::render_escape_text() const {
     SDL2pp::Texture close_text(renderer, font.RenderText_Blended("ESC para cerrar", TEXT_COLOR));
     renderer.Copy(close_text, SDL2pp::NullOpt,
@@ -77,34 +78,6 @@ void DialogueRenderer::render_merchant_commands(std::optional<MerchantDialog> me
     }
 }
 
-void DialogueRenderer::render_merchant_dialog() const {
-    const auto merchant = game_state.get_merchant_dialog();
-    if (!merchant)
-        return;
-
-    render_background_chat();
-    render_npc_name_and_greeting(merchant);
-    render_merchant_commands(merchant);
-    render_escape_text();
-    if (merchant->catalog)
-        render_merchant_catalog(*merchant);
-}
-
-void DialogueRenderer::render_merchant_catalog(const MerchantDialog& merchant) const {
-    const SDL2pp::Rect panel(MERCHANT_DIALOG_X, MERCHANT_CATALOG_Y, MERCHANT_DIALOG_WIDTH,
-                             MERCHANT_SUBCATALOG_HEIGHT);
-    renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
-    renderer.SetDrawColor(31, 24, 30, 235);
-    renderer.FillRect(panel);
-    renderer.SetDrawColor(236, 190, 96, 255);
-    renderer.DrawRect(panel);
-
-    if (merchant.catalog_entries.empty())
-        render_catalog_text(merchant, panel);
-    else
-        render_catalog_grid(merchant, panel);
-}
-
 void DialogueRenderer::render_catalog_text(const MerchantDialog& merchant,
                                            const SDL2pp::Rect& panel) const {
     const int text_x = panel.x + MERCHANT_DIALOG_PADDING;
@@ -124,24 +97,74 @@ void DialogueRenderer::render_catalog_text(const MerchantDialog& merchant,
     renderer.SetClipRect();
 }
 
-void DialogueRenderer::render_catalog_grid(const MerchantDialog& merchant,
-                                           const SDL2pp::Rect& panel) const {
-    const SDL2pp::Rect content(
-            panel.x + MERCHANT_CATALOG_PADDING, panel.y + MERCHANT_CATALOG_PADDING,
-            panel.w - 2 * MERCHANT_CATALOG_PADDING, panel.h - 2 * MERCHANT_CATALOG_PADDING);
-    renderer.SetClipRect(content);
-    const int top = content.y - merchant.catalog_scroll;
-    std::vector<CatalogHitbox> hitboxes;
-    int y = render_catalog_section(MERCHANT_CATALOG_SELLS_TITLE, Protocol_constants::CATALOG_SELLS,
-                                   merchant.catalog_entries, content.x, top, content.w, hitboxes);
-    y = render_catalog_section(MERCHANT_CATALOG_BUYS_TITLE, Protocol_constants::CATALOG_BUYS,
-                               merchant.catalog_entries, content.x, y, content.w, hitboxes);
-    renderer.SetClipRect();
-    std::erase_if(hitboxes, [&content](const CatalogHitbox& hitbox) {
-        return hitbox.area.y < content.y || hitbox.area.y + hitbox.area.h > content.y + content.h;
-    });
-    game_state.set_merchant_catalog_scroll_max(merchant.id, (y - top) - content.h);
-    game_state.set_merchant_catalog_hitboxes(merchant.id, std::move(hitboxes));
+void DialogueRenderer::render_merchant_catalog(const MerchantDialog& merchant) const {
+    const SDL2pp::Rect panel(MERCHANT_DIALOG_X, MERCHANT_CATALOG_Y, MERCHANT_DIALOG_WIDTH,
+                             MERCHANT_SUBCATALOG_HEIGHT);
+    renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
+    renderer.SetDrawColor(31, 24, 30, 235);
+    renderer.FillRect(panel);
+    renderer.SetDrawColor(236, 190, 96, 255);
+    renderer.DrawRect(panel);
+
+    if (merchant.catalog_entries.empty())
+        render_catalog_text(merchant, panel);
+    else
+        render_catalog_grid(merchant, panel);
+}
+
+std::string DialogueRenderer::catalog_label(const std::string& name) {
+    std::string label = name;
+    std::replace(label.begin(), label.end(), '_', ' ');
+    if (!label.empty())
+        label[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(label[0])));
+    return label;
+}
+
+int DialogueRenderer::catalog_entry_width(const CatalogEntryDTO& entry) const {
+    return MERCHANT_CATALOG_ICON_SIZE + MERCHANT_CATALOG_GAP +
+           catalog_font.GetSizeText(catalog_label(entry.name)).x + MERCHANT_CATALOG_GAP +
+           MERCHANT_CATALOG_COIN_SIZE + MERCHANT_CATALOG_GAP +
+           catalog_font.GetSizeText(std::to_string(entry.price)).x;
+}
+
+int DialogueRenderer::draw_catalog_text(const std::string& text, int x, int y,
+                                        SDL_Color color) const {
+    SDL2pp::Texture texture(renderer, catalog_font.RenderText_Blended(text, color));
+    const int text_y = y + (MERCHANT_CATALOG_ROW_HEIGHT - texture.GetHeight()) / 2;
+    renderer.Copy(texture, SDL2pp::NullOpt,
+                  SDL2pp::Rect(x, text_y, texture.GetWidth(), texture.GetHeight()));
+    return texture.GetWidth();
+}
+
+ItemTexture DialogueRenderer::catalog_icon(const CatalogEntryDTO& entry) const {
+    if (entry.product == Protocol_constants::CATALOG_ITEM)
+        return texture_manager.get_item_texture(entry.id, Protocol_constants::QUALITY_BASE);
+    const bool cow = entry.id == Protocol_constants::ANIMAL_COW;
+    const int* src = cow ? COW_ICON_SRC : CHICKEN_ICON_SRC;
+    return ItemTexture{.texture = texture_manager.get_texture(cow ? PATH_COW : PATH_CHICKEN),
+                       .source = SDL2pp::Rect(src[0], src[1], src[2], src[3]),
+                       .has_source_rect = true};
+}
+
+void DialogueRenderer::render_catalog_entry(const CatalogEntryDTO& entry, int x, int y) const {
+    const int icon_y = y + (MERCHANT_CATALOG_ROW_HEIGHT - MERCHANT_CATALOG_ICON_SIZE) / 2;
+    const ItemTexture icon = catalog_icon(entry);
+    icon.texture->SetColorMod(255, 255, 255);
+    renderer.Copy(
+            *icon.texture,
+            icon.has_source_rect ? SDL2pp::Optional<SDL2pp::Rect>(icon.source) : SDL2pp::NullOpt,
+            SDL2pp::Rect(x, icon_y, MERCHANT_CATALOG_ICON_SIZE, MERCHANT_CATALOG_ICON_SIZE));
+
+    int text_x = x + MERCHANT_CATALOG_ICON_SIZE + MERCHANT_CATALOG_GAP;
+    text_x += draw_catalog_text(catalog_label(entry.name), text_x, y, TEXT_COLOR) +
+              MERCHANT_CATALOG_GAP;
+
+    const int coin_y = y + (MERCHANT_CATALOG_ROW_HEIGHT - MERCHANT_CATALOG_COIN_SIZE) / 2;
+    renderer.Copy(
+            *texture_manager.get_texture(PATH_COIN), SDL2pp::NullOpt,
+            SDL2pp::Rect(text_x, coin_y, MERCHANT_CATALOG_COIN_SIZE, MERCHANT_CATALOG_COIN_SIZE));
+    draw_catalog_text(std::to_string(entry.price),
+                      text_x + MERCHANT_CATALOG_COIN_SIZE + MERCHANT_CATALOG_GAP, y, TITLE_COLOR);
 }
 
 int DialogueRenderer::render_catalog_section(const std::string& title, uint8_t trade,
@@ -172,59 +195,37 @@ int DialogueRenderer::render_catalog_section(const std::string& title, uint8_t t
     return y + MERCHANT_CATALOG_ROW_HEIGHT;
 }
 
-int DialogueRenderer::catalog_entry_width(const CatalogEntryDTO& entry) const {
-    return MERCHANT_CATALOG_ICON_SIZE + MERCHANT_CATALOG_GAP +
-           catalog_font.GetSizeText(catalog_label(entry.name)).x + MERCHANT_CATALOG_GAP +
-           MERCHANT_CATALOG_COIN_SIZE + MERCHANT_CATALOG_GAP +
-           catalog_font.GetSizeText(std::to_string(entry.price)).x;
+void DialogueRenderer::render_catalog_grid(const MerchantDialog& merchant,
+                                           const SDL2pp::Rect& panel) const {
+    const SDL2pp::Rect content(
+            panel.x + MERCHANT_CATALOG_PADDING, panel.y + MERCHANT_CATALOG_PADDING,
+            panel.w - 2 * MERCHANT_CATALOG_PADDING, panel.h - 2 * MERCHANT_CATALOG_PADDING);
+    renderer.SetClipRect(content);
+    const int top = content.y - merchant.catalog_scroll;
+    std::vector<CatalogHitbox> hitboxes;
+    int y = render_catalog_section(MERCHANT_CATALOG_SELLS_TITLE, Protocol_constants::CATALOG_SELLS,
+                                   merchant.catalog_entries, content.x, top, content.w, hitboxes);
+    y = render_catalog_section(MERCHANT_CATALOG_BUYS_TITLE, Protocol_constants::CATALOG_BUYS,
+                               merchant.catalog_entries, content.x, y, content.w, hitboxes);
+    renderer.SetClipRect();
+    std::erase_if(hitboxes, [&content](const CatalogHitbox& hitbox) {
+        return hitbox.area.y < content.y || hitbox.area.y + hitbox.area.h > content.y + content.h;
+    });
+    game_state.set_merchant_catalog_scroll_max(merchant.id, (y - top) - content.h);
+    game_state.set_merchant_catalog_hitboxes(merchant.id, std::move(hitboxes));
 }
 
-void DialogueRenderer::render_catalog_entry(const CatalogEntryDTO& entry, int x, int y) const {
-    const int icon_y = y + (MERCHANT_CATALOG_ROW_HEIGHT - MERCHANT_CATALOG_ICON_SIZE) / 2;
-    const ItemTexture icon = catalog_icon(entry);
-    icon.texture->SetColorMod(255, 255, 255);
-    renderer.Copy(
-            *icon.texture,
-            icon.has_source_rect ? SDL2pp::Optional<SDL2pp::Rect>(icon.source) : SDL2pp::NullOpt,
-            SDL2pp::Rect(x, icon_y, MERCHANT_CATALOG_ICON_SIZE, MERCHANT_CATALOG_ICON_SIZE));
+void DialogueRenderer::render_merchant_dialog() const {
+    const auto merchant = game_state.get_merchant_dialog();
+    if (!merchant)
+        return;
 
-    int text_x = x + MERCHANT_CATALOG_ICON_SIZE + MERCHANT_CATALOG_GAP;
-    text_x += draw_catalog_text(catalog_label(entry.name), text_x, y, TEXT_COLOR) +
-              MERCHANT_CATALOG_GAP;
-
-    const int coin_y = y + (MERCHANT_CATALOG_ROW_HEIGHT - MERCHANT_CATALOG_COIN_SIZE) / 2;
-    renderer.Copy(
-            *texture_manager.get_texture(PATH_COIN), SDL2pp::NullOpt,
-            SDL2pp::Rect(text_x, coin_y, MERCHANT_CATALOG_COIN_SIZE, MERCHANT_CATALOG_COIN_SIZE));
-    draw_catalog_text(std::to_string(entry.price),
-                      text_x + MERCHANT_CATALOG_COIN_SIZE + MERCHANT_CATALOG_GAP, y, TITLE_COLOR);
-}
-
-std::string DialogueRenderer::catalog_label(const std::string& name) {
-    std::string label = name;
-    std::replace(label.begin(), label.end(), '_', ' ');
-    if (!label.empty())
-        label[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(label[0])));
-    return label;
-}
-
-ItemTexture DialogueRenderer::catalog_icon(const CatalogEntryDTO& entry) const {
-    if (entry.product == Protocol_constants::CATALOG_ITEM)
-        return texture_manager.get_item_texture(entry.id, Protocol_constants::QUALITY_BASE);
-    const bool cow = entry.id == Protocol_constants::ANIMAL_COW;
-    const int* src = cow ? COW_ICON_SRC : CHICKEN_ICON_SRC;
-    return ItemTexture{.texture = texture_manager.get_texture(cow ? PATH_COW : PATH_CHICKEN),
-                       .source = SDL2pp::Rect(src[0], src[1], src[2], src[3]),
-                       .has_source_rect = true};
-}
-
-int DialogueRenderer::draw_catalog_text(const std::string& text, int x, int y,
-                                        SDL_Color color) const {
-    SDL2pp::Texture texture(renderer, catalog_font.RenderText_Blended(text, color));
-    const int text_y = y + (MERCHANT_CATALOG_ROW_HEIGHT - texture.GetHeight()) / 2;
-    renderer.Copy(texture, SDL2pp::NullOpt,
-                  SDL2pp::Rect(x, text_y, texture.GetWidth(), texture.GetHeight()));
-    return texture.GetWidth();
+    render_background_chat();
+    render_npc_name_and_greeting(merchant);
+    render_merchant_commands(merchant);
+    render_escape_text();
+    if (merchant->catalog)
+        render_merchant_catalog(*merchant);
 }
 
 void DialogueRenderer::render_gift_offer_message(const GiftOffer& offer, auto draw_text) const {
@@ -369,7 +370,7 @@ void DialogueRenderer::render_menu() const {
                       SDL2pp::Rect(x, y, texture.GetWidth(), texture.GetHeight()));
     };
 
-    if (sound_settings_open) {
+    if (sub_settings_open) {
         render_config_settings();
         return;
     }

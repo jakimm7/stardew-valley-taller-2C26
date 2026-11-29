@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 22/11/26.
-//
-
 #include "map_render.h"
 
 #include <algorithm>
@@ -16,18 +12,6 @@
 using namespace SDL_Constants;
 using namespace MapConstants;
 
-const EntityPlacement* MapRender::find_entity(const Zone& zone, const std::string& type) {
-    for (const EntityPlacement& e: zone.get_entities())
-        if (e.type == type)
-            return &e;
-    return nullptr;
-}
-
-SDL_Color MapRender::with_alpha(const Rgb& c, Uint8 alpha) {
-    return SDL_Color{static_cast<Uint8>(c.r), static_cast<Uint8>(c.g), static_cast<Uint8>(c.b),
-                     alpha};
-}
-
 MapRender::MapRender(SDL2pp::Renderer& renderer, TextureManager& texture_manager,
                      GameState& game_state, const WorldMap& world_map, int my_id):
         renderer(renderer),
@@ -39,40 +23,16 @@ MapRender::MapRender(SDL2pp::Renderer& renderer, TextureManager& texture_manager
         player_sprite(renderer, texture_manager),
         my_id(my_id) {}
 
-void MapRender::render() {
-    if (!game_state.is_world_map_open())
-        return;
-    const Zone* farm = world_map.find_zone(FARM_ZONE_ID);
-    const Zone* town = world_map.find_zone(TOWN_ZONE_ID);
-    if (!farm || !town)
-        return;
+const EntityPlacement* MapRender::find_entity(const Zone& zone, const std::string& type) {
+    for (const EntityPlacement& e: zone.get_entities())
+        if (e.type == type)
+            return &e;
+    return nullptr;
+}
 
-    renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
-    fill(SDL2pp::Rect(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT), SDL_Color{0, 0, 0, 160});
-    const SDL2pp::Rect panel(PANEL_MARGIN, PANEL_MARGIN, WINDOW_WIDTH - 2 * PANEL_MARGIN,
-                             WINDOW_HEIGHT - 2 * PANEL_MARGIN);
-    renderer.Copy(paper, SDL2pp::NullOpt, panel);
-    draw_text("Mapa (M o Esc para cerrar)", panel.x + PANEL_PADDING, panel.y + 40, TEXT);
-
-    const int area_w = panel.w - 2 * PANEL_PADDING - ZONE_GAP;
-    const int area_h = panel.h - TITLE_HEIGHT - FOOTER_HEIGHT;
-    const int cell = std::max(1, std::min(area_w / (farm->get_cols() + town->get_cols()),
-                                          area_h / std::max(farm->get_rows(), town->get_rows())));
-    const ZoneView farm_view{farm, panel.x + PANEL_PADDING, panel.y + TITLE_HEIGHT, cell};
-    const ZoneView town_view{town, farm_view.x + farm->get_cols() * cell + ZONE_GAP, farm_view.y,
-                             cell};
-
-    for (const ZoneView& view: {farm_view, town_view}) {
-        draw_zone(view);
-        draw_points_of_interest(view);
-    }
-
-    const int footer_y = farm_view.y + std::max(farm->get_rows(), town->get_rows()) * cell + 8;
-    draw_text("Granja", farm_view.x, footer_y, TEXT);
-    draw_text("Pueblo", town_view.x, footer_y, TEXT);
-    draw_players(farm_view, town_view, footer_y + FONT_SIZE + 8);
-    for (const ZoneView& view: {farm_view, town_view})
-        draw_point_labels(view);  // al final: encima de las caras
+SDL_Color MapRender::with_alpha(const Rgb& c, Uint8 alpha) {
+    return SDL_Color{static_cast<Uint8>(c.r), static_cast<Uint8>(c.g), static_cast<Uint8>(c.b),
+                     alpha};
 }
 
 void MapRender::fill(const SDL2pp::Rect& rect, SDL_Color color) {
@@ -137,6 +97,42 @@ void MapRender::draw_point_labels(const ZoneView& view) {
     }
 }
 
+void MapRender::draw_player_by_zone(const Zone& zone, const ZoneView& farm, const ZoneView& town,
+                                    const ZoneView* view, std::string inside,
+                                    const std::string& name, const PlayerLocationDTO& player) {
+    if (&zone == farm.zone || &zone == town.zone) {
+        view = &zone == farm.zone ? &farm : &town;
+        tile_x = (player.pos_x + PLAYER_WIDTH / 2) / TILE_SIZE;
+        tile_y = (player.pos_y + PLAYER_HEIGHT - 1) / TILE_SIZE;
+    } else {
+        const char* door = nullptr;
+        std::string place;
+        if (zone.get_id() == HOME_ZONE_ID) {
+            view = &farm;
+            door = CABIN;
+            place = "casa";
+        } else if (zone.get_id() == MARKET_ZONE_ID) {
+            view = &town;
+            door = MARKET_BUILDING;
+            place = "mercado";
+        } else if (zone.get_id() == COMMUNITY_CENTER_ZONE_ID) {
+            view = &town;
+            door = COMMUNITY_CENTER_BUILDING;
+            place = "centro comunitario";
+        } else if (zone.get_kind() == ZoneKind::Mine) {
+            view = &town;
+            door = MINE_ENTRANCE;
+            place = "mina, piso " + std::to_string(zone.get_level());
+        }
+        const EntityPlacement* e = door ? find_entity(*view->zone, door) : nullptr;
+        if (!e)
+            return;
+        tile_x = e->x + e->w / 2;
+        tile_y = e->y + e->h - 1;
+        inside += (inside.empty() ? "" : "   ") + name + ": " + place;
+    }
+}
+
 void MapRender::draw_players(const ZoneView& farm, const ZoneView& town, int footer_y) {
     std::string inside;
     for (const PlayerLocationDTO& player: game_state.get_player_locations()) {
@@ -150,38 +146,7 @@ void MapRender::draw_players(const ZoneView& farm, const ZoneView& town, int foo
         const ZoneView* view = nullptr;
         int tile_x = 0;
         int tile_y = 0;
-        if (&zone == farm.zone || &zone == town.zone) {
-            view = &zone == farm.zone ? &farm : &town;
-            tile_x = (player.pos_x + PLAYER_WIDTH / 2) / TILE_SIZE;
-            tile_y = (player.pos_y + PLAYER_HEIGHT - 1) / TILE_SIZE;
-        } else {
-            const char* door = nullptr;
-            std::string place;
-            if (zone.get_id() == HOME_ZONE_ID) {
-                view = &farm;
-                door = CABIN;
-                place = "casa";
-            } else if (zone.get_id() == MARKET_ZONE_ID) {
-                view = &town;
-                door = MARKET_BUILDING;
-                place = "mercado";
-            } else if (zone.get_id() == COMMUNITY_CENTER_ZONE_ID) {
-                view = &town;
-                door = COMMUNITY_CENTER_BUILDING;
-                place = "centro comunitario";
-            } else if (zone.get_kind() == ZoneKind::Mine) {
-                view = &town;
-                door = MINE_ENTRANCE;
-                place = "mina, piso " + std::to_string(zone.get_level());
-            }
-            const EntityPlacement* e = door ? find_entity(*view->zone, door) : nullptr;
-            if (!e)
-                continue;
-            tile_x = e->x + e->w / 2;
-            tile_y = e->y + e->h - 1;
-            inside += (inside.empty() ? "" : "   ") + name + ": " + place;
-        }
-
+        draw_player_by_zone(zone, farm, town, view, tile_x, tile_y, inside, name, player);
         const SDL2pp::Rect cell = cell_rect(*view, tile_x, tile_y, 1, 1);
         draw_face(player, name, cell.x + cell.w / 2, cell.y + cell.h / 2, me);
     }
@@ -201,4 +166,45 @@ void MapRender::draw_face(const PlayerLocationDTO& player, const std::string& na
     renderer.SetClipRect(SDL2pp::NullOpt);
 
     draw_text(me ? name + " (vos)" : name, box.x, box.y + box.h + 4, TEXT);
+}
+
+void MapRender::draw_map_footer(const ZoneView& farm_view, const ZoneView& town_view,
+                                const Zone* farm, const Zone* town, const int cell) {
+    const int footer_y = farm_view.y + std::max(farm->get_rows(), town->get_rows()) * cell + 8;
+    draw_text("Granja", farm_view.x, footer_y, TEXT);
+    draw_text("Pueblo", town_view.x, footer_y, TEXT);
+    draw_players(farm_view, town_view, footer_y + FONT_SIZE + 8);
+    for (const ZoneView& view: {farm_view, town_view})
+        draw_point_labels(view);  // al final: encima de las caras
+}
+
+void MapRender::render() {
+    if (!game_state.is_world_map_open())
+        return;
+    const Zone* farm = world_map.find_zone(FARM_ZONE_ID);
+    const Zone* town = world_map.find_zone(TOWN_ZONE_ID);
+    if (!farm || !town)
+        return;
+
+    renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
+    fill(SDL2pp::Rect(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT), SDL_Color{0, 0, 0, 160});
+    const SDL2pp::Rect panel(PANEL_MARGIN, PANEL_MARGIN, WINDOW_WIDTH - 2 * PANEL_MARGIN,
+                             WINDOW_HEIGHT - 2 * PANEL_MARGIN);
+    renderer.Copy(paper, SDL2pp::NullOpt, panel);
+    draw_text("Mapa (M o Esc para cerrar)", panel.x + PANEL_PADDING, panel.y + 40, TEXT);
+
+    const int area_w = panel.w - 2 * PANEL_PADDING - ZONE_GAP;
+    const int area_h = panel.h - TITLE_HEIGHT - FOOTER_HEIGHT;
+    const int cell = std::max(1, std::min(area_w / (farm->get_cols() + town->get_cols()),
+                                          area_h / std::max(farm->get_rows(), town->get_rows())));
+    const ZoneView farm_view{farm, panel.x + PANEL_PADDING, panel.y + TITLE_HEIGHT, cell};
+    const ZoneView town_view{town, farm_view.x + farm->get_cols() * cell + ZONE_GAP, farm_view.y,
+                             cell};
+
+    for (const ZoneView& view: {farm_view, town_view}) {
+        draw_zone(view);
+        draw_points_of_interest(view);
+    }
+
+    draw_map_footer(farm_view, town_view, farm, town, cell);
 }

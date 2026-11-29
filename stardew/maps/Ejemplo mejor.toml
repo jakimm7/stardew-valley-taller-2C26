@@ -17479,6 +17479,10 @@ collision = [
     1,
     1,
     1,
+    0,
+    1,
+    1,
+    1,
     1,
     1,
     1,
@@ -17512,31 +17516,27 @@ collision = [
     1,
     1,
     1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
     0,
+    1,
+    1,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
+    1,
     1,
     1,
     1,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
+    1,
+    1,
+    1,
+    1,
     0,
     0,
     0,
@@ -17565,20 +17565,15 @@ collision = [
     0,
     0,
     0,
-    0,
+    1,
+    1,
     1,
     1,
     0,
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
+    1,
     0,
     0,
     0,
@@ -17587,23 +17582,10 @@ collision = [
     0,
     1,
     1,
+    1,
+    1,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
+    1,
     1,
     1,
     0,
@@ -17617,15 +17599,14 @@ collision = [
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
+    1,
+    1,
     1,
     1,
     0,
+    1,
+    1,
+    1,
     0,
     0,
     0,
@@ -17663,8 +17644,64 @@ collision = [
     0,
     1,
     1,
+    1,
     0,
     0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
     0,
     0,
     0,
@@ -17682,20 +17719,7 @@ collision = [
     0,
     1,
     1,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
+    1,
     0,
     0,
     0,
@@ -17712,38 +17736,14 @@ collision = [
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
+    1,
+    1,
+    1,
     1,
     1,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
     1,
     1,
-    0,
-    0,
-    0,
-    0,
-    0,
     0,
     0,
     0,
@@ -17819,7 +17819,6 @@ cols = 19
 darkness = 0
 door_x = 9
 door_y = 20
-entities = []
 ground = [
     12,
     12,
@@ -17862,6 +17861,7 @@ ground = [
     12,
     12,
     12,
+    35,
     12,
     12,
     12,
@@ -17880,14 +17880,11 @@ ground = [
     12,
     12,
     12,
+    35,
     12,
     12,
     12,
-    12,
-    12,
-    12,
-    12,
-    12,
+    10,
     12,
     12,
     12,
@@ -17902,9 +17899,11 @@ ground = [
     12,
     12,
     12,
+    35,
     12,
     12,
     12,
+    35,
     12,
     12,
     12,
@@ -17918,10 +17917,12 @@ ground = [
     12,
     12,
     12,
-    10,
     10,
+    35,
     10,
+    35,
     10,
+    35,
     10,
     10,
     10,
@@ -17931,16 +17932,16 @@ ground = [
     10,
     10,
     10,
-    10,
-    10,
     12,
     12,
     12,
-    10,
-    10,
     10,
     10,
     10,
+    35,
+    35,
+    35,
+    35,
     10,
     10,
     10,
@@ -17951,8 +17952,6 @@ ground = [
     10,
     10,
     10,
-    10,
-    10,
     12,
     12,
     10,
@@ -17979,6 +17978,7 @@ ground = [
     10,
     10,
     10,
+    35,
     10,
     10,
     10,
@@ -17990,7 +17990,6 @@ ground = [
     10,
     10,
     10,
-    10,
     12,
     12,
     10,
@@ -18050,11 +18049,11 @@ ground = [
     10,
     12,
     12,
-    10,
     10,
     10,
     10,
     10,
+    35,
     10,
     10,
     10,
@@ -18254,6 +18253,7 @@ objects = [
     0,
     0,
     0,
+    151,
     0,
     0,
     0,
@@ -18266,6 +18266,7 @@ objects = [
     0,
     0,
     0,
+    152,
     0,
     0,
     0,
@@ -18275,8 +18276,10 @@ objects = [
     0,
     0,
     0,
+    153,
     0,
     0,
+    153,
     0,
     0,
     0,
@@ -18375,6 +18378,7 @@ objects = [
     0,
     0,
     0,
+    142,
     0,
     0,
     0,
@@ -18393,6 +18397,7 @@ objects = [
     0,
     0,
     0,
+    142,
     0,
     0,
     0,
@@ -18411,13 +18416,7 @@ objects = [
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
+    142,
     0,
     0,
     0,
@@ -18629,6 +18628,222 @@ objects = [
 rows = 21
 spawn_x = 9
 spawn_y = 19
+
+    [[zones.entities]]
+    h = 1
+    id = 'sofa_red_1'
+    type = 'sofa_red'
+    w = 2
+    x = 14
+    y = 5
+
+    [[zones.entities]]
+    h = 2
+    id = 'rug_1'
+    type = 'rug'
+    w = 3
+    x = 8
+    y = 17
+
+    [[zones.entities]]
+    h = 1
+    id = 'armchair_blue_1'
+    type = 'armchair_blue'
+    w = 2
+    x = 1
+    y = 17
+
+    [[zones.entities]]
+    h = 1
+    id = 'armchair_blue_2'
+    type = 'armchair_blue'
+    w = 2
+    x = 1
+    y = 14
+
+    [[zones.entities]]
+    h = 2
+    id = 'pool_table_1'
+    type = 'pool_table'
+    w = 4
+    x = 13
+    y = 8
+
+    [[zones.entities]]
+    h = 1
+    id = 'vending_joja_1'
+    type = 'vending_joja'
+    w = 2
+    x = 5
+    y = 5
+
+    [[zones.entities]]
+    h = 1
+    id = 'guitar_1'
+    type = 'guitar'
+    w = 1
+    x = 17
+    y = 5
+
+    [[zones.entities]]
+    h = 1
+    id = 'crates_blue_1'
+    type = 'crates_blue'
+    w = 2
+    x = 11
+    y = 5
+
+    [[zones.entities]]
+    h = 1
+    id = 'crates_blue_2'
+    type = 'crates_blue'
+    w = 2
+    x = 11
+    y = 4
+
+    [[zones.entities]]
+    h = 1
+    id = 'crates_blue_3'
+    type = 'crates_blue'
+    w = 2
+    x = 9
+    y = 5
+
+    [[zones.entities]]
+    h = 1
+    id = 'crates_blue_4'
+    type = 'crates_blue'
+    w = 2
+    x = 9
+    y = 4
+
+    [[zones.entities]]
+    h = 1
+    id = 'flowers_daisy_1'
+    type = 'flowers_daisy'
+    w = 1
+    x = 1
+    y = 12
+
+    [[zones.entities]]
+    h = 1
+    id = 'flowers_daisy_2'
+    type = 'flowers_daisy'
+    w = 1
+    x = 1
+    y = 15
+
+    [[zones.entities]]
+    h = 1
+    id = 'barrel_swords_1'
+    type = 'barrel_swords'
+    w = 1
+    x = 17
+    y = 7
+
+    [[zones.entities]]
+    h = 1
+    id = 'teddy_bear_1'
+    type = 'teddy_bear'
+    w = 2
+    x = 2
+    y = 5
+
+    [[zones.entities]]
+    h = 1
+    id = 'bear_statue_1'
+    type = 'bear_statue'
+    w = 2
+    x = 16
+    y = 14
+
+    [[zones.entities]]
+    h = 1
+    id = 'bull_skull_1'
+    type = 'bull_skull'
+    w = 1
+    x = 14
+    y = 1
+
+    [[zones.entities]]
+    h = 1
+    id = 'bull_skull_2'
+    type = 'bull_skull'
+    w = 1
+    x = 15
+    y = 1
+
+    [[zones.entities]]
+    h = 2
+    id = 'table_wood_1'
+    type = 'table_wood'
+    w = 2
+    x = 4
+    y = 13
+
+    [[zones.entities]]
+    h = 2
+    id = 'table_wood_2'
+    type = 'table_wood'
+    w = 2
+    x = 4
+    y = 16
+
+    [[zones.entities]]
+    h = 1
+    id = 'dresser_1'
+    type = 'dresser'
+    w = 2
+    x = 7
+    y = 5
+
+    [[zones.entities]]
+    h = 1
+    id = 'plant_potted_1'
+    type = 'plant_potted'
+    w = 1
+    x = 1
+    y = 6
+
+    [[zones.entities]]
+    h = 1
+    id = 'plant_leafy_1'
+    type = 'plant_leafy'
+    w = 1
+    x = 17
+    y = 12
+
+    [[zones.entities]]
+    h = 1
+    id = 'plant_leafy_2'
+    type = 'plant_leafy'
+    w = 1
+    x = 17
+    y = 13
+
+    [[zones.entities]]
+    h = 1
+    id = 'plant_leafy_3'
+    type = 'plant_leafy'
+    w = 1
+    x = 17
+    y = 15
+
+    [[zones.entities]]
+    h = 1
+    id = 'plant_leafy_4'
+    type = 'plant_leafy'
+    w = 1
+    x = 17
+    y = 16
+
+    [[zones.entities]]
+    h = 1
+    id = 'grandfather_clock_1'
+    type = 'grandfather_clock'
+    w = 1
+    x = 4
+    y = 5
 
     [[zones.warps]]
     to = 'town'

@@ -2,8 +2,11 @@
 #define SDL_CONSTANTS_H
 
 #include <array>
+#include <map>
 
 #include <SDL2/SDL.h>  // Si no lo pongo no me corre las flags
+
+#include "../common_src/protocol_constants.h"
 
 #include "sdl_structs.h"
 
@@ -146,6 +149,8 @@ constexpr int BAR_HEIGHT = 148;
 constexpr int BAR_PADDING = 20;
 constexpr int FRAME_X = WINDOW_WIDTH - BAR_WIDTH - BAR_PADDING;
 constexpr int FRAME_Y = WINDOW_HEIGHT - BAR_HEIGHT - BAR_PADDING;
+constexpr int BAR_POS_X = WINDOW_WIDTH - BAR_WIDTH - BAR_PADDING;
+constexpr int BAR_POS_Y = WINDOW_HEIGHT - BAR_HEIGHT - BAR_PADDING;
 
 // Recorte para la barra de energia (la de la derecha, con la "E")
 constexpr int SOURCE_X_ENERGY = 29;
@@ -236,11 +241,6 @@ constexpr SDL_Color CHAT_OWN_SENDER_COLOUR = {150, 230, 160, 255};
 constexpr SDL_Color CHAT_PRIVATE_COLOUR = {245, 160, 230, 255};
 constexpr SDL_Color CHAT_SYSTEM_COLOUR = {255, 220, 120, 255};
 constexpr SDL_Color CHAT_DRAFT_COLOUR = {255, 255, 255, 255};
-
-constexpr int HINT_MARGIN_Y = 10;
-constexpr int HINT_BACKGROUND_PADDING = 6;
-constexpr SDL_Color HINT_TEXT_COLOR = {255, 255, 255, 255};
-constexpr SDL_Color HINT_BACKGROUND_COLOR = {0, 0, 0, 170};
 
 // Ventana de interacción con comerciantes
 constexpr int MERCHANT_DIALOG_X = 170;
@@ -507,6 +507,32 @@ constexpr PointOfInterest POINTS_OF_INTEREST[] = {{CABIN, "Casa"},
                                                   {MARKET_BUILDING, "Mercado"},
                                                   {COMMUNITY_CENTER_BUILDING, "Centro comunitario"},
                                                   {MINE_ENTRANCE, "Mina"}};
+
+// Ayudas de teclas y avisos
+constexpr int HINT_MARGIN_Y = 10;
+constexpr int HINT_BACKGROUND_PADDING = 6;
+constexpr SDL_Color HINT_TEXT_COLOR = {255, 255, 255, 255};
+constexpr SDL_Color HINT_BACKGROUND_COLOR = {0, 0, 0, 170};
+
+constexpr char HINT_TALK_STR[] = "[Clic] Hablar";
+constexpr char HINT_OPEN_CHEST_STR[] = "[Clic] Abrir cofre";
+constexpr char HINT_OPEN_GOLD_CHEST_STR[] = "[E] Agarrar oro del cofre";
+constexpr char HINT_SLEEP_STR[] = "[Q] Dormir";
+constexpr char HINT_MILK_STR[] = "[Espacio] Ordeñar";
+constexpr char HINT_GIFT_STR[] = "[Clic] Regalar el ítem seleccionado";
+constexpr char HINT_COMMUNITY_CENTER_STR[] =
+        "[C] Ver sets   [F] Donar ítem   [G] Donar oro   [I] Empezar pelea   [R] Reclamar";
+
+const std::map<uint8_t, std::string> HINT_TEXTS = {
+        {Protocol_constants::HINT_TALK, HINT_TALK_STR},
+        {Protocol_constants::HINT_OPEN_CHEST, HINT_OPEN_CHEST_STR},
+        {Protocol_constants::HINT_OPEN_GOLD_CHEST, HINT_OPEN_GOLD_CHEST_STR},
+        {Protocol_constants::HINT_SLEEP, HINT_SLEEP_STR},
+        {Protocol_constants::HINT_MILK, HINT_MILK_STR},
+        {Protocol_constants::HINT_GIFT, HINT_GIFT_STR},
+        {Protocol_constants::HINT_COMMUNITY_CENTER, HINT_COMMUNITY_CENTER_STR},
+};
+constexpr char UNCONSCIOUS_NOTICE[] = "Te desmayaste: esperá al día siguiente";
 
 }  // namespace SDL_Constants
 
