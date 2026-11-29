@@ -97,6 +97,8 @@ private:
     bool can_open_gold_chest(const Player& player) const;
     bool can_open_chest(const Player& player) const;
     bool can_milk(const Player& player) const;
+    bool warp_in_reach(const Player& player, const Warp& warp) const;
+    bool can_use_warp(const Player& player) const;
     bool can_gift(const Player& player) const;
     bool is_in_community_center(const Player& player) const;
     // set_number arranca en 1, en el orden de CommunityCenter::to_dto

@@ -88,6 +88,7 @@ constexpr uint8_t HINT_SLEEP = 4;
 constexpr uint8_t HINT_MILK = 5;
 constexpr uint8_t HINT_GIFT = 6;
 constexpr uint8_t HINT_COMMUNITY_CENTER = 7;
+constexpr uint8_t HINT_WARP = 8;
 
 // Tipos de cheats
 constexpr uint8_t SET_HP = 0;

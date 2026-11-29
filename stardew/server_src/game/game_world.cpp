@@ -193,9 +193,7 @@ ServerResponseDTO GameWorld::use_warp(uint16_t player_id, uint16_t warp_id) {
         return response;
     }
     const Warp& warp = warps[warp_id];
-    const int feet_x = (player.get_x() + PLAYER_WIDTH / 2) / TILE_SIZE;
-    const int feet_y = (player.get_y() + PLAYER_HEIGHT - 1) / TILE_SIZE;
-    if (std::abs(feet_x - warp.x) > WARP_REACH_TILES || std::abs(feet_y - warp.y) > WARP_REACH_TILES) {
+    if (!warp_in_reach(player, warp)) {
         response.message = "Tenes que acercarte para usar esa salida";
         return response;
     }
@@ -1320,6 +1318,8 @@ uint8_t GameWorld::interaction_hint(uint16_t player_id) const {
         return HINT_OPEN_CHEST;
     if (can_milk(player))
         return HINT_MILK;
+    if (can_use_warp(player))
+        return HINT_WARP;
     if (can_gift(player))
         return HINT_GIFT;
     if (is_in_community_center(player))
@@ -1363,6 +1363,20 @@ bool GameWorld::can_open_gold_chest(const Player& player) const {
 }
 
 bool GameWorld::can_open_chest(const Player& player) const { return farm.has_chest_near(player); }
+
+bool GameWorld::warp_in_reach(const Player& player, const Warp& warp) const {
+    const int feet_x = (player.get_x() + PLAYER_WIDTH / 2) / TILE_SIZE;
+    const int feet_y = (player.get_y() + PLAYER_HEIGHT - 1) / TILE_SIZE;
+    return std::abs(feet_x - warp.x) <= WARP_REACH_TILES &&
+           std::abs(feet_y - warp.y) <= WARP_REACH_TILES;
+}
+
+bool GameWorld::can_use_warp(const Player& player) const {
+    const std::vector<Warp>& warps = map.get_zone(player.get_zone()).get_warps();
+    return std::any_of(warps.begin(), warps.end(), [this, &player](const Warp& warp) {
+        return map.zone_index(warp.to_zone) != -1 && warp_in_reach(player, warp);
+    });
+}
 
 bool GameWorld::can_milk(const Player& player) const {
     const auto [center_x, center_y] = facing_center(player);

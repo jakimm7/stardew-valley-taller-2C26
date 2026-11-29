@@ -520,6 +520,7 @@ constexpr char HINT_OPEN_GOLD_CHEST_STR[] = "[E] Agarrar oro del cofre";
 constexpr char HINT_SLEEP_STR[] = "[Q] Dormir";
 constexpr char HINT_MILK_STR[] = "[Espacio] Ordeñar";
 constexpr char HINT_GIFT_STR[] = "[Clic] Regalar el ítem seleccionado";
+constexpr char HINT_WARP_STR[] = "[Clic] Usar la salida";
 constexpr char HINT_COMMUNITY_CENTER_STR[] =
         "[C] Ver sets   [F] Donar ítem   [G] Donar oro   [I] Empezar pelea   [R] Reclamar";
 
@@ -531,6 +532,7 @@ const std::map<uint8_t, std::string> HINT_TEXTS = {
         {Protocol_constants::HINT_MILK, HINT_MILK_STR},
         {Protocol_constants::HINT_GIFT, HINT_GIFT_STR},
         {Protocol_constants::HINT_COMMUNITY_CENTER, HINT_COMMUNITY_CENTER_STR},
+        {Protocol_constants::HINT_WARP, HINT_WARP_STR},
 };
 constexpr char UNCONSCIOUS_NOTICE[] = "Te desmayaste: esperá al día siguiente";
 
