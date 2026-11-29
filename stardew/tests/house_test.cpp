@@ -59,6 +59,18 @@ TEST(Decorations, SeSuperponenSoloEnLaMismaZona) {
     EXPECT_FALSE(decorations.overlaps(HOME, 96, 96, 32, 32, uint16_t{0})) << "el que se mueve";
 }
 
+TEST(Decorations, LaAlfombraSePisaPeroElRestoBloquea) {
+    std::map<uint16_t, FurnitureSize> sizes = sample_sizes();
+    sizes[ITEM_RUG] = {.width = 3, .height = 2};
+    Decorations decorations(sizes);
+    decorations.add(HOME, ITEM_RUG, 0, 0);
+    decorations.add(HOME, ITEM_TABLE, 128, 0);
+    EXPECT_FALSE(decorations.blocks_walking(HOME, 32, 32, 32, 32));
+    EXPECT_TRUE(decorations.overlaps(HOME, 32, 32, 32, 32));
+    EXPECT_TRUE(decorations.blocks_walking(HOME, 160, 32, 32, 32));
+    EXPECT_FALSE(decorations.blocks_walking(FARM, 160, 32, 32, 32));
+}
+
 TEST(Decorations, RetirarYMover) {
     Decorations decorations(sample_sizes());
     decorations.add(HOME, ITEM_CHAIR, 0, 0);

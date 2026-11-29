@@ -38,8 +38,8 @@ private:
     void draw_zone(const ZoneView& view);
     void draw_points_of_interest(const ZoneView& view);
     void draw_point_labels(const ZoneView& view);
-    void draw_player_by_zone(const Zone& zone, const ZoneView& farm, const ZoneView& town,
-                             const ZoneView* view, int& tile_x, int& tile_y, std::string inside,
+    bool draw_player_by_zone(const Zone& zone, const ZoneView& farm, const ZoneView& town,
+                             const ZoneView*& view, int& tile_x, int& tile_y, std::string& inside,
                              const std::string& name, const PlayerLocationDTO& player);
     void draw_players(const ZoneView& farm, const ZoneView& town, int footer_y);
     // Cara (sprite recortado a la cabeza) en un marquito de color, con el nombre abajo.

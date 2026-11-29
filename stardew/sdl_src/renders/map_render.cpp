@@ -97,41 +97,42 @@ void MapRender::draw_point_labels(const ZoneView& view) {
     }
 }
 
-void MapRender::draw_player_by_zone(const Zone& zone, const ZoneView& farm, const ZoneView& town,
-                                    const ZoneView* view, int& tile_x, int& tile_y,
-                                    std::string inside, const std::string& name,
+bool MapRender::draw_player_by_zone(const Zone& zone, const ZoneView& farm, const ZoneView& town,
+                                    const ZoneView*& view, int& tile_x, int& tile_y,
+                                    std::string& inside, const std::string& name,
                                     const PlayerLocationDTO& player) {
     if (&zone == farm.zone || &zone == town.zone) {
         view = &zone == farm.zone ? &farm : &town;
         tile_x = (player.pos_x + PLAYER_WIDTH / 2) / TILE_SIZE;
         tile_y = (player.pos_y + PLAYER_HEIGHT - 1) / TILE_SIZE;
-    } else {
-        const char* door = nullptr;
-        std::string place;
-        if (zone.get_id() == HOME_ZONE_ID) {
-            view = &farm;
-            door = CABIN;
-            place = "casa";
-        } else if (zone.get_id() == MARKET_ZONE_ID) {
-            view = &town;
-            door = MARKET_BUILDING;
-            place = "mercado";
-        } else if (zone.get_id() == COMMUNITY_CENTER_ZONE_ID) {
-            view = &town;
-            door = COMMUNITY_CENTER_BUILDING;
-            place = "centro comunitario";
-        } else if (zone.get_kind() == ZoneKind::Mine) {
-            view = &town;
-            door = MINE_ENTRANCE;
-            place = "mina, piso " + std::to_string(zone.get_level());
-        }
-        const EntityPlacement* e = door ? find_entity(*view->zone, door) : nullptr;
-        if (!e)
-            return;
-        tile_x = e->x + e->w / 2;
-        tile_y = e->y + e->h - 1;
-        inside += (inside.empty() ? "" : "   ") + name + ": " + place;
+        return true;
     }
+    const char* door = nullptr;
+    std::string place;
+    if (zone.get_id() == HOME_ZONE_ID) {
+        view = &farm;
+        door = CABIN;
+        place = "casa";
+    } else if (zone.get_id() == MARKET_ZONE_ID) {
+        view = &town;
+        door = MARKET_BUILDING;
+        place = "mercado";
+    } else if (zone.get_id() == COMMUNITY_CENTER_ZONE_ID) {
+        view = &town;
+        door = COMMUNITY_CENTER_BUILDING;
+        place = "centro comunitario";
+    } else if (zone.get_kind() == ZoneKind::Mine) {
+        view = &town;
+        door = MINE_ENTRANCE;
+        place = "mina, piso " + std::to_string(zone.get_level());
+    }
+    const EntityPlacement* e = door ? find_entity(*view->zone, door) : nullptr;
+    if (!e)
+        return false;
+    tile_x = e->x + e->w / 2;
+    tile_y = e->y + e->h - 1;
+    inside += (inside.empty() ? "" : "   ") + name + ": " + place;
+    return true;
 }
 
 void MapRender::draw_players(const ZoneView& farm, const ZoneView& town, int footer_y) {
@@ -147,7 +148,8 @@ void MapRender::draw_players(const ZoneView& farm, const ZoneView& town, int foo
         const ZoneView* view = nullptr;
         int tile_x = 0;
         int tile_y = 0;
-        draw_player_by_zone(zone, farm, town, view, tile_x, tile_y, inside, name, player);
+        if (!draw_player_by_zone(zone, farm, town, view, tile_x, tile_y, inside, name, player))
+            continue;
         const SDL2pp::Rect cell = cell_rect(*view, tile_x, tile_y, 1, 1);
         draw_face(player, name, cell.x + cell.w / 2, cell.y + cell.h / 2, me);
     }

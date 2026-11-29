@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "../../../common_src/map_constants.h"
+#include "../../../common_src/protocol_constants.h"
 #include "../game_saver.h"
 
 using namespace MapConstants;
@@ -17,6 +18,13 @@ bool Decorations::overlaps(uint8_t zone, int x, int y, int w, int h,
                            std::optional<uint16_t> ignore) const {
     return std::any_of(placed.begin(), placed.end(), [&](const Decoration& d) {
         return d.get_zone() == zone && d.get_id() != ignore && d.overlaps(x, y, w, h);
+    });
+}
+
+bool Decorations::blocks_walking(uint8_t zone, int x, int y, int w, int h) const {
+    return std::any_of(placed.begin(), placed.end(), [&](const Decoration& d) {
+        return d.get_zone() == zone && d.get_item_type() != Protocol_constants::ITEM_RUG &&
+               d.overlaps(x, y, w, h);
     });
 }
 
