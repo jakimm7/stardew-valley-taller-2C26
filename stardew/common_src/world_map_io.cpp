@@ -94,7 +94,6 @@ Zone parse_zone(const toml::table& tbl, size_t index) {
                        TomlRead::read_int(tbl, "spawn_y", 0, 0, MAX_COORD));
         zone.set_music(TomlRead::read_string(tbl, "music", ""));
         zone.set_ambient(TomlRead::read_string(tbl, "ambient", ""));
-        zone.set_darkness(TomlRead::read_int(tbl, "darkness", 0, 0, MAX_DARKNESS));
         zone.set_backdrop(TomlRead::read_string(tbl, "backdrop", ""));
         zone.set_door(TomlRead::read_int(tbl, "door_x", -1, -1, MAX_COORD),
                       TomlRead::read_int(tbl, "door_y", -1, -1, MAX_COORD));
@@ -148,7 +147,6 @@ toml::table zone_to_table(const Zone& z) {
     tbl.insert("spawn_y", static_cast<int64_t>(z.get_spawn_y()));
     tbl.insert("music", z.get_music());
     tbl.insert("ambient", z.get_ambient());
-    tbl.insert("darkness", static_cast<int64_t>(z.get_darkness()));
     if (!z.get_backdrop().empty())
         tbl.insert("backdrop", z.get_backdrop());
     if (z.has_door()) {
