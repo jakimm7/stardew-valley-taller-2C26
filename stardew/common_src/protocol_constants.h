@@ -110,6 +110,7 @@ constexpr uint8_t ENTITY_TYPE_SOIL = 4;
 constexpr uint8_t ENTITY_TYPE_CHEST = 5;
 constexpr uint8_t ENTITY_TYPE_ANIMAL = 6;
 constexpr uint8_t ENTITY_TYPE_ROCK = 7;
+
 // Mueble colocado en la casa. kind: el item del mueble (ITEM_TABLE...), width/height en px
 constexpr uint8_t ENTITY_TYPE_FURNITURE = 8;
 constexpr uint8_t ENTITY_TYPE_FLAME = 9;
@@ -246,6 +247,7 @@ constexpr uint8_t MINERAL_DISCOVERED = 3;  // la piedra se rompio y solto el min
 constexpr uint8_t CROP_WATERED = 4;
 constexpr uint8_t COW_MILKED = 5;
 constexpr uint8_t CROP_HARVESTED = 6;
+constexpr uint8_t LOOT_GOLD_CHEST = 7;
 
 // Sub-acciones de INTERACT/COMMUNITY_CENTER
 constexpr uint8_t CC_STATUS = 0;
