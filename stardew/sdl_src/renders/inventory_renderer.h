@@ -21,10 +21,10 @@ private:
     mutable SDL2pp::Font quantity_font;
 
     void render_inventory_bar() const;
-
     void render_item_quantity(const std::vector<InventorySlotDTO>& slots, size_t i, int slot_x,
                               int slot_y, int slot_width) const;
     void render_inventory_items();
+
     void render_chest();
 
 public:

@@ -21,8 +21,14 @@ private:
     SDL2pp::Font text_font;
     BundleDrawer bundle_drawer;
 
+    void render_background(const SDL2pp::Rect& panel);
     int draw_text(SDL2pp::Font& font, const std::string& text, int x, int y, int width,
                   SDL_Color color, bool centered = false);
+    void draw_details(int x, int& y, int width, const ServerResponseDTO details,
+                      const std::string mode);
+    void draw_bundles(int x, int& y, int width, const ServerResponseDTO details);
+    void draw_footer(int x, int& y, int width, int scroll, int content_bottom,
+                     const SDL2pp::Rect& panel);
 
 public:
     EndgameRenderer(SDL2pp::Renderer& renderer, TextureManager& texture_manager,

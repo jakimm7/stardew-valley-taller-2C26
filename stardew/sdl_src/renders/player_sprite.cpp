@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 22/11/26.
-//
-
 #include "player_sprite.h"
 
 #include <array>
@@ -15,18 +11,17 @@
 
 using namespace Protocol_constants;
 using namespace SDL_Constants;
+using namespace SkinCatalog;
 
 PlayerSprite::PlayerSprite(SDL2pp::Renderer& renderer, TextureManager& texture_manager):
         renderer(renderer), texture_manager(texture_manager) {}
 
 
-namespace {
-SDL_Color mix(const uint8_t layer[3], SDL_Color tint) {
+SDL_Color PlayerSprite::mix(const uint8_t layer[3], SDL_Color tint) {
     return SDL_Color{static_cast<Uint8>(layer[0] * tint.r / 255),
                      static_cast<Uint8>(layer[1] * tint.g / 255),
                      static_cast<Uint8>(layer[2] * tint.b / 255), 255};
 }
-}  // namespace
 
 const std::vector<ColorSwap>& PlayerSprite::sleeves_for(uint16_t shirt) {
     auto it = sleeve_swaps.find(shirt);
@@ -37,27 +32,88 @@ const std::vector<ColorSwap>& PlayerSprite::sleeves_for(uint16_t shirt) {
         SDL2pp::Surface loaded(IMG_Load(SKIN_SHIRTS_PATH));
         shirts = std::make_unique<SDL2pp::Surface>(loaded.Convert(SDL_PIXELFORMAT_RGBA32));
     }
-    const int sx = (shirt % SkinCatalog::SHIRT_COLS) * 8;
-    const int sy = (shirt / SkinCatalog::SHIRT_COLS) * SkinCatalog::SHIRT_BLOCK_H;
+
+    const int sx = (shirt % SHIRT_COLS) * 8;
+    const int sy = (shirt / SHIRT_COLS) * SHIRT_BLOCK_H;
     std::vector<ColorSwap> swaps;
     SDL2pp::Surface::LockHandle lock = shirts->Lock();
     const auto* pixels = static_cast<const uint32_t*>(lock.GetPixels());
     const int per_row = lock.GetPitch() / static_cast<int>(sizeof(uint32_t));
     for (int k = 0; k < 3; ++k) {
-        const int y = sy + SkinCatalog::SLEEVE_FIRST_ROW + k;
+        const int y = sy + SLEEVE_FIRST_ROW + k;
         if (sx >= shirts->GetWidth() || y >= shirts->GetHeight())
             break;
         uint8_t r, g, b, alpha;
         SDL_GetRGBA(pixels[y * per_row + sx], &lock.GetFormat(), &r, &g, &b, &alpha);
-        const uint8_t* from = SkinCatalog::SLEEVE_COLORS[k];
+        const uint8_t* from = SLEEVE_COLORS[k];
         swaps.push_back(ColorSwap{Rgb{from[0], from[1], from[2]}, Rgb{r, g, b}});
     }
     return sleeve_swaps.emplace(shirt, std::move(swaps)).first->second;
 }
 
+void PlayerSprite::draw_skin(auto draw_layer, auto sheet, SDL_Color tint, bool left, int body_x,
+                             int body_y) {
+    draw_layer(sheet(FARMER_BASE_PATH), SDL2pp::Rect(body_x, body_y, 16, 32), 0, 0, left, tint);
+}
+
+void PlayerSprite::draw_pants(auto draw_layer, auto sheet, auto pants, int frame_x, int row3,
+                              bool left, SDL_Color tint) {
+    draw_layer(sheet(SKIN_PANTS_PATH),
+               SDL2pp::Rect((pants.index % PANTS_COLS) * PANTS_BLOCK_W + frame_x,
+                            (pants.index / PANTS_COLS) * PANTS_BLOCK_H + row3 * SPRITE_FRAME_HEIGHT,
+                            16, 32),
+               0, 0, left, pants.tintable ? mix(PANTS_COLOR, tint) : tint);
+}
+
+void PlayerSprite::draw_shirt(auto draw_layer, auto sheet, const uint16_t shirt, const int row4,
+                              const int dy, const int head_y, SDL_Color tint) {
+    draw_layer(sheet(SKIN_SHIRTS_PATH),
+               SDL2pp::Rect((shirt % SHIRT_COLS) * 8,
+                            (shirt / SHIRT_COLS) * SHIRT_BLOCK_H + row4 * 8, 8, 8),
+               SHIRT_X, SHIRT_Y + dy + head_y, false, tint);
+}
+
+void PlayerSprite::draw_arms(auto draw_layer, const int body_x, const uint16_t shirt,
+                             const int body_y, bool left, SDL_Color tint) {
+    draw_layer(*texture_manager.get_recolored_texture(FARMER_BASE_PATH, sleeves_for(shirt)),
+               SDL2pp::Rect(body_x + ARMS_DX, body_y, 16, 32), 0, 0, left, tint);
+}
+
+void PlayerSprite::draw_accesory(auto draw_layer, auto sheet, const bool up, auto ids,
+                                 const bool side, SDL_Color tint, const int dy, const int head_y,
+                                 const bool left) {
+    if (ids[LAYER_ACCESSORY] > 0 && !up) {
+        const uint16_t accessory = pick(ACCESSORIES, ids[LAYER_ACCESSORY] - 1);
+        draw_layer(sheet(SKIN_ACCESSORIES_PATH),
+                   SDL2pp::Rect((accessory % ACCESSORY_COLS) * 16,
+                                (accessory / ACCESSORY_COLS) * ACCESSORY_BLOCK_H + (side ? 16 : 0),
+                                16, 16),
+                   0, ACCESSORY_Y + dy + head_y, left,
+                   accessory_uses_hair_color(accessory) ? mix(HAIR_COLOR, tint) : tint);
+    }
+}
+
+void PlayerSprite::draw_hair(auto draw_layer, auto sheet, const uint16_t hair, const int row3,
+                             const int dy, const int head_y, const bool left, SDL_Color tint) {
+    draw_layer(sheet(SKIN_HAIR_PATH),
+               SDL2pp::Rect((hair % HAIR_COLS) * 16,
+                            (hair / HAIR_COLS) * HAIR_BLOCK_H + row3 * SPRITE_FRAME_HEIGHT, 16, 32),
+               0, dy + head_y, left, mix(HAIR_COLOR, tint));
+}
+
+void PlayerSprite::draw_hat(auto draw_layer, auto sheet, auto ids, const int row4, const int dy,
+                            const int head_y, SDL_Color tint) {
+    if (ids[LAYER_HAT] > 0) {
+        const uint16_t hat = pick(HATS, ids[LAYER_HAT] - 1);
+        draw_layer(sheet(SKIN_HATS_PATH),
+                   SDL2pp::Rect((hat % HAT_COLS) * 20, (hat / HAT_COLS) * HAT_BLOCK_H + row4 * 20,
+                                20, 20),
+                   HAT_X, HAT_Y + dy + head_y, false, tint);
+    }
+}
+
 void PlayerSprite::draw(const std::vector<SkinLayerDTO>& skin, const std::string& direction,
                         const SDL2pp::Rect& dst, SDL_Color tint, int walk_column) {
-    using namespace SkinCatalog;
     std::array<uint16_t, SKIN_LAYER_COUNT> ids{};
     for (const SkinLayerDTO& layer: skin)
         if (layer.layer_id < SKIN_LAYER_COUNT)
@@ -94,8 +150,9 @@ void PlayerSprite::draw(const std::vector<SkinLayerDTO>& skin, const std::string
     const PantsOption& pants = pick(PANTS, ids[LAYER_PANTS]);
     const uint16_t shirt = pick(SHIRTS, ids[LAYER_SHIRT]);
     const uint16_t hair = pick(HAIRS, ids[LAYER_HAIR]);
-    const int dy =
-            body.female ? FEMALE_DY : 0;  // en la mujer, de la remera para arriba va 1 px mas abajo
+    const int dy = body.female ?
+                           FEMALE_DY :
+                           MALE_DY;  // en la mujer, de la remera para arriba va 1 px mas abajo
 
     // Animacion de caminar: el cuerpo y el pantalon toman otra columna de la hoja, y la cabeza
     // (remera, accesorio, pelo y sombrero) baja un pixel en los pasos.
@@ -105,48 +162,23 @@ void PlayerSprite::draw(const std::vector<SkinLayerDTO>& skin, const std::string
     const int body_y = body.y + row3 * SPRITE_FRAME_HEIGHT;
 
     // 1. Cuerpo (tono de piel)
-    draw_layer(sheet(FARMER_BASE_PATH), SDL2pp::Rect(body_x, body_y, 16, 32), 0, 0, left, tint);
+    draw_skin(draw_layer, sheet, tint, left, body_x, body_y);
 
     // 2. Pantalon (algunos se tiñen)
-    draw_layer(sheet(SKIN_PANTS_PATH),
-               SDL2pp::Rect((pants.index % PANTS_COLS) * PANTS_BLOCK_W + frame_x,
-                            (pants.index / PANTS_COLS) * PANTS_BLOCK_H + row3 * SPRITE_FRAME_HEIGHT,
-                            16, 32),
-               0, 0, left, pants.tintable ? mix(PANTS_COLOR, tint) : tint);
+    draw_pants(draw_layer, sheet, pants, frame_x, row3, left, tint);
 
     // 3. Remera (tiene su propia fila para la izquierda)
-    draw_layer(sheet(SKIN_SHIRTS_PATH),
-               SDL2pp::Rect((shirt % SHIRT_COLS) * 8,
-                            (shirt / SHIRT_COLS) * SHIRT_BLOCK_H + row4 * 8, 8, 8),
-               SHIRT_X, SHIRT_Y + dy + head_y, false, tint);
+    draw_shirt(draw_layer, sheet, shirt, row4, dy, head_y, tint);
 
     // 4. Brazos (arriba de la remera), con las mangas del color de la remera
-    draw_layer(*texture_manager.get_recolored_texture(FARMER_BASE_PATH, sleeves_for(shirt)),
-               SDL2pp::Rect(body_x + ARMS_DX, body_y, 16, 32), 0, 0, left, tint);
+    draw_arms(draw_layer, body_x, shirt, body_y, left, tint);
 
     // 5. Accesorio (0 = ninguno; de espaldas no se ve). Algunos van del color del pelo
-    if (ids[LAYER_ACCESSORY] > 0 && !up) {
-        const uint16_t accessory = pick(ACCESSORIES, ids[LAYER_ACCESSORY] - 1);
-        draw_layer(sheet(SKIN_ACCESSORIES_PATH),
-                   SDL2pp::Rect((accessory % ACCESSORY_COLS) * 16,
-                                (accessory / ACCESSORY_COLS) * ACCESSORY_BLOCK_H + (side ? 16 : 0),
-                                16, 16),
-                   0, ACCESSORY_Y + dy + head_y, left,
-                   accessory_uses_hair_color(accessory) ? mix(HAIR_COLOR, tint) : tint);
-    }
+    draw_accesory(draw_layer, sheet, up, ids, side, tint, dy, head_y, left);
 
     // 6. Pelo (la hoja es gris: se tiñe)
-    draw_layer(sheet(SKIN_HAIR_PATH),
-               SDL2pp::Rect((hair % HAIR_COLS) * 16,
-                            (hair / HAIR_COLS) * HAIR_BLOCK_H + row3 * SPRITE_FRAME_HEIGHT, 16, 32),
-               0, dy + head_y, left, mix(HAIR_COLOR, tint));
+    draw_hair(draw_layer, sheet, hair, row3, dy, head_y, left, tint);
 
     // 7. Sombrero (0 = ninguno; mide 20x20 y sobresale de la cabeza)
-    if (ids[LAYER_HAT] > 0) {
-        const uint16_t hat = pick(HATS, ids[LAYER_HAT] - 1);
-        draw_layer(sheet(SKIN_HATS_PATH),
-                   SDL2pp::Rect((hat % HAT_COLS) * 20, (hat / HAT_COLS) * HAT_BLOCK_H + row4 * 20,
-                                20, 20),
-                   HAT_X, HAT_Y + dy + head_y, false, tint);
-    }
+    draw_hat(draw_layer, sheet, ids, row4, dy, head_y, tint);
 }

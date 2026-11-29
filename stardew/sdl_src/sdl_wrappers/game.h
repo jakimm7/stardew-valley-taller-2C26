@@ -27,6 +27,8 @@
 #include "texture_manager.h"
 #include "video_settings.h"
 
+using namespace std::chrono;
+
 class Game {
 private:
     int my_id;
@@ -68,6 +70,7 @@ private:
 
     void render_game();
     void close_everything();
+    void cfr(const steady_clock::duration rate, steady_clock::time_point& actual_time);
 
 public:
     explicit Game(int id_jugador, ClientProtocol& protocol, const WorldMap& world_map);

@@ -10,25 +10,10 @@
 
 #include <SDL2/SDL_ttf.h>
 
-#include "../../common_src/protocol_constants.h"
 #include "../sdl_constants.h"
 #include "../sdl_structs.h"
 
 using namespace SDL_Constants;
-
-namespace {
-const std::map<uint8_t, std::string> HINT_TEXTS = {
-        {Protocol_constants::HINT_TALK, "[Clic] Hablar"},
-        {Protocol_constants::HINT_OPEN_CHEST, "[Clic] Abrir cofre"},
-        {Protocol_constants::HINT_OPEN_GOLD_CHEST, "[E] Agarrar oro del cofre"},
-        {Protocol_constants::HINT_SLEEP, "[Q] Dormir"},
-        {Protocol_constants::HINT_MILK, "[Espacio] Ordeñar"},
-        {Protocol_constants::HINT_GIFT, "[Clic] Regalar el ítem seleccionado"},
-        {Protocol_constants::HINT_COMMUNITY_CENTER,
-         "[C] Ver sets   [F] Donar ítem   [G] Donar oro   [I] Empezar pelea   [R] Reclamar"},
-};
-const std::string UNCONSCIOUS_NOTICE = "Te desmayaste: esperá al día siguiente";
-}  // namespace
 
 UIRenderer::UIRenderer(int id, SDL2pp::Renderer& renderer, TextureManager& texture_manager,
                        GameState& game_state):
@@ -64,12 +49,7 @@ void UIRenderer::cutting_calc(int current_value, int max_value, int source_heigh
 
 void UIRenderer::render_ui_bar() const {
     auto health_bar = texture_manager.get_texture(EMPTY_BARS);
-
-    int pos_x = WINDOW_WIDTH - BAR_WIDTH - BAR_PADDING;
-    int pos_y = WINDOW_HEIGHT - BAR_HEIGHT - BAR_PADDING;
-
-    SDL2pp::Rect dst_rect(pos_x, pos_y, BAR_WIDTH, BAR_HEIGHT);
-
+    SDL2pp::Rect dst_rect(BAR_POS_X, BAR_POS_Y, BAR_WIDTH, BAR_HEIGHT);
     renderer.Copy(*health_bar, SDL2pp::NullOpt, dst_rect);
 }
 
@@ -146,7 +126,7 @@ void UIRenderer::render_day_and_time(std::string text, int clock_text_offset_x,
     renderer.Copy(dt_texture, SDL2pp::NullOpt, dt_rect);
 }
 
-void UIRenderer::render_hand() const {
+void UIRenderer::render_clock_hand() const {
     auto hand = texture_manager.get_texture(CLOCK_HAND);
     GameTime game_time = game_state.get_time();
 
@@ -181,7 +161,7 @@ void UIRenderer::render_ui_clock() const {
     std::string day_text = calc_day_text();
     render_day_and_time(day_text, CLOCK_TEXT_OFFSET_X, CLOCK_DAY_TEXT_OFFSET_Y);
 
-    render_hand();
+    render_clock_hand();
 }
 
 SDL2pp::Texture UIRenderer::chat_text(const std::string& text, SDL_Color colour,
@@ -205,12 +185,6 @@ Uint8 UIRenderer::chat_alpha(const ChatMessage& message, bool chat_open) const {
 }
 
 void UIRenderer::render_chat() const {
-    struct ChatLine {
-        std::optional<SDL2pp::Texture> sender;
-        SDL2pp::Texture text;
-        Uint8 alpha;
-    };
-
     const std::optional<std::string> draft = game_state.get_chat_draft();
     const bool chat_open = draft.has_value();
     const std::vector<ChatMessage> history = game_state.get_chat_messages();
@@ -300,6 +274,7 @@ void UIRenderer::render_interaction_hint() const {
             return;
         text = hint->second;
     }
+
     SDL2pp::Texture text_texture(renderer, chat_font.RenderUTF8_Blended(text, HINT_TEXT_COLOR));
     const int width = text_texture.GetWidth();
     const int height = text_texture.GetHeight();

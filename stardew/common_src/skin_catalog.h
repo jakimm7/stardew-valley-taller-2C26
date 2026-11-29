@@ -57,6 +57,7 @@ constexpr int ACCESSORY_Y = 2;
 constexpr int HAT_X = -2, HAT_Y = -4;
 constexpr int ARMS_DX = 96;
 constexpr int FEMALE_DY = 1;
+constexpr int MALE_DY = 0;
 
 constexpr int PANTS_COLS = 10, PANTS_BLOCK_W = 192, PANTS_BLOCK_H = 688;
 constexpr int SHIRT_COLS = 16, SHIRT_BLOCK_H = 32;
@@ -69,6 +70,6 @@ constexpr int SLEEVE_FIRST_ROW = 2;
 
 constexpr uint8_t HAIR_COLOR[3] = {120, 70, 30};
 constexpr uint8_t PANTS_COLOR[3] = {60, 90, 160};
-}
+}  // namespace SkinCatalog
 
 #endif

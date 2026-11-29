@@ -74,9 +74,21 @@ void Game::render_game() {
     renderer.Present();
 }
 
-bool Game::execute() {
-    using namespace std::chrono;
+void Game::cfr(const steady_clock::duration rate, steady_clock::time_point& actual_time) {
+    auto elapsed = steady_clock::now() - actual_time;
+    auto rest = rate - elapsed;
 
+    if (rest < steady_clock::duration::zero()) {
+        auto behind = -rest;
+        rest = rate - (behind % rate);
+        actual_time += behind + rest;
+    }
+
+    std::this_thread::sleep_for(rest);
+    actual_time += rate;
+}
+
+bool Game::execute() {
     sender.start();
     receiver.start();
 
@@ -90,18 +102,7 @@ bool Game::execute() {
         output_handler.process_messages();
         render_game();
         sound_player.update();
-
-        auto elapsed = steady_clock::now() - actual_time;
-        auto rest = rate - elapsed;
-
-        if (rest < steady_clock::duration::zero()) {
-            auto behind = -rest;
-            rest = rate - (behind % rate);
-            actual_time += behind + rest;
-        }
-
-        std::this_thread::sleep_for(rest);
-        actual_time += rate;
+        cfr(rate, actual_time);
     }
 
     close_everything();

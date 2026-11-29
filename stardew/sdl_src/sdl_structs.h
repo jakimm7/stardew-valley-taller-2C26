@@ -137,4 +137,10 @@ struct DepthEntry {
     const EntityRender* entity;
 };
 
+struct ChatLine {
+    std::optional<SDL2pp::Texture> sender;
+    SDL2pp::Texture text;
+    Uint8 alpha;
+};
+
 #endif

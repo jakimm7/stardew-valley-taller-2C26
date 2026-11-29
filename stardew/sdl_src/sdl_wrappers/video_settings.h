@@ -3,7 +3,6 @@
 
 #include <array>
 
-#include <SDL2/SDL.h>
 #include <SDL2pp/SDL2pp.hh>
 
 class VideoSettings {

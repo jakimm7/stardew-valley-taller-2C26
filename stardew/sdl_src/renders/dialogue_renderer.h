@@ -20,23 +20,23 @@ private:
     mutable SDL2pp::Font font;
     mutable SDL2pp::Font catalog_font;
     bool& menu_open;
-    bool& sound_settings_open;
+    bool& sub_settings_open;
 
     void render_background_chat() const;
     void render_npc_name_and_greeting(auto merchant) const;
     void render_escape_text() const;
     void render_merchant_commands(std::optional<MerchantDialog> merchant) const;
-    void render_merchant_catalog(const MerchantDialog& merchant) const;
     void render_catalog_text(const MerchantDialog& merchant, const SDL2pp::Rect& panel) const;
-    void render_catalog_grid(const MerchantDialog& merchant, const SDL2pp::Rect& panel) const;
+    void render_merchant_catalog(const MerchantDialog& merchant) const;
+    static std::string catalog_label(const std::string& name);
+    int catalog_entry_width(const CatalogEntryDTO& entry) const;
+    int draw_catalog_text(const std::string& text, int x, int y, SDL_Color color) const;
+    ItemTexture catalog_icon(const CatalogEntryDTO& entry) const;
+    void render_catalog_entry(const CatalogEntryDTO& entry, int x, int y) const;
     int render_catalog_section(const std::string& title, uint8_t trade,
                                const std::vector<CatalogEntryDTO>& entries, int x, int y, int width,
                                std::vector<CatalogHitbox>& hitboxes) const;
-    int catalog_entry_width(const CatalogEntryDTO& entry) const;
-    void render_catalog_entry(const CatalogEntryDTO& entry, int x, int y) const;
-    static std::string catalog_label(const std::string& name);
-    ItemTexture catalog_icon(const CatalogEntryDTO& entry) const;
-    int draw_catalog_text(const std::string& text, int x, int y, SDL_Color color) const;
+    void render_catalog_grid(const MerchantDialog& merchant, const SDL2pp::Rect& panel) const;
     void render_merchant_dialog() const;
 
     void render_gift_offer_message(const GiftOffer& offer, auto draw_text) const;
@@ -56,7 +56,7 @@ private:
 public:
     DialogueRenderer(SDL2pp::Renderer& renderer, GameState& game_state,
                      TextureManager& texture_manager, SoundManager& sound_manager,
-                     VideoSettings& video_settings, bool& menu_open, bool& sound_settings_open);
+                     VideoSettings& video_settings, bool& menu_open, bool& sub_settings_open);
 
     void render() override;
 };

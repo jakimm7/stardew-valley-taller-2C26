@@ -30,13 +30,14 @@ private:
     void render_day_and_time(std::string text, int clock_text_offset_x,
                              int clock_text_offset_y) const;
 
-    void render_hand() const;
+    void render_clock_hand() const;
     void render_ui_clock() const;
 
     void render_chat() const;
     SDL2pp::Texture chat_text(const std::string& text, SDL_Color colour, int wrap_width) const;
     Uint8 chat_alpha(const ChatMessage& message, bool chat_open) const;
 
+    void check_for_unconscious_hint(std::string text);
     void render_interaction_hint() const;
 
 public:

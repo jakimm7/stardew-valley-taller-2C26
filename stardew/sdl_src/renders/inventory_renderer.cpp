@@ -37,7 +37,6 @@ void InventoryRenderer::render_inventory_bar() const {
             SDL2pp::Rect(slot_x + SLOT_SIZE - BORDER_WIDTH, SLOT_Y, BORDER_WIDTH, SLOT_SIZE));
 }
 
-
 void InventoryRenderer::render_item_quantity(const std::vector<InventorySlotDTO>& slots, size_t i,
                                              int slot_x, int slot_y, int slot_width) const {
     if (slots[i].quantity > 1) {
@@ -64,7 +63,6 @@ void InventoryRenderer::render_inventory_items() {
 
         const int slot_x =
                 POS_X_INVENTORY_BAR + INVENTORY_PADDING_X - 15 + static_cast<int>(i) * SLOT_SIZE;
-        const int slot_y = SLOT_Y;
         const ItemTexture item_texture =
                 texture_manager.get_item_texture(slots[i].item_id, slots[i].quality);
         int item_width = INVENTORY_ITEM_SIZE;
@@ -76,19 +74,19 @@ void InventoryRenderer::render_inventory_items() {
                 item_height = INVENTORY_ITEM_SIZE * item_texture.source.h / item_texture.source.w;
         }
         const int item_x = slot_x + (SLOT_SIZE - item_width) / 2;
-        const int item_y = slot_y + (SLOT_SIZE - item_height) / 2;
+        const int item_y = SLOT_Y + (SLOT_SIZE - item_height) / 2;
         renderer.Copy(*item_texture.texture,
                       item_texture.has_source_rect ?
                               SDL2pp::Optional<SDL2pp::Rect>(item_texture.source) :
                               SDL2pp::NullOpt,
                       SDL2pp::Rect(item_x, item_y, item_width, item_height));
 
-        render_item_quantity(slots, i, slot_x, slot_y, SLOT_SIZE);
+        render_item_quantity(slots, i, slot_x, SLOT_Y, SLOT_SIZE);
     }
 }
 
 void InventoryRenderer::render_chest() {
-    const auto chest_items = game_state.get_chest_inventory();
+    auto chest_items = game_state.get_chest_inventory();
     auto chest_texture = texture_manager.get_texture(CHEST_INVENTORY);
     renderer.Copy(
             *chest_texture, SDL2pp::NullOpt,
