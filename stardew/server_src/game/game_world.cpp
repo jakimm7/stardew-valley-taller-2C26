@@ -20,6 +20,7 @@ using namespace MapConstants;
 
 namespace {
 constexpr int MAX_CHEST_TILE_TRIES = 50;
+constexpr int WARP_REACH_TILES = 2;
 
 ServerResponseDTO combat_notice(uint16_t player_id, const std::string& message) {
     ServerResponseDTO notice{};
@@ -151,8 +152,6 @@ std::vector<uint16_t> GameWorld::players_in_zone(uint8_t zone) const {
 
 ServerResponseDTO GameWorld::move_player(uint16_t player_id, uint8_t direction) {
     Player& player = players.at(player_id);
-    const int previous_tile_x = (player.get_x() + PLAYER_WIDTH / 2) / TILE_SIZE;
-    const int previous_tile_y = (player.get_y() + PLAYER_HEIGHT - 1) / TILE_SIZE;
     const uint16_t previous_x = player.get_x();
     const uint16_t previous_y = player.get_y();
     const bool was_blocked = feet_blocked(player);
@@ -161,7 +160,6 @@ ServerResponseDTO GameWorld::move_player(uint16_t player_id, uint8_t direction) 
     player.clamp_position(zone.get_cols() * TILE_SIZE, zone.get_rows() * TILE_SIZE);
     if (!was_blocked && feet_blocked(player))
         player.place_at(previous_x, previous_y);
-    take_warp(player_id, previous_tile_x, previous_tile_y);
     return player.build_movement_dto();
 }
 
@@ -174,31 +172,36 @@ bool GameWorld::feet_blocked(const Player& player) const {
     for (int tile_y = top; tile_y <= bottom; tile_y++) {
         for (int tile_x = left; tile_x <= right; tile_x++) {
             if (!zone.is_walkable(tile_x, tile_y) ||
-                mine.has_rock_at(player.get_zone(), tile_x, tile_y))
+                mine.has_rock_at(player.get_zone(), tile_x, tile_y) ||
+                decoration_at_tile(player.get_zone(), tile_x, tile_y))
                 return true;
         }
     }
     return false;
 }
 
-void GameWorld::take_warp(uint16_t player_id, int previous_tile_x, int previous_tile_y) {
+ServerResponseDTO GameWorld::use_warp(uint16_t player_id, uint16_t warp_id) {
+    ServerResponseDTO response{};
+    response.domain = INTERACT;
+    response.action = WARP;
+    response.status = STATUS_ERROR;
     const Player& player = players.at(player_id);
-    const Zone& zone = map.get_zone(player.get_zone());
-    const int tile_x = (player.get_x() + PLAYER_WIDTH / 2) / TILE_SIZE;
-    const int tile_y = (player.get_y() + PLAYER_HEIGHT - 1) / TILE_SIZE;
-    if (tile_x == previous_tile_x && tile_y == previous_tile_y)
-        return;
-
-    const std::vector<Warp>& warps = zone.get_warps();
-    auto warp = std::find_if(warps.begin(), warps.end(), [tile_x, tile_y](const Warp& w) {
-        return w.x == tile_x && w.y == tile_y;
-    });
-    if (warp == warps.end())
-        return;
-    const int destination = map.zone_index(warp->to_zone);
-    if (destination == -1)
-        return;
-    change_zone_to_tile(player_id, static_cast<uint8_t>(destination), warp->to_x, warp->to_y);
+    const std::vector<Warp>& warps = map.get_zone(player.get_zone()).get_warps();
+    const int destination = warp_id < warps.size() ? map.zone_index(warps[warp_id].to_zone) : -1;
+    if (destination == -1) {
+        response.message = "Ahi no hay ninguna salida";
+        return response;
+    }
+    const Warp& warp = warps[warp_id];
+    const int feet_x = (player.get_x() + PLAYER_WIDTH / 2) / TILE_SIZE;
+    const int feet_y = (player.get_y() + PLAYER_HEIGHT - 1) / TILE_SIZE;
+    if (std::abs(feet_x - warp.x) > WARP_REACH_TILES || std::abs(feet_y - warp.y) > WARP_REACH_TILES) {
+        response.message = "Tenes que acercarte para usar esa salida";
+        return response;
+    }
+    change_zone_to_tile(player_id, static_cast<uint8_t>(destination), warp.to_x, warp.to_y);
+    response.status = STATUS_OK;
+    return response;
 }
 
 void GameWorld::change_zone_to_tile(uint16_t player_id, uint8_t zone, int tile_x, int tile_y) {
@@ -367,6 +370,15 @@ ServerResponseDTO GameWorld::build_zone_snapshot(uint16_t player_id) const {
     }
     for (const EntityDTO& decoration: decorations.to_entity_dtos(player.get_zone()))
         dto.entities.push_back(decoration);
+    const std::vector<Warp>& warps = map.get_zone(player.get_zone()).get_warps();
+    for (size_t i = 0; i < warps.size(); i++) {
+        EntityDTO warp{};
+        warp.entity_id = static_cast<uint16_t>(i);
+        warp.type = ENTITY_TYPE_WARP;
+        warp.pos_x = static_cast<uint16_t>(warps[i].x * TILE_SIZE);
+        warp.pos_y = static_cast<uint16_t>(warps[i].y * TILE_SIZE);
+        dto.entities.push_back(warp);
+    }
     if (player.get_zone() == zones.get_farm()) {
         for (const EntityDTO& entity: farm.to_entity_dtos()) dto.entities.push_back(entity);
         for (const EntityDTO& animal: animals.to_entity_dtos()) dto.entities.push_back(animal);
@@ -889,6 +901,23 @@ std::optional<std::string> GameWorld::check_furniture_spot(
         return "Ese lugar ya esta ocupado";
     if (house.overlaps_bed(x, y, w * TILE_SIZE, h * TILE_SIZE, ignore_bed))
         return "Ese lugar ya esta ocupado";
+    const std::vector<Warp>& warps = area.get_warps();
+    if (std::any_of(warps.begin(), warps.end(), [&](const Warp& warp) {
+            return warp.x >= tile_x && warp.x < tile_x + w && warp.y >= tile_y &&
+                   warp.y < tile_y + h;
+        }))
+        return "No se puede tapar una salida";
+    const bool on_player = std::any_of(players.begin(), players.end(), [&](const auto& entry) {
+        const Player& p = entry.second;
+        const int feet_left = p.get_x() + FEET_INSET_X;
+        const int feet_right = p.get_x() + PLAYER_WIDTH - FEET_INSET_X;
+        const int feet_top = p.get_y() + PLAYER_HEIGHT - FEET_HEIGHT;
+        const int feet_bottom = p.get_y() + PLAYER_HEIGHT;
+        return p.get_zone() == zone && feet_left < x + w * TILE_SIZE && x < feet_right &&
+               feet_top < y + h * TILE_SIZE && y < feet_bottom;
+    });
+    if (on_player)
+        return "Hay alguien parado ahi";
     return std::nullopt;
 }
 

@@ -23,7 +23,7 @@ bool RockSpawner::is_reserved(const Zone& level, int tile_x, int tile_y) {
     if (std::any_of(warps.begin(), warps.end(),
                     [&](const Warp& w) { return w.x == tile_x && w.y == tile_y; }))
         return true;
-    // Escaleras por defecto cuando el nivel no las trae (ver GameWorld::take_warp)
+    // Escaleras por defecto cuando el nivel no las trae
     const int center_x = level.get_cols() / 2;
     const int center_y = level.get_rows() / 2;
     if (tile_x == center_x && (tile_y == center_y || tile_y == center_y - 1))

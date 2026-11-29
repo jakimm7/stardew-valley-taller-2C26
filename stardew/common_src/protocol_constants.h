@@ -47,6 +47,7 @@ constexpr uint8_t BED = 4;
 constexpr uint8_t LOOT = 5;
 constexpr uint8_t COMMUNITY_CENTER = 6;
 constexpr uint8_t DECORATION = 7;  // retirar o mover un mueble ya colocado, o mover la cama
+constexpr uint8_t WARP = 8;
 
 // Sub-acciones de INTERACT/DECORATION. target_id: el mueble (entity_id); pos_x/pos_y: destino
 constexpr uint8_t DECORATION_PICK_UP = 0;  // vuelve al inventario
@@ -112,6 +113,7 @@ constexpr uint8_t ENTITY_TYPE_ROCK = 7;
 constexpr uint8_t ENTITY_TYPE_FURNITURE = 8;
 constexpr uint8_t ENTITY_TYPE_FLAME = 9;
 constexpr uint8_t ENTITY_TYPE_TRAP = 10;
+constexpr uint8_t ENTITY_TYPE_WARP = 11;
 
 // Estados del jugador
 constexpr uint8_t ENTITY_STATE_IDLE = 0;

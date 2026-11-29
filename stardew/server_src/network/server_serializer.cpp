@@ -98,10 +98,12 @@ Interact_SS::Interact_SS(Protocol& protocol): ServerSerializer(protocol) {
         this->protocol.send_string(dto.message);
     };
 
-    actionDispatcher[BED] = [this](const ServerResponseDTO& dto) {
-        this->protocol.send_uint8(dto.status);
-        this->protocol.send_string(dto.message);
-    };
+    for (uint8_t action: {BED, WARP}) {
+        actionDispatcher[action] = [this](const ServerResponseDTO& dto) {
+            this->protocol.send_uint8(dto.status);
+            this->protocol.send_string(dto.message);
+        };
+    }
 
     actionDispatcher[LOOT] = [this](const ServerResponseDTO& dto) {
         this->protocol.send_uint8(dto.status);

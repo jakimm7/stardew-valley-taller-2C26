@@ -250,6 +250,17 @@ void GameLoop::handle_interact(uint16_t player_id, const OperationDTO& dto) {
         case CHEST:
             clients_manager.send_to(player_id, world.chest_action(player_id, dto));
             break;
+        case WARP: {
+            const uint8_t old_zone = world.get_player_zone(player_id);
+            clients_manager.send_to(player_id, world.use_warp(player_id, dto.target_id));
+            const uint8_t new_zone = world.get_player_zone(player_id);
+            if (new_zone != old_zone) {
+                world.set_player_movement(player_id, STOP);
+                send_zone_snapshots(old_zone);
+                send_zone_snapshots(new_zone);
+            }
+            break;
+        }
         case COMMUNITY_CENTER:
             clients_manager.send_to(player_id, world.community_center_action(player_id, dto));
             send_bundle_rewards();
