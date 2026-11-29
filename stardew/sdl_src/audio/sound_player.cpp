@@ -142,7 +142,12 @@ void SoundPlayer::update_music() {
     if (game_state.is_menu_active())
         return;
 
-    const std::string zone = music_zone_key(world_map, game_state.get_current_zone());
+    // Si el mapa le asigno una musica a la zona, esa gana sobre la de music.toml.
+    const uint8_t zone_index = game_state.get_current_zone();
+    const std::string map_track =
+            zone_index < world_map.zone_count() ? world_map.get_zone(zone_index).get_music() : "";
+    const std::string zone =
+            map_track.empty() ? music_zone_key(world_map, zone_index) : "map_" + map_track;
     if (zone != current_music_zone) {
         if (zone_music_playing)
             sound_manager.stop_music();
@@ -151,7 +156,13 @@ void SoundPlayer::update_music() {
         zone_music_playing = false;
     }
 
-    const std::vector<std::string> tracks = sound_manager.get_zone_music(zone);
+    std::vector<std::string> tracks;
+    if (map_track.empty()) {
+        tracks = sound_manager.get_zone_music(zone);
+    } else {
+        sound_manager.load_music(zone, "assets/music/" + map_track);  // no recarga si ya esta
+        tracks = {zone};
+    }
     if (tracks.empty())
         return;
 

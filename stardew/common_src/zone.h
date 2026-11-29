@@ -22,9 +22,6 @@ public:
     const std::string& get_ambient() const { return ambient; }
     void set_ambient(std::string new_ambient) { ambient = std::move(new_ambient); }
 
-    int get_darkness() const { return darkness; }
-    void set_darkness(int new_darkness);
-
     const std::string& get_backdrop() const { return backdrop; }
     void set_backdrop(std::string new_backdrop) { backdrop = std::move(new_backdrop); }
 
@@ -90,7 +87,6 @@ private:
 
     std::string music;
     std::string ambient;
-    int darkness = 0;
     std::string backdrop;
     int door_x = -1;
     int door_y = -1;

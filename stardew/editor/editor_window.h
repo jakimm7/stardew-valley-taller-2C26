@@ -31,8 +31,7 @@ private:
     QListWidget* zone_list = nullptr;
     QListWidget* palette_list = nullptr;
     QLineEdit* input_map_name = nullptr;
-    QLineEdit* input_music = nullptr;
-    QSpinBox* spin_darkness = nullptr;
+    QComboBox* combo_music = nullptr;
     QLabel* label_level = nullptr;
     QSpinBox* spin_cols = nullptr;
     QSpinBox* spin_rows = nullptr;
@@ -43,15 +42,12 @@ private:
     void registerAutotiles(SpriteLoader& loader, const TileDef& def);
     void rebuildZoneList();
     void activateZone(size_t index);
-    void refreshPalette(ZoneKind kind);
-    void selectTool(MapCanvas::Tool tool);
+    void refreshPalette();
     void onPaletteItem(const QListWidgetItem* item);
     void showErrors(const QString& title, const QString& intro,
                     const std::vector<std::string>& errors);
 
     void newWorld();
-    void addInteriorZone();
-    void deleteCurrentZone();
     void exportToml();
     void importToml();
 };
