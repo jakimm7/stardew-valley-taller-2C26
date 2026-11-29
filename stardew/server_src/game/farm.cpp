@@ -132,6 +132,7 @@ bool Farm::try_harvest(Player& player, uint16_t minute, std::mt19937& rng,
     farm_land.clear_crop(tx, ty);
     changed = true;  // la parcela vuelve a verse vacia
     response.status = STATUS_OK;
+    response.sub_action = CROP_HARVESTED;
     return true;
 }
 

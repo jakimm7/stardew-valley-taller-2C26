@@ -63,7 +63,6 @@ public:
     bool did_enemy_take_damage();
     bool did_player_exchange_money();
     bool did_player_click();
-    bool did_player_pickup_item();
     bool did_player_milk();
     bool did_player_cut();
     bool did_player_discover_mineral();
@@ -86,7 +85,6 @@ public:
     uint8_t get_interaction_hint();
     void set_menu_open_flag();
     void set_click_flag();
-    void set_pickup_item_flag();
     void set_milk_flag();
     void set_cut_flag();
     void set_discover_mineral_flag();
@@ -98,7 +96,6 @@ public:
     void clear_menu_open_flag();
     void clear_water_flag();
     void clear_click_flag();
-    void clear_pickup_item_flag();
     void clear_milk_flag();
     void clear_cut_flag();
     void clear_discover_mineral_flag();

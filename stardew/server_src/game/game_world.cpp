@@ -648,6 +648,7 @@ ServerResponseDTO GameWorld::pick_up_loot(uint16_t player_id, uint16_t loot_id) 
         player.add_gold(amount);
         loot.erase(drop);
         response.status = STATUS_OK;
+        response.sub_action = LOOT_GOLD_CHEST;
         response.message = "Abriste un cofre: +" + std::to_string(amount) + " de oro";
     } else if (reachable && give_loot(player, *drop)) {
         response.status = STATUS_OK;

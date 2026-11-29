@@ -25,57 +25,29 @@ std::string GameState::direction_to_state(uint8_t direction) {
     }
 }
 
-bool GameState::did_player_take_damage() {
-    return sound_chart.player_took_damage_flag;
-}
+bool GameState::did_player_take_damage() { return sound_chart.player_took_damage_flag; }
 
-bool GameState::did_enemy_take_damage() {
-    return sound_chart.enemy_took_damage_flag;
-}
+bool GameState::did_enemy_take_damage() { return sound_chart.enemy_took_damage_flag; }
 
-bool GameState::did_player_exchange_money() {
-    return sound_chart.player_do_money_exchange;
-}
+bool GameState::did_player_exchange_money() { return sound_chart.player_do_money_exchange; }
 
-bool GameState::is_menu_open() {
-    return sound_chart.open_menu;
-}
+bool GameState::is_menu_open() { return sound_chart.open_menu; }
 
-bool GameState::is_menu_active() {
-    return sound_chart.menu_active;
-}
+bool GameState::is_menu_active() { return sound_chart.menu_active; }
 
-bool GameState::did_player_water() {
-    return sound_chart.player_water_flag;
-}
+bool GameState::did_player_water() { return sound_chart.player_water_flag; }
 
-bool GameState::did_player_click() {
-    return sound_chart.player_click;
-}
+bool GameState::did_player_click() { return sound_chart.player_click; }
 
-bool GameState::did_player_pickup_item() {
-    return sound_chart.player_pickup_item;
-}
+bool GameState::did_player_milk() { return sound_chart.player_milk; }
 
-bool GameState::did_player_milk() {
-    return sound_chart.player_milk;
-}
+bool GameState::did_player_cut() { return sound_chart.player_cut; }
 
-bool GameState::did_player_cut() {
-    return sound_chart.player_cut;
-}
+bool GameState::did_player_discover_mineral() { return sound_chart.player_discover_mineral; }
 
-bool GameState::did_player_discover_mineral() {
-    return sound_chart.player_discover_mineral;
-}
+void GameState::set_center_completed() { center_completed = true; }
 
-void GameState::set_center_completed() {
-    center_completed = true;
-}
-
-bool GameState::is_center_completed() {
-    return center_completed;
-}
+bool GameState::is_center_completed() { return center_completed; }
 
 void GameState::open_endgame(const ServerResponseDTO& response) {
     center_completed = true;
@@ -89,13 +61,9 @@ void GameState::open_endgame(const ServerResponseDTO& response) {
     endgame_open = true;
 }
 
-void GameState::close_endgame() {
-    endgame_open = false;
-}
+void GameState::close_endgame() { endgame_open = false; }
 
-bool GameState::is_endgame_open() {
-    return endgame_open;
-}
+bool GameState::is_endgame_open() { return endgame_open; }
 
 ServerResponseDTO GameState::get_endgame() {
     ServerResponseDTO response{};
@@ -106,9 +74,7 @@ ServerResponseDTO GameState::get_endgame() {
     return response;
 }
 
-int GameState::get_endgame_scroll() {
-    return endgame_scroll;
-}
+int GameState::get_endgame_scroll() { return endgame_scroll; }
 
 void GameState::scroll_endgame(int delta) {
     endgame_scroll = std::clamp(endgame_scroll + delta, 0, endgame_scroll_max);
@@ -119,91 +85,49 @@ void GameState::set_endgame_scroll_max(int maximum) {
     endgame_scroll = std::min(endgame_scroll, endgame_scroll_max);
 }
 
-void GameState::set_interaction_hint(uint8_t hint) {
-    interaction_hint = hint;
-}
+void GameState::set_interaction_hint(uint8_t hint) { interaction_hint = hint; }
 
-uint8_t GameState::get_interaction_hint() {
-    return interaction_hint;
-}
+uint8_t GameState::get_interaction_hint() { return interaction_hint; }
 
-void GameState::set_water_flag() {
-    sound_chart.player_water_flag = true;
-}
+void GameState::set_water_flag() { sound_chart.player_water_flag = true; }
 
 void GameState::set_menu_open_flag() {
     sound_chart.open_menu = true;
     sound_chart.menu_active = true;
 }
 
-void GameState::set_cut_flag() {
-    sound_chart.player_cut = true;
-}
+void GameState::set_cut_flag() { sound_chart.player_cut = true; }
 
-void GameState::set_discover_mineral_flag() {
-    sound_chart.player_discover_mineral = true;
-}
+void GameState::set_discover_mineral_flag() { sound_chart.player_discover_mineral = true; }
 
 void GameState::close_menu() {
     sound_chart.open_menu = false;
     sound_chart.menu_active = false;
 }
 
-void GameState::clear_player_damage_flag() {
-    sound_chart.player_took_damage_flag = false;
-}
+void GameState::clear_player_damage_flag() { sound_chart.player_took_damage_flag = false; }
 
-void GameState::clear_enemy_damage_flag() {
-    sound_chart.enemy_took_damage_flag = false;
-}
+void GameState::clear_enemy_damage_flag() { sound_chart.enemy_took_damage_flag = false; }
 
-void GameState::clear_money_exchange_flag() {
-    sound_chart.player_do_money_exchange = false;
-}
+void GameState::clear_money_exchange_flag() { sound_chart.player_do_money_exchange = false; }
 
-void GameState::clear_menu_open_flag() {
-    sound_chart.open_menu = false;
-}
+void GameState::clear_menu_open_flag() { sound_chart.open_menu = false; }
 
-void GameState::clear_water_flag() {
-    sound_chart.player_water_flag = false;
-}
+void GameState::clear_water_flag() { sound_chart.player_water_flag = false; }
 
-bool GameState::is_chest_active() {
-    return sound_chart.chest_active;
-}
+bool GameState::is_chest_active() { return sound_chart.chest_active; }
 
-void GameState::set_click_flag() {
-    sound_chart.player_click = true;
-}
+void GameState::set_click_flag() { sound_chart.player_click = true; }
 
-void GameState::clear_click_flag() {
-    sound_chart.player_click = false;
-}
+void GameState::clear_click_flag() { sound_chart.player_click = false; }
 
-void GameState::set_pickup_item_flag() {
-    sound_chart.player_pickup_item = true;
-}
+void GameState::set_milk_flag() { sound_chart.player_milk = true; }
 
-void GameState::clear_pickup_item_flag() {
-    sound_chart.player_pickup_item = false;
-}
+void GameState::clear_milk_flag() { sound_chart.player_milk = false; }
 
-void GameState::set_milk_flag() {
-    sound_chart.player_milk = true;
-}
+void GameState::clear_cut_flag() { sound_chart.player_cut = false; }
 
-void GameState::clear_milk_flag() {
-    sound_chart.player_milk = false;
-}
-
-void GameState::clear_cut_flag() {
-    sound_chart.player_cut = false;
-}
-
-void GameState::clear_discover_mineral_flag() {
-    sound_chart.player_discover_mineral = false;
-}
+void GameState::clear_discover_mineral_flag() { sound_chart.player_discover_mineral = false; }
 
 void GameState::update_entity_position(int id, int x, int y, uint8_t direction) {
     EntityRender& entity = entities[id];
@@ -245,21 +169,13 @@ bool GameState::is_unconscious(int id) {
     return entity != entities.end() && entity->second.state == ENTITY_STATE_UNCONSCIOUS;
 }
 
-GameTime GameState::get_time() {
-    return time;
-}
+GameTime GameState::get_time() { return time; }
 
-void GameState::set_current_zone(uint8_t zone) {
-    current_zone = zone;
-}
+void GameState::set_current_zone(uint8_t zone) { current_zone = zone; }
 
-uint8_t GameState::get_current_zone() {
-    return current_zone;
-}
+uint8_t GameState::get_current_zone() { return current_zone; }
 
-void GameState::pass_out_entity(int id) {
-    entities[id].state = ENTITY_STATE_UNCONSCIOUS;
-}
+void GameState::pass_out_entity(int id) { entities[id].state = ENTITY_STATE_UNCONSCIOUS; }
 
 void GameState::update_entity_stats(int id, uint16_t hp, uint16_t energy, uint16_t gold,
                                     bool unconscious) {
@@ -297,17 +213,11 @@ void GameState::add_chat_message(const std::string& sender, const std::string& m
         chat_messages.erase(chat_messages.begin());
 }
 
-std::vector<ChatMessage> GameState::get_chat_messages() {
-    return chat_messages;
-}
+std::vector<ChatMessage> GameState::get_chat_messages() { return chat_messages; }
 
-void GameState::set_chat_draft(std::optional<std::string> draft) {
-    chat_draft = std::move(draft);
-}
+void GameState::set_chat_draft(std::optional<std::string> draft) { chat_draft = std::move(draft); }
 
-std::optional<std::string> GameState::get_chat_draft() {
-    return chat_draft;
-}
+std::optional<std::string> GameState::get_chat_draft() { return chat_draft; }
 
 void GameState::open_merchant(uint16_t id, const std::string& name, const std::string& greeting,
                               const std::vector<std::string>& commands) {
@@ -315,13 +225,9 @@ void GameState::open_merchant(uint16_t id, const std::string& name, const std::s
             MerchantDialog{.id = id, .name = name, .greeting = greeting, .commands = commands};
 }
 
-void GameState::close_merchant() {
-    merchant_dialog.reset();
-}
+void GameState::close_merchant() { merchant_dialog.reset(); }
 
-std::optional<MerchantDialog> GameState::get_merchant_dialog() {
-    return merchant_dialog;
-}
+std::optional<MerchantDialog> GameState::get_merchant_dialog() { return merchant_dialog; }
 
 void GameState::set_merchant_catalog(uint16_t merchant_id, const std::string& catalog,
                                      const std::vector<CatalogEntryDTO>& entries) {
@@ -354,9 +260,7 @@ void GameState::set_merchant_catalog_hitboxes(uint16_t merchant_id,
     merchant_dialog->catalog_hitboxes = std::move(hitboxes);
 }
 
-const std::unordered_map<int, EntityRender>& GameState::get_entities() const {
-    return entities;
-}
+const std::unordered_map<int, EntityRender>& GameState::get_entities() const { return entities; }
 
 // Clave en `entities` para cada tipo. Los jugadores usan su id real, para que
 // find(my_id) y los update_*(actor_id) funcionen; el resto lleva un offset para no
@@ -420,53 +324,31 @@ void GameState::close_chest() {
     chest_inventory.clear();
 }
 
-void GameState::set_bundles(const std::vector<BundleDTO>& new_bundles) {
-    bundles = new_bundles;
-}
+void GameState::set_bundles(const std::vector<BundleDTO>& new_bundles) { bundles = new_bundles; }
 
-std::vector<BundleDTO> GameState::get_bundles() {
-    return bundles;
-}
+std::vector<BundleDTO> GameState::get_bundles() { return bundles; }
 
-void GameState::open_bundles_panel() {
-    bundles_panel_open = true;
-}
+void GameState::open_bundles_panel() { bundles_panel_open = true; }
 
-void GameState::close_bundles_panel() {
-    bundles_panel_open = false;
-}
+void GameState::close_bundles_panel() { bundles_panel_open = false; }
 
-bool GameState::is_bundles_panel_open() {
-    return bundles_panel_open;
-}
+bool GameState::is_bundles_panel_open() { return bundles_panel_open; }
 
-bool GameState::is_chest_open() {
-    return chest_open;
-}
+bool GameState::is_chest_open() { return chest_open; }
 
-uint16_t GameState::get_open_chest_id() {
-    return open_chest_id;
-}
+uint16_t GameState::get_open_chest_id() { return open_chest_id; }
 
-std::vector<InventorySlotDTO> GameState::get_chest_inventory() {
-    return chest_inventory;
-}
+std::vector<InventorySlotDTO> GameState::get_chest_inventory() { return chest_inventory; }
 
 void GameState::set_selected_furniture(std::optional<int> render_id) {
     selected_furniture = render_id;
 }
 
-std::optional<int> GameState::get_selected_furniture() const {
-    return selected_furniture;
-}
+std::optional<int> GameState::get_selected_furniture() const { return selected_furniture; }
 
-void GameState::set_selected_inventory_slot(size_t slot) {
-    selected_inventory_slot = slot;
-}
+void GameState::set_selected_inventory_slot(size_t slot) { selected_inventory_slot = slot; }
 
-size_t GameState::get_selected_inventory_slot() {
-    return selected_inventory_slot;
-}
+size_t GameState::get_selected_inventory_slot() { return selected_inventory_slot; }
 
 
 static EntityRender to_render(const EntityDTO& entity, const std::string& direction) {
@@ -531,38 +413,24 @@ void GameState::update_entities(const std::vector<EntityDTO>& changed) {
     }
 }
 
-void GameState::set_loot(const std::vector<LootDTO>& zone_loot) {
-    loot = zone_loot;
-}
+void GameState::set_loot(const std::vector<LootDTO>& zone_loot) { loot = zone_loot; }
 
-std::vector<LootDTO> GameState::get_loot() {
-    return loot;
-}
+std::vector<LootDTO> GameState::get_loot() { return loot; }
 
-void GameState::set_multiplayer_code(const std::string& code) {
-    multiplayer_code = code;
-}
+void GameState::set_multiplayer_code(const std::string& code) { multiplayer_code = code; }
 
-std::string GameState::get_multiplayer_code() {
-    return multiplayer_code;
-}
+std::string GameState::get_multiplayer_code() { return multiplayer_code; }
 
-void GameState::open_gift_offer(const GiftOffer& offer) {
-    gift_offer = offer;
-}
+void GameState::open_gift_offer(const GiftOffer& offer) { gift_offer = offer; }
 
-void GameState::close_gift_offer() {
-    gift_offer.reset();
-}
+void GameState::close_gift_offer() { gift_offer.reset(); }
 
 void GameState::set_gift_offer_error(const std::string& message) {
     if (gift_offer)
         gift_offer->error_message = message;
 }
 
-std::optional<GiftOffer> GameState::get_gift_offer() {
-    return gift_offer;
-}
+std::optional<GiftOffer> GameState::get_gift_offer() { return gift_offer; }
 
 void GameState::update_world(const std::vector<EntityDTO>& world) {
     std::unordered_map<int, EntityRender> updated;
@@ -582,9 +450,7 @@ void GameState::update_world(const std::vector<EntityDTO>& world) {
     entities = std::move(updated);
 }
 
-void GameState::start_tool_swing() {
-    tool_swing_start = std::chrono::steady_clock::now();
-}
+void GameState::start_tool_swing() { tool_swing_start = std::chrono::steady_clock::now(); }
 
 std::chrono::steady_clock::time_point GameState::get_tool_swing_start() const {
     return tool_swing_start;
@@ -594,18 +460,10 @@ void GameState::set_player_locations(const std::vector<PlayerLocationDTO>& locat
     player_locations = locations;
 }
 
-std::vector<PlayerLocationDTO> GameState::get_player_locations() {
-    return player_locations;
-}
+std::vector<PlayerLocationDTO> GameState::get_player_locations() { return player_locations; }
 
-void GameState::toggle_world_map() {
-    world_map_open = !world_map_open;
-}
+void GameState::toggle_world_map() { world_map_open = !world_map_open; }
 
-void GameState::close_world_map() {
-    world_map_open = false;
-}
+void GameState::close_world_map() { world_map_open = false; }
 
-bool GameState::is_world_map_open() {
-    return world_map_open;
-}
+bool GameState::is_world_map_open() { return world_map_open; }

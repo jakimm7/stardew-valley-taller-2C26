@@ -174,6 +174,7 @@ Interact_CD::Interact_CD(Protocol& protocol): ClientDeserializer(protocol) {
         responseDTO.domain = INTERACT;
         responseDTO.action = LOOT;
         responseDTO.status = this->protocol.receive_uint8();
+        responseDTO.sub_action = this->protocol.receive_uint8();
         responseDTO.target_id = this->protocol.receive_uint16();
         responseDTO.items = this->dto_codec.receive_items();
         return responseDTO;

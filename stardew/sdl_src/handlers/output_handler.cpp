@@ -100,8 +100,9 @@ void OutputHandler::set_interact_inventory_handler(const ServerResponseDTO& resp
             game_state.set_water_flag();
         if (response.status == STATUS_OK && response.sub_action == COW_MILKED)
             game_state.set_milk_flag();
-        if (response.status == STATUS_OK && (response.sub_action == MINERAL_ROCK_HIT ||
-                                             response.sub_action == MINERAL_DISCOVERED)) {
+        if (response.status == STATUS_OK &&
+            (response.sub_action == MINERAL_ROCK_HIT || response.sub_action == MINERAL_DISCOVERED ||
+             response.sub_action == CROP_HARVESTED)) {
             game_state.set_cut_flag();
             if (response.sub_action == MINERAL_DISCOVERED)
                 game_state.set_discover_mineral_flag();
@@ -161,8 +162,9 @@ void OutputHandler::set_interact_community_center_handler(const ServerResponseDT
 }
 
 void OutputHandler::set_interact_loot_handler(const ServerResponseDTO& response) {
-    if (response.action == LOOT && response.status == STATUS_OK)
+    if (response.action == LOOT && response.status == STATUS_OK) {
         game_state.update_inventory(my_id, response.items);
+    }
 }
 
 void OutputHandler::set_interact_handler() {
