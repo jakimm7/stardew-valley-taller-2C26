@@ -39,6 +39,7 @@ struct EnemySpawnConfig {
     SpawnCount skeleton;
     SpawnCount orc_packs;
     SpawnCount vampires;
+    uint16_t safe_radius;
 };
 
 struct EnemiesConfig {

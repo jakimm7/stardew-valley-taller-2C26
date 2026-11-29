@@ -41,7 +41,6 @@ public:
     bool try_harvest(Player& player, uint16_t minute, std::mt19937& rng,
                      ServerResponseDTO& response);
     void place_chest(Player& player, uint16_t slot, ServerResponseDTO& response);
-    bool is_area_free(int tile_x, int tile_y, int width, int height) const;
     ServerResponseDTO chest_action(Player& player, const OperationDTO& dto);
     bool has_chest_near(const Player& player) const;
 

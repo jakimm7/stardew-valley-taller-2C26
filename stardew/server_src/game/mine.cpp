@@ -33,6 +33,18 @@ std::set<std::pair<int, int>> tiles_with_loot(const std::vector<LootDrop>& loot,
 }
 }  // namespace
 
+std::vector<std::pair<int, int>> Mine::level_entrances(uint8_t zone) const {
+    const Zone& level = map.get_zone(zone);
+    std::vector<std::pair<int, int>> entrances{{level.get_spawn_x(), level.get_spawn_y()}};
+    for (size_t i = 0; i < map.zone_count(); i++) {
+        for (const Warp& warp: map.get_zone(i).get_warps()) {
+            if (map.zone_index(warp.to_zone) == zone)
+                entrances.emplace_back(warp.to_x, warp.to_y);
+        }
+    }
+    return entrances;
+}
+
 void Mine::refresh_levels(const std::map<uint16_t, Player>& players, std::mt19937& rng,
                           const std::vector<LootDrop>& loot) {
     const std::vector<uint8_t>& levels = zones.get_mine_levels();
@@ -43,7 +55,7 @@ void Mine::refresh_levels(const std::map<uint16_t, Player>& players, std::mt1993
                             [zone](const auto& entry) { return entry.second.get_zone() == zone; });
         if (occupied && !populated_levels.contains(zone)) {
             spawner.populate(map.get_zone(zone), zone, static_cast<int>(depth), next_enemy_id, rng,
-                             enemies);
+                             enemies, level_entrances(zone));
             rock_spawner.populate(map.get_zone(zone), zone, static_cast<int>(depth), next_rock_id,
                                   rng, rocks, tiles_with_loot(loot, zone));
             trap_spawner.populate(map.get_zone(zone), zone, next_trap_id, traps);
@@ -269,7 +281,8 @@ std::vector<PendingDrop> Mine::mine_rock(Player& player, std::mt19937& rng,
     if ((*rock)->summons_orc_pack(rng)) {
         spawner.spawn_orc_pack(map.get_zone(player.get_zone()), player.get_zone(),
                                (*rock)->get_x() / TILE_SIZE, (*rock)->get_y() / TILE_SIZE,
-                               spawner.roll_orc_pack_size(rng), next_enemy_id, rng, enemies);
+                               spawner.roll_orc_pack_size(rng), next_enemy_id, rng, enemies,
+                               level_entrances(player.get_zone()));
     }
     rocks.erase(rock);
     return drops;

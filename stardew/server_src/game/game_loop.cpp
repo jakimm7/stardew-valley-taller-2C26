@@ -184,6 +184,7 @@ void GameLoop::handle_join(uint16_t player_id, const OperationDTO& dto) {
     world.add_player(player_id, dto.player_name, dto.skin);
     world.set_player_movement(player_id, STOP);
     saver.save(world.build_save());
+    clients_manager.broadcast_except(player_id, world.build_presence_notice(player_id, true));
     clients_manager.send_to(player_id, world.build_time_change());
     send_zone_snapshots(world.get_player_zone(player_id));
     if (world.is_center_complete())
@@ -290,9 +291,11 @@ void GameLoop::handle_leave(uint16_t player_id) {
     world_map_viewers.erase(player_id);
     paused = false;
     uint8_t zone = world.get_player_zone(player_id);
+    const ServerResponseDTO left_notice = world.build_presence_notice(player_id, false);
     world.remove_player(player_id);
     saver.save(world.build_save());
     send_zone_snapshots(zone);
+    clients_manager.broadcast_except(player_id, left_notice);
     send_gift_notices();  // al otro jugador de un regalo pendiente: se cancelo
 }
 

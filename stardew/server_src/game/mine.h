@@ -7,6 +7,7 @@
 #include <random>
 #include <set>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 #include "../../common_src/dtos.h"
@@ -49,6 +50,7 @@ private:
     std::map<uint16_t, int> skull_room_ticks;
     bool changed = false;
 
+    std::vector<std::pair<int, int>> level_entrances(uint8_t zone) const;
     void enemies_attack(int ticks, std::map<uint16_t, Player>& players);
     void reward_kill(Player& killer, const Enemy& enemy, std::mt19937& rng,
                      std::vector<PendingDrop>& drops) const;

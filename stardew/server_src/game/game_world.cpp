@@ -555,6 +555,18 @@ ServerResponseDTO GameWorld::build_rest_notice(uint16_t player_id) const {
     return notice;
 }
 
+ServerResponseDTO GameWorld::build_presence_notice(uint16_t player_id, bool joined) const {
+    const std::string& name = players.at(player_id).get_name();
+    ServerResponseDTO notice{};
+    notice.domain = SERVER_IMPULSE;
+    notice.action = CHAT_UPDATE;
+    notice.sub_action = PUBLIC_CHAT;
+    notice.actor_id = player_id;
+    notice.sender_name = "Partida";
+    notice.message = name + (joined ? " se unio a la partida" : " se desconecto de la partida");
+    return notice;
+}
+
 ServerResponseDTO GameWorld::build_player_update(uint16_t player_id) const {
     ServerResponseDTO dto{};
     dto.domain = SERVER_IMPULSE;
@@ -866,8 +878,8 @@ ServerResponseDTO GameWorld::place_furniture_at(uint16_t player_id, uint16_t slo
 std::optional<std::string> GameWorld::check_furniture_spot(
         uint8_t zone, int tile_x, int tile_y, int w, int h,
         std::optional<uint16_t> ignore_decoration, std::optional<uint16_t> ignore_bed) const {
-    if (zone != house.get_zone() && zone != zones.get_farm())
-        return "Los muebles solo se pueden colocar en la casa o en la granja";
+    if (zone != house.get_zone())
+        return "Los muebles solo se pueden colocar dentro de la cabaña";
     const Zone& area = map.get_zone(zone);
     if (tile_x < 0 || tile_y < 0 || tile_x + w > area.get_cols() || tile_y + h > area.get_rows())
         return "No entra ahi";
@@ -875,11 +887,8 @@ std::optional<std::string> GameWorld::check_furniture_spot(
     const int y = tile_y * TILE_SIZE;
     if (decorations.overlaps(zone, x, y, w * TILE_SIZE, h * TILE_SIZE, ignore_decoration))
         return "Ese lugar ya esta ocupado";
-    if (zone == house.get_zone() &&
-        house.overlaps_bed(x, y, w * TILE_SIZE, h * TILE_SIZE, ignore_bed))
+    if (house.overlaps_bed(x, y, w * TILE_SIZE, h * TILE_SIZE, ignore_bed))
         return "Ese lugar ya esta ocupado";
-    if (zone == zones.get_farm() && !farm.is_area_free(tile_x, tile_y, w, h))
-        return "No se puede poner sobre tierra arada ni sobre un cofre";
     return std::nullopt;
 }
 

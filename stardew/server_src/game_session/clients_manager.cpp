@@ -32,6 +32,14 @@ void ClientsManager::broadcast(const ServerResponseDTO& dto) {
     }
 }
 
+void ClientsManager::broadcast_except(uint16_t excluded, const ServerResponseDTO& dto) {
+    std::lock_guard<std::mutex> lock(mutex);
+    for (auto& [player_id, queue_ptr]: outgoing_queues) {
+        if (player_id != excluded)
+            try_send(player_id, *queue_ptr, dto);
+    }
+}
+
 void ClientsManager::send_to(uint16_t player_id, const ServerResponseDTO& dto) {
     std::lock_guard<std::mutex> lock(mutex);
     auto iterator = outgoing_queues.find(player_id);
