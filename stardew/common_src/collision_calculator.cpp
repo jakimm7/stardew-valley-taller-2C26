@@ -22,10 +22,6 @@ std::vector<uint8_t> CollisionCalculator::compute(const Zone& zone) const {
     for (const EntityPlacement& e: zone.get_entities()) {
         fill(collision, cols, blocked_area(e), 1);
     }
-    // 3. Las celdas de warp siempre se pueden pisar (puertas, escaleras)
-    for (const Warp& w: zone.get_warps()) {
-        collision[static_cast<size_t>(w.y) * cols + w.x] = 0;
-    }
     return collision;
 }
 
