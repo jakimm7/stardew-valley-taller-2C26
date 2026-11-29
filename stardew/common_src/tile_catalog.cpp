@@ -136,6 +136,7 @@ EntityDef parse_entity(const toml::table& tbl) {
         def.door_x = TomlRead::read_int(tbl, "door_x", -1, -1, MAX_FOOTPRINT - 1);
         def.solid_area = parse_solid_area(tbl, def.foot_w, def.foot_h);
         def.door_w = TomlRead::read_int(tbl, "door_w", 1, 1, MAX_FOOTPRINT);
+        def.door_up = TomlRead::read_int(tbl, "door_up", 0, 0, def.foot_h - 1);
         if (def.door_column() + def.door_w > def.foot_w) {
             throw std::runtime_error("la puerta (door_x + door_w) se sale de la huella");
         }

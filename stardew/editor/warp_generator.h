@@ -26,7 +26,7 @@ private:
 
     int door_x(const EntityPlacement& e) const;
     int door_w(const EntityPlacement& e) const;
-    static int door_y(const EntityPlacement& e) { return e.y + e.h - 1; }
+    int door_y(const EntityPlacement& e) const;
 
     std::pair<int, int> arrival(const Zone& zone, const EntityPlacement& e) const;
 

@@ -43,6 +43,11 @@ int WarpGenerator::door_w(const EntityPlacement& e) const {
     return def ? def->door_w : 1;
 }
 
+int WarpGenerator::door_y(const EntityPlacement& e) const {
+    const EntityDef* def = catalog.find_entity(e.type);
+    return e.y + e.h - 1 - (def ? def->door_up : 0);
+}
+
 std::pair<int, int> WarpGenerator::arrival(const Zone& zone, const EntityPlacement& e) const {
     const std::pair<int, int> below{door_x(e), e.y + e.h};
     const std::pair<int, int> candidates[] = {

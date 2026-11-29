@@ -1,10 +1,4 @@
 # Catalogo de todo lo que se puede colocar en un mapa. Lo leen el editor y el cliente (TileCatalog).
-# - [[tiles]]: se pintan por celda. layer = "ground" (suelo) u "objects" (encima del suelo).
-# - [[entities]]: se colocan con una huella de foot_w x foot_h celdas (edificios, NPCs, portales...).
-# Rangos de ids: suelos 1-99, objetos 100-199. Un id no se cambia una vez que hay mapas que lo usan.
-# ground_01_16x16.png ahora es 4x (baldosas de 64 px): sus coordenadas estan en esa escala.
-# sheet es relativo a assets/img; x, y, w, h son el recorte en pixeles. Sin sheet se dibuja con `color`.
-
 [default_ground]
 farm = 1
 town = 1
@@ -145,6 +139,7 @@ h = 112
 foot_w = 5
 foot_h = 7
 door_x = 3
+door_up = 1
 solid_area = { x = 0, y = 4, w = 5, h = 2 }
 solid = true
 unique = true
