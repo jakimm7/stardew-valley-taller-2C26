@@ -21,6 +21,7 @@ public:
     void add_client_queue(uint16_t player_id, Queue<ServerResponseDTO>& outgoing);
     void remove_client_queue(uint16_t player_id);
     void broadcast(const ServerResponseDTO& dto);
+    void broadcast_except(uint16_t excluded, const ServerResponseDTO& dto);
     void send_to(uint16_t player_id, const ServerResponseDTO& dto);
 };
 

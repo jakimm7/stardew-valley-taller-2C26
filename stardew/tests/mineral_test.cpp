@@ -266,3 +266,39 @@ TEST(OrcPack, SiNoHayLugarAparecenEnLaPiedra) {
         EXPECT_EQ(orc->get_y(), TILE_SIZE);
     }
 }
+
+TEST(SafeZone, NoAparecenEnemigosCercaDeLaLlegadaAlNivel) {
+    EnemiesConfig enemies_cfg{};
+    enemies_cfg.skeleton = {.hp = 30, .damage = 5};
+    enemies_cfg.spawn.skeleton = {.base = 20, .per_level = 0};
+    enemies_cfg.spawn.safe_radius = 3;
+    const LevelSpawner spawner(enemies_cfg);
+    const Zone level = mine_level();
+    const std::vector<std::pair<int, int>> entrances{{2, 5}};
+    for (unsigned seed = 0; seed < 20; seed++) {
+        std::mt19937 rng(seed);
+        std::vector<std::unique_ptr<Enemy>> enemies;
+        uint16_t next_id = 0;
+        spawner.populate(level, 3, 0, next_id, rng, enemies, entrances);
+        EXPECT_FALSE(enemies.empty());
+        for (const auto& enemy: enemies) {
+            const int dx = enemy->get_x() / TILE_SIZE - 2;
+            const int dy = enemy->get_y() / TILE_SIZE - 5;
+            EXPECT_GT(dx * dx + dy * dy, 9) << "enemigo en (" << dx + 2 << ", " << dy + 5 << ")";
+        }
+    }
+}
+
+TEST(SafeZone, UnaPiedraEnLaZonaSeguraNoInvocaOrcosAdentro) {
+    EnemiesConfig enemies_cfg{};
+    enemies_cfg.orc = {.hp = 60, .damage = 10};
+    enemies_cfg.orc_pack_radius = 1;
+    enemies_cfg.spawn.safe_radius = 4;
+    const LevelSpawner spawner(enemies_cfg);
+    const Zone level = mine_level();
+    std::mt19937 rng(3);
+    std::vector<std::unique_ptr<Enemy>> enemies;
+    uint16_t next_id = 0;
+    spawner.spawn_orc_pack(level, 3, 4, 4, 5, next_id, rng, enemies, {{4, 4}});
+    EXPECT_TRUE(enemies.empty());
+}

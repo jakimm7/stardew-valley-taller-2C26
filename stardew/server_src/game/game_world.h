@@ -157,6 +157,7 @@ public:
     bool has_loot_changed() const;
     const std::unordered_set<uint16_t>& get_hurt_players() const;
     ServerResponseDTO build_rest_notice(uint16_t player_id) const;
+    ServerResponseDTO build_presence_notice(uint16_t player_id, bool joined) const;
     ServerResponseDTO build_chest_notice(const std::string& message) const;
     std::vector<ServerResponseDTO> build_night_faint_notices() const;
     // Avisos de la granja al empezar el dia: vacas listas y cultivos resecos.

@@ -318,6 +318,7 @@ EnemiesConfig ConfigLoader::load_enemies() const {
     cfg.spawn.skeleton = load_spawn_count(section["spawn"]["skeleton"]);
     cfg.spawn.orc_packs = load_spawn_count(section["spawn"]["orc_packs"]);
     cfg.spawn.vampires = load_spawn_count(section["spawn"]["vampires"]);
+    cfg.spawn.safe_radius = require<uint16_t>(section["spawn"], "safe_radius");
     return cfg;
 }
 

@@ -130,6 +130,7 @@ skull = { spawn_chance = 1, shoot_range = 160, cooldown_ticks = 60, flame_damage
 skeleton = { base = 2, per_level = 1 }
 orc_packs = { base = 1, per_level = 0 }
 vampires = { base = 0, per_level = 1 }
+safe_radius = 5              # baldosas alrededor de la llegada a cada nivel sin enemigos al aparecer
 
 [crops]
 strawberry_days = 4
