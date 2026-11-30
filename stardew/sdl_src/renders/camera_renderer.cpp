@@ -664,28 +664,50 @@ void CameraRenderer::render_animal(const EntityRender& animal, const SDL2pp::Rec
     const SDL2pp::Rect destination(animal.x - camera.x - (draw_size - base_size) / 2,
                                    animal.y - camera.y - (draw_size - base_size), draw_size,
                                    draw_size);
-    const SDL_RendererFlip flip =
-            cow && animal.direction == RIGHT_MOVEMENT_STR ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
+    renderer.Copy(
+            *texture, source, destination, 0.0, SDL2pp::NullOpt,
+            cow && animal.direction == RIGHT_MOVEMENT_STR ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
 
-    if (cow && animal.state == ANIMAL_STATE_READY) {
-        auto halo = texture_manager.get_silhouette_texture(PATH_COW);
-        const double phase = (elapsed_ms % COW_HALO_PULSE_MS) * 2.0 * M_PI / COW_HALO_PULSE_MS;
-        const double pulse =
-                COW_HALO_MIN_PULSE + (1.0 - COW_HALO_MIN_PULSE) * (std::sin(phase) + 1.0) / 2.0;
-        for (int ring = COW_HALO_RINGS; ring >= 1; ring--) {
-            const double fade = 1.0 - static_cast<double>(ring - 1) / COW_HALO_RINGS;
-            halo->SetAlphaMod(static_cast<Uint8>(COW_HALO_MAX_ALPHA * fade * pulse));
-            for (int i = 0; i < COW_HALO_DIRECTIONS; i++) {
-                const double angle = i * 2.0 * M_PI / COW_HALO_DIRECTIONS;
-                SDL2pp::Rect around = destination;
-                around.x += static_cast<int>(std::lround(std::cos(angle) * ring));
-                around.y += static_cast<int>(std::lround(std::sin(angle) * ring));
-                renderer.Copy(*halo, source, around, 0.0, SDL2pp::NullOpt, flip);
-            }
-        }
+    if (cow && animal.state == ANIMAL_STATE_READY)
+        render_milk_bubble(destination);
+}
+
+void CameraRenderer::render_milk_bubble(const SDL2pp::Rect& cow) {
+    const int inner_size = MILK_BUBBLE_ICON_SIZE + 2 * MILK_BUBBLE_PADDING;
+    const int outer_size = inner_size + 2 * MILK_BUBBLE_BORDER;
+    const int center_x = cow.x + cow.w / 2;
+    const int cow_top = cow.y + COW_SPRITE_TOP_MARGIN * COW_DRAW_SCALE;
+    const int tail_top = cow_top - MILK_BUBBLE_GAP - MILK_BUBBLE_TAIL_SIZE;
+    const SDL2pp::Rect outer(center_x - outer_size / 2, tail_top - outer_size, outer_size,
+                             outer_size);
+    const SDL2pp::Rect inner(outer.x + MILK_BUBBLE_BORDER, outer.y + MILK_BUBBLE_BORDER,
+                             inner_size, inner_size);
+
+    fill_rounded_rect(outer, MILK_BUBBLE_BORDER_COLOUR);
+    for (int row = 0; row < MILK_BUBBLE_TAIL_SIZE; ++row) {
+        const int half_width = MILK_BUBBLE_TAIL_SIZE - row;
+        renderer.FillRect(SDL2pp::Rect(center_x - half_width, tail_top + row, 2 * half_width, 1));
+    }
+    fill_rounded_rect(inner, MILK_BUBBLE_FILL_COLOUR);
+    for (int row = 0; row < MILK_BUBBLE_TAIL_SIZE - 1; ++row) {
+        const int half_width = MILK_BUBBLE_TAIL_SIZE - 1 - row;
+        renderer.FillRect(SDL2pp::Rect(center_x - half_width, tail_top - MILK_BUBBLE_BORDER + row,
+                                       2 * half_width, 1));
     }
 
-    renderer.Copy(*texture, source, destination, 0.0, SDL2pp::NullOpt, flip);
+    const ItemTexture milk = texture_manager.get_item_texture(ITEM_MILK);
+    milk.texture->SetColorMod(255, 255, 255);
+    renderer.Copy(*milk.texture,
+                  milk.has_source_rect ? SDL2pp::Optional<SDL2pp::Rect>(milk.source) :
+                                         SDL2pp::NullOpt,
+                  SDL2pp::Rect(inner.x + MILK_BUBBLE_PADDING, inner.y + MILK_BUBBLE_PADDING,
+                               MILK_BUBBLE_ICON_SIZE, MILK_BUBBLE_ICON_SIZE));
+}
+
+void CameraRenderer::fill_rounded_rect(const SDL2pp::Rect& rect, const SDL_Color& colour) {
+    renderer.SetDrawColor(colour.r, colour.g, colour.b, colour.a);
+    renderer.FillRect(SDL2pp::Rect(rect.x + 1, rect.y, rect.w - 2, rect.h));
+    renderer.FillRect(SDL2pp::Rect(rect.x, rect.y + 1, rect.w, rect.h - 2));
 }
 
 // Items tirados en el piso de la zona, con el mismo sprite que en el inventario.

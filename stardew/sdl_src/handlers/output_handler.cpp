@@ -107,7 +107,7 @@ void OutputHandler::set_interact_inventory_handler(const ServerResponseDTO& resp
             if (response.sub_action == MINERAL_DISCOVERED)
                 game_state.set_discover_mineral_flag();
         }
-        if (!response.message.empty())
+        if (response.status == STATUS_OK && !response.message.empty())
             game_state.add_chat_message(response.message);
         return;
     }
