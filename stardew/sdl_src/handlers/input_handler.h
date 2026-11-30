@@ -1,11 +1,12 @@
+#ifndef INPUT_HANDLER_H
+#define INPUT_HANDLER_H
+
 #include <atomic>
 #include <optional>
 #include <string>
 #include <unordered_map>
 #include <utility>
 #include <vector>
-
-#include <SDL2/SDL.h>
 
 #include "../../common_src/dtos.h"
 #include "../../common_src/protocol_constants.h"
@@ -99,3 +100,5 @@ public:
     void poll_events();
     bool is_pointing_at_clickable() const;
 };
+
+#endif

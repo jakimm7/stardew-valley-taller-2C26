@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <string>
 
-#include <SDL2/SDL_image.h>
+#include <SDL2/SDL_image.h>  // Se usa SDL2 para cargar imagenes con formato png
 
 #include "../../common_src/map_constants.h"
 #include "../../common_src/map_types.h"

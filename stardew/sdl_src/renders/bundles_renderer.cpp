@@ -11,8 +11,8 @@ BundlesRenderer::BundlesRenderer(SDL2pp::Renderer& renderer, TextureManager& tex
         renderer(renderer),
         texture_manager(texture_manager),
         game_state(game_state),
-        title_font(SDL_Constants::CHAT_FONT_PATH, TITLE_FONT_SIZE),
-        text_font(SDL_Constants::CHAT_FONT_PATH, TEXT_FONT_SIZE),
+        title_font(CHAT_FONT_PATH, TITLE_FONT_SIZE),
+        text_font(CHAT_FONT_PATH, TEXT_FONT_SIZE),
         bundle_drawer(renderer, texture_manager) {}
 
 void BundlesRenderer::render() {
@@ -20,11 +20,10 @@ void BundlesRenderer::render() {
         return;
 
     renderer.SetDrawBlendMode(SDL_BLENDMODE_BLEND);
-    fill(SDL2pp::Rect(0, 0, SDL_Constants::WINDOW_WIDTH, SDL_Constants::WINDOW_HEIGHT),
-         SHADE_COLOR);
+    fill(SDL2pp::Rect(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT), SHADE_COLOR);
     const SDL2pp::Rect panel(PANEL_MARGIN_BUNDLES, PANEL_MARGIN_BUNDLES,
-                             SDL_Constants::WINDOW_WIDTH - 2 * PANEL_MARGIN_BUNDLES,
-                             SDL_Constants::WINDOW_HEIGHT - 2 * PANEL_MARGIN_BUNDLES);
+                             WINDOW_WIDTH - 2 * PANEL_MARGIN_BUNDLES,
+                             WINDOW_HEIGHT - 2 * PANEL_MARGIN_BUNDLES);
     auto paper = texture_manager.get_texture(PAPER_PATH);
     paper->SetColorMod(255, 255, 255);
     renderer.Copy(*paper, SDL2pp::NullOpt, panel);

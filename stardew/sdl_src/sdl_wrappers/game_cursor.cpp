@@ -1,6 +1,6 @@
 #include "game_cursor.h"
 
-#include <SDL2/SDL_image.h>
+#include <SDL2/SDL_image.h>  // Se usa SDL2 para cargar imagenes con formato png
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../sdl_constants.h"

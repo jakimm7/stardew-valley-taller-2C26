@@ -26,7 +26,6 @@ CameraRenderer::CameraRenderer(SDL2pp::Renderer& renderer, TextureManager& textu
         catalog(TileCatalog::load("assets/tiles.toml")),
         player_sprite(renderer, texture_manager),
         player_name_font(CHAT_FONT_PATH, PLAYER_NAME_FONT_SIZE) {
-    texture_manager.get_texture(CLINT_PATH);
     SDL_RendererInfo info;
     renderer.GetInfo(info);
     can_cache_backgrounds = (info.flags & SDL_RENDERER_TARGETTEXTURE) != 0;
@@ -317,9 +316,9 @@ void CameraRenderer::render_background(size_t zone_index, const Zone& zone,
     const SDL2pp::Optional<SDL2pp::Rect> visible = camera.GetIntersection(bounds);
     if (!visible)
         return;
-    renderer.Copy(*background, *visible,
-                  SDL2pp::Rect(visible->x - camera.x, visible->y - camera.y, visible->w,
-                               visible->h));
+    renderer.Copy(
+            *background, *visible,
+            SDL2pp::Rect(visible->x - camera.x, visible->y - camera.y, visible->w, visible->h));
 }
 
 SDL2pp::Rect CameraRenderer::map_entity_area(const EntityPlacement& entity) const {
@@ -680,8 +679,8 @@ void CameraRenderer::render_milk_bubble(const SDL2pp::Rect& cow) {
     const int tail_top = cow_top - MILK_BUBBLE_GAP - MILK_BUBBLE_TAIL_SIZE;
     const SDL2pp::Rect outer(center_x - outer_size / 2, tail_top - outer_size, outer_size,
                              outer_size);
-    const SDL2pp::Rect inner(outer.x + MILK_BUBBLE_BORDER, outer.y + MILK_BUBBLE_BORDER,
-                             inner_size, inner_size);
+    const SDL2pp::Rect inner(outer.x + MILK_BUBBLE_BORDER, outer.y + MILK_BUBBLE_BORDER, inner_size,
+                             inner_size);
 
     fill_rounded_rect(outer, MILK_BUBBLE_BORDER_COLOUR);
     for (int row = 0; row < MILK_BUBBLE_TAIL_SIZE; ++row) {
@@ -697,11 +696,11 @@ void CameraRenderer::render_milk_bubble(const SDL2pp::Rect& cow) {
 
     const ItemTexture milk = texture_manager.get_item_texture(ITEM_MILK);
     milk.texture->SetColorMod(255, 255, 255);
-    renderer.Copy(*milk.texture,
-                  milk.has_source_rect ? SDL2pp::Optional<SDL2pp::Rect>(milk.source) :
-                                         SDL2pp::NullOpt,
-                  SDL2pp::Rect(inner.x + MILK_BUBBLE_PADDING, inner.y + MILK_BUBBLE_PADDING,
-                               MILK_BUBBLE_ICON_SIZE, MILK_BUBBLE_ICON_SIZE));
+    renderer.Copy(
+            *milk.texture,
+            milk.has_source_rect ? SDL2pp::Optional<SDL2pp::Rect>(milk.source) : SDL2pp::NullOpt,
+            SDL2pp::Rect(inner.x + MILK_BUBBLE_PADDING, inner.y + MILK_BUBBLE_PADDING,
+                         MILK_BUBBLE_ICON_SIZE, MILK_BUBBLE_ICON_SIZE));
 }
 
 void CameraRenderer::fill_rounded_rect(const SDL2pp::Rect& rect, const SDL_Color& colour) {

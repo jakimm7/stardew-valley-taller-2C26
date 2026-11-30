@@ -3,7 +3,7 @@
 #include <array>
 #include <cmath>
 
-#include <SDL2/SDL_image.h>
+#include <SDL2/SDL_image.h>  // Se usa SDL2 para cargar imagenes con formato png
 
 #include "../../common_src/protocol_constants.h"
 #include "../../common_src/skin_catalog.h"
