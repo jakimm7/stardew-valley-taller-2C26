@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 22/11/26.
-//
-
 #ifndef STARDEW_VALLEY_MAP_RENDER_H
 #define STARDEW_VALLEY_MAP_RENDER_H
 #include <string>

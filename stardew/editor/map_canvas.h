@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 27/10/26.
-//
-
 #ifndef STARDEW_VALLEY_MAP_CANVAS_H
 #define STARDEW_VALLEY_MAP_CANVAS_H
 #include <QMap>

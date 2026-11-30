@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 9/11/26.
-//
-
 #ifndef STARDEW_VALLEY_WORLD_TEMPLATE_H
 #define STARDEW_VALLEY_WORLD_TEMPLATE_H
 
@@ -27,4 +23,4 @@ private:
     Zone make_backdrop_interior(const std::string& id, const BackdropInterior& layout) const;
 };
 
-#endif 
+#endif

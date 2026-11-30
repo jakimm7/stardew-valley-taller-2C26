@@ -125,19 +125,19 @@ void InputHandler::handle_keydown(const SDL_Event& event) {
             (event.key.keysym.sym == SDLK_ESCAPE || event.key.keysym.sym == SDLK_c))
             game_state.close_endgame();
         else if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_DOWN)
-            game_state.scroll_endgame(60);
+            game_state.scroll_endgame(SCROLL_STEP);
         else if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_UP)
-            game_state.scroll_endgame(-60);
+            game_state.scroll_endgame(-SCROLL_STEP);
         return;
     }
     if (!writing_chat && !menu_open && !chest_open && event.type == SDL_KEYDOWN) {
         const auto merchant = game_state.get_merchant_dialog();
         if (merchant && merchant->catalog && event.key.keysym.sym == SDLK_DOWN) {
-            game_state.scroll_merchant_catalog(60);
+            game_state.scroll_merchant_catalog(SCROLL_STEP);
             return;
         }
         if (merchant && merchant->catalog && event.key.keysym.sym == SDLK_UP) {
-            game_state.scroll_merchant_catalog(-60);
+            game_state.scroll_merchant_catalog(-SCROLL_STEP);
             return;
         }
     }

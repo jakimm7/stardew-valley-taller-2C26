@@ -13,7 +13,11 @@ namespace SDL_Constants {
 constexpr int WINDOW_WIDTH = 1200;
 constexpr int WINDOW_HEIGHT = 720;
 
+// Frames por segundo
 constexpr int FRAMES_PER_SECOND = 60;
+
+// Pasos del scroll
+constexpr int SCROLL_STEP = 60;
 
 // para que la cama no pise al jugador en el mapa de entidades
 constexpr int NPC_RENDER_ID_OFFSET = 1000;

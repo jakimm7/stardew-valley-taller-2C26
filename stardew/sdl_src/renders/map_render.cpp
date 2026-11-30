@@ -194,7 +194,7 @@ void MapRender::render() {
     const SDL2pp::Rect panel(PANEL_MARGIN, PANEL_MARGIN, WINDOW_WIDTH - 2 * PANEL_MARGIN,
                              WINDOW_HEIGHT - 2 * PANEL_MARGIN);
     renderer.Copy(paper, SDL2pp::NullOpt, panel);
-    draw_text("Mapa (M o Esc para cerrar)", panel.x + PANEL_PADDING, panel.y + 40, TEXT);
+    draw_text("Mapa (M o Esc para cerrar)", panel.x + PANEL_PADDING, panel.y + PANEL_MARGIN, TEXT);
 
     const int area_w = panel.w - 2 * PANEL_PADDING - ZONE_GAP;
     const int area_h = panel.h - TITLE_HEIGHT - FOOTER_HEIGHT;

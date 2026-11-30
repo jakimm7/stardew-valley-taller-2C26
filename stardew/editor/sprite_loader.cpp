@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 20/11/26.
-//
-
 #include "sprite_loader.h"
 
 #include <QColor>

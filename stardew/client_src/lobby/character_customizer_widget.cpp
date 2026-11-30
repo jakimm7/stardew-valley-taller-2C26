@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 31/10/26.
-//
-
 #include "character_customizer_widget.h"
 
 #include <QGridLayout>

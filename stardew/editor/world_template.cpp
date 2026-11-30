@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 9/11/26.
-//
-
 #include "world_template.h"
 
 #include <string>

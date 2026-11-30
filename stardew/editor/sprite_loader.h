@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 20/11/26.
-//
-
 #ifndef STARDEW_VALLEY_SPRITE_LOADER_H
 #define STARDEW_VALLEY_SPRITE_LOADER_H
 

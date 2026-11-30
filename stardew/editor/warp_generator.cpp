@@ -1,7 +1,3 @@
-//
-// Created by lorenzopuchetta on 18/11/26.
-//
-
 #include "warp_generator.h"
 
 #include <stdexcept>
@@ -60,7 +56,8 @@ std::pair<int, int> WarpGenerator::arrival(const Zone& zone, const EntityPlaceme
 }
 
 
-void WarpGenerator::link_one_way(Zone &from, const std::string &type_from, Zone &to, const std::string &type_to) {
+void WarpGenerator::link_one_way(Zone& from, const std::string& type_from, Zone& to,
+                                 const std::string& type_to) {
     const EntityPlacement& portal = entity(from, type_from);
     const auto [to_x, to_y] = arrival(to, entity(to, type_to));
     from.add_warp(Warp{door_x(portal), door_y(portal), to.get_id(), to_x, to_y});
