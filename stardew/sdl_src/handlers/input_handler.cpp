@@ -7,7 +7,6 @@
 #include <string>
 #include <unordered_map>
 
-#include <SDL2/SDL_image.h>  // Si no lo pongo no me corre las flags
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../../client_src/chat/chat_parser.h"

@@ -5,7 +5,6 @@
 #include <iostream>
 #include <thread>
 
-#include <SDL2/SDL_image.h>  // Si no lo pongo no me corre las flags
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../../common_src/protocol_constants.h"
