@@ -8,8 +8,6 @@
 #include <string>
 #include <vector>
 
-#include <SDL2/SDL_ttf.h>
-
 #include "../sdl_constants.h"
 #include "../sdl_structs.h"
 

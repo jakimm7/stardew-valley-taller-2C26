@@ -3,8 +3,6 @@
 
 #include <memory>
 
-#include <SDL2/SDL.h>  // Si no lo pongo no me corren las flags
-
 #include "texture_manager.h"
 
 class GameCursor {

@@ -4,8 +4,6 @@
 #include <array>
 #include <map>
 
-#include <SDL2/SDL.h>  // Si no lo pongo no me corre las flags
-
 #include "../common_src/protocol_constants.h"
 
 #include "sdl_structs.h"

@@ -5,7 +5,6 @@
 #include <iostream>
 #include <thread>
 
-#include <SDL2/SDL_image.h>  // Si no lo pongo no me corre las flags
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../../common_src/protocol_constants.h"
@@ -21,7 +20,7 @@ Game::Game(int id_jugador, ClientProtocol& protocol, const WorldMap& world_map):
         ttf(),
         window("Cliente Multijugador - Jugador " + std::to_string(id_jugador),
                SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, WINDOW_WIDTH, WINDOW_HEIGHT,
-               SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE),
+               SDL_WINDOW_SHOWN),
         renderer(window, -1, SDL_RENDERER_PRESENTVSYNC),
         video_settings(window),
         sound_manager(),
