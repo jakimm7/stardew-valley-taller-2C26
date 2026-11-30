@@ -98,6 +98,8 @@ void OutputHandler::set_interact_inventory_handler(const ServerResponseDTO& resp
         game_state.update_inventory(my_id, response.items);
         if (response.status == STATUS_OK && response.sub_action == CROP_WATERED)
             game_state.set_water_flag();
+        if (response.status == STATUS_OK && response.sub_action == SOIL_TILLED)
+            game_state.set_till_flag();
         if (response.status == STATUS_OK && response.sub_action == COW_MILKED)
             game_state.set_milk_flag();
         if (response.status == STATUS_OK &&

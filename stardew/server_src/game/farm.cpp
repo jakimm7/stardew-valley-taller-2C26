@@ -64,6 +64,7 @@ void Farm::till_soil(Player& player, ServerResponseDTO& response) {
     player.spend_energy(config.player.shovel_energy_cost);
     changed = true;
     response.status = STATUS_OK;
+    response.sub_action = SOIL_TILLED;
 }
 
 // Riega el cultivo de adelante en su ventana de riego actual.
