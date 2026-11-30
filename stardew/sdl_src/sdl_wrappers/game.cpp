@@ -20,7 +20,7 @@ Game::Game(int id_jugador, ClientProtocol& protocol, const WorldMap& world_map):
         ttf(),
         window("Cliente Multijugador - Jugador " + std::to_string(id_jugador),
                SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, WINDOW_WIDTH, WINDOW_HEIGHT,
-               SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE),
+               SDL_WINDOW_SHOWN),
         renderer(window, -1, SDL_RENDERER_PRESENTVSYNC),
         video_settings(window),
         sound_manager(),

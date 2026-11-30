@@ -102,8 +102,6 @@ public:
 
     void update_entity_position(int id, int x, int y, uint8_t direction);
 
-    void update_entity_energy(int id, uint8_t energy);
-    void update_entity_health(int id, uint8_t health);
     void update_entity_gold(int id, uint16_t gold);
     void update_time(uint16_t day, uint8_t hour, uint8_t minute);
 
@@ -112,8 +110,6 @@ public:
 
     void set_current_zone(uint8_t zone);
     uint8_t get_current_zone();
-
-    void pass_out_entity(int id);
 
     void update_entity_stats(int id, uint16_t hp, uint16_t energy, uint16_t gold, bool unconscious);
 

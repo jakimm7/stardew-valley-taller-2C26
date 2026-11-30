@@ -4,8 +4,6 @@
 #include <cctype>
 #include <string>
 
-#include <SDL2/SDL_ttf.h>
-
 #include "../../common_src/protocol_constants.h"
 #include "../sdl_constants.h"
 

@@ -8,8 +8,6 @@
 #include <utility>
 #include <vector>
 
-#include <SDL2/SDL_ttf.h>
-
 #include "../sdl_constants.h"
 
 using namespace SDL_Constants;

@@ -141,17 +141,6 @@ void GameState::update_entity_position(int id, int x, int y, uint8_t direction) 
     entity.direction = direction_to_state(direction);
 }
 
-void GameState::update_entity_health(int id, uint8_t health) {
-    auto entity = entities.find(id);
-    if (entity != entities.end() && static_cast<int>(health) < entity->second.hp)
-        entity->second.damaged_at = std::chrono::steady_clock::now();
-    entities[id].hp = static_cast<int>(health);
-}
-
-void GameState::update_entity_energy(int id, uint8_t energy) {
-    entities[id].energy = static_cast<int>(energy);
-}
-
 void GameState::update_entity_gold(int id, uint16_t gold) {
     auto entity = entities.find(id);
     if (entity != entities.end() && static_cast<int>(gold) != entity->second.gold) {
@@ -174,8 +163,6 @@ GameTime GameState::get_time() { return time; }
 void GameState::set_current_zone(uint8_t zone) { current_zone = zone; }
 
 uint8_t GameState::get_current_zone() { return current_zone; }
-
-void GameState::pass_out_entity(int id) { entities[id].state = ENTITY_STATE_UNCONSCIOUS; }
 
 void GameState::update_entity_stats(int id, uint16_t hp, uint16_t energy, uint16_t gold,
                                     bool unconscious) {
