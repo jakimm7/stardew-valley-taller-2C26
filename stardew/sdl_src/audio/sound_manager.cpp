@@ -11,6 +11,7 @@ SoundManager::SoundManager():
     load_sound("enemy_damage", "assets/sfx/hitEnemy.wav");
     load_sound("money", "assets/sfx/coins.wav");
     load_sound("water", "assets/sfx/wateringCan.wav");
+    load_sound("till", "assets/sfx/till.wav");
     load_music_config("assets/music/music.toml");
     load_sound("open_chest", "assets/sfx/openChest.wav");
     load_sound("close_chest", "assets/sfx/closeChest.wav");

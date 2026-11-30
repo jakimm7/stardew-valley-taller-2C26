@@ -37,6 +37,8 @@ bool GameState::is_menu_active() { return sound_chart.menu_active; }
 
 bool GameState::did_player_water() { return sound_chart.player_water_flag; }
 
+bool GameState::did_player_till() { return sound_chart.player_till; }
+
 bool GameState::did_player_click() { return sound_chart.player_click; }
 
 bool GameState::did_player_milk() { return sound_chart.player_milk; }
@@ -91,6 +93,8 @@ uint8_t GameState::get_interaction_hint() { return interaction_hint; }
 
 void GameState::set_water_flag() { sound_chart.player_water_flag = true; }
 
+void GameState::set_till_flag() { sound_chart.player_till = true; }
+
 void GameState::set_menu_open_flag() {
     sound_chart.open_menu = true;
     sound_chart.menu_active = true;
@@ -114,6 +118,8 @@ void GameState::clear_money_exchange_flag() { sound_chart.player_do_money_exchan
 void GameState::clear_menu_open_flag() { sound_chart.open_menu = false; }
 
 void GameState::clear_water_flag() { sound_chart.player_water_flag = false; }
+
+void GameState::clear_till_flag() { sound_chart.player_till = false; }
 
 bool GameState::is_chest_active() { return sound_chart.chest_active; }
 

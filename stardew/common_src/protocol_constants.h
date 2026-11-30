@@ -248,6 +248,7 @@ constexpr uint8_t CROP_WATERED = 4;
 constexpr uint8_t COW_MILKED = 5;
 constexpr uint8_t CROP_HARVESTED = 6;
 constexpr uint8_t LOOT_GOLD_CHEST = 7;
+constexpr uint8_t SOIL_TILLED = 8;
 
 // Sub-acciones de INTERACT/COMMUNITY_CENTER
 constexpr uint8_t CC_STATUS = 0;

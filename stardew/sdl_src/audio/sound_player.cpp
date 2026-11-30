@@ -57,6 +57,15 @@ SoundPlayer::SoundPlayer(SoundManager& sound_manager, GameState& game_stat,
                         "water"});
 
     triggers.push_back({[this]() {
+                            if (game_state.did_player_till()) {
+                                game_state.clear_till_flag();
+                                return true;
+                            }
+                            return false;
+                        },
+                        "till"});
+
+    triggers.push_back({[this]() {
                             if (game_state.did_player_click()) {
                                 game_state.clear_click_flag();
                                 return true;

@@ -80,6 +80,7 @@ struct SoundChart {
     bool open_menu = false;
     bool menu_active = false;
     bool player_water_flag = false;
+    bool player_till = false;
     bool chest_active = false;
     bool player_click = false;
     bool player_pickup_item = false;

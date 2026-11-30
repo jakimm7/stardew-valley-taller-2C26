@@ -69,9 +69,11 @@ public:
     bool is_menu_open();
     bool is_menu_active();
     bool did_player_water();
+    bool did_player_till();
     bool is_chest_active();
 
     void set_water_flag();
+    void set_till_flag();
     void set_center_completed();
     bool is_center_completed();
     void open_endgame(const ServerResponseDTO& response);
@@ -95,6 +97,7 @@ public:
     void clear_money_exchange_flag();
     void clear_menu_open_flag();
     void clear_water_flag();
+    void clear_till_flag();
     void clear_click_flag();
     void clear_milk_flag();
     void clear_cut_flag();
