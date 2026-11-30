@@ -66,12 +66,8 @@ install_data() {
 
 install_config() {
     mkdir -p "$CONFIG_DIR"
-    if [ -f "$CONFIG_DIR/server.toml" ]; then
-        echo "==> Ya hay una configuracion en $CONFIG_DIR/server.toml: no se reemplaza"
-    else
-        echo "==> Copiando la configuracion a $CONFIG_DIR"
-        cp "$SOURCE_DIR/config/server.toml" "$CONFIG_DIR/"
-    fi
+    echo "==> Copiando la configuracion a $CONFIG_DIR"
+    cp "$SOURCE_DIR/config/server.toml" "$CONFIG_DIR/"
 }
 
 main() {

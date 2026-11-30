@@ -37,6 +37,7 @@ Los mapas incompletos no se cargan y el servidor lista lo que les falta.
 
 Para actualizar, volver a correr `./install.sh --sin-dependencias`.
 Reinstalar no borra los mapas viejos de `~/.local/share/stardew_valley/maps`.
+Reinstalar reemplaza `~/.config/stardew_valley/server.toml` por la del repo.
 
 ## **Thread, Queue y Socket**
 
