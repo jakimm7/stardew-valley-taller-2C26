@@ -182,6 +182,34 @@ std::shared_ptr<SDL2pp::Texture> TextureManager::get_recolored_texture(
     return texture;
 }
 
+std::shared_ptr<SDL2pp::Texture> TextureManager::get_silhouette_texture(const std::string& path) {
+    const std::string key = path + "|silueta";
+    auto it = textures.find(key);
+    if (it != textures.end())
+        return it->second;
+
+    SDL2pp::Surface loaded(IMG_Load(path.c_str()));
+    SDL2pp::Surface surface = loaded.Convert(SDL_PIXELFORMAT_RGBA32);
+    {
+        SDL2pp::Surface::LockHandle lock = surface.Lock();
+        auto* pixels = static_cast<uint32_t*>(lock.GetPixels());
+        const int per_row = lock.GetPitch() / static_cast<int>(sizeof(uint32_t));
+        const SDL_PixelFormat* format = &lock.GetFormat();
+        for (int y = 0; y < surface.GetHeight(); y++) {
+            for (int x = 0; x < surface.GetWidth(); x++) {
+                uint32_t& pixel = pixels[y * per_row + x];
+                uint8_t r, g, b, a;
+                SDL_GetRGBA(pixel, format, &r, &g, &b, &a);
+                pixel = SDL_MapRGBA(format, 255, 255, 255, a);
+            }
+        }
+    }
+    auto texture = std::make_shared<SDL2pp::Texture>(renderer, surface);
+    texture->SetBlendMode(SDL_BLENDMODE_BLEND);
+    textures[key] = texture;
+    return texture;
+}
+
 std::shared_ptr<SDL2pp::Texture> TextureManager::get_texture(const std::string& path) {
     auto it = textures.find(path);
     if (it != textures.end()) {

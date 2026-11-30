@@ -399,7 +399,11 @@ constexpr int ANIMAL_DRAW_SCALE = 2;  // gallinas
 constexpr int COW_DRAW_SCALE = 3;     // mas o menos del alto del jugador
 constexpr int ANIMAL_FRAMES = 4;
 constexpr int ANIMAL_FRAME_MS = 160;
-constexpr int ANIMAL_READY_MARKER_SIZE = 16;
+constexpr int COW_HALO_RINGS = 4;
+constexpr int COW_HALO_DIRECTIONS = 12;
+constexpr int COW_HALO_MAX_ALPHA = 60;
+constexpr double COW_HALO_MIN_PULSE = 0.5;
+constexpr int COW_HALO_PULSE_MS = 1400;
 
 // Ventana de pausa
 constexpr int MENU_DIALOG_X = MERCHANT_DIALOG_X;

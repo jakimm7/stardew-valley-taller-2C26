@@ -664,20 +664,28 @@ void CameraRenderer::render_animal(const EntityRender& animal, const SDL2pp::Rec
     const SDL2pp::Rect destination(animal.x - camera.x - (draw_size - base_size) / 2,
                                    animal.y - camera.y - (draw_size - base_size), draw_size,
                                    draw_size);
-    renderer.Copy(
-            *texture, source, destination, 0.0, SDL2pp::NullOpt,
-            cow && animal.direction == RIGHT_MOVEMENT_STR ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
+    const SDL_RendererFlip flip =
+            cow && animal.direction == RIGHT_MOVEMENT_STR ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
 
     if (cow && animal.state == ANIMAL_STATE_READY) {
-        const ItemTexture milk = texture_manager.get_item_texture(ITEM_MILK);
-        milk.texture->SetColorMod(255, 255, 255);
-        const int size = ANIMAL_READY_MARKER_SIZE;
-        renderer.Copy(*milk.texture,
-                      milk.has_source_rect ? SDL2pp::Optional<SDL2pp::Rect>(milk.source) :
-                                             SDL2pp::NullOpt,
-                      SDL2pp::Rect(destination.x + (destination.w - size) / 2,
-                                   destination.y - size - 2, size, size));
+        auto halo = texture_manager.get_silhouette_texture(PATH_COW);
+        const double phase = (elapsed_ms % COW_HALO_PULSE_MS) * 2.0 * M_PI / COW_HALO_PULSE_MS;
+        const double pulse =
+                COW_HALO_MIN_PULSE + (1.0 - COW_HALO_MIN_PULSE) * (std::sin(phase) + 1.0) / 2.0;
+        for (int ring = COW_HALO_RINGS; ring >= 1; ring--) {
+            const double fade = 1.0 - static_cast<double>(ring - 1) / COW_HALO_RINGS;
+            halo->SetAlphaMod(static_cast<Uint8>(COW_HALO_MAX_ALPHA * fade * pulse));
+            for (int i = 0; i < COW_HALO_DIRECTIONS; i++) {
+                const double angle = i * 2.0 * M_PI / COW_HALO_DIRECTIONS;
+                SDL2pp::Rect around = destination;
+                around.x += static_cast<int>(std::lround(std::cos(angle) * ring));
+                around.y += static_cast<int>(std::lround(std::sin(angle) * ring));
+                renderer.Copy(*halo, source, around, 0.0, SDL2pp::NullOpt, flip);
+            }
+        }
     }
+
+    renderer.Copy(*texture, source, destination, 0.0, SDL2pp::NullOpt, flip);
 }
 
 // Items tirados en el piso de la zona, con el mismo sprite que en el inventario.

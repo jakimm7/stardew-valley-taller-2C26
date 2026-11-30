@@ -29,6 +29,7 @@ public:
     // cache.
     std::shared_ptr<SDL2pp::Texture> get_recolored_texture(const std::string& path,
                                                            const std::vector<ColorSwap>& swaps);
+    std::shared_ptr<SDL2pp::Texture> get_silhouette_texture(const std::string& path);
 };
 
 #endif
