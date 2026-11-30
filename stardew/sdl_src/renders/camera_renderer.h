@@ -79,6 +79,8 @@ private:
     void render_vampire_death(const EntityRender& enemy, const SDL2pp::Rect& camera);
     void render_enemy(const EntityRender& enemy, const SDL2pp::Rect& camera);
     void render_animal(const EntityRender& animal, const SDL2pp::Rect& camera);
+    void render_milk_bubble(const SDL2pp::Rect& cow);
+    void fill_rounded_rect(const SDL2pp::Rect& rect, const SDL_Color& colour);
 
     void render_loot(const SDL2pp::Rect& camera);
     void render_selected_item(const EntityRender& player, const SDL2pp::Rect& camera);
