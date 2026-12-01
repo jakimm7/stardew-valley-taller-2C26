@@ -11,6 +11,7 @@ Este documento describe la implementación actual del juego y complementa [proto
 5. [Animaciones](#5-animaciones)
 6. [Constant frame rate en `Game.cpp`](#6-constant-frame-rate-en-gamecpp)
 7. [Caché de renderizado de zonas](#7-caché-de-renderizado-de-zonas)
+8. [Audio SDL: efectos, música y configuración](#8-audio-sdl-efectos-música-y-configuración)
 
 ---
 
@@ -175,3 +176,27 @@ Es un **objetivo de cadencia**, no una garantía de 60 cuadros efectivos: render
 La caché evita recalcular y dibujar todos esos componentes estáticos del fondo en cada cuadro, a cambio de memoria para una textura completa por zona visitada. Promoviendo de esta manera, el uso de la memoria caché y bajando los niveles de consumo a la CPU para un mejor rendimiento.
 
 No se cachea toda la escena: cultivos, entidades del mapa dibujadas aparte, muebles, loot, jugadores, enemigos, trampas y demás elementos se dibujan después. El renderer ordena entidades por la altura de sus pies y vuelve a dibujar ciertos elementos del mapa delante de personajes cuando corresponde. Tampoco hay que confundir esta caché de fondo compuesto con la caché de archivos y variantes recoloreadas que mantiene [texture_manager.cpp](../stardew/sdl_src/sdl_wrappers/texture_manager.cpp).
+
+## 8. Audio SDL: efectos, música y configuración
+
+El audio del cliente se organiza en dos clases. `SoundManager` posee el mixer de SDL_mixer, carga y reproduce recursos, y conserva los volúmenes. `SoundPlayer` conecta esos recursos con el estado del juego: consume señales de `GameState` para los efectos y selecciona la música según el menú, la zona o el final de partida. Ambos se construyen como parte de `Game`; en cada cuadro, `Game::execute` llama a `sound_player.update()` después de renderizar. El proyecto no crea un hilo propio para el audio: el código solicita la reproducción desde el hilo principal, mientras SDL_mixer y el backend de audio pueden gestionar internamente el dispositivo. Ver [game.cpp](../stardew/sdl_src/sdl_wrappers/game.cpp), [sound_manager.cpp](../stardew/sdl_src/audio/sound_manager.cpp) y [sound_player.cpp](../stardew/sdl_src/audio/sound_player.cpp).
+
+### Efectos
+
+El constructor de `SoundManager` registra identificadores y rutas de efectos en [assets/sfx](../stardew/assets/sfx): Cada efecto se carga como un `SDL2pp::Chunk` y queda guardado por identificador. `SoundPlayer` comprueba en cada actualización las señales de `GameState`, las limpia al consumirlas y reproduce los efectos de daño, intercambio de dinero, riego, arado, clic, ordeñe, corte y descubrimiento de mineral. La apertura y el cierre de cofres se detectan comparando si el panel está activo.
+
+Los efectos se reproducen en canales del mixer. Si se vuelve a pedir el mismo identificador, se detiene su reproducción anterior; otros identificadores pueden sonar en paralelo. El parámetro de loops de `play_sound` es cero por defecto, por lo que estos efectos se reproducen una vez. Los errores al cargar un efecto se informan por `stderr`; no abortan la construcción del cliente.
+
+### Música y TOML
+
+La música se configura en [music.toml](../stardew/assets/music/music.toml), leído con `toml++` desde `SoundManager::load_music_config`. La tabla `[music]` admite pistas individuales `menu` y `endgame`; `[music.zones]` contiene listas de pistas para las claves `farm`, `market`, `mine` y `home`. Las rutas de la configuración son relativas a `assets/music`: se puede indicar solo el nombre del archivo o anteponer `assets/music/`. Una lista vacía deja esa zona sin música, como indica el comentario del TOML. Las entradas ausentes o archivos que no se pueden cargar no se convierten en pistas reproducibles.
+
+`SoundPlayer` traduce la zona actual a una de esas claves: la zona inicial del mapa usa `farm`, las minas `mine`, `market` y `town` usan `market`, e interiores y `home` usan `home`. Si una zona del mapa declara su propia música, esa ruta prevalece sobre la lista de `music.toml` y se carga bajo demanda. Las pistas de zona se reproducen en orden, una por vez, y al terminar se avanza a la siguiente; al cambiar de zona se reinicia la selección desde la primera pista. Una lista vacía o una zona sin correspondencia no inicia música.
+
+Las pistas de menú y final se solicitan con loops `-1` para repetirlas. Al abrir el menú se detiene la música de zona y, al cerrarlo, se retoma la correspondiente a la zona.
+
+### Volumen y recursos
+
+El mixer de `SDL2pp` se construye con los parámetros predeterminados de frecuencia, formato y canales de SDL_mixer, y un buffer de 4096. Los `Chunk` de efectos y los objetos `SDL2pp::Music` se conservan en mapas de `shared_ptr`, evitando volver a cargar el mismo identificador ya registrado. Para música, `Music` representa los archivos gestionados por SDL_mixer; los efectos usan `Chunk` y canales.
+
+Hay tres valores locales, inicialmente al 20%: volumen general, efectos y música. El menú de configuración muestra esos porcentajes y permite subirlos o bajarlos en pasos de 5, limitados al intervalo 0–100. El volumen efectivo de efectos combina general y efectos; el de música combina general y música. Al cambiar los valores, `SoundManager` actualiza el volumen de la música y de los canales de efectos que siguen activos. Estos ajustes son estado local del cliente; no forman parte del estado autoritativo enviado por el servidor. Ver [dialogue_renderer.cpp](../stardew/sdl_src/renders/dialogue_renderer.cpp) y [input_handler.cpp](../stardew/sdl_src/handlers/input_handler.cpp).
