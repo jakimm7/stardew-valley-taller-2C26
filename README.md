@@ -46,7 +46,7 @@ Reinstalar reemplaza `~/.config/stardew_valley/server.toml` por la del repo.
 
 ## 3. Documentación por parte de los integrantes
 
-La documentacion (como protocolos, cliente, hilos, SDL y QT) se encuentran en la carpeta [docs](/docs) escrita por los intentegrantes que realizaron dichas secciones del proyecto.
+La documentación, como toma de decisiones sobre protocolos, armado de cliente y servidor, distribución de hilos y uso de SDL y QT, se encuentran en la carpeta [docs](/docs) escrita por los intentegrantes que realizaron dichas secciones del proyecto.
 
 ## 4. Manual de juego
 
