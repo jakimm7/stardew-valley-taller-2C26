@@ -12,7 +12,7 @@ Este documento describe la implementación actual del juego y complementa [proto
 6. [Constant frame rate en `Game.cpp`](#6-constant-frame-rate-en-gamecpp)
 7. [Caché de renderizado de zonas](#7-caché-de-renderizado-de-zonas)
 8. [Audio SDL: efectos, música y configuración](#8-audio-sdl-efectos-música-y-configuración)
-9. [Uso de IA](#5-uso-de-ia)
+9. [Uso de IA](#9-uso-de-ia)
 
 ---
 
