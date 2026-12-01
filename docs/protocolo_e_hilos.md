@@ -98,7 +98,7 @@ Del lado del cliente pasa lo mismo: el hilo main consume `incoming` con `try_pop
 |---|---|---|
 | `GamesManager` | `server_src/game_session/games_manager.cpp` | Las partidas activas (`games`), las guardadas en disco (`stored_games`), las que se están cerrando (`closing`) y la lista de mapas. |
 | `GameSession` | `server_src/game_session/game_session.cpp` | Los miembros de una partida, quién está conectado y si es multijugador. |
-| `ClientsManager` | `server_src/game_session/clients_manager.cpp` | Las colas de salida de los jugadores de una partida (`send_to`, `broadcast`). |
+| `ClientsManager` | `server_src/game_session/clients_manager.cpp` | Las colas de salida de los jugadores de una partida (`send_to`, `broadcast`, `broadcast_except`). |
 
 Cada método público toma el `mutex` una sola vez y hace toda la operación adentro, de modo que no hay *check-then-act* entre hilos. Por ejemplo, crear o buscar una partida y meter al jugador pasa con el mismo lock tomado (`create_and_enter`, `join_and_enter`, `load_and_enter`). Así otra conexión no puede cerrar la partida en el medio.
 
@@ -122,7 +122,8 @@ El orden de los locks es siempre `GamesManager` → `GameSession` → `ClientsMa
    - manda la confirmación (con el mapa en TOML) a la cola del jugador;
    - agrega esa cola al `ClientsManager` de la partida;
    - encola un `SESSION_ADMIN` interno para que el `GameLoop` agregue al jugador al mundo.
-4. A partir de ahí, `ReceiverHandler` manda todos los mensajes a la cola `incoming` de la partida, salvo `SETTINGS/MULTIPLAYER` y `SETTINGS/EXIT_GAME`, que resuelve la conexión.
+4. El `GameLoop` procesa ese mensaje en `handle_join`: agrega al jugador al mundo, guarda la partida y avisa a los demás jugadores conectados que se unió (ver 4.8). Al jugador nuevo le manda la hora y el estado de su zona.
+5. A partir de ahí, `ReceiverHandler` manda todos los mensajes a la cola `incoming` de la partida, salvo `SETTINGS/MULTIPLAYER` y `SETTINGS/EXIT_GAME`, que resuelve la conexión.
 
 Una partida guardada inactiva **se activa recién cuando se sabe que el jugador puede entrar**: por ejemplo, si el código es de una partida multijugador y el nombre no está usado. Así un intento rechazado no deja una partida corriendo sin jugadores.
 
@@ -139,6 +140,8 @@ Una partida guardada inactiva **se activa recién cuando se sabe que el jugador 
 3. El sender recibe `ClosedQueue`, hace `shutdown` del socket y termina.
 
 Si el cliente se cae sin avisar, el receiver recibe `ConnectionClosed` y sigue el mismo camino.
+
+En los tres casos (volver al lobby, salir del juego o caerse), `GameSession::remove_player` encola un `SETTINGS/EXIT_GAME` interno. El `GameLoop` lo procesa en `handle_leave`: saca al jugador del mundo, guarda y avisa a los demás jugadores que se desconectó (ver 4.8).
 
 ### 4.4 Cliente que no lee sus mensajes
 
@@ -171,6 +174,18 @@ Los clientes conectados reciben `ConnectionClosed`, la cola `incoming` del clien
 | `recv` (receiver) | `shutdown` del socket |
 | `Queue::pop` (sender) | `close` de la cola |
 | `sleep_for` (`GameLoop`) | Termina solo, en menos de un tick. Antes se pide `stop` y se cierra `incoming` |
+
+### 4.8 Avisos de conexión y desconexión
+
+Cuando un jugador entra o sale de una partida, el resto de los jugadores conectados ve un aviso en el chat, por ejemplo `Partida: Juan se unio a la partida` o `Partida: Juan se desconecto de la partida`.
+
+- **Mensaje:** se reutiliza `SERVER_IMPULSE/CHAT_UPDATE` en modo `PUBLIC_CHAT`, con remitente `"Partida"`. No hace falta un mensaje nuevo en el protocolo y el cliente lo muestra igual que cualquier otro mensaje de chat.
+- **Quién lo arma:** `GameWorld::build_presence_notice(player_id, joined)`. Pone el id del jugador que entra o sale en `actor_id`, para que ningún otro cliente lo tome como un mensaje propio.
+- **Quién lo manda:** el `GameLoop`, con `ClientsManager::broadcast_except(player_id, ...)`, a todos los jugadores de la partida menos el que entra o sale.
+  - **Al entrar** (`handle_join`), se manda después de agregarlo al mundo.
+  - **Al salir** (`handle_leave`), el aviso se arma **antes** de `GameWorld::remove_player`, porque después el jugador ya no está en el mundo y no se puede obtener su nombre. Se manda después de sacarlo.
+- **Los tres casos de salida avisan igual:** volver al lobby, salir del juego y caerse la conexión pasan todos por `GameSession::remove_player`, que encola el `EXIT_GAME` interno que procesa `handle_leave`.
+- **Envío sin bloqueo:** `broadcast_except` usa `try_send`, así que un jugador que no lee sus mensajes no frena el aviso a los demás (ver 4.4).
 
 ---
 
@@ -288,6 +303,7 @@ Formato de cada acción, después de `[dominio][acción]`.
 | `LOOT` | 5 | `uint16_t` id del ítem en el piso |
 | `COMMUNITY_CENTER` | 6 | `uint8_t` sub-acción (`CC_STATUS`/`DONATE_ITEM`/`DONATE_GOLD`/`CLAIM`/`START_COMBAT`), `uint16_t` slot |
 | `DECORATION` | 7 | `uint8_t` sub-acción (`DECORATION_PICK_UP`/`DECORATION_MOVE`/`BED_MOVE`), `uint16_t` id del mueble, `uint16_t` x, `uint16_t` y |
+| `WARP` | 8 | `uint16_t` id de la salida. Click en una salida (granja, pueblo, mina, edificios), igual que el click a un NPC. El servidor valida que exista en la zona del jugador y que esté a 2 baldosas o menos |
 
 ### `CHAT` (4)
 
@@ -339,6 +355,7 @@ La acción es el índice de la zona (0 a 254). Campos: `uint16_t` vida, `uint16_
 | `MERCHANT` | `uint16_t` id del comerciante, `string` nombre, `string` saludo |
 | `INVENTORY` | `uint8_t` estado, `uint8_t` sub-acción, `uint16_t` slot, [`uint16_t` x, `uint16_t` y si es `FURNITURE`], lista de `InventorySlot`, `string` mensaje |
 | `BED` | `uint8_t` estado, `string` mensaje |
+| `WARP` | `uint8_t` estado, `string` mensaje. Si sale bien, después llega el `MAP` de la zona nueva |
 | `LOOT` | `uint8_t` estado, `uint16_t` id del ítem, lista de `InventorySlot` |
 | `COMMUNITY_CENTER` | `uint8_t` estado, `uint8_t` sub-acción, `uint16_t` oro, lista de `InventorySlot`, `string` mensaje, lista de `Bundle` |
 | `DECORATION` | `uint8_t` estado, `uint8_t` sub-acción, `uint16_t` id del mueble, lista de `InventorySlot`, `string` mensaje |
@@ -365,7 +382,7 @@ En `INVENTORY`, la sub-acción de la respuesta también puede ser `MINERAL_ROCK_
 |---|---|---|---|
 | `TIME_UPDATE` | 0 | `uint16_t` día, `uint8_t` hora, `uint8_t` minuto | Cada 10 minutos de juego y al empezar el día |
 | `STATS_UPDATE` | 1 | `uint16_t` jugador, `uint16_t` vida, `uint16_t` energía, `uint16_t` oro, `bool` desmayado | Cuando cambian las estadísticas de un jugador |
-| `CHAT_UPDATE` | 2 | `uint8_t` modo, `uint16_t` remitente, `string` nombre del remitente, `string` mensaje | Mensaje de otro jugador o aviso del juego |
+| `CHAT_UPDATE` | 2 | `uint8_t` modo, `uint16_t` remitente, `string` nombre del remitente, `string` mensaje | Mensaje de otro jugador o aviso del juego (por ejemplo, que un jugador se unió o se desconectó, ver 4.8) |
 | `ENTITY_UPDATE` | 3 | lista de `Entity` (sin skin) | Movimiento de jugadores, enemigos y animales |
 | `LOOT_UPDATE` | 4 | lista de `Loot` | Todo lo que hay en el piso de la zona |
 | `GIFT_OFFERED` | 5 | `uint16_t` quién regala, `string` su nombre, lista de `InventorySlot`, `string` mensaje | Alguien le ofrece un regalo |
@@ -373,7 +390,7 @@ En `INVENTORY`, la sub-acción de la respuesta también puede ser `MINERAL_ROCK_
 | `INVENTORY_UPDATE` | 7 | lista de `InventorySlot` | Cambió el inventario sin que el jugador hiciera nada |
 | `CENTER_COMPLETED` | 8 | `string` mensaje, lista de `Bundle`, `bool` multijugador, `uint16_t` día, lista de `string` participantes | Se completó el centro comunitario |
 | `PLAYERS_LOCATION` | 9 | lista de `PlayerLocation` | Cada 6 ticks, a quienes tienen el mapa general abierto |
-| `HINT_UPDATE` | 10 | `uint8_t` pista (`HINT_TALK`, `HINT_SLEEP`, ...) | Cambia lo que se puede hacer en el lugar donde está parado |
+| `HINT_UPDATE` | 10 | `uint8_t` pista (`HINT_TALK`, `HINT_SLEEP`, `HINT_WARP`, ...) | Cambia lo que se puede hacer en el lugar donde está parado. `HINT_WARP` avisa que hay una salida a 2 baldosas o menos para usar con un click |
 
 ---
 
@@ -412,6 +429,8 @@ Los campos dependen del tipo de entidad, para no mandar datos que no se usan:
 | herramienta en mano, usos | `uint16_t`, `uint8_t` | jugador |
 | `skin` | | jugador, solo en el estado de zona (no en `ENTITY_UPDATE`) |
 
+Las salidas de la zona (`ENTITY_TYPE_WARP`) viajan en el estado de zona como entidades con solo los campos comunes: el id es su posición en la lista de warps de la zona y x, y es la baldosa en px. El cliente no las dibuja; sirven para que el click en una salida funcione igual que el click en un NPC y mande `INTERACT/WARP` con ese id.
+
 ---
 
 ## 10. Tests
@@ -426,6 +445,13 @@ El protocolo fue probado con **GoogleTest** sobre **sockets reales**. `ProtocolT
 | `session_admin_test.cpp` | Todos los mensajes del lobby; un mapa grande como `long_string`; dominio desconocido; que después de un error el flujo siga normal; mensajes seguidos sin mezclarse |
 | `messages_test.cpp` | Cada mensaje de los demás dominios, en las dos direcciones. Un estado de zona con todos los tipos de entidad. Después de cada grupo manda un mensaje de control y verifica que llegue intacto: si el mensaje anterior dejó bytes sin leer o leyó de más, el de control llega roto y el test falla |
 | `cheat_test.cpp` | Mensajes de cheats y su interpretación desde el chat |
+| `gift_test.cpp` | Mensajes de regalos: ofrecer, aceptar o rechazar, y los avisos al otro jugador (`GIFT_OFFERED`, `GIFT_RESULT`) |
+| `chest_test.cpp` | Mensajes de cofres: abrir, guardar y sacar, con la respuesta del cofre y del inventario, y los errores |
+| `crop_test.cpp` | Parcelas en el estado de zona (cultivo, estado y riego) y la calidad de la cosecha en el inventario |
+| `mineral_test.cpp` | Piedras en el estado de zona (mineral y golpes que faltan) |
+| `test_connection.cpp` | Catálogo del comerciante, `ENTITY_UPDATE` con el nombre del jugador, confirmación del chat con el remitente y fin de partida con sets y participantes |
+
+La lógica que arma mensajes para varios jugadores (regalos, chat, cofres, cultivos) devuelve las respuestas en vez de mandarlas, así que también se prueba sin red.
 
 Se ejecutan con `./build/taller_tests`.
 
@@ -433,8 +459,23 @@ Se ejecutan con `./build/taller_tests`.
 
 ## 11. Decisiones de diseño
 
+### Protocolo
+
 - **Una respuesta llega solo a quien corresponde:** Las respuestas a un pedido van a quien lo hizo; los cambios que ven todos se mandan a los jugadores de la zona afectada o a todos los de la partida.
 - **Un mensaje se manda entero o no se manda (buffer + `flush`):** Para que un error al armarlo no desincronice el socket.
 - **Formato por dominio y acción, sin largo total:** Es más compacto, y los mensajes de control de los tests detectan cualquier diferencia entre lo que escribe un lado y lo que lee el otro.
 - **El cliente no necesita los mapas:** Los recibe del servidor al entrar a una partida.
 - **Volver al lobby reutiliza la conexión:** No hace falta reconectar ni volver a escribir la IP.
+- **Reutilizar mensajes antes que agregar nuevos:** Los avisos de que un jugador se unió o se desconectó (ver 4.8) usan `SERVER_IMPULSE/CHAT_UPDATE`, que el cliente ya sabe mostrar.
+- **Las salidas viajan como entidades:** El servidor manda las salidas de la zona como `ENTITY_TYPE_WARP` en el estado de zona. Así el click en una salida usa el mismo camino que el click en un NPC (`INTERACT/WARP` con el id), y el servidor sigue decidiendo qué salidas existen y si el jugador está cerca.
+
+### Hilos
+
+- **El mundo lo toca un solo hilo:** `GameWorld` y todo el modelo del juego los usa solo el `GameLoop` de su partida, así que no necesitan locks. Los demás hilos le hablan por la cola `incoming`.
+- **El `GameLoop` nunca se bloquea:** Usa `try_pop` para los comandos y `try_push` para las respuestas. Un cliente que no lee sus mensajes se desconecta (ver 4.4) en vez de frenar a los demás.
+- **Un receiver y un sender por cliente:** Leer y escribir en el socket bloquean. Separados, una respuesta lenta no impide recibir el siguiente mensaje, y el `GameLoop` nunca toca un socket.
+- **Un orden de locks fijo:** `GamesManager` → `GameSession` → `ClientsManager`, y nunca se espera en una cola con un lock tomado. Por eso no puede haber deadlocks.
+- **Las partidas guardadas no tienen hilo:** `GamesManager` solo conoce su encabezado (`stored_games`). El `GameLoop` arranca recién cuando alguien puede entrar (ver 4.1).
+- **La partida se destruye fuera del lock:** El destructor de `GameSession` hace `join` del `GameLoop`, que guarda a disco. Hacerlo con el lock de `GamesManager` frenaría el lobby de todos. Mientras tanto, la partida queda en `closing`, que reserva su código (ver 4.5).
+- **El OK de entrada sale antes que cualquier mensaje del juego:** `GameSession::add_player` encola la confirmación con el mapa antes de registrar la cola del jugador en `ClientsManager`. Así el cliente tiene el mapa antes de recibir el primer estado de zona.
+- **El lobby del cliente no usa hilos:** `lobby_backend` manda un pedido y espera la respuesta, porque en el lobby el servidor contesta exactamente un mensaje por pedido. El sender y el receiver del cliente existen solo durante la partida.
