@@ -12,6 +12,7 @@ Este documento describe la implementación actual del juego y complementa [proto
 6. [Constant frame rate en `Game.cpp`](#6-constant-frame-rate-en-gamecpp)
 7. [Caché de renderizado de zonas](#7-caché-de-renderizado-de-zonas)
 8. [Audio SDL: efectos, música y configuración](#8-audio-sdl-efectos-música-y-configuración)
+9. [Uso de IA](#5-uso-de-ia)
 
 ---
 
@@ -200,3 +201,13 @@ Las pistas de menú y final se solicitan con loops `-1` para repetirlas. Al abri
 El mixer de `SDL2pp` se construye con los parámetros predeterminados de frecuencia, formato y canales de SDL_mixer, y un buffer de 4096. Los `Chunk` de efectos y los objetos `SDL2pp::Music` se conservan en mapas de `shared_ptr`, evitando volver a cargar el mismo identificador ya registrado. Para música, `Music` representa los archivos gestionados por SDL_mixer; los efectos usan `Chunk` y canales.
 
 Hay tres valores locales, inicialmente al 20%: volumen general, efectos y música. El menú de configuración muestra esos porcentajes y permite subirlos o bajarlos en pasos de 5, limitados al intervalo 0–100. El volumen efectivo de efectos combina general y efectos; el de música combina general y música. Al cambiar los valores, `SoundManager` actualiza el volumen de la música y de los canales de efectos que siguen activos. Estos ajustes son estado local del cliente; no forman parte del estado autoritativo enviado por el servidor. Ver [dialogue_renderer.cpp](../stardew/sdl_src/renders/dialogue_renderer.cpp) y [input_handler.cpp](../stardew/sdl_src/handlers/input_handler.cpp).
+
+## 9. Uso de IA
+
+La IA fue de gran ayuda para esta parte, debido al poco conocimiento previo de la librería `SDL2pp`. Aunque aún así se busco información por cuenta propia, sirvió como apoyo para poder modularizar correctamente cada archivo correspondiente de esta librería y poder organizar mejor los archivos.
+
+La parte mas importante donde se aprovechó el uso de esta herramienta, fue para los assets. Al no haber trabajado previamente con ellos, al querer recortar de manera adecuada cada una de las imagenes necesarias, se pasaban los assets a recortar (para hacer uso de `SDL2pp::Rect`) para que nos devuelva las coordenadas exactas para que queden limpios y bien recortados, debido a que, aunque buscamos assets por nuestra propia cuenta, varios de los dados por la cátedra, eran hojas de assets con muchos elementos a recortar, y esto fue de gran ayuda para acelerar el armado visual y calidad de las imagenes.
+
+Por otro lado, sirvió para poder hacer uso de la librería `std::chrono` y poder mezclarla con las animaciones. Fue una parte que nos estaba costando, ya que nunca se habia trabajado con hojas de sprites anteriormente (tales como caminatas fluidas de personajes, de monstruos y de trampas), pero se pudo afrontar esta situación y agregar aprendizaje para nuevos proyectos.
+
+Y por ultimo, otra sección que nos estaba costando debido al poco uso de la librería de `SDL2pp` fue con el tema del audio. Se hizo una investigacion para saber bien como funcionaba cada uno de los metodos y clases (tales como `SDL2pp/Chunk.hh`, `SDL2pp/Mixer.hh`, `SDL2pp/Music.hh`) para poder juntarlos entre si, y hacer que haya sonido dentro del juego. Por esta misma razon, se le planteó a la IA utilizar algo con lo que ya estabamos comodos (como un archivo `.toml`) para que el uso de la misma sea mas amena y entendible para nosotros.
