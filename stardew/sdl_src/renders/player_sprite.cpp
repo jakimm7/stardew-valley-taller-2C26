@@ -83,13 +83,13 @@ void PlayerSprite::draw_accesory(auto draw_layer, auto sheet, const bool up, aut
                                  const bool side, SDL_Color tint, const int dy, const int head_y,
                                  const bool left) {
     if (ids[LAYER_ACCESSORY] > 0 && !up) {
-        const uint16_t accessory = pick(ACCESSORIES, ids[LAYER_ACCESSORY] - 1);
+        const uint16_t accessory = SkinRules::pick(ACCESSORIES, ids[LAYER_ACCESSORY] - 1);
         draw_layer(sheet(SKIN_ACCESSORIES_PATH),
                    SDL2pp::Rect((accessory % ACCESSORY_COLS) * 16,
                                 (accessory / ACCESSORY_COLS) * ACCESSORY_BLOCK_H + (side ? 16 : 0),
                                 16, 16),
                    0, ACCESSORY_Y + dy + head_y, left,
-                   accessory_uses_hair_color(accessory) ? mix(HAIR_COLOR, tint) : tint);
+                   SkinRules::accessory_uses_hair_color(accessory) ? mix(HAIR_COLOR, tint) : tint);
     }
 }
 
@@ -104,7 +104,7 @@ void PlayerSprite::draw_hair(auto draw_layer, auto sheet, const uint16_t hair, c
 void PlayerSprite::draw_hat(auto draw_layer, auto sheet, auto ids, const int row4, const int dy,
                             const int head_y, SDL_Color tint) {
     if (ids[LAYER_HAT] > 0) {
-        const uint16_t hat = pick(HATS, ids[LAYER_HAT] - 1);
+        const uint16_t hat = SkinRules::pick(HATS, ids[LAYER_HAT] - 1);
         draw_layer(sheet(SKIN_HATS_PATH),
                    SDL2pp::Rect((hat % HAT_COLS) * 20, (hat / HAT_COLS) * HAT_BLOCK_H + row4 * 20,
                                 20, 20),
@@ -146,10 +146,10 @@ void PlayerSprite::draw(const std::vector<SkinLayerDTO>& skin, const std::string
     };
 
     // Cada numero de capa es una posicion en el catalogo (igual que en el lobby)
-    const BodyOption& body = pick(BODIES, ids[LAYER_BODY]);
-    const PantsOption& pants = pick(PANTS, ids[LAYER_PANTS]);
-    const uint16_t shirt = pick(SHIRTS, ids[LAYER_SHIRT]);
-    const uint16_t hair = pick(HAIRS, ids[LAYER_HAIR]);
+    const BodyOption& body = SkinRules::pick(BODIES, ids[LAYER_BODY]);
+    const PantsOption& pants = SkinRules::pick(PANTS, ids[LAYER_PANTS]);
+    const uint16_t shirt = SkinRules::pick(SHIRTS, ids[LAYER_SHIRT]);
+    const uint16_t hair = SkinRules::pick(HAIRS, ids[LAYER_HAIR]);
     const int dy = body.female ?
                            FEMALE_DY :
                            MALE_DY;  // en la mujer, de la remera para arriba va 1 px mas abajo

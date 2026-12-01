@@ -94,10 +94,10 @@ QPixmap SkinRender::render(const LayerArray& ids) {
     constexpr int OX = 2;
     constexpr int OY = 4;
 
-    const auto& body = pick(SkinCatalog::BODIES, ids[LAYER_BODY]);
+    const auto& body = SkinRules::pick(SkinCatalog::BODIES, ids[LAYER_BODY]);
     const int dy = body.female ? FEMALE_DY : 0;
 
-    const auto shirt_idx = pick(SHIRTS, ids[LAYER_SHIRT]);
+    const auto shirt_idx = SkinRules::pick(SHIRTS, ids[LAYER_SHIRT]);
     const int sx = (shirt_idx % SHIRT_COLS) * 8;
     const int sy = (shirt_idx / SHIRT_COLS) * SHIRT_BLOCK_H;
 
@@ -109,7 +109,7 @@ QPixmap SkinRender::render(const LayerArray& ids) {
 
     // 2. Pantalon
     if (!pants_sheet.isNull()) {
-        const auto& p = pick(PANTS, ids[LAYER_PANTS]);
+        const auto& p = SkinRules::pick(PANTS, ids[LAYER_PANTS]);
         const int px = (p.index % PANTS_COLS) * PANTS_BLOCK_W;
         const int py = (p.index / PANTS_COLS) * PANTS_BLOCK_H;
 
@@ -138,13 +138,13 @@ QPixmap SkinRender::render(const LayerArray& ids) {
     }
 
     if (!acc_sheet.isNull() && ids[LAYER_ACCESSORY] > 0) {
-        const auto index = pick(ACCESSORIES, ids[LAYER_ACCESSORY] - 1);
+        const auto index = SkinRules::pick(ACCESSORIES, ids[LAYER_ACCESSORY] - 1);
         const int ax = (index % ACCESSORY_COLS) * 16;
         const int ay = (index / ACCESSORY_COLS) * ACCESSORY_BLOCK_H;
 
         if (ax + 16 <= acc_sheet.width() && ay + 16 <= acc_sheet.height()) {
             QPixmap acc_pix = acc_sheet.copy(ax, ay, 16, 16);
-            if (accessory_uses_hair_color(index)) {
+            if (SkinRules::accessory_uses_hair_color(index)) {
                 acc_pix = tinted(acc_pix, HAIR_COLOR);
             }
             painter.drawPixmap(OX, OY + ACCESSORY_Y + dy, acc_pix);
@@ -152,7 +152,7 @@ QPixmap SkinRender::render(const LayerArray& ids) {
     }
 
     if (!hair_sheet.isNull()) {
-        const auto hair_idx = pick(HAIRS, ids[LAYER_HAIR]);
+        const auto hair_idx = SkinRules::pick(HAIRS, ids[LAYER_HAIR]);
         const int hx = (hair_idx % HAIR_COLS) * 16;
         const int hy = (hair_idx / HAIR_COLS) * HAIR_BLOCK_H;
 
@@ -163,7 +163,7 @@ QPixmap SkinRender::render(const LayerArray& ids) {
     }
 
     if (!hat_sheet.isNull() && ids[LAYER_HAT] > 0) {
-        const auto hat_idx = pick(HATS, ids[LAYER_HAT] - 1);
+        const auto hat_idx = SkinRules::pick(HATS, ids[LAYER_HAT] - 1);
         const int tx = (hat_idx % HAT_COLS) * 20;
         const int ty = (hat_idx / HAT_COLS) * HAT_BLOCK_H;
 

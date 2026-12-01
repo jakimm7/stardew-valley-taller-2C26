@@ -164,7 +164,7 @@ void EditorWindow::buildPixmaps() {
     if (const TileDef* fence = catalog.find_tile(FENCE_TILE_ID)) {
         std::array<QPixmap, FENCE_PIECE_COUNT> pieces;
         for (int i = 0; i < FENCE_PIECE_COUNT; i++) {
-            const SheetPoint origin = fence_piece_origin(static_cast<FencePiece>(i));
+            const SheetPoint origin = FencePieces::origin(static_cast<FencePiece>(i));
             pieces[i] =
                     to_cell(loader.crop_at(fence->sprite, origin.x, origin.y, fence->color, {}));
         }
@@ -266,7 +266,6 @@ void EditorWindow::refreshPalette() {
             item->setData(ROLE_ITEM_KEY, type);
         }
     }
-    // Spawn y Borrar no usan la paleta: queda vacia.
 
     if (palette_list->count() > 0)
         palette_list->setCurrentRow(0);

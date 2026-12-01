@@ -1,8 +1,9 @@
 #ifndef DATA_DIR_H
 #define DATA_DIR_H
 
-namespace DataDir {
-void enter();
-}
+class DataDir {
+public:
+    static void enter();
+};
 
 #endif
