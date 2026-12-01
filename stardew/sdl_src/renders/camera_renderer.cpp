@@ -244,7 +244,7 @@ void CameraRenderer::draw_fence(const Zone& zone, int tile_x, int tile_y,
         draw_tile(FENCE_TILE_ID, destination);
         return;
     }
-    const SheetPoint origin = fence_piece_origin(fence_piece(zone, tile_x, tile_y));
+    const SheetPoint origin = FencePieces::origin(FencePieces::piece_at(zone, tile_x, tile_y));
     auto texture = texture_manager.get_texture("assets/img/" + tile->sprite.sheet);
     texture->SetColorMod(255, 255, 255);
     renderer.Copy(*texture, SDL2pp::Rect(origin.x, origin.y, tile->sprite.w, tile->sprite.h),

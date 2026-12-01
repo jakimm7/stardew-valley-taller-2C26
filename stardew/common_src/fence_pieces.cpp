@@ -9,7 +9,7 @@ bool is_fence(const Zone& zone, int x, int y) {
 }
 }
 
-FencePiece fence_piece(const Zone& zone, int x, int y) {
+FencePiece FencePieces::piece_at(const Zone& zone, int x, int y) {
     const bool up = is_fence(zone, x, y - 1);
     const bool down = is_fence(zone, x, y + 1);
     const bool left = is_fence(zone, x - 1, y);
@@ -34,7 +34,7 @@ FencePiece fence_piece(const Zone& zone, int x, int y) {
     return FencePiece::ALONE;
 }
 
-SheetPoint fence_piece_origin(FencePiece piece) {
+SheetPoint FencePieces::origin(FencePiece piece) {
     switch (piece) {
         case FencePiece::HORIZONTAL:
             return {16, 32};

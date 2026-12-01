@@ -43,14 +43,18 @@ constexpr std::array<uint16_t, 18> HATS = {0,  1,  2,  3,  4,  15, 17, 19, 27,
 
 constexpr std::array<uint16_t, 14> ACCESSORIES = {0, 1, 2, 4, 5, 19, 20, 6, 8, 10, 13, 15, 17, 24};
 
-template <typename T, size_t N>
-constexpr const T& pick(const std::array<T, N>& options, uint16_t id) {
-    return options[id < N ? id : 0];
-}
+class SkinRules {
+public:
+    // Opcion del catalogo para ese id; si el id no existe, la primera.
+    template <typename T, size_t N>
+    static constexpr const T& pick(const std::array<T, N>& options, uint16_t id) {
+        return options[id < N ? id : 0];
+    }
 
-constexpr bool accessory_uses_hair_color(uint16_t index) {
-    return index <= 5 || index == 11 || (index >= 19 && index <= 21);
-}
+    static constexpr bool accessory_uses_hair_color(uint16_t index) {
+        return index <= 5 || index == 11 || (index >= 19 && index <= 21);
+    }
+};
 
 constexpr int SHIRT_X = 4, SHIRT_Y = 14;
 constexpr int ACCESSORY_Y = 2;

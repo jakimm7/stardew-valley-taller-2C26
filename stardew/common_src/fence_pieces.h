@@ -26,7 +26,10 @@ struct SheetPoint {
     int y;
 };
 
-FencePiece fence_piece(const Zone& zone, int x, int y);
-SheetPoint fence_piece_origin(FencePiece piece);
+class FencePieces {
+public:
+    static FencePiece piece_at(const Zone& zone, int x, int y);
+    static SheetPoint origin(FencePiece piece);
+};
 
 #endif
