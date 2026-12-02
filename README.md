@@ -1,5 +1,9 @@
 # TP Final Taller de Programación
 
+[![Trailer del juego](https://img.youtube.com/vi/nlSJ9aIDiTs/maxresdefault.jpg)](https://www.youtube.com/watch?v=nlSJ9aIDiTs)
+
+*Hacé click en la imagen para ver el trailer.*
+
 ## 1. Instalación
 
 Requiere Ubuntu/Debian. Desde la raíz del repo:
