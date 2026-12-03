@@ -1,0 +1,7 @@
+/.idea/
+build/
+cliente
+.DS_Store
+../.vscodeeditor/
+saves/
+valgrind_server.txt

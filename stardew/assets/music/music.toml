@@ -1,0 +1,10 @@
+# Rutas relativas a assets/music. Deja una lista vacia para silenciar esa zona.
+[music]
+menu = "menu.wav"
+endgame = "endgame_music.wav"
+
+[music.zones]
+farm = ["background_music.wav", "spring_day.wav"]
+market = ["revolver_8bits.wav"]
+mine = ["background_music_mine.wav"]
+home = ["background_music_home.wav", "spring_day.wav"]

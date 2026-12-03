@@ -1,0 +1,42 @@
+
+
+#include "collision_calculator.h"
+
+CollisionCalculator::CollisionCalculator(const TileCatalog& catalog): catalog(catalog) {}
+
+std::vector<uint8_t> CollisionCalculator::compute(const Zone& zone) const {
+    const int cols = zone.get_cols();
+    const int rows = zone.get_rows();
+    std::vector<uint8_t> collision(static_cast<size_t>(cols) * rows, 0);
+
+    // 1. Suelo u objeto no caminable
+    for (int y = 0; y < rows; ++y) {
+        for (int x = 0; x < cols; ++x) {
+            if (!catalog.is_walkable(zone.ground_at(x, y)) ||
+                !catalog.is_walkable(zone.object_at(x, y))) {
+                collision[static_cast<size_t>(y) * cols + x] = 1;
+            }
+        }
+    }
+    // 2. La parte solida de cada entidad
+    for (const EntityPlacement& e: zone.get_entities()) {
+        fill(collision, cols, blocked_area(e), 1);
+    }
+    return collision;
+}
+
+SolidArea CollisionCalculator::blocked_area(const EntityPlacement& e) const {
+    const EntityDef* def = catalog.find_entity(e.type);
+    if (!def)
+        return {e.x, e.y, e.w, e.h};  // sin definicion: bloquea toda la huella
+    return def->solid_area_at(e.x, e.y, e.w, e.h);
+}
+
+void CollisionCalculator::fill(std::vector<uint8_t>& grid, int cols, const SolidArea& area,
+                               uint8_t value) {
+    for (int y = area.y; y < area.y + area.h; ++y) {
+        for (int x = area.x; x < area.x + area.w; ++x) {
+            grid[static_cast<size_t>(y) * cols + x] = value;
+        }
+    }
+}

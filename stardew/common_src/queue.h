@@ -257,6 +257,7 @@ class Queue<T*> : private Queue<void*> {
         }
 
         bool try_pop(T*& val) {
+            // cppcheck-suppress cstyleCast
             return Queue<void*>::try_pop((void*&)val);
         }
 

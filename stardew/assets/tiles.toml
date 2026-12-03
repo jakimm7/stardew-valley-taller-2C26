@@ -1,0 +1,3000 @@
+# Catalogo de todo lo que se puede colocar en un mapa. Lo leen el editor y el cliente (TileCatalog).
+[default_ground]
+farm = 1
+town = 1
+mine = 20
+interior = 10
+
+
+[[tiles]]
+id = 1
+name = "Grass (ground)"
+sheet = "Farm/Environment/ground_01_16x16.png"
+x = 128
+y = 448
+w = 64
+h = 64
+layer = "ground"
+walkable = true
+zones = ["farm", "town"]
+color = [113, 171, 49]
+
+[[tiles]]
+id = 2
+name = "Arable Land (ground)"
+sheet = "Farm/Environment/ground_01_16x16.png"
+x = 320
+y = 64
+w = 64
+h = 64
+layer = "ground"
+walkable = true
+zones = ["farm"]
+color = [181, 109, 86]
+# Bordes: tierra dentro de arena, sobre pasto oscuro y sobre pasto (bloque 3x3 + esquinas interiores)
+autotile = [
+    { over = 4, block_x = 704, block_y = 448, inner_x = 704, inner_y = 320 },
+    { over = 3, block_x = 192, block_y = 192, inner_x = 192, inner_y = 64 },
+    # Contra el pasto: el borde de arena sobre pasto, con la arena cambiada por tierra
+    { over = 1, block_x = 0, block_y = 192, inner_x = 0, inner_y = 64, recolor = [
+        { from = [238, 161, 96], to = [181, 109, 86] },
+        { from = [191, 121, 88], to = [161, 90, 82] },
+        { from = [216, 140, 90], to = [158, 90, 80] },
+        { from = [248, 188, 126], to = [202, 130, 92] },
+    ] },
+]
+
+[[tiles]]
+id = 3
+name = "Dark Grass (ground)"
+sheet = "Farm/Environment/ground_01_16x16.png"
+x = 128
+y = 384
+w = 64
+h = 64
+layer = "ground"
+walkable = true
+zones = ["farm", "town"]
+color = [54, 124, 66]
+# Borde: pasto oscuro sobre pasto
+autotile = [{ over = 1, block_x = 0, block_y = 512, inner_x = 0, inner_y = 384 }]
+
+[[tiles]]
+id = 4
+name = "Sand / Wood Path (ground)"
+sheet = "Farm/Environment/ground_01_16x16.png"
+x = 128
+y = 64
+w = 64
+h = 64
+layer = "ground"
+walkable = true
+zones = ["farm", "town", "interior"]
+color = [238, 161, 96]
+# Borde: arena sobre pasto
+autotile = [{ over = 1, block_x = 0, block_y = 192, inner_x = 0, inner_y = 64 }]
+
+[[tiles]]
+id = 20
+name = "Mine Floor (ground)"
+sheet = "Caverns/Environment/Dungeon_Tileset.png"
+x = 112
+y = 16
+w = 16
+h = 16
+layer = "ground"
+walkable = true
+zones = ["mine"]
+color = [90, 85, 95]
+
+
+[[tiles]]
+id = 100
+name = "Rock"
+sheet = "Caverns/Mining/ore.png"
+x = 72
+y = 11
+w = 18
+h = 16
+layer = "objects"
+walkable = false
+zones = ["farm", "mine"]
+color = [120, 120, 120]
+
+[[tiles]]
+id = 101
+name = "Bush"
+sheet = "Misc/tree_01_16x16.png"
+x = 0
+y = 32
+w = 32
+h = 32
+layer = "objects"
+walkable = false
+zones = ["farm", "town"]
+color = [60, 140, 50]
+
+[[tiles]]
+id = 102
+name = "Fence"
+sheet = "Farm/Environment/Fence's copiar.png"
+x = 16
+y = 32
+w = 16
+h = 16
+layer = "objects"
+walkable = false
+zones = ["farm", "town"]
+color = [160, 110, 60]
+
+
+[[entities]]
+type = "cabin"
+name = "Cabaña"
+sheet = "Farm/Environment/House.png"
+x = 144
+y = 0
+w = 80
+h = 112
+foot_w = 5
+foot_h = 7
+door_x = 3
+door_up = 1
+solid_area = { x = 0, y = 4, w = 5, h = 2 }
+solid = true
+unique = true
+zones = ["farm"]
+color = [217, 87, 99]
+
+[[entities]]
+type = "shipping_bin"
+name = "Shipping Bin"
+sheet = "Misc/chest.png"
+x = 0
+y = 0
+w = 32
+h = 16
+foot_w = 2
+foot_h = 1
+solid = true
+unique = true
+zones = ["farm"]
+color = [180, 120, 60]
+
+[[entities]]
+type = "market"
+name = "Market (Pierre's)"
+sheet = "Market/World/pierre_store.png"
+x = 0
+y = 0
+w = 160
+h = 162
+foot_w = 10
+foot_h = 10
+door_x = 5
+door_w = 2
+solid_area = { x = 0, y = 4, w = 10, h = 6 }
+solid = true
+unique = true
+zones = ["town"]
+color = [90, 140, 200]
+
+[[entities]]
+type = "community_center"
+name = "Community Center"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 192
+y = 640
+w = 192
+h = 160
+foot_w = 12
+foot_h = 10
+door_x = 5
+door_w = 2
+solid_area = { x = 0, y = 5, w = 12, h = 5 }
+solid = true
+unique = true
+zones = ["town"]
+color = [200, 160, 80]
+
+[[entities]]
+type = "npc_pierre"
+name = "NPC: Pierre"
+sheet = "Market/NPCs/NPC_Pierre.png"
+x = 0
+y = 0
+w = 16
+h = 32
+foot_w = 1
+foot_h = 1
+solid = true
+unique = true
+zones = ["town", "interior"]
+color = [100, 100, 100]
+
+[[entities]]
+type = "npc_marnie"
+name = "NPC: Marnie"
+sheet = "Market/NPCs/NPC_Marnie.png"
+x = 0
+y = 0
+w = 16
+h = 32
+foot_w = 1
+foot_h = 1
+solid = true
+unique = true
+zones = ["town", "interior"]
+color = [100, 180, 100]
+
+[[entities]]
+type = "npc_clint"
+name = "NPC: Clint"
+sheet = "Market/NPCs/NPC_Clint.png"
+x = 0
+y = 0
+w = 16
+h = 32
+foot_w = 1
+foot_h = 1
+solid = true
+unique = true
+zones = ["town", "interior"]
+color = [120, 120, 180]
+
+[[entities]]
+type = "npc_robin"
+name = "NPC: Robin"
+sheet = "Market/NPCs/NPC_Robin.png"
+x = 0
+y = 0
+w = 16
+h = 32
+foot_w = 1
+foot_h = 1
+solid = true
+unique = true
+zones = ["town", "interior"]
+color = [200, 150, 80]
+
+[[entities]]
+type = "ladder_down"
+name = "Ladder Down"
+sheet = "Caverns/Environment/Dungeon_Tileset.png"
+x = 144
+y = 48
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = false
+unique = true
+zones = ["mine"]
+color = [70, 70, 70]
+
+[[entities]]
+type = "ladder_up"
+name = "Ladder Up"
+sheet = "Caverns/Environment/Dungeon_Tileset.png"
+x = 144
+y = 48
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = false
+unique = true
+zones = ["mine"]
+color = [180, 180, 120]
+
+[[entities]]
+type = "tree"
+name = "Tree"
+sheet = "Misc/tree1/tree1.png"
+x = 0
+y = 0
+w = 32
+h = 34
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["farm", "town"]
+color = [40, 120, 50]
+
+[[entities]]
+type = "to_town"
+name = "Exit to town"
+sheet = "Farm/Environment/sign_32x32.png"
+x = 0
+y = 0
+w = 32
+h = 32
+foot_w = 1
+foot_h = 1
+solid = false
+unique = true
+zones = ["farm"]
+color = [80, 180, 255]
+
+[[entities]]
+type = "to_farm"
+name = "Exit to farm"
+sheet = "Farm/Environment/sign_farm_32x32.png"
+x = 0
+y = 0
+w = 32
+h = 32
+foot_w = 1
+foot_h = 1
+solid = false
+unique = true
+zones = ["town"]
+color = [100, 220, 120]
+
+[[entities]]
+type = "mine_entrance"
+name = "Mine Entrance"
+sheet = "Caverns/Environment/Dungeon_Tileset.png"
+x = 144
+y = 48
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = false
+unique = true
+zones = ["town"]
+color = [140, 100, 180]
+
+# Suelos agregados
+[[tiles]]
+id = 5
+name = "Water"
+sheet = "Farm/Environment/ground_01_16x16.png"
+x = 64
+y = 256
+w = 64
+h = 64
+layer = "ground"
+walkable = false
+zones = ["farm", "town"]
+color = [74, 144, 214]
+recolor = [
+    { from = [238, 161, 96], to = [74, 144, 214] },
+        { from = [216, 140, 90], to = [66, 132, 204] },
+    { from = [248, 188, 126], to = [96, 164, 226] },
+]
+autotile = [
+    # Contra el pasto: borde de arena sobre pasto
+    { over = 1, block_x = 0, block_y = 192, inner_x = 0, inner_y = 64, recolor = [
+        { from = [238, 161, 96], to = [74, 144, 214] },
+        { from = [191, 121, 88], to = [44, 98, 168] },
+        { from = [216, 140, 90], to = [66, 132, 204] },
+        { from = [248, 188, 126], to = [96, 164, 226] },
+    ] },
+    # Contra el pasto oscuro: borde de tierra sobre pasto oscuro
+    { over = 3, block_x = 192, block_y = 192, inner_x = 192, inner_y = 64, recolor = [
+        { from = [181, 109, 86], to = [74, 144, 214] },
+        { from = [161, 90, 82], to = [44, 98, 168] },
+        { from = [158, 90, 80], to = [66, 132, 204] },
+        { from = [202, 130, 92], to = [96, 164, 226] },
+    ] },
+    # Contra la arena: borde de tierra dentro de arena (queda como playa)
+    { over = 4, block_x = 704, block_y = 448, inner_x = 704, inner_y = 320, recolor = [
+        { from = [181, 109, 86], to = [74, 144, 214] },
+        { from = [200, 129, 89], to = [44, 98, 168] },
+        { from = [158, 90, 80], to = [66, 132, 204] },
+        { from = [202, 130, 92], to = [96, 164, 226] },
+    ] },
+]
+
+[[tiles]]
+id = 6
+name = "Cobblestone"
+# cobblestone.png: el empedrado de PelicanTown_Buildings.png (16,368) con bordes que siguen el
+# contorno de las piedras. Un juego por suelo vecino (pasto, pasto oscuro, arena): bloque 3x3 en
+# x 0-47 y esquinas interiores en x 48-79. El centro del primer bloque es la baldosa original.
+sheet = "Market/World/cobblestone.png"
+x = 16
+y = 16
+w = 16
+h = 16
+layer = "ground"
+walkable = true
+zones = ["farm", "town"]
+color = [150, 140, 120]
+autotile = [
+    { over = 1, block_x = 0, block_y = 0, inner_x = 48, inner_y = 0 },
+    { over = 3, block_x = 0, block_y = 48, inner_x = 48, inner_y = 48 },
+    { over = 4, block_x = 0, block_y = 96, inner_x = 48, inner_y = 96 },
+]
+
+[[tiles]]
+id = 10
+name = "Wood Floor"
+sheet = "Farm/Environment/Tilesets_Farmhouse.png"
+x = 96
+y = 64
+w = 16
+h = 16
+layer = "ground"
+walkable = true
+zones = ["interior"]
+color = [190, 130, 60]
+
+[[tiles]]
+id = 11
+name = "Wood Wall"
+sheet = "Farm/Environment/Tilesets_Farmhouse.png"
+x = 32
+y = 32
+w = 16
+h = 16
+layer = "ground"
+walkable = false
+zones = ["interior"]
+color = [230, 180, 110]
+
+[[tiles]]
+id = 12
+name = "Darkness"
+sheet = ""
+layer = "ground"
+walkable = false
+zones = ["interior", "mine"]
+color = [10, 10, 14]
+
+# Paredes de interior: empapelados de Tilesets_Town_Interiors.png (baldosas que se repiten)
+[[tiles]]
+id = 30
+name = "Stone Wall"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 208
+y = 144
+w = 16
+h = 16
+layer = "ground"
+walkable = false
+zones = ["interior"]
+color = [97, 85, 77]
+
+[[tiles]]
+id = 31
+name = "Green Checkered Wallpaper"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 208
+y = 96
+w = 16
+h = 16
+layer = "ground"
+walkable = false
+zones = ["interior"]
+color = [196, 217, 175]
+
+[[tiles]]
+id = 32
+name = "Herringbone Wood Wall"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 144
+y = 80
+w = 16
+h = 16
+layer = "ground"
+walkable = false
+zones = ["interior"]
+color = [166, 105, 72]
+
+[[tiles]]
+id = 33
+name = "Green Tree Wallpaper"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 144
+y = 96
+w = 16
+h = 16
+layer = "ground"
+walkable = false
+zones = ["interior"]
+color = [85, 179, 82]
+
+[[tiles]]
+id = 34
+name = "Pink Dotted Wallpaper"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 208
+y = 80
+w = 16
+h = 16
+layer = "ground"
+walkable = false
+zones = ["interior"]
+color = [228, 148, 146]
+
+[[tiles]]
+id = 35
+name = "Lavender Wallpaper"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 208
+y = 112
+w = 16
+h = 16
+layer = "ground"
+walkable = false
+zones = ["interior"]
+color = [207, 180, 251]
+
+[[tiles]]
+id = 36
+name = "Red Floral Wallpaper"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 144
+y = 128
+w = 16
+h = 16
+layer = "ground"
+walkable = false
+zones = ["interior"]
+color = [148, 38, 38]
+
+[[tiles]]
+id = 37
+name = "Wood Plank Wall"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 128
+y = 96
+w = 16
+h = 16
+layer = "ground"
+walkable = false
+zones = ["interior"]
+color = [200, 124, 59]
+
+[[tiles]]
+id = 21
+name = "Mine Wall"
+sheet = "Caverns/Environment/Dungeon_Tileset.png"
+x = 32
+y = 80
+w = 16
+h = 16
+layer = "ground"
+walkable = false
+zones = ["mine"]
+color = [80, 60, 70]
+
+[[tiles]]
+id = 22
+name = "Mine Wall Top"
+sheet = "Caverns/Environment/Dungeon_Tileset.png"
+x = 32
+y = 0
+w = 16
+h = 16
+layer = "ground"
+walkable = false
+zones = ["mine"]
+color = [110, 80, 80]
+
+[[tiles]]
+id = 23
+name = "Mine Dirt"
+sheet = "Caverns/Environment/Dungeon_Tileset.png"
+x = 144
+y = 96
+w = 16
+h = 16
+layer = "ground"
+walkable = true
+zones = ["mine"]
+color = [110, 80, 60]
+
+
+# Objetos agregados (capa objects: una celda, encima del suelo)
+[[tiles]]
+id = 103
+name = "Fence Post"
+sheet = "Farm/Environment/Fence's copiar.png"
+x = 0
+y = 16
+w = 16
+h = 16
+layer = "objects"
+walkable = false
+zones = ["farm", "town"]
+color = [160, 110, 60]
+
+[[tiles]]
+id = 104
+name = "Stepping Stone"
+sheet = "Farm/Environment/Road copiar.png"
+x = 0
+y = 0
+w = 16
+h = 16
+layer = "objects"
+walkable = true
+zones = ["farm", "town"]
+color = [180, 160, 130]
+
+[[tiles]]
+id = 105
+name = "Pebbles"
+sheet = "Farm/Environment/Road copiar.png"
+x = 48
+y = 0
+w = 16
+h = 16
+layer = "objects"
+walkable = true
+zones = ["farm", "town", "mine"]
+color = [180, 160, 130]
+
+[[tiles]]
+id = 110
+name = "Big Rock"
+sheet = "Caverns/Mining/ore.png"
+x = 4
+y = 2
+w = 28
+h = 30
+layer = "objects"
+walkable = false
+zones = ["farm", "mine"]
+color = [120, 120, 120]
+
+[[tiles]]
+id = 111
+name = "Coal Ore"
+sheet = "Caverns/Mining/ore.png"
+x = 72
+y = 43
+w = 18
+h = 16
+layer = "objects"
+walkable = false
+zones = ["mine"]
+color = [60, 60, 70]
+
+[[tiles]]
+id = 112
+name = "Lapis Ore"
+sheet = "Caverns/Mining/ore.png"
+x = 72
+y = 75
+w = 18
+h = 16
+layer = "objects"
+walkable = false
+zones = ["mine"]
+color = [60, 150, 210]
+
+[[tiles]]
+id = 113
+name = "Gold Ore"
+sheet = "Caverns/Mining/ore.png"
+x = 72
+y = 107
+w = 18
+h = 16
+layer = "objects"
+walkable = false
+zones = ["mine"]
+color = [220, 160, 40]
+
+[[tiles]]
+id = 120
+name = "Boulder"
+sheet = "Caverns/Environment/Dungeon_Tileset.png"
+x = 144
+y = 64
+w = 16
+h = 16
+layer = "objects"
+walkable = false
+zones = ["mine"]
+color = [90, 70, 70]
+
+[[tiles]]
+id = 121
+name = "Bones"
+sheet = "Caverns/Environment/Dungeon_Tileset.png"
+x = 112
+y = 112
+w = 16
+h = 16
+layer = "objects"
+walkable = true
+zones = ["mine"]
+color = [200, 190, 170]
+
+[[tiles]]
+id = 122
+name = "Torch"
+sheet = "Caverns/Environment/Dungeon_Tileset.png"
+x = 0
+y = 144
+w = 16
+h = 16
+layer = "objects"
+walkable = false
+zones = ["mine"]
+color = [230, 120, 40]
+
+[[tiles]]
+id = 123
+name = "Candlestick"
+sheet = "Caverns/Environment/Dungeon_Tileset.png"
+x = 48
+y = 144
+w = 16
+h = 16
+layer = "objects"
+walkable = false
+zones = ["mine", "interior"]
+color = [200, 200, 200]
+
+[[tiles]]
+id = 130
+name = "Clay Pot"
+sheet = "Farm/Environment/objects_01_16x16.png"
+x = 0
+y = 16
+w = 16
+h = 16
+layer = "objects"
+walkable = false
+zones = ["farm", "town", "interior"]
+color = [150, 90, 60]
+
+[[tiles]]
+id = 131
+name = "Storage Crate"
+sheet = "Farm/Environment/objects_01_16x16.png"
+x = 0
+y = 32
+w = 16
+h = 16
+layer = "objects"
+walkable = false
+zones = ["farm", "town", "interior"]
+color = [140, 90, 60]
+
+[[tiles]]
+id = 132
+name = "Sack"
+sheet = "Farm/Environment/objects_01_16x16.png"
+x = 0
+y = 48
+w = 16
+h = 16
+layer = "objects"
+walkable = false
+zones = ["farm", "town", "interior"]
+color = [160, 110, 70]
+
+[[tiles]]
+id = 133
+name = "Basket"
+sheet = "Farm/Environment/objects_01_16x16.png"
+x = 16
+y = 48
+w = 16
+h = 16
+layer = "objects"
+walkable = false
+zones = ["farm", "town", "interior"]
+color = [190, 140, 90]
+
+[[tiles]]
+id = 134
+name = "Wooden Sign"
+sheet = "Farm/Environment/objects_01_16x16.png"
+x = 0
+y = 112
+w = 16
+h = 16
+layer = "objects"
+walkable = false
+zones = ["farm", "town"]
+color = [200, 170, 120]
+
+[[tiles]]
+id = 135
+name = "Crop Sign"
+sheet = "Farm/Environment/objects_01_16x16.png"
+x = 48
+y = 112
+w = 16
+h = 16
+layer = "objects"
+walkable = false
+zones = ["farm"]
+color = [200, 120, 80]
+
+[[tiles]]
+id = 140
+name = "Barrel"
+sheet = "Misc/spr_deco_barrel_closed.png"
+x = 0
+y = 0
+w = 13
+h = 16
+layer = "objects"
+walkable = false
+zones = ["farm", "town", "interior", "mine"]
+color = [140, 90, 50]
+
+[[tiles]]
+id = 141
+name = "Water Barrel"
+sheet = "Misc/spr_deco_barrel_water.png"
+x = 0
+y = 0
+w = 13
+h = 16
+layer = "objects"
+walkable = false
+zones = ["farm", "town"]
+color = [100, 120, 160]
+
+[[tiles]]
+id = 142
+name = "Wooden Box"
+sheet = "Misc/spr_deco_crate_01.png"
+x = 0
+y = 0
+w = 16
+h = 21
+layer = "objects"
+walkable = false
+zones = ["farm", "town", "interior", "mine"]
+color = [160, 110, 60]
+
+[[tiles]]
+id = 143
+name = "Flower Pot"
+sheet = "Misc/spr_deco_flowers_house_02.png"
+x = 0
+y = 0
+w = 12
+h = 19
+layer = "objects"
+walkable = false
+zones = ["farm", "town", "interior"]
+color = [200, 80, 120]
+
+[[tiles]]
+id = 150
+name = "Potted Plant"
+sheet = "Farm/Environment/Interior.png"
+x = 32
+y = 0
+w = 16
+h = 16
+layer = "objects"
+walkable = false
+zones = ["interior"]
+color = [80, 160, 80]
+
+[[tiles]]
+id = 151
+name = "Wall Clock"
+sheet = "Farm/Environment/Interior.png"
+x = 0
+y = 16
+w = 16
+h = 16
+layer = "objects"
+walkable = false
+zones = ["interior"]
+color = [150, 100, 60]
+
+[[tiles]]
+id = 152
+name = "Picture"
+sheet = "Farm/Environment/Interior.png"
+x = 16
+y = 0
+w = 16
+h = 16
+layer = "objects"
+walkable = false
+zones = ["interior"]
+color = [200, 150, 120]
+
+[[tiles]]
+id = 153
+name = "Window"
+sheet = "Farm/Environment/Interior.png"
+x = 0
+y = 48
+w = 16
+h = 16
+layer = "objects"
+walkable = false
+zones = ["interior"]
+color = [120, 180, 220]
+
+[[tiles]]
+id = 154
+name = "Drawer"
+sheet = "Farm/Environment/Interior.png"
+x = 96
+y = 120
+w = 16
+h = 16
+layer = "objects"
+walkable = false
+zones = ["interior"]
+color = [150, 90, 50]
+
+[[tiles]]
+id = 155
+name = "Chair"
+sheet = "Farm/Environment/Interior.png"
+x = 0
+y = 124
+w = 16
+h = 18
+layer = "objects"
+walkable = false
+zones = ["interior"]
+color = [150, 90, 50]
+
+# Entidades agregadas (decoracion: no tienen logica en el servidor, solo bloquean el paso)
+# ---- Naturaleza ----
+
+[[entities]]
+type = "tree_round"
+name = "Round Tree"
+sheet = "Misc/tree_01_16x16.png"
+x = 32
+y = 16
+w = 48
+h = 48
+foot_w = 2
+foot_h = 1
+solid = true
+unique = false
+zones = ["farm", "town"]
+color = [60, 140, 50]
+
+[[entities]]
+type = "tree_pine"
+name = "Pine Tree"
+sheet = "Misc/tree2/tree1.png"
+x = 0
+y = 0
+w = 28
+h = 43
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["farm", "town"]
+color = [40, 110, 60]
+
+[[entities]]
+type = "bush_big"
+name = "Big Bush"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 288
+y = 384
+w = 48
+h = 52
+foot_w = 3
+foot_h = 1
+solid = true
+unique = false
+zones = ["farm", "town"]
+color = [50, 120, 60]
+
+# ---- Granja ----
+
+[[entities]]
+type = "mailbox"
+name = "Mailbox"
+sheet = "Farm/Environment/objects_01_16x16.png"
+x = 0
+y = 80
+w = 16
+h = 32
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["farm", "town"]
+color = [120, 120, 140]
+
+[[entities]]
+type = "scarecrow"
+name = "Scarecrow"
+sheet = "Farm/Environment/objects_01_16x16.png"
+x = 48
+y = 80
+w = 16
+h = 32
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["farm"]
+color = [200, 120, 60]
+
+[[entities]]
+type = "well"
+name = "Well"
+sheet = "Misc/spr_deco_well.png"
+x = 0
+y = 0
+w = 20
+h = 25
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["farm", "town"]
+color = [130, 130, 140]
+
+[[entities]]
+type = "bench_wood"
+name = "Wooden Bench"
+sheet = "Farm/Environment/objects_01_16x16.png"
+x = 32
+y = 48
+w = 32
+h = 32
+foot_w = 2
+foot_h = 1
+solid = true
+unique = false
+zones = ["farm", "town"]
+color = [150, 100, 60]
+
+# ---- Pueblo ----
+
+[[entities]]
+type = "street_lamp"
+name = "Street Lamp"
+sheet = "Farm/Environment/objects_01_16x16.png"
+x = 64
+y = 80
+w = 16
+h = 32
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["farm", "town"]
+color = [60, 90, 120]
+
+[[entities]]
+type = "park_bench"
+name = "Park Bench"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 432
+y = 528
+w = 32
+h = 32
+foot_w = 2
+foot_h = 1
+solid = true
+unique = false
+zones = ["town"]
+color = [150, 100, 60]
+
+[[entities]]
+type = "fountain"
+name = "Fountain"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 256
+y = 512
+w = 80
+h = 80
+foot_w = 5
+foot_h = 3
+solid = true
+unique = false
+zones = ["town"]
+color = [80, 140, 200]
+
+[[entities]]
+type = "statue"
+name = "Statue"
+sheet = "Misc/statue.png"
+x = 0
+y = 0
+w = 37
+h = 60
+foot_w = 2
+foot_h = 2
+solid = true
+unique = false
+zones = ["town"]
+color = [170, 170, 170]
+
+[[entities]]
+type = "car"
+name = "Car"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 368
+y = 520
+w = 64
+h = 100
+foot_w = 4
+# Se ve desde arriba (no tiene "detras"): la huella cubre todo el dibujo, asi no se puede caminar
+# por encima y quedar tapado.
+foot_h = 6
+solid = true
+unique = false
+zones = ["town"]
+color = [140, 180, 160]
+
+[[entities]]
+type = "playground"
+name = "Playground Slide"
+# Recorte de PelicanTown_Buildings.png (192,560) sin el borde de la fuente, que en la hoja se mete
+sheet = "Market/World/playground.png"
+x = 0
+y = 0
+w = 80
+h = 80
+foot_w = 5
+foot_h = 2
+solid = true
+unique = false
+zones = ["town"]
+color = [230, 180, 60]
+
+[[entities]]
+# Los edificios de Market/World/buildings/ salen de PelicanTown_Buildings.png sin los objetos que en
+# la hoja estan encimados (faroles, carteles, macetas, lapidas) y con los bordes cortados cerrados.
+type = "house_orange"
+name = "House (orange)"
+sheet = "Market/World/buildings/house_orange.png"
+x = 0
+y = 0
+w = 127
+h = 144
+foot_w = 7
+foot_h = 3
+solid = true
+unique = false
+zones = ["town"]
+color = [200, 120, 80]
+
+[[entities]]
+type = "house_blue"
+name = "House (blue)"
+sheet = "Market/World/buildings/house_blue.png"
+x = 0
+y = 0
+w = 128
+h = 166
+foot_w = 8
+foot_h = 3
+solid = true
+unique = false
+zones = ["town"]
+color = [80, 120, 190]
+
+[[entities]]
+type = "house_grey"
+name = "House (grey)"
+sheet = "Market/World/buildings/house_grey.png"
+x = 0
+y = 0
+w = 142
+h = 161
+foot_w = 8
+foot_h = 3
+solid = true
+unique = false
+zones = ["town"]
+color = [150, 170, 180]
+
+[[entities]]
+type = "house_big"
+name = "House (big)"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 352
+y = 176
+w = 144
+h = 176
+foot_w = 9
+foot_h = 3
+solid = true
+unique = false
+zones = ["town"]
+color = [180, 170, 170]
+
+[[entities]]
+type = "blacksmith"
+name = "Blacksmith"
+sheet = "Market/World/buildings/blacksmith.png"
+x = 0
+y = 0
+w = 80
+h = 128
+foot_w = 5
+foot_h = 3
+solid = true
+unique = false
+zones = ["town"]
+color = [110, 100, 90]
+
+[[entities]]
+type = "clinic"
+name = "Clinic"
+sheet = "Market/World/buildings/clinic.png"
+x = 0
+y = 0
+w = 111
+h = 179
+foot_w = 7
+foot_h = 3
+solid = true
+unique = false
+zones = ["town"]
+color = [200, 230, 250]
+
+[[entities]]
+type = "saloon"
+name = "Saloon"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 240
+y = 176
+w = 104
+h = 144
+foot_w = 6
+foot_h = 3
+solid = true
+unique = false
+zones = ["town"]
+color = [170, 110, 70]
+
+[[entities]]
+type = "library"
+name = "Library"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 80
+y = 336
+w = 144
+h = 120
+foot_w = 9
+foot_h = 3
+solid = true
+unique = false
+zones = ["town"]
+color = [60, 110, 60]
+
+[[entities]]
+type = "trailer"
+name = "Trailer"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 224
+y = 320
+w = 128
+h = 64
+foot_w = 8
+foot_h = 2
+solid = true
+unique = false
+zones = ["town"]
+color = [180, 180, 180]
+
+[[entities]]
+type = "ranch_house"
+name = "Ranch House"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 34
+y = 518
+w = 78
+h = 122
+foot_w = 5
+foot_h = 3
+solid = true
+unique = false
+zones = ["farm", "town"]
+color = [200, 160, 80]
+
+[[entities]]
+type = "joja_mart"
+name = "Joja Mart"
+sheet = "Market/World/buildings/joja_mart.png"
+x = 0
+y = 0
+w = 192
+h = 160
+foot_w = 13
+foot_h = 4
+solid = true
+unique = false
+zones = ["town"]
+color = [70, 110, 180]
+
+#Interiores
+
+[[entities]]
+type = "bed"
+name = "Bed (players sleep here)"
+sheet = "Farm/Environment/Interior.png"
+x = 87
+y = 8
+w = 18
+h = 34
+foot_w = 1
+foot_h = 2
+solid = false
+unique = false
+zones = ["interior"]
+color = [60, 110, 200]
+
+[[entities]]
+type = "fireplace"
+name = "Fireplace"
+sheet = "Farm/Environment/Interior.png"
+x = 112
+y = 0
+w = 32
+h = 48
+foot_w = 2
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [200, 100, 60]
+
+[[entities]]
+type = "rug"
+name = "Rug"
+sheet = "Farm/Environment/Interior.png"
+x = 0
+y = 80
+w = 48
+h = 32
+foot_w = 3
+foot_h = 2
+solid = false
+unique = false
+zones = ["interior"]
+color = [80, 170, 60]
+
+[[entities]]
+type = "table"
+name = "Table"
+sheet = "Farm/Environment/Interior.png"
+x = 64
+y = 116
+w = 32
+h = 28
+foot_w = 2
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [240, 240, 240]
+
+# Mina
+
+[[entities]]
+type = "mine_chest"
+name = "Mine Chest"
+sheet = "Caverns/Environment/Dungeon_Tileset.png"
+x = 32
+y = 128
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["mine"]
+color = [150, 110, 70]
+
+[[entities]]
+type = "trap_spikes"
+name = "Trap Spikes"
+sheet = "Caverns/items and trap_animation/peaks/peaks_1.png"
+x = 0
+y = 0
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = false
+unique = false
+zones = ["mine"]
+color = [150, 40, 40]
+
+[[entities]]
+type = "trap_flamethrower_up"
+name = "Trap Flamethrower Up"
+sheet = "Caverns/items and trap_animation/flamethrower/flamethrower_1_2.png"
+x = 0
+y = 0
+w = 16
+h = 16
+flip_y = true
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["mine"]
+color = [150, 40, 40]
+
+[[entities]]
+type = "trap_flamethrower_down"
+name = "Trap Flamethrower Down"
+sheet = "Caverns/items and trap_animation/flamethrower/flamethrower_1_2.png"
+x = 0
+y = 0
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["mine"]
+color = [150, 40, 40]
+
+[[entities]]
+type = "trap_flamethrower_right"
+name = "Trap Flamethrower Right"
+sheet = "Caverns/items and trap_animation/flamethrower/flamethrower_2_2.png"
+x = 0
+y = 0
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["mine"]
+color = [150, 40, 40]
+
+[[entities]]
+type = "trap_flamethrower_left"
+name = "Trap Flamethrower Left"
+sheet = "Caverns/items and trap_animation/flamethrower/flamethrower_2_2.png"
+x = 0
+y = 0
+w = 16
+h = 16
+flip_x = true
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["mine"]
+color = [150, 40, 40]
+
+# ---- Pueblo: edificios y decoracion de PelicanTown_Buildings.png ----
+
+[[entities]]
+type = "community_center_old"
+name = "Old Community Center"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 0
+y = 640
+w = 192
+h = 160
+foot_w = 12
+foot_h = 3
+solid = true
+unique = false
+zones = ["town"]
+color = [150, 110, 80]
+
+[[entities]]
+type = "cottage_green"
+name = "Cottage (green roof)"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 384
+y = 667
+w = 128
+h = 133
+foot_w = 8
+foot_h = 3
+solid = true
+unique = false
+zones = ["farm", "town"]
+color = [70, 120, 70]
+
+[[entities]]
+type = "house_stone"
+name = "House (stone)"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 400
+y = 1
+w = 82
+h = 127
+foot_w = 5
+foot_h = 3
+solid = true
+unique = false
+zones = ["farm", "town"]
+color = [110, 100, 90]
+
+[[entities]]
+type = "movie_theater"
+name = "Movie Theater"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 0
+y = 992
+w = 192
+h = 160
+foot_w = 12
+foot_h = 3
+solid = true
+unique = false
+zones = ["town"]
+color = [130, 70, 140]
+
+[[entities]]
+type = "joja_closed"
+name = "Joja Mart (closed)"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 320
+y = 836
+w = 192
+h = 156
+foot_w = 12
+foot_h = 3
+solid = true
+unique = false
+zones = ["town"]
+color = [90, 120, 170]
+
+[[entities]]
+type = "joja_truck"
+name = "Joja Truck"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 196
+y = 864
+w = 56
+h = 128
+foot_w = 3
+foot_h = 4
+solid = true
+unique = false
+zones = ["town"]
+color = [80, 110, 160]
+
+[[entities]]
+type = "car_purple"
+name = "Car (purple)"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 433
+y = 1040
+w = 61
+h = 112
+foot_w = 3
+foot_h = 4
+solid = true
+unique = false
+zones = ["town"]
+color = [140, 80, 160]
+
+[[entities]]
+type = "dog_house"
+name = "Dog House"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 322
+y = 992
+w = 40
+h = 50
+foot_w = 2
+foot_h = 1
+solid = true
+unique = false
+zones = ["farm", "town"]
+color = [90, 120, 70]
+
+[[entities]]
+type = "traffic_cone"
+name = "Traffic Cone"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 496
+y = 1049
+w = 16
+h = 23
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["town"]
+color = [230, 110, 40]
+
+[[entities]]
+type = "bulletin_board"
+name = "Bulletin Board"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 464
+y = 993
+w = 48
+h = 31
+foot_w = 3
+foot_h = 1
+solid = true
+unique = false
+zones = ["town"]
+color = [130, 90, 60]
+
+[[entities]]
+type = "sewer_cover"
+name = "Sewer Cover"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 257
+y = 0
+w = 31
+h = 32
+foot_w = 1
+foot_h = 1
+solid = false
+unique = false
+zones = ["town"]
+color = [120, 120, 120]
+
+[[entities]]
+type = "trash_can"
+name = "Trash Can"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 224
+y = 26
+w = 16
+h = 22
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["town"]
+color = [150, 150, 150]
+
+[[entities]]
+type = "flower_pot"
+name = "Flower Pot"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 368
+y = 9
+w = 16
+h = 21
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["farm", "town"]
+color = [200, 90, 90]
+
+[[entities]]
+type = "flower_planter"
+name = "Flower Planter"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 366
+y = 476
+w = 49
+h = 36
+foot_w = 3
+foot_h = 1
+solid = true
+unique = false
+zones = ["farm", "town"]
+color = [200, 140, 60]
+
+[[entities]]
+type = "stone_plaza"
+name = "Stone Plaza"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 416
+y = 416
+w = 96
+h = 96
+foot_w = 6
+foot_h = 6
+solid = false
+unique = false
+zones = ["town"]
+color = [170, 90, 70]
+
+[[entities]]
+type = "sandbox"
+name = "Sandbox"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 112
+y = 512
+w = 48
+h = 48
+foot_w = 3
+foot_h = 3
+solid = false
+unique = false
+zones = ["town"]
+color = [220, 180, 110]
+
+[[entities]]
+type = "spring_rider"
+name = "Spring Rider"
+sheet = "Market/World/StradewValley/PelicanTown_Buildings.png"
+x = 162
+y = 532
+w = 28
+h = 27
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["town"]
+color = [220, 110, 200]
+
+# ---- Cabanas decorativas de Tilesets_Cabins.png (sin puerta funcional) ----
+
+[[entities]]
+type = "cabin_log"
+name = "Cabin (Log)"
+sheet = "Farm/Environment/Tilesets_Cabins.png"
+x = 160
+y = 0
+w = 80
+h = 112
+foot_w = 5
+foot_h = 2
+solid = true
+unique = false
+zones = ["farm", "town"]
+color = [170, 110, 70]
+
+[[entities]]
+type = "cabin_green_roof"
+name = "Cabin (Green Roof)"
+sheet = "Farm/Environment/Tilesets_Cabins.png"
+x = 160
+y = 112
+w = 80
+h = 112
+foot_w = 5
+foot_h = 2
+solid = true
+unique = false
+zones = ["farm", "town"]
+color = [170, 110, 70]
+
+[[entities]]
+type = "cabin_plank"
+name = "Cabin (Plank)"
+sheet = "Farm/Environment/Tilesets_Cabins.png"
+x = 160
+y = 224
+w = 80
+h = 112
+foot_w = 5
+foot_h = 2
+solid = true
+unique = false
+zones = ["farm", "town"]
+color = [170, 110, 70]
+
+[[entities]]
+type = "cabin_stone"
+name = "Cabin (Stone)"
+sheet = "Farm/Environment/Tilesets_Cabins.png"
+x = 160
+y = 336
+w = 80
+h = 112
+foot_w = 5
+foot_h = 2
+solid = true
+unique = false
+zones = ["farm", "town"]
+color = [170, 110, 70]
+
+[[entities]]
+type = "cabin_rustic"
+name = "Cabin (Rustic)"
+sheet = "Farm/Environment/Tilesets_Cabins.png"
+x = 160
+y = 448
+w = 80
+h = 112
+foot_w = 5
+foot_h = 2
+solid = true
+unique = false
+zones = ["farm", "town"]
+color = [170, 110, 70]
+
+[[entities]]
+type = "cabin_brick"
+name = "Cabin (Brick)"
+sheet = "Farm/Environment/Tilesets_Cabins.png"
+x = 160
+y = 560
+w = 80
+h = 112
+foot_w = 5
+foot_h = 2
+solid = true
+unique = false
+zones = ["farm", "town"]
+color = [170, 110, 70]
+
+[[entities]]
+type = "cabin_trailer"
+name = "Cabin (Trailer)"
+sheet = "Farm/Environment/Tilesets_Cabins.png"
+x = 160
+y = 672
+w = 80
+h = 112
+foot_w = 5
+foot_h = 2
+solid = true
+unique = false
+zones = ["farm", "town"]
+color = [170, 110, 70]
+
+# ---- Interiores: muebles de Tilesets_Town_Interiors.png ----
+
+[[entities]]
+type = "sofa_red"
+name = "Sofa (red)"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 193
+y = 243
+w = 47
+h = 29
+foot_w = 2
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "sofa_blue"
+name = "Sofa (blue)"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 241
+y = 259
+w = 47
+h = 27
+foot_w = 2
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "plant_potted"
+name = "Potted Plant (tall)"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 176
+y = 161
+w = 16
+h = 31
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "plant_leafy"
+name = "Potted Plant (leafy)"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 272
+y = 176
+w = 15
+h = 32
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "bookshelf"
+name = "Bookshelf"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 16
+y = 286
+w = 32
+h = 36
+foot_w = 2
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "bookshelf_wide"
+name = "Bookshelf (wood)"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 48
+y = 286
+w = 32
+h = 36
+foot_w = 2
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "grandfather_clock"
+name = "Grandfather Clock"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 82
+y = 270
+w = 16
+h = 34
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "dresser"
+name = "Dresser"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 80
+y = 302
+w = 32
+h = 33
+foot_w = 2
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "fireplace_brick"
+name = "Fireplace (brick)"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 416
+y = 318
+w = 32
+h = 80
+foot_w = 2
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "fireplace_stone"
+name = "Fireplace (stone)"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 448
+y = 318
+w = 32
+h = 80
+foot_w = 2
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "drum_kit"
+name = "Drum Kit"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 432
+y = 163
+w = 34
+h = 28
+foot_w = 2
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "tv"
+name = "TV"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 466
+y = 160
+w = 32
+h = 32
+foot_w = 2
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "rug_orange"
+name = "Rug (orange)"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 388
+y = 114
+w = 40
+h = 28
+foot_w = 2
+foot_h = 1
+solid = false
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "rug_yellow"
+name = "Rug (yellow)"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 435
+y = 114
+w = 43
+h = 36
+foot_w = 2
+foot_h = 2
+solid = false
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "rug_purple"
+name = "Rug (purple)"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 470
+y = 208
+w = 36
+h = 30
+foot_w = 2
+foot_h = 1
+solid = false
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "table_pink"
+name = "Table (pink cloth)"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 145
+y = 200
+w = 46
+h = 40
+foot_w = 2
+foot_h = 2
+solid = true
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "table_blue"
+name = "Table (blue cloth)"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 193
+y = 200
+w = 46
+h = 40
+foot_w = 2
+foot_h = 2
+solid = true
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "table_wood"
+name = "Wooden Table"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 192
+y = 315
+w = 47
+h = 35
+foot_w = 2
+foot_h = 2
+solid = true
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "jukebox"
+name = "Jukebox"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 386
+y = 324
+w = 29
+h = 44
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "armchair_blue"
+name = "Armchair (blue)"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 192
+y = 358
+w = 34
+h = 40
+foot_w = 2
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "bull_skull"
+name = "Bull Skull"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 334
+y = 388
+w = 22
+h = 18
+foot_w = 1
+foot_h = 1
+solid = false
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "pool_table"
+name = "Pool Table"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 112
+y = 712
+w = 78
+h = 40
+foot_w = 4
+foot_h = 2
+solid = true
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "bear_statue"
+name = "Bear Statue"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 0
+y = 686
+w = 32
+h = 66
+foot_w = 2
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "teddy_bear"
+name = "Teddy Bear"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 0
+y = 641
+w = 32
+h = 31
+foot_w = 2
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "vending_joja"
+name = "Joja Vending Machine"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 64
+y = 704
+w = 32
+h = 48
+foot_w = 2
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "bed_single"
+name = "Single Bed (decor)"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 174
+y = 510
+w = 34
+h = 50
+foot_w = 2
+foot_h = 2
+solid = true
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "barrel_wood"
+name = "Wooden Barrel"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 244
+y = 654
+w = 28
+h = 34
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "safe"
+name = "Safe"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 0
+y = 757
+w = 64
+h = 61
+foot_w = 4
+foot_h = 2
+solid = true
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "desk"
+name = "Desk"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 160
+y = 754
+w = 64
+h = 64
+foot_w = 4
+foot_h = 2
+solid = true
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "keyboard"
+name = "Keyboard"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 403
+y = 167
+w = 27
+h = 21
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "guitar"
+name = "Guitar"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 400
+y = 196
+w = 16
+h = 26
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "painting_landscape"
+name = "Painting (landscape)"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 416
+y = 192
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = false
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+[[entities]]
+type = "painting_sailboat"
+name = "Painting (sailboat)"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 432
+y = 192
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = false
+unique = false
+zones = ["interior"]
+color = [150, 100, 70]
+
+# ---- Mina: decoracion de 'items and trap_animation' (primer cuadro de cada animacion) ----
+
+[[entities]]
+type = "torch"
+name = "Torch"
+sheet = "Caverns/items and trap_animation/torch/torch_1.png"
+x = 0
+y = 0
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["mine"]
+color = [120, 90, 60]
+
+[[entities]]
+type = "torch_wall"
+name = "Wall Torch"
+sheet = "Caverns/items and trap_animation/torch/side_torch_1.png"
+x = 0
+y = 0
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = false
+unique = false
+zones = ["mine"]
+color = [120, 90, 60]
+
+[[entities]]
+type = "candlestick_iron"
+name = "Candlestick (iron)"
+sheet = "Caverns/items and trap_animation/torch/candlestick_1_1.png"
+x = 0
+y = 0
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["mine"]
+color = [120, 90, 60]
+
+[[entities]]
+type = "candlestick_tall"
+name = "Candlestick (tall)"
+sheet = "Caverns/items and trap_animation/torch/candlestick_2_1.png"
+x = 0
+y = 0
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["mine"]
+color = [120, 90, 60]
+
+[[entities]]
+type = "banner_shield"
+name = "Shield Banner"
+sheet = "Caverns/items and trap_animation/flag/flag_1.png"
+x = 0
+y = 0
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = false
+unique = false
+zones = ["mine"]
+color = [120, 90, 60]
+
+[[entities]]
+type = "flask_red"
+name = "Flask (red)"
+sheet = "Caverns/items and trap_animation/flasks/flasks_1_1.png"
+x = 0
+y = 0
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = false
+unique = false
+zones = ["mine"]
+color = [120, 90, 60]
+
+[[entities]]
+type = "flask_blue"
+name = "Flask (blue)"
+sheet = "Caverns/items and trap_animation/flasks/flasks_2_1.png"
+x = 0
+y = 0
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = false
+unique = false
+zones = ["mine"]
+color = [120, 90, 60]
+
+[[entities]]
+type = "flask_big_blue"
+name = "Big Flask (blue)"
+sheet = "Caverns/items and trap_animation/flasks/flasks_3_1.png"
+x = 0
+y = 0
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = false
+unique = false
+zones = ["mine"]
+color = [120, 90, 60]
+
+[[entities]]
+type = "flask_big_red"
+name = "Big Flask (red)"
+sheet = "Caverns/items and trap_animation/flasks/flasks_4_1.png"
+x = 0
+y = 0
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = false
+unique = false
+zones = ["mine"]
+color = [120, 90, 60]
+
+[[entities]]
+type = "key_gold"
+name = "Key (gold)"
+sheet = "Caverns/items and trap_animation/keys/keys_1_1.png"
+x = 0
+y = 0
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = false
+unique = false
+zones = ["mine"]
+color = [120, 90, 60]
+
+[[entities]]
+type = "key_silver"
+name = "Key (silver)"
+sheet = "Caverns/items and trap_animation/keys/keys_2_1.png"
+x = 0
+y = 0
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = false
+unique = false
+zones = ["mine"]
+color = [120, 90, 60]
+
+[[entities]]
+type = "chest_closed"
+name = "Chest (closed)"
+sheet = "Caverns/items and trap_animation/chest/chest_1.png"
+x = 0
+y = 0
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["mine"]
+color = [120, 90, 60]
+
+[[entities]]
+type = "chest_open"
+name = "Chest (open)"
+sheet = "Caverns/items and trap_animation/chest/chest_open_4.png"
+x = 0
+y = 0
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["mine"]
+color = [120, 90, 60]
+
+# ---- Sueltos de Misc/ (los menores a 16 px tienen copia con margen en Misc/editor_padded) ----
+
+[[entities]]
+type = "chair_wood"
+name = "Wooden Chair"
+sheet = "Misc/editor_padded/spr_deco_chair_01.png"
+x = 0
+y = 0
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["farm", "town", "interior"]
+color = [140, 110, 80]
+
+[[entities]]
+type = "picture_small"
+name = "Small Picture"
+sheet = "Misc/editor_padded/spr_deco_picture_01.png"
+x = 0
+y = 0
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = false
+unique = false
+zones = ["interior"]
+color = [140, 110, 80]
+
+[[entities]]
+type = "picture_frame"
+name = "Picture Frame"
+sheet = "Misc/editor_padded/spr_deco_picture_02.png"
+x = 0
+y = 0
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = false
+unique = false
+zones = ["interior"]
+color = [140, 110, 80]
+
+[[entities]]
+type = "stone_small"
+name = "Small Stone"
+sheet = "Misc/editor_padded/rock.png"
+x = 0
+y = 0
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["farm", "town", "mine"]
+color = [140, 110, 80]
+
+[[entities]]
+type = "basket_red"
+name = "Basket"
+sheet = "Misc/editor_padded/basket.png"
+x = 0
+y = 0
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["farm", "town", "interior"]
+color = [140, 110, 80]
+
+[[entities]]
+type = "flowers_daisy"
+name = "Daisies"
+sheet = "Misc/editor_padded/spr_deco_flowers_house_01.png"
+x = 0
+y = 0
+w = 16
+h = 18
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["farm", "town", "interior"]
+color = [140, 110, 80]
+
+[[entities]]
+type = "barrel_swords"
+name = "Barrel of Swords"
+sheet = "Misc/editor_padded/spr_deco_barrel_swords.png"
+x = 0
+y = 0
+w = 16
+h = 20
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["town", "interior", "mine"]
+color = [140, 110, 80]
+
+[[entities]]
+type = "crate_tall"
+name = "Tall Crate"
+sheet = "Misc/spr_deco_crate_02.png"
+x = 0
+y = 0
+w = 16
+h = 21
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["farm", "town", "interior", "mine"]
+color = [140, 110, 80]
+
+[[entities]]
+type = "wood_beam"
+name = "Wooden Beam"
+sheet = "Misc/spr_deco_beam.png"
+x = 0
+y = 0
+w = 16
+h = 16
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior", "mine"]
+color = [140, 110, 80]
+
+# ---- Mercado: articulos de tienda de Tilesets_Town_Interiors.png (carteles chicos con margen en Market/World/editor_padded) ----
+
+[[entities]]
+type = "produce_display"
+name = "Produce Display"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 224
+y = 935
+w = 80
+h = 40
+foot_w = 5
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [120, 120, 190]
+
+[[entities]]
+type = "freezer_glass"
+name = "Glass Freezer"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 224
+y = 975
+w = 96
+h = 49
+foot_w = 6
+foot_h = 2
+solid = true
+unique = false
+zones = ["interior"]
+color = [120, 120, 190]
+
+[[entities]]
+type = "meat_display"
+name = "Meat Display"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 192
+y = 989
+w = 32
+h = 35
+foot_w = 2
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [120, 120, 190]
+
+[[entities]]
+type = "bin_green"
+name = "Produce Bin (green)"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 160
+y = 1024
+w = 32
+h = 32
+foot_w = 2
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [120, 120, 190]
+
+[[entities]]
+type = "bin_orange"
+name = "Produce Bin (orange)"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 192
+y = 1024
+w = 32
+h = 32
+foot_w = 2
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [120, 120, 190]
+
+[[entities]]
+type = "bin_purple"
+name = "Produce Bin (purple)"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 224
+y = 1024
+w = 32
+h = 32
+foot_w = 2
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [120, 120, 190]
+
+[[entities]]
+type = "bin_empty"
+name = "Produce Bin (empty)"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 128
+y = 1024
+w = 32
+h = 32
+foot_w = 2
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [120, 120, 190]
+
+[[entities]]
+type = "shelf_jars"
+name = "Jar Shelves"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 128
+y = 945
+w = 64
+h = 79
+foot_w = 4
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [120, 120, 190]
+
+[[entities]]
+type = "sign_fresh_cheap"
+name = "Sign: Fresh n Cheap"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 16
+y = 1006
+w = 80
+h = 18
+foot_w = 5
+foot_h = 1
+solid = false
+unique = false
+zones = ["interior"]
+color = [120, 120, 190]
+
+[[entities]]
+type = "sign_fish"
+name = "Sign: Fish"
+sheet = "Market/World/editor_padded/sign_fish.png"
+x = 0
+y = 0
+w = 32
+h = 16
+foot_w = 2
+foot_h = 1
+solid = false
+unique = false
+zones = ["interior"]
+color = [120, 120, 190]
+
+[[entities]]
+type = "sign_milk"
+name = "Sign: Milk"
+sheet = "Market/World/editor_padded/sign_milk.png"
+x = 0
+y = 0
+w = 32
+h = 16
+foot_w = 2
+foot_h = 1
+solid = false
+unique = false
+zones = ["interior"]
+color = [120, 120, 190]
+
+[[entities]]
+type = "sign_meat"
+name = "Sign: Meat"
+sheet = "Market/World/editor_padded/sign_meat.png"
+x = 0
+y = 0
+w = 32
+h = 16
+foot_w = 2
+foot_h = 1
+solid = false
+unique = false
+zones = ["interior"]
+color = [120, 120, 190]
+
+[[entities]]
+type = "cash_register"
+name = "Cash Register"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 320
+y = 1002
+w = 48
+h = 54
+foot_w = 3
+foot_h = 2
+solid = true
+unique = false
+zones = ["interior"]
+color = [120, 120, 190]
+
+[[entities]]
+type = "crates_blue"
+name = "Blue Crates"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 96
+y = 1025
+w = 32
+h = 30
+foot_w = 2
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [120, 120, 190]
+
+[[entities]]
+type = "pierre_shelf"
+name = "Shop Shelf (goods)"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 416
+y = 469
+w = 96
+h = 43
+foot_w = 6
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [120, 120, 190]
+
+[[entities]]
+type = "produce_crates_tall"
+name = "Produce Crates (tall)"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 400
+y = 440
+w = 16
+h = 72
+foot_w = 1
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [120, 120, 190]
+
+[[entities]]
+type = "produce_crates"
+name = "Produce Crates"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 416
+y = 440
+w = 32
+h = 24
+foot_w = 2
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [120, 120, 190]
+
+# ---- Centro comunitario: articulos de Tilesets_Town_Interiors.png ----
+
+[[entities]]
+type = "junimo_hut"
+name = "Junimo Hut"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 160
+y = 872
+w = 48
+h = 54
+foot_w = 3
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [110, 80, 60]
+
+[[entities]]
+type = "terrarium"
+name = "Terrarium"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 306
+y = 872
+w = 78
+h = 40
+foot_w = 4
+foot_h = 2
+solid = true
+unique = false
+zones = ["interior"]
+color = [110, 80, 60]
+
+[[entities]]
+type = "notice_board_cc"
+name = "Notice Board"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 96
+y = 872
+w = 54
+h = 40
+foot_w = 3
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [110, 80, 60]
+
+[[entities]]
+type = "bookshelf_broken"
+name = "Broken Bookshelf"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 224
+y = 880
+w = 48
+h = 44
+foot_w = 3
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [110, 80, 60]
+
+[[entities]]
+type = "broken_boards"
+name = "Broken Boards"
+sheet = "Market/World/StradewValley/Tilesets_Town_Interiors.png"
+x = 64
+y = 872
+w = 32
+h = 40
+foot_w = 2
+foot_h = 1
+solid = true
+unique = false
+zones = ["interior"]
+color = [110, 80, 60]

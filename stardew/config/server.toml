@@ -1,0 +1,243 @@
+[server]
+ticks_per_second = 30
+max_players = 4
+
+[player]
+initial_hp = 100
+initial_energy = 100
+min_initial_gold = 0
+max_initial_gold = 100
+spawn_x = 120
+spawn_y = 120
+player_step = 9
+sword_damage = 15
+sword_range = 48
+sword_energy_cost = 2
+shovel_energy_cost = 2
+watering_energy_cost = 1
+talking_npc_energy_cost = 1
+loot_pickup_range = 48
+exhausted_percent = 10
+badly_hurt_percent = 20
+
+[house]
+bed_width = 32
+bed_height = 64
+# Posiciones en px, dentro del piso de la casa (house_map.png: x de 32 a 320, y de 128 a 320)
+beds = [
+    { x = 48, y = 128 },
+    { x = 112, y = 128 },
+    { x = 208, y = 128 },
+    { x = 272, y = 128 },
+]
+# Muebles de decoracion: tamaño en baldosas. Se compran a Robin y se colocan en la casa
+furniture = { mesa = { w = 2, h = 2 }, silla = { w = 1, h = 1 }, lampara = { w = 1, h = 1 }, planta = { w = 1, h = 1 }, alfombra = { w = 3, h = 2 }, sofa = { w = 3, h = 2 }, biblioteca = { w = 2, h = 3 }, sillon = { w = 2, h = 2 } }
+
+[npcs]
+interact_range = 48
+marnie = { x = 50, y = 80 }
+clint = { x = 150, y = 80 }
+pierre = { x = 250, y = 80 }
+robin = { x = 350, y = 80 }
+
+[day]
+speed = "medium"
+slow_minutes = 20
+medium_minutes = 5
+fast_minutes = 7
+
+[prices]
+coal = 10
+lapislazuli = 40
+silver = 50
+gold = 80
+strawberry = 25
+spring_onion = 12
+potato = 18
+pumpkin = 50
+milk = 30
+egg = 3
+cow = 80
+chicken = 20
+quality_multipliers = [1.0, 1.25, 2.0, 4.0, 8.0]  # base, buena, excelente, increible, perfecta
+
+# Comerciantes: `sells` es todo lo que pueden vender (item y precio para el jugador);
+# cada dia nuevo ofrecen `offers_per_day` de esos, elegidos al azar.
+# `buys` es lo que le compran al jugador, al precio de [prices] segun la calidad.
+[shop.marnie]
+offers_per_day = 1
+sells = []
+buys = ["leche", "huevo"]
+
+[shop.pierre]
+offers_per_day = 3
+sells = [
+    { item = "semilla_frutilla", price = 20 },
+    { item = "semilla_cebolla", price = 8 },
+    { item = "semilla_papa", price = 12 },
+    { item = "semilla_calabaza", price = 35 },
+]
+buys = ["frutilla", "cebolla", "papa", "calabaza"]
+
+[shop.robin]
+offers_per_day = 7
+sells = [
+    { item = "cofre", price = 100 },
+    { item = "mesa", price = 150 },
+    { item = "silla", price = 60 },
+    { item = "lampara", price = 80 },
+    { item = "planta", price = 50 },
+    { item = "alfombra", price = 120 },
+    { item = "sofa", price = 250 },
+    { item = "biblioteca", price = 180 },
+    { item = "sillon", price = 140 },
+]
+buys = []
+
+[shop.clint]
+offers_per_day = 0
+sells = []
+buys = ["carbon", "lapislazuli", "plata", "oro"]
+
+[enemies]
+attack_range = 24
+attack_cooldown_ticks = 30
+# Movimiento (velocidades en px por tick; a 30 ticks/s, 1.0 = 30 px/s)
+wander_speed = 1.0           # velocidad deambulando
+wander_radius = 64.0         # cuanto se aleja de su spawn al deambular
+wander_min_wait_ticks = 30   # pausa minima entre paseos (1 s)
+wander_max_wait_ticks = 90   # pausa maxima entre paseos (3 s)
+chase_radius = 120.0         # a cuantos px detecta y persigue a un jugador
+chase_speed = 1.5            # velocidad persiguiendo
+chase_stop_ratio = 0.75      # frena a attack_range * ratio del jugador (entre 0 y 1)
+gold_drop_chance = 0.5
+min_gold_drop = 5
+max_gold_drop = 20
+skeleton = { hp = 40, damage = 5 }
+orc = { hp = 60, damage = 10, silver_drop_chance = 0.2, pack_min = 3, pack_max = 6, pack_radius = 2 }
+vampire_female = { hp = 80, damage = 8, speed_factor = 1.5 }
+vampire_male = { hp = 100, damage = 15 }
+vampire_frenzy_multiplier = 2.0
+vampire_revive_ticks = 150
+vampire_revive_range = 96
+knockback_px = 12            # retroceso de un enemigo al recibir un espadazo
+knockback_stun_ticks = 6     # despues del golpe se queda quieto (6 ticks = 0.2 s)
+# Calavera: una por nivel como maximo. Tira llamas hacia donde estaba el jugador al disparar.
+# La llama verde pega el doble y va a la mitad de velocidad.
+skull = { spawn_chance = 1, shoot_range = 160, cooldown_ticks = 60, flame_damage = 10, flame_speed = 3.0, flame_max_distance = 240.0, flame_hit_range = 12, green_flame_chance = 0.3 }
+
+[enemies.spawn]
+skeleton = { base = 2, per_level = 1 }
+orc_packs = { base = 1, per_level = 0 }
+vampires = { base = 0, per_level = 1 }
+safe_radius = 5              # baldosas alrededor de la llegada a cada nivel sin enemigos al aparecer
+
+[crops]
+strawberry_days = 4
+spring_onion_days = 2
+potato_days = 3
+pumpkin_days = 7
+# Riegos por dia (enunciado). El dia (6 a 2 hs) se divide en tantas ventanas como riegos y en
+# cada una el cultivo vuelve a pedir agua. Si al terminar el dia le faltaron mas riegos que los
+# `_skippable_waterings` (opcional, 0 por defecto), no crece y suma un dia seco.
+strawberry_waterings = 2
+spring_onion_waterings = 3
+potato_waterings = 2
+potato_skippable_waterings = 1  # la papa tolera saltear algun riego
+pumpkin_waterings = 1
+sprout_ratio = 0.5  # fraccion del crecimiento que se ve como brote (entre 0 y 1)
+dry_days_to_wither = 2  # dias seguidos sin los riegos necesarios hasta que se reseca (los maduros no)
+
+# Calidad de los cultivos al cosecharlos (enunciado: rapidez del riego, de la cosecha y suerte).
+# puntaje = min(1, (water_weight * riego + (1 - water_weight) * cosecha) * suerte), todo entre 0 y 1:
+#   riego   = 1 - retraso promedio del riego / largo del dia (un dia sin regar cuenta el dia entero)
+#   cosecha = 1 - minutos desde que maduro / (harvest_grace_days dias)
+[crop_quality]
+water_weight = 0.6          # peso del riego en el puntaje; el resto es la rapidez de la cosecha
+harvest_grace_days = 2      # esperar esto o mas para cosechar da puntaje de cosecha 0
+luck_min = 0.85             # multiplicador de suerte al azar entre luck_min y luck_max
+luck_max = 1.15
+good = 0.5                  # puntaje minimo para cada calidad
+excellent = 0.7
+incredible = 0.85
+perfect = 0.95
+
+# Cofres con oro en la mazmorra (cueva). Se abren con la tecla E, como levantar un item.
+# Cada dia nuevo desaparecen los que no se abrieron y aparecen per_day nuevos en baldosas libres
+# al azar del nivel 1.
+[chests]
+per_day = 3
+min_gold = 20
+max_gold = 60
+
+# Cofres para guardar items: se compran a Robin y se colocan en la granja usandolos (Espacio).
+# Los items del mismo tipo y calidad se apilan hasta 50 unidades por lugar.
+[storage_chests]
+slots = 30            # cuantos items distintos entran en un cofre
+interact_range = 48   # a cuantos px del cofre hay que estar para usarlo
+
+# Animales de la granja: se compran y venden a Marnie (/comprar vacas 2, /vender gallina 1).
+# Los precios del animal y de sus productos estan en [prices] (cow, chicken, milk, egg).
+[animals]
+cow_max = 5
+chicken_max = 10
+cow_days_per_product = 2       # la vaca queda lista para ordenar cada 2 dias
+chicken_days_per_product = 1   # la gallina pone un huevo (en el piso) cada dia
+milking_energy_cost = 2
+milk_range = 64                # la vaca tiene que estar en la baldosa de adelante (px de tolerancia)
+wander_speed = 0.5             # px por tick
+wander_radius = 64.0           # cuanto se alejan de donde aparecieron
+wander_min_wait_ticks = 60
+wander_max_wait_ticks = 180
+
+# Regalos entre jugadores: con el item seleccionado, click sobre otro jugador cercano.
+# Las herramientas y la cama no se pueden regalar. Se regala el stack entero del slot.
+[gifts]
+range = 64           # px entre los dos jugadores
+offer_seconds = 30   # segundos reales que tiene el otro para aceptar o rechazar
+
+# Mineria. weight: frecuencia relativa de cada mineral en las piedras de un nivel.
+# hits: golpes de pico para romper la piedra. El oro solo aparece desde el nivel min_level.
+[minerals]
+rocks_per_level = 8
+energy_per_hit = 2
+coal = { weight = 50, hits = 2 }
+lapislazuli = { weight = 30, hits = 4, break_chance = 0.15 }
+silver = { weight = 15, hits = 6, orc_pack_chance = 0.1 }
+gold = { weight = 5, hits = 10, min_level = 5 }
+
+# Centro comunitario: cantidades a donar o enemigos a vencer en cada set, y su recompensa.
+[community_center.metals]
+coal = 10
+lapislazuli = 7
+silver = 5
+gold = 3
+reward_gold = 500
+
+[community_center.crops]
+strawberry = 3
+spring_onion = 3
+potato = 3
+pumpkin = 3
+reward_seeds = 5
+
+[community_center.animal_products]
+milk = 5
+eggs = 10
+reward_cows = 1
+reward_chickens = 2
+
+[community_center.combat]
+skeletons = 3
+orcs = 4
+stats_bonus_percent = 25
+skull_room_ticks = 900
+
+[community_center.money]
+gold = 10000
+market_discount_percent = 50
+sell_multiplier = 2
+
+[traps]
+spikes = { damage = 8, period_ticks = 90, active_ticks = 30 }
+flamethrower = { damage = 12, period_ticks = 120, active_ticks = 45, range_tiles = 1 }
