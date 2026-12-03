@@ -27,7 +27,8 @@ private:
     std::vector<SpawnRule> rules;
 
     std::optional<std::pair<uint16_t, uint16_t>> random_free_position(
-            const Zone& level, std::mt19937& rng, const std::vector<std::pair<int, int>>& safe) const;
+            const Zone& level, std::mt19937& rng,
+            const std::vector<std::pair<int, int>>& safe) const;
     bool is_safe(int tile_x, int tile_y, const std::vector<std::pair<int, int>>& safe) const;
 
 public:

@@ -181,8 +181,8 @@ void MapCanvas::paintEvent(QPaintEvent* /*event*/) {
             const uint16_t obj_id = active_zone->object_at(x, y);
             const bool fence = obj_id == FENCE_TILE_ID && !fence_pieces[0].isNull();
             if (fence) {
-                painter.drawPixmap(
-                        rect, fence_pieces[static_cast<size_t>(FencePieces::piece_at(*active_zone, x, y))]);
+                painter.drawPixmap(rect, fence_pieces[static_cast<size_t>(
+                                                 FencePieces::piece_at(*active_zone, x, y))]);
             } else if (obj_id != EMPTY_TILE && tile_pixmaps.contains(obj_id)) {
                 painter.drawPixmap(rect, tile_pixmaps[obj_id]);
             }

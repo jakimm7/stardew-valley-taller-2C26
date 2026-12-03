@@ -424,14 +424,14 @@ bool InputHandler::is_sound_back_at(int x, int y) const {
 }
 
 std::optional<std::pair<int, int>> InputHandler::sound_button_at(int x, int y) const {
-    for (int row = 0; row < 5; ++row) {
+    for (int row = 0; row < SOUND_ROWS; ++row) {
         const int row_y = SOUND_ROW_Y + row * SOUND_ROW_GAP;
         if (y < row_y || y > row_y + SOUND_BUTTON_HEIGHT)
             continue;
         if (x >= SOUND_MINUS_X && x <= SOUND_MINUS_X + SOUND_BUTTON_WIDTH)
-            return std::make_pair(row, -5);
+            return std::make_pair(row, -VOLUME_STEP);
         if (x >= SOUND_PLUS_X && x <= SOUND_PLUS_X + SOUND_BUTTON_WIDTH)
-            return std::make_pair(row, 5);
+            return std::make_pair(row, VOLUME_STEP);
     }
     return std::nullopt;
 }

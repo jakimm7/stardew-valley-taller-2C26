@@ -11,6 +11,8 @@
 #include <SDL2pp/Music.hh>
 #include <SDL2pp/SDL2pp.hh>
 
+#include "../sdl_constants.h"
+
 class SoundManager {
 private:
     std::unordered_map<std::string, std::shared_ptr<SDL2pp::Chunk>> sounds;
@@ -18,9 +20,9 @@ private:
     std::unordered_map<std::string, std::vector<std::string>> zone_music;
     std::unordered_map<std::string, int> playing_channels;
     SDL2pp::Mixer mixer;
-    int master_volume = 20;
-    int effects_volume = 20;
-    int music_volume = 20;
+    int master_volume = SDL_Constants::DEFAULT_VOLUME;
+    int effects_volume = SDL_Constants::DEFAULT_VOLUME;
+    int music_volume = SDL_Constants::DEFAULT_VOLUME;
 
     int effective_effects_volume() const;
     int effective_music_volume() const;

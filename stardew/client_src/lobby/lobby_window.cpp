@@ -28,9 +28,8 @@ lobby_window::lobby_window(lobby_backend& backend, QWidget* parent):
     resize(WINDOW_WIDTH, WINDOW_HEIGHT);
     setMinimumSize(WINDOW_WIDTH, WINDOW_HEIGHT);
     auto* fullscreen = new QShortcut(QKeySequence(Qt::Key_F11), this);
-    connect(fullscreen, &QShortcut::activated, this, [this]() {
-        setWindowState(windowState() ^ Qt::WindowFullScreen);
-    });
+    connect(fullscreen, &QShortcut::activated, this,
+            [this]() { setWindowState(windowState() ^ Qt::WindowFullScreen); });
     setStyleSheet(LobbyTheme::style_sheet());
 
     auto* logo = new QLabel();

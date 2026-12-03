@@ -252,8 +252,7 @@ ServerImpulse_CD::ServerImpulse_CD(Protocol& protocol): ClientDeserializer(proto
         ServerResponseDTO responseDTO;
         responseDTO.domain = SERVER_IMPULSE;
         responseDTO.action = CHAT_UPDATE;
-        responseDTO.sub_action =
-                this->protocol.receive_uint8();
+        responseDTO.sub_action = this->protocol.receive_uint8();
         responseDTO.actor_id = this->protocol.receive_uint16();
         responseDTO.sender_name = this->protocol.receive_string();
         responseDTO.message = this->protocol.receive_string();

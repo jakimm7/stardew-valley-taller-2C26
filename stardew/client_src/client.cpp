@@ -19,12 +19,11 @@ int Client::run() {
         bool entered_game = false;
         uint16_t player_id = 0;
 
-        QObject::connect(window.get(), &lobby_window::gameStarted, window.get(),
-                         [&](uint16_t id) {
-                             entered_game = true;
-                             player_id = id;
-                             window->close();
-                         });
+        QObject::connect(window.get(), &lobby_window::gameStarted, window.get(), [&](uint16_t id) {
+            entered_game = true;
+            player_id = id;
+            window->close();
+        });
         window->show();
 
         int qt_exit_code = qt_app.exec();

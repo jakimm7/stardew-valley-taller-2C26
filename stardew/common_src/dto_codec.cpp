@@ -20,7 +20,7 @@ bool has_kind(uint8_t type) {
 }
 
 bool has_max_hp(uint8_t type) { return type == ENTITY_TYPE_PLAYER || type == ENTITY_TYPE_ROCK; }
-}
+}  // namespace
 
 DtoCodec::DtoCodec(Protocol& protocol): protocol(protocol) {}
 

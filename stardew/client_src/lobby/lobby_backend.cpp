@@ -90,7 +90,7 @@ ServerResponseDTO lobby_backend::send_request(const OperationDTO& operation) {
     } catch (...) {
         disconnect();
         throw;
-    } 
+    }
 }
 
 

@@ -149,8 +149,8 @@ void GameLoop::handle_chat(uint16_t player_id, const OperationDTO& dto) {
     const std::string sender_name = world.get_player_name(player_id);
     if (sender_name.empty())
         return;
-    for (const auto& delivery: chat_router.route_message(player_id, sender_name, dto,
-                                                         world.get_active_players()))
+    for (const auto& delivery:
+         chat_router.route_message(player_id, sender_name, dto, world.get_active_players()))
         clients_manager.send_to(delivery.receive_id, delivery.response);
 }
 

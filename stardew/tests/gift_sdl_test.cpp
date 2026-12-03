@@ -537,22 +537,22 @@ TEST(GiftSDLTest, OfertaRespuestaYRechazo) {
     menu_click.button.y = SOUND_ROW_Y + 2 * SOUND_ROW_GAP + SOUND_BUTTON_HEIGHT / 2;
     ASSERT_EQ(SDL_PushEvent(&menu_click), 1);
     input.poll_events();
-    EXPECT_EQ(sound_manager.get_master_volume(), 45);
+    EXPECT_EQ(sound_manager.get_master_volume(), DEFAULT_VOLUME - VOLUME_STEP);
 
     menu_click.button.y = SOUND_ROW_Y + 3 * SOUND_ROW_GAP + SOUND_BUTTON_HEIGHT / 2;
     ASSERT_EQ(SDL_PushEvent(&menu_click), 1);
     input.poll_events();
-    EXPECT_EQ(sound_manager.get_effects_volume(), 45);
+    EXPECT_EQ(sound_manager.get_effects_volume(), DEFAULT_VOLUME - VOLUME_STEP);
 
     menu_click.button.y = SOUND_ROW_Y + 4 * SOUND_ROW_GAP + SOUND_BUTTON_HEIGHT / 2;
     ASSERT_EQ(SDL_PushEvent(&menu_click), 1);
     input.poll_events();
-    EXPECT_EQ(sound_manager.get_music_volume(), 45);
+    EXPECT_EQ(sound_manager.get_music_volume(), DEFAULT_VOLUME - VOLUME_STEP);
 
     menu_click.button.x = SOUND_PLUS_X + SOUND_BUTTON_WIDTH / 2;
     ASSERT_EQ(SDL_PushEvent(&menu_click), 1);
     input.poll_events();
-    EXPECT_EQ(sound_manager.get_music_volume(), 50);
+    EXPECT_EQ(sound_manager.get_music_volume(), DEFAULT_VOLUME);
 
     menu_click.button.x = MENU_OPTION_X + MENU_OPTION_WIDTH / 2;
     menu_click.button.y = SOUND_BACK_Y + MENU_OPTION_HEIGHT / 2;
@@ -591,7 +591,7 @@ TEST(GiftSDLTest, ConfiguracionConVentanaRedimensionada) {
                               &click.button.x, &click.button.y);
     ASSERT_EQ(SDL_PushEvent(&click), 1);
     input.poll_events();
-    EXPECT_EQ(sound_manager.get_master_volume(), 45);
+    EXPECT_EQ(sound_manager.get_master_volume(), DEFAULT_VOLUME - VOLUME_STEP);
 
     float logical_x = 0;
     float logical_y = 0;

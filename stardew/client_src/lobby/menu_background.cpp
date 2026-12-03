@@ -11,7 +11,7 @@ constexpr char MENU_DIR[] = "assets/menu/";
 constexpr char BIRD_SHEET[] = "assets/menu/Pixel Art Bird 16x16/BirdSprite.png";
 constexpr int BIRD_FLY_ROW = 1;
 
-}
+}  // namespace
 
 MenuBackground::MenuBackground(QWidget* parent): QWidget(parent) {
     const std::array<const char*, LayerCount> files = {

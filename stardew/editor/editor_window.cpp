@@ -65,9 +65,9 @@ void EditorWindow::setupUi() {
 
     combo_music = new QComboBox();
     combo_music->addItem("(por defecto)", QString());
-    const QStringList tracks = QDir(QStringLiteral(MUSIC_DIR))
-                                       .entryList({"*.wav", "*.mp3", "*.ogg"}, QDir::Files,
-                                                  QDir::Name);
+    const QStringList tracks =
+            QDir(QStringLiteral(MUSIC_DIR))
+                    .entryList({"*.wav", "*.mp3", "*.ogg"}, QDir::Files, QDir::Name);
     for (const QString& track: tracks) combo_music->addItem(track, track);
 
     spin_cols = new QSpinBox();

@@ -96,8 +96,7 @@ Interact_CS::Interact_CS(Protocol& protocol): ClientSerializer(protocol) {
 
     actionDispatcher[INVENTORY] = [this, inventory_actions = std::move(inventory_actions)](
                                           const OperationDTO& operationDTO) {
-        send_sub_action_and_id(operationDTO.sub_action,
-                               operationDTO.target_id);
+        send_sub_action_and_id(operationDTO.sub_action, operationDTO.target_id);
         dispatch_sub_action(inventory_actions, operationDTO, "Objeto para interactuar invalido");
     };
 

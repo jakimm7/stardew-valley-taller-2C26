@@ -129,7 +129,8 @@ void MapValidator::check_catalog_ids(const Zone& zone, const TileCatalog& catalo
 
 void MapValidator::check_walkable_points() {
     for (const Zone& zone: world.get_zones()) {
-        if (zone.get_id() == world.get_start_zone() && !zone.is_walkable(zone.get_spawn_x(), zone.get_spawn_y())) {
+        if (zone.get_id() == world.get_start_zone() &&
+            !zone.is_walkable(zone.get_spawn_x(), zone.get_spawn_y())) {
             errors.push_back("zona '" + zone.get_id() + "': el spawn (" +
                              std::to_string(zone.get_spawn_x()) + ", " +
                              std::to_string(zone.get_spawn_y()) + ") no es caminable");

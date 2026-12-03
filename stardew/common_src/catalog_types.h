@@ -76,7 +76,7 @@ struct EntityDef {
     bool unique = false;
     int door_x = -1;
     int door_w = 1;
-    int door_up = 0; //filas que sube la puerta
+    int door_up = 0;  // filas que sube la puerta
     int door_column() const { return door_x >= 0 ? door_x : foot_w / 2; }
 
     std::optional<SolidArea> solid_area;

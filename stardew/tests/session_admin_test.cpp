@@ -101,7 +101,7 @@ TEST_F(ProtocolTest, CreateGameOkLlegaConIdsSkinYMapa) {
     ServerResponseDTO sent{.domain = SESSION_ADMIN,
                            .action = CREATE_GAME,
                            .status = STATUS_OK,
-                           .actor_id = 2,   // player_id
+                           .actor_id = 2,  // player_id
                            .message = "",
                            .skin = sample_skin(),
                            .map_data = "[world]\nname = \"granja\"\n"};

@@ -31,20 +31,20 @@ EnterResult LobbyHandler::create_game(const OperationDTO& operation) {
     if (!games.is_valid_map(operation.map_id))
         return fail_response(CREATE_GAME, INVALID_MAP);
 
-    return entered_or_fail(CREATE_GAME,
-                          games.create_and_enter(operation.game_name, operation.map_id, player_name,
-                                                 operation.skin, outgoing));
+    return entered_or_fail(
+            CREATE_GAME, games.create_and_enter(operation.game_name, operation.map_id, player_name,
+                                                operation.skin, outgoing));
 }
 
 EnterResult LobbyHandler::join_game(const OperationDTO& operation) {
     return entered_or_fail(JOIN_GAME, games.join_and_enter(operation.join_code, player_name,
-                                                          operation.skin, outgoing));
+                                                           operation.skin, outgoing));
 }
 
 EnterResult LobbyHandler::load_game(const OperationDTO& operation) {
     // la skin sale de lo guardado en la sesion
     return entered_or_fail(LOAD_GAME,
-                          games.load_and_enter(operation.target_id, player_name, outgoing));
+                           games.load_and_enter(operation.target_id, player_name, outgoing));
 }
 
 EnterResult LobbyHandler::entered_or_fail(uint8_t action, const EnterResult& entered) {

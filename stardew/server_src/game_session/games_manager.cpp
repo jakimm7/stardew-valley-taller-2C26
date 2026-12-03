@@ -104,9 +104,8 @@ void GamesManager::index_saved_games() {
 
 void GamesManager::create_game_locked(uint16_t game_id, const std::string& name, uint8_t map_id,
                                       const std::string& join_code, bool multiplayer) {
-    games.emplace(game_id,
-                  std::make_unique<GameSession>(game_id, name, map_id, maps.at(map_id), join_code,
-                                                multiplayer, config));
+    games.emplace(game_id, std::make_unique<GameSession>(game_id, name, map_id, maps.at(map_id),
+                                                         join_code, multiplayer, config));
 }
 
 void GamesManager::activate_stored_locked(uint16_t game_id) {

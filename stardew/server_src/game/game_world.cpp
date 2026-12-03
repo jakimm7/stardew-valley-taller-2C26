@@ -100,22 +100,23 @@ GameWorld::GameWorld(const GameConfig& cfg, const WorldMap& map, const ZoneLayou
 void GameWorld::add_player(uint16_t player_id, const std::string& name,
                            std::vector<SkinLayerDTO> skin) {
     const Zone& farm = map.get_zone(zones.get_farm());
-    const auto spawn_x = static_cast<uint16_t>(farm.get_spawn_x() * TILE_SIZE +
-                                           (TILE_SIZE - PLAYER_WIDTH) / 2);
+    const auto spawn_x =
+            static_cast<uint16_t>(farm.get_spawn_x() * TILE_SIZE + (TILE_SIZE - PLAYER_WIDTH) / 2);
     const auto spawn_y = static_cast<uint16_t>(
             std::max(0, farm.get_spawn_y() * TILE_SIZE + TILE_SIZE - PLAYER_HEIGHT));
     auto saved = offline_players.find(name);
     if (saved != offline_players.end()) {
-        players.emplace(player_id, Player(player_id, saved->second, zones.get_farm(),
-                                          spawn_x, spawn_y,
-                                          config.player.initial_hp, config.player.initial_energy));
+        players.emplace(player_id,
+                        Player(player_id, saved->second, zones.get_farm(), spawn_x, spawn_y,
+                               config.player.initial_hp, config.player.initial_energy));
         offline_players.erase(saved);
     } else {
         std::uniform_int_distribution<uint16_t> gold_dist(config.player.min_initial_gold,
                                                           config.player.max_initial_gold);
         uint16_t initial_gold = gold_dist(rng);
-        players.emplace(player_id, Player(player_id, name, zones.get_farm(), spawn_x, spawn_y, config.player.initial_hp,
-                                          config.player.initial_energy, initial_gold, skin));
+        players.emplace(player_id, Player(player_id, name, zones.get_farm(), spawn_x, spawn_y,
+                                          config.player.initial_hp, config.player.initial_energy,
+                                          initial_gold, skin));
     }
     players.at(player_id).clamp_position(farm.get_cols() * TILE_SIZE, farm.get_rows() * TILE_SIZE);
     auto spot = bed_spots.find(name);

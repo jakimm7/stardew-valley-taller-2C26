@@ -439,6 +439,10 @@ constexpr int SOUND_BUTTON_HEIGHT = 34;
 constexpr int SOUND_MINUS_X = MENU_DIALOG_X + 610;
 constexpr int SOUND_PLUS_X = MENU_DIALOG_X + 680;
 constexpr int SOUND_BACK_Y = MENU_DIALOG_Y + 290;
+constexpr int SOUND_ROWS = 5;
+constexpr int VOLUME_STEP = 5;
+constexpr int DEFAULT_VOLUME = 20;
+constexpr int MAX_VOLUME = 100;
 
 // Recorte para los regalos
 constexpr int BUTTON_Y = MERCHANT_DIALOG_Y + 260;

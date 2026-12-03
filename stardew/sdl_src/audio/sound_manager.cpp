@@ -5,8 +5,12 @@
 
 #include <toml++/toml.hpp>
 
+using namespace SDL_Constants;
+
+constexpr int MIXER_CHUNK_SIZE = 4096;
+
 SoundManager::SoundManager():
-        mixer(MIX_DEFAULT_FREQUENCY, MIX_DEFAULT_FORMAT, MIX_DEFAULT_CHANNELS, 4096) {
+        mixer(MIX_DEFAULT_FREQUENCY, MIX_DEFAULT_FORMAT, MIX_DEFAULT_CHANNELS, MIXER_CHUNK_SIZE) {
     load_sound("player_damage", "assets/sfx/ow.wav");
     load_sound("enemy_damage", "assets/sfx/hitEnemy.wav");
     load_sound("money", "assets/sfx/coins.wav");
@@ -130,11 +134,11 @@ std::vector<std::string> SoundManager::get_zone_music(const std::string& zone) c
 }
 
 int SoundManager::effective_effects_volume() const {
-    return MIX_MAX_VOLUME * master_volume * effects_volume / 10000;
+    return MIX_MAX_VOLUME * master_volume * effects_volume / (MAX_VOLUME * MAX_VOLUME);
 }
 
 int SoundManager::effective_music_volume() const {
-    return MIX_MAX_VOLUME * master_volume * music_volume / 10000;
+    return MIX_MAX_VOLUME * master_volume * music_volume / (MAX_VOLUME * MAX_VOLUME);
 }
 
 void SoundManager::apply_volumes() {
@@ -150,17 +154,17 @@ void SoundManager::apply_volumes() {
 }
 
 void SoundManager::adjust_master_volume(int delta) {
-    master_volume = std::clamp(master_volume + delta, 0, 100);
+    master_volume = std::clamp(master_volume + delta, 0, MAX_VOLUME);
     apply_volumes();
 }
 
 void SoundManager::adjust_effects_volume(int delta) {
-    effects_volume = std::clamp(effects_volume + delta, 0, 100);
+    effects_volume = std::clamp(effects_volume + delta, 0, MAX_VOLUME);
     apply_volumes();
 }
 
 void SoundManager::adjust_music_volume(int delta) {
-    music_volume = std::clamp(music_volume + delta, 0, 100);
+    music_volume = std::clamp(music_volume + delta, 0, MAX_VOLUME);
     apply_volumes();
 }
 
