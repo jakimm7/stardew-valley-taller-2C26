@@ -4,6 +4,15 @@
 
 *Hacé click en la imagen para ver el trailer.*
 
+## Integrantes
+
+| Nombre | Padrón |
+| --- | --- |
+| Mateo Addesi | 112443 |
+| Santiago Jakim | 112351 |
+| Lorenzo Puchetta | 112706 |
+| Luisina Tagliani | 112230 |
+
 ## 1. Instalación
 
 Requiere Ubuntu/Debian. Desde la raíz del repo:
@@ -50,7 +59,7 @@ Reinstalar reemplaza `~/.config/stardew_valley/server.toml` por la del repo.
 
 ## 3. Documentación por parte de los integrantes
 
-La documentación, como toma de decisiones sobre protocolos, armado de cliente y servidor, distribución de hilos y uso de SDL y QT, se encuentran en la carpeta [docs](/docs) escrita por los intentegrantes que realizaron dichas secciones del proyecto.
+La documentación, como toma de decisiones sobre protocolos, armado de cliente y servidor, distribución de hilos y uso de SDL y QT, se encuentran en la carpeta [docs](/docs) escrita por los integrantes que realizaron dichas secciones del proyecto.
 
 ## 4. Manual de juego
 
